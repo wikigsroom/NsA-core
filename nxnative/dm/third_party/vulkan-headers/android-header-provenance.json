@@ -1,0 +1,21 @@
+{
+  "upstream": "https://github.com/KhronosGroup/Vulkan-Headers",
+  "tag": "v1.4.363",
+  "license": "Apache-2.0 OR MIT",
+  "files": [
+    {
+      "file": "include/vulkan/vulkan_core.h",
+      "bytes": 1362950,
+      "sha256": "2f64fd6c7c3f342b0e44f039f1c359b7f0e6cfcb71a7dca1cc5156282faa3b51",
+      "git_blob_sha1": "f13e7c847cf2fc366539f8b1fd949aa0124a02e8",
+      "upstream_blob": "https://api.github.com/repos/KhronosGroup/Vulkan-Headers/git/blobs/f13e7c847cf2fc366539f8b1fd949aa0124a02e8"
+    },
+    {
+      "file": "include/vulkan/vulkan_android.h",
+      "bytes": 6337,
+      "sha256": "9dcce545a790b5b1ce00e103ade95c8efa4c8a0bf2ff39865d76a7d2f987aef2",
+      "git_blob_sha1": "1e318dc71faf6ea6d89e8b766db40f5d5e4a8b7f",
+      "upstream_blob": "https://api.github.com/repos/KhronosGroup/Vulkan-Headers/git/blobs/1e318dc71faf6ea6d89e8b766db40f5d5e4a8b7f"
+    }
+  ]
+}

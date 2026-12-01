@@ -729,6 +729,41 @@
         "core314-native-r2.log: batch-file compiler alias was not executable when called by its bare name",
         "core314-native-r4.log: layout fixture included a Vulkan umbrella header absent from the committed minimal header set; changed to exact core header"
       ]
+    },
+    "hosted_followup": {
+      "source_revision": "8acfaa5b58b61f3efeca9a9b37095d192b7afba4",
+      "posix_run_id": 46667675500,
+      "posix_status": "failed",
+      "posix_failures": [
+        "Missing vulkan_android.h from the minimal committed header set",
+        "GCC misleading-indentation warning treated as error in cull rewrite"
+      ],
+      "windows_run_id": 46667675419,
+      "windows_status": "failed",
+      "windows_failure": "Same GCC cull indentation warning",
+      "macos_cancelled_run_id": 46664842821,
+      "macos_failure": "No arm64 runner acquired after multiple attempts; hosted capacity constraint explicitly reported",
+      "corrections": [
+        "Same-tag Khronos Android header with matched core-header provenance",
+        "Split ambiguous C statement; retain strict warnings",
+        "Explicit officially supported macos-15-intel companion host"
+      ],
+      "companion_architecture": "windows-x64 and macos-x64; no native macOS arm64 asset claimed"
     }
+  },
+  "native_patch_rebuild_8acfaa5": {
+    "compiled_revision": "8acfaa5b58b61f3efeca9a9b37095d192b7afba4",
+    "botw_sources_compiled": 145,
+    "cached": 0,
+    "failed": 0,
+    "compiled_slots": 2,
+    "log_file": "native-patch.log",
+    "log_sha256": "4815335c38ecf3ead19f3475de2defcef8b825b67dc8f9647f9c8e093bf3ef81",
+    "slot_hashes": {
+      "nsa-2048-v1": "3f5193f6278874899162a59bd4372f8bf90a5724bfbf63d50cb51c3ccd336c02",
+      "botw-190-arm64-v1": "8572dd64bc258086744734a483c59979538dddd8eb9f76a5cf7cfdbc06ec4b90"
+    },
+    "apk_assembled": false,
+    "note": "Actual intermediate native compilation. The later cull formatting/header follow-up requires a new source identity; these bytes are not relabelled."
   }
 }

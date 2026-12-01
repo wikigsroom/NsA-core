@@ -24,7 +24,8 @@ uint32_t spv_trim_unused_cull(uint32_t *w, uint32_t nw) {
         uint32_t n = w[i] >> 16, op = w[i] & 0xffff;
         if (!n || n > nw - i) return nw;
         if (op == 72 && n == 5 && w[i + 3] == 11 && w[i + 4] == 4) {   // OpMemberDecorate ... BuiltIn CullDistance
-            if (sid) return nw; sid = w[i + 1]; member = w[i + 2];
+            if (sid) return nw;
+            sid = w[i + 1]; member = w[i + 2];
         }
         i += n;
     }

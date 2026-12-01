@@ -4,7 +4,7 @@ name: Windows release
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/release-windows.yml', 'devtools/core_tests.py', 'tests/**', 'porter/**', 'gui/**', 'packaging/**']
+    paths: ['.github/workflows/release-windows.yml', 'devtools/core_tests.py', 'tests/**', 'porter/**', 'gui/**', 'packaging/**', 'nxnative/dm/android/**', 'nxnative/dm/gfx/**', 'nxnative/dm/third_party/**']
   release:
     types: [published]
   workflow_dispatch:   # a test build of the branch, kept as the run's artifact

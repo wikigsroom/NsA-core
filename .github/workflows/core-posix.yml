@@ -3,7 +3,7 @@ name: POSIX core verification
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/core-posix.yml', 'devtools/core_tests.py', 'tests/**', 'porter/**', 'nxnative/dm/android/**', 'nxnative/dm/gfx/**']
+    paths: ['.github/workflows/core-posix.yml', 'devtools/core_tests.py', 'tests/**', 'porter/**', 'nxnative/dm/android/**', 'nxnative/dm/gfx/**', 'nxnative/dm/third_party/**']
   workflow_dispatch:
   workflow_call:
     inputs:

@@ -4,7 +4,7 @@ name: macOS release
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/release-macos.yml', 'devtools/core_tests.py', 'tests/**', 'porter/**', 'gui/**', 'packaging/**']
+    paths: ['.github/workflows/release-macos.yml', 'devtools/core_tests.py', 'tests/**', 'porter/**', 'gui/**', 'packaging/**', 'nxnative/dm/android/**', 'nxnative/dm/gfx/**', 'nxnative/dm/third_party/**']
   release:
     types: [published]
   workflow_dispatch:   # a test build of the branch, kept as the run's artifact
@@ -20,7 +20,8 @@ permissions:
 
 jobs:
   bundle:
-    runs-on: macos-latest
+    # Explicit x64 host: the arm64 latest pool repeatedly exhausted capacity.
+    runs-on: macos-15-intel
     env:
       PYTHONUTF8: '1'
     steps:
