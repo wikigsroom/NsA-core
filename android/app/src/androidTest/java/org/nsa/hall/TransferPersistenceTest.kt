@@ -16,12 +16,20 @@ import org.nsa.hall.security.canonicalIndexBytes
 import org.nsa.hall.security.sha256
 import org.nsa.hall.transfer.Installation
 import org.nsa.hall.transfer.StorageReconciliation
+import org.nsa.hall.transfer.TransferScheduling
 import java.io.File
 import java.util.UUID
 
 /** Exercises real Android SQLite/fsync under a unique, disposable private root. */
 @RunWith(AndroidJUnit4::class)
 class TransferPersistenceTest {
+    @Test fun migratedOrUnsubmittedRowsBecomeExplicitSystemPauseWithoutUidtMarker() = runBlocking { isolated { r ->
+        r.dao.putTransfer(TransferRecord("no-marker", "game-orphan", "r", "{}", state = "downloading", bytes = 42, total = 100))
+        assertNull(r.dao.fact("uidt-submission:no-marker"))
+        TransferScheduling(r).recoverColdStart()
+        val restored = r.dao.transfer("no-marker")!!
+        assertEquals("system_paused", restored.state); assertEquals("pause", restored.intent); assertEquals(42L, restored.bytes)
+    } }
     @Test fun oldSystemCallbacksCannotPauseOrWriteAfterExplicitResume() = runBlocking { isolated { r ->
         r.dao.putTransfer(TransferRecord("generation", "game-gen", "r", "{}", total = 100))
         val old = r.dao.transfer("generation")!!.commandGeneration

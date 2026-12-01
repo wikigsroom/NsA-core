@@ -811,7 +811,11 @@
           "$ref": "#/$defs/Sha256"
         },
         "content_type": {
-          "const": "application/gzip"
+          "type": "string",
+          "enum": [
+            "application/zip",
+            "application/gzip"
+          ]
         },
         "consent_version": {
           "type": "string",
@@ -2429,6 +2433,28 @@
               }
             }
           }
+        }
+      ]
+    },
+    "DiagnosticAccess": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ArtifactAccess"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "content_type": {
+              "type": "string",
+              "enum": [
+                "application/zip",
+                "application/gzip"
+              ]
+            }
+          },
+          "required": [
+            "content_type"
+          ]
         }
       ]
     }

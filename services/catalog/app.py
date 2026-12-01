@@ -33,6 +33,7 @@ from .policy import initialize_policy_sequence, policy_snapshot, write_fence
 from .receipts import ReceiptCipher
 from .artifact_access import require_artifact_read, require_reference_access
 from .diagnostics import verify_diagnostic
+from .record_access import can_read_record, require_record_access, can_read_audit
 
 logger = logging.getLogger('nsa.contracts')
 
@@ -289,7 +290,7 @@ class Platform:
             if row.state != 'pending' or row.data()['expires'] < time.time(): raise PermissionError('Diagnostic upload has expired')
             size, sha = self.objects.size_hash(row.identity)
             if sha != body['sha256'] or sha != row.data()['sha256'] or size != int(row.data()['bytes']): raise ValueError('Diagnostic read-back verification failed')
-            verify_diagnostic(self.objects.read(row.identity, 10 * 1024 * 1024))
+            verify_diagnostic(self.objects.read(row.identity, 10 * 1024 * 1024), row.data()['content_type'])
             change(db, row, row.revision, {**row.data(), 'retention_until': int(time.time()) + 30 * 86400}, 'verified')
             return {'upload_id': row.identity, 'verified': True, 'retention_until': utc(row.data()['retention_until'])}
         if op == 'submitFeedback':
@@ -333,18 +334,19 @@ class Platform:
             require(actor, 'read')
             row = needed(db, 'evidence', path['evidence_id'])
             release = needed(db, 'release', row.data()['release_id'])
-            if not (actor.all_games or row.owner == actor.identity or release.data()['game_id'] in actor.game_ids): raise PermissionError('Evidence is outside the assigned scope')
+            require_record_access(db, actor, row)
             return view(row)
         if op == 'getDiagnosticAccess':
             require(actor, 'feedback')
             ticket = needed(db, 'feedback', path['ticket_id'])
+            require_record_access(db, actor, ticket)
             diagnostic_id = ticket.data().get('diagnostic_upload_id')
             if not diagnostic_id: raise ApiError('NOT_FOUND', 'This ticket has no diagnostic attachment', 404)
             if not (actor.all_games or diagnostic_id in actor.artifact_ids or ticket.data().get('game_id') in actor.game_ids):
                 raise PermissionError('This diagnostic ticket is outside the assigned support scope')
             row = needed(db, 'diagnostic', diagnostic_id)
             if row.state != 'verified' or row.data().get('retention_until', 0) < time.time(): raise ApiError('NOT_FOUND', 'Diagnostic retention has ended', 404)
-            return {**artifact(row), 'download_url': self.signed_url(row.identity, actor.identity), 'expires_at': utc(time.time() + 900)}
+            return {**artifact(row), 'content_type': row.data()['content_type'], 'download_url': self.signed_url(row.identity, actor.identity), 'expires_at': utc(time.time() + 900)}
         if op in ('getSigningKeyStatus', 'revokeSigningKey'):
             require(actor, 'keys')
             if op == 'getSigningKeyStatus':
@@ -393,11 +395,12 @@ class Platform:
         singles = {'getAdminGame': ('game', 'game_id'), 'getAdminRelease': ('release', 'release_id'), 'getRightsRecord': ('rights', 'rights_record_id'), 'getBuildRecord': ('build', 'build_id'), 'getAdminOperation': ('operation', 'operation_id')}
         if op in reads:
             require(actor, 'feedback' if op == 'listFeedbackTickets' else 'read')
-            return self.page(db, reads[op], query, predicate=lambda row: op != 'listFeedbackTickets' or actor.all_games or row.data().get('game_id') in actor.game_ids or row.data().get('diagnostic_upload_id') in actor.artifact_ids)
+            return self.page(db, reads[op], query, predicate=lambda row: can_read_record(db, actor, row))
         if op in singles:
             require(actor, 'read')
             kind, key = singles[op]
-            return view(needed(db, kind, path[key]))
+            row = needed(db, kind, path[key]); require_record_access(db, actor, row)
+            return view(row)
         if op == 'readHealthSummary':
             require(actor, 'read')
             while self.catalogue_observations and time.monotonic() - self.catalogue_observations[0][0] > 300:
@@ -413,7 +416,7 @@ class Platform:
             limit = min(int(query.get('limit', 24)), 50)
             offset = int(unseal(self.settings.secret, query['cursor'])['offset']) if query.get('cursor') else 0
             entries = list(db.scalars(select(Audit).order_by(Audit.occurred.desc(), Audit.identity).offset(offset).limit(limit + 1)))
-            return {'items': [{'audit_id': r.identity, 'actor_id': r.actor, 'action': r.action, 'target_id': r.target, 'request_id': r.request_id, 'occurred_at': utc(r.occurred), **json.loads(r.payload)} for r in entries[:limit]],
+            return {'items': [{'audit_id': r.identity, 'actor_id': r.actor, 'action': r.action, 'target_id': r.target, 'request_id': r.request_id, 'occurred_at': utc(r.occurred), **json.loads(r.payload)} for r in entries[:limit] if can_read_audit(db, actor, r)],
                     'next_cursor': seal(self.settings.secret, {'offset': offset + limit, 'exp': int(time.time()) + 900}) if len(entries) > limit else None}
         if op == 'getArtifactAccess':
             require(actor, 'read')
@@ -428,17 +431,22 @@ class Platform:
             kind, key, permission = creates[op]
             require(actor, permission)
             require_reference_access(db, actor, body)
-            if kind in ('rights', 'release'): needed(db, 'game', body['game_id'])
+            if kind in ('rights', 'release'): require_record_access(db, actor, needed(db, 'game', body['game_id']))
             if kind == 'build':
                 for obj in body['artifact_ids']:
                     if needed(db, 'artifact', obj).state != 'verified': raise Conflict('Build references an unverified artifact')
             if kind == 'release':
                 rights, build = needed(db, 'rights', body['rights_record_id']), needed(db, 'build', body['build_id'])
+                require_record_access(db, actor, rights); require_record_access(db, actor, build)
+                # Validate before adding a release association. Otherwise that
+                # association itself can turn a foreign build into "my game".
+                require_reference_access(db, actor, build.data())
                 if rights.data()['game_id'] != body['game_id']: raise ValueError('Rights belong to another game')
                 if rights.data()['kind'] == 'internal_test' and body['channel'] != 'internal': raise PermissionError('Internal rights cannot publish to the official channel')
                 body = {**body, 'evidence_ids': []}
             if kind == 'evidence':
                 release = needed(db, 'release', body['release_id'])
+                require_record_access(db, actor, release)
                 for obj in body['evidence_object_ids']:
                     if needed(db, 'artifact', obj).state != 'verified': raise Conflict('Evidence artifact is not verified')
                 if body['result'] == 'verified':
@@ -451,10 +459,12 @@ class Platform:
             require(actor, 'game')
             require_reference_access(db, actor, body['changes'])
             row = needed(db, 'game', path['game_id'])
+            require_record_access(db, actor, row)
             row = change(db, row, body['expected_revision'], {**row.data(), **body['changes']})
         elif op == 'triageFeedbackTicket':
             require(actor, 'feedback')
             row = needed(db, 'feedback', path['ticket_id'])
+            require_record_access(db, actor, row)
             row = change(db, row, body['expected_revision'], {**row.data(), 'status': body['status']}, body['status'])
         elif op == 'createArtifactUpload':
             require(actor, 'upload')
@@ -511,6 +521,7 @@ class Platform:
             kind, key = ('rights', 'rights_record_id') if op == 'reviewRightsRecord' else ('release', 'release_id')
             require(actor, 'rights_review' if kind == 'rights' else 'review')
             row = needed(db, kind, path[key])
+            require_record_access(db, actor, row)
             if row.owner == actor.identity: raise PermissionError('A different reviewer must approve this record')
             if kind == 'release' and row.state not in ('verified', 'rejected'): raise Conflict('Release must pass artifact verification before review')
             if kind == 'rights':
@@ -520,6 +531,7 @@ class Platform:
         elif op == 'verifyReleaseArtifacts':
             require(actor, 'verify')
             row = needed(db, 'release', path['release_id'])
+            require_record_access(db, actor, row)
             if row.state not in ('draft', 'verification_failed', 'verified', 'rejected'): raise Conflict('Release cannot enter verification from this state')
             operation = identity('op-')
             row = change(db, row, body['expected_revision'], {**row.data(), 'verification_operation_id': operation}, 'verifying')
@@ -529,7 +541,7 @@ class Platform:
         elif op in ('publishRelease', 'unlistRelease', 'blockRelease', 'unblockRelease'):
             action = {'publishRelease': 'publish', 'unlistRelease': 'unlist', 'blockRelease': 'block', 'unblockRelease': 'unblock'}[op]
             require(actor, action)
-            row = needed(db, 'release', path['release_id']); data = row.data()
+            row = needed(db, 'release', path['release_id']); require_record_access(db, actor, row); data = row.data()
             rights = needed(db, 'rights', data['rights_record_id'])
             state = {'publish': 'published', 'unlist': 'unlisted', 'block': 'blocked', 'unblock': 'published'}[action]
             if action == 'publish' and row.state != 'approved': raise Conflict('Release needs independent approval before publication')

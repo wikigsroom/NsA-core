@@ -121,6 +121,7 @@ static _Atomic int g_bg = 1, g_want_bg = 1;
 static _Atomic int g_bg, g_want_bg;
 #endif
 static pthread_mutex_t g_playback_mu = PTHREAD_MUTEX_INITIALIZER;
+static _Atomic int g_window_focused;
 static _Atomic unsigned g_input_epoch;
 static unsigned g_input_applied;
 static _Atomic int64_t g_input_cutoff;
@@ -148,7 +149,12 @@ static void on_pause(ANativeActivity *a) { (void)a; go_background(); }
 // Back in front, the game is out of focus until the window has the input focus again (Android sends it after onResume): without this it stayed OutOfFocus for good,
 // and Blasphemous 2's Unity, which asks for focus notifications, kept its title paused and ignored every press after a trip to another app. A window losing focus while in
 // front (a system dialog, the notification shade) is OutOfFocus as on the Switch's HOME overlay
-static void on_window_focus(ANativeActivity *a, int focused) { (void)a; if (atomic_load(&g_running) && !atomic_load(&g_bg)) dm_focus_set(focused ? 1 : 2); }
+static void on_window_focus(ANativeActivity *a, int focused) {
+    (void)a; pthread_mutex_lock(&g_playback_mu);
+    atomic_store(&g_window_focused, focused);
+    if (atomic_load(&g_running) && !atomic_load(&g_bg)) dm_focus_set(focused ? 1 : 2);
+    pthread_mutex_unlock(&g_playback_mu);
+}
 // A save manager's request, or a RomFS the app cannot read (romfs_readable), asked the app to end (ANativeActivity_onCreate): Activity.finish() when it is resumed, through JNI on the main thread.
 // ANativeActivity_finish, from onCreate or from here, left the activity on the screen (Y700, Android 16), and porter's am start -W waited out its timeout
 static int g_quit;
@@ -962,7 +968,9 @@ static void apply_input_reset(void) {
         int background = atomic_load(&g_bg);
         if (background) { dm_focus_set(2); dm_focus_set(3); }
         dm_gfx_suspend(background); hold_sync(); shake_sensor(!background);
-        if (!background) dm_focus_set(2);
+        pthread_mutex_lock(&g_playback_mu);
+        if (!atomic_load(&g_bg)) dm_focus_set(atomic_load(&g_window_focused) ? 1 : 2);
+        pthread_mutex_unlock(&g_playback_mu);
     }
 }
 static int on_input(int fd, int events, void *data) {
@@ -1075,10 +1083,11 @@ static void *input_thread(void *a) {
     (void)a; g_ilooper = ALooper_prepare(0);
     shake_start();
     uint64_t prev = 0, latched = 0, sample = 0; int64_t since = 0;
+    unsigned seen_epoch = g_input_applied;
     for (;;) {
         ALooper_pollOnce(latched ? 10 : -1, NULL, NULL, NULL);
-        unsigned before = g_input_applied; apply_input_reset();
-        if (before != g_input_applied) { prev = latched = sample = 0; since = 0; }
+        apply_input_reset();
+        if (seen_epoch != g_input_applied) { prev = latched = sample = 0; since = 0; seen_epoch = g_input_applied; }
         ext_touch_drain();
         if (atomic_load(&g_bg)) { prev = latched = 0; continue; }
         if (!dm_external_active()) { prev = latched = 0; atomic_store(&g_ext_presses, 0); atomic_store(&g_ext_touch_enabled, 0); continue; }

@@ -61,7 +61,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Public distribution preparation failed' }
           tools/hall/gradle-8.13/bin/gradle.bat -p android --no-daemon --console=plain "-Pnsa.catalogUrl=$env:NSA_CATALOGUE_URL" testReleaseUnitTest lintRelease assembleRelease
           if ($LASTEXITCODE -ne 0) { throw 'Signed APK build/checks failed' }
-          services/.venv/Scripts/python.exe -X utf8 devtools/hall_verify_apk.py android/app/build/outputs/apk/release/app-release.apk --input $env:NSA_ANDROID_RELEASE_INPUT --sdk tools/hall/android-sdk --application-id org.nsa.hall --version-code 2 --certificate-sha256 $env:NSA_CERTIFICATE_SHA256 --public --catalogue-url $env:NSA_CATALOGUE_URL --report .gamedump/Hall/distribution-evidence/apk-verification.json
+          $appVersion = (Get-Content android/version.properties -Raw | ConvertFrom-StringData).versionCode
+          services/.venv/Scripts/python.exe -X utf8 devtools/hall_verify_apk.py android/app/build/outputs/apk/release/app-release.apk --input $env:NSA_ANDROID_RELEASE_INPUT --sdk tools/hall/android-sdk --application-id org.nsa.hall --version-code $appVersion --certificate-sha256 $env:NSA_CERTIFICATE_SHA256 --public --catalogue-url $env:NSA_CATALOGUE_URL --report .gamedump/Hall/distribution-evidence/apk-verification.json
           if ($LASTEXITCODE -ne 0) { throw 'Public APK read-back verification failed' }
       - uses: actions/upload-artifact@v7
         with:

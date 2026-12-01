@@ -44,13 +44,15 @@ services/.venv/Scripts/python.exe -m worker.main
 
 `migrate.py` currently bootstraps schema version 1 and the policy sequence without deleting existing records. It is not an automatic arbitrary-version migration system. Back up and review migrations before changing an existing production schema.
 
+After migration, bootstrap the first administrator from the trusted host with `hall_ops.py --env-file PRIVATE_ENV provision-admin --subject EXACT_OIDC_SUBJECT --reason "Initial production administrator assignment"`. It records an audit entry, creates no login credential and refuses once any administrator assignment exists. The subject must match the configured OIDC issuer; subsequent role changes use the authenticated management API. Do not pass passwords or tokens as the subject.
+
 The API is bound to localhost above; an operator-managed HTTPS proxy supplies the public origin. The worker must be able to read stored uploads and renew its ownership lease. Configure the storage provider's actual permissions, multipart lifecycle and diagnostic deletion policy.
 
 ## Configure the Android distribution
 
-Freeze package/display identity, version progression, distribution signing custody and the intended catalogue. App signing and content signing are separate keys. The current internal app version is `0.1.0-dev`; repository release `0.4.0` does not relabel that internal binary.
+Freeze package/display identity, version progression, distribution signing custody and the intended catalogue. App signing and content signing are separate keys. The new candidate version is `0.2.0` / code `2` in `android/version.properties`; historical installed `0.1.0-dev` evidence retains its original APK identity. Repository/tool versions do not relabel Android binaries.
 
-Set `-Pnsa.catalogUrl=https://YOUR_REAL_CATALOGUE` when assembling the operator's release build; supply the intended `trusted-keys.json` public trust document and only approved compiled native slots. Configure Android signing for the operator's protected key and verify the completed APK/certificate before distribution. The current Gradle release build is unsigned unless signing is supplied; do not present its unsigned APK as an installable production asset.
+Set `-Pnsa.catalogUrl=https://YOUR_REAL_CATALOGUE` when assembling the operator's release build; supply the intended `trusted-keys.json` public trust document and only approved compiled native slots. Configure Android signing for the operator's protected key and verify the completed APK/certificate before distribution. The release variant fails when production inputs or signing are absent. Build it through the protected production workflow and retain the exact reviewed APK; the internal candidate is not a production asset.
 
 The local debug CA and one-use invitation belong only to debug assets. Production uses system HTTPS trust. Keep the public release free of private game modules/resources, server secrets and player data. A hosted catalogue must match the exact registry/content identities in the distributed app.
 

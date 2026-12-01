@@ -68,3 +68,5 @@ python -m venv 'E:\dev\sandbox\游戏移植\tools\doc-venv'
 先创建对应 TEMP/cache 父目录，必要时为已有 Python 传入任务内 `--deps` 目录。校验器只读规范，报告仅写显式路径，默认 stdout。内容包含需求/页面/验收追踪、离线 Schema/OpenAPI、示例语义、签名和负例、状态和本地链接。报告不包含游戏/服务已运行的结论。
 
 离线阅读手册由 [build_handbook.py](../build_handbook.py) 从 14 份规范 Markdown 生成；使用同一文档工具环境运行，修改源后同步重建。正文中的 Mermaid 源以代码块保留供研发查看，不依赖远程渲染服务。
+
+2026-12-01 兼容修正：`DiagnosticRequest.content_type` 允许客户端实际使用的 `application/zip` 与旧版 `application/gzip`；两种格式都只容纳 ≤1 MiB、相同白名单 JSON 诊断报告，ZIP 仅允许 `diagnostic.json` 一项。`DiagnosticAccess` 返回实际媒体类型，后台下载按类型命名。离线校验同时验证原始 43 个操作及合并后的 53 个操作（48 路径），扩展引用同样禁止网络解析。

@@ -162,7 +162,7 @@ def maintenance(platform):
                 change(db, row, row.revision, row.data(), 'expired')
         for kind in ('idempotency', 'capability', 'credential', 'refresh', 'catalogue_snapshot'):
             for row in rows(db, kind):
-                if row.data().get('expires', now) < now - 86400:
+                if row.data().get('expires', now) < now - (0 if kind == 'idempotency' else 86400):
                     db.delete(row)
         for row in rows(db, 'worker_heartbeat'):
             if row.data().get('observed_at', 0) < now - 86400: db.delete(row)
@@ -176,18 +176,31 @@ def record_heartbeat(platform, worker_id):
         else: create(db, 'worker_heartbeat', worker_id, data, state='active')
 
 
+class MaintenanceLoop:
+    """Retention must not starve behind a continuous or long verification job."""
+    def __init__(self, platform):
+        self.platform, self.stop_event = platform, threading.Event()
+        self.thread = threading.Thread(target=self.run, name='nsa-retention', daemon=True)
+    def run(self):
+        while not self.stop_event.is_set():
+            try: maintenance(self.platform)
+            except Exception: pass  # retry; never put driver/credential text in logs
+            self.stop_event.wait(30)
+    def __enter__(self): self.thread.start(); return self
+    def __exit__(self, *_): self.stop_event.set(); self.thread.join(timeout=35)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--once', action='store_true')
     args = parser.parse_args()
     platform = Platform(Settings.load())
     worker_id = uuid.uuid4().hex
-    while True:
-        record_heartbeat(platform, worker_id)
-        worked = run_once(platform)
-        if args.once: break
-        if not worked:
-            maintenance(platform)
-            time.sleep(2)
+    with MaintenanceLoop(platform):
+        while True:
+            record_heartbeat(platform, worker_id)
+            worked = run_once(platform)
+            if args.once: break
+            if not worked: time.sleep(2)
 
 if __name__ == '__main__': main()

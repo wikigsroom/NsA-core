@@ -80,5 +80,5 @@ class Auth:
 
 def require(actor: Actor, action: str):
     if not actor.installation and 'admin' in canonical_roles(actor): return
-    if actor.installation or not any(action in ROLE_ACTIONS.get(role, set()) for role in actor.roles):
+    if actor.installation or not any(action in ROLE_ACTIONS.get(role, set()) for role in canonical_roles(actor)):
         raise PermissionError('This role cannot perform this action')

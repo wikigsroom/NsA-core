@@ -49,6 +49,14 @@ __declspec(dllexport) int playback_sequence(void) {
  if(nsa_playback_transition(&s,-1,1,0)!=1 || s.effective) return 6;
  return 0;
 }
+__declspec(dllexport) int key_reset_boundary(void) {
+ if(nsa_key_after_reset(110,50,1,100)) return 1;
+ if(!nsa_key_after_reset(110,110,0,100)) return 2;
+ if(!nsa_key_after_reset(120,110,1,100)) return 3;
+ if(nsa_key_after_reset(120,110,1,115)) return 4;
+ if(nsa_key_after_reset(90,90,0,100)) return 5;
+ return 0;
+}
 '''.replace('LOG_HEADER', (ROOT / 'nxnative/dm/android/log_privacy.h').as_posix()).replace('PLAY_HEADER', (ROOT / 'android/app/src/main/cpp/playback_state.h').as_posix())
     (work / 'unit.c').write_text(source, encoding='utf-8')
     compile_result = subprocess.run([str(BIN / 'clang.exe'), '--target=x86_64-pc-windows-msvc', '-O0', '-fno-builtin', '-c', str(work / 'unit.c'), '-I' + str(work), '-o', str(work / 'unit.obj')], capture_output=True, text=True)
@@ -64,6 +72,10 @@ __declspec(dllexport) int playback_sequence(void) {
 
 def test_bootstrap_needs_fresh_java_authorization(native_boundaries):
     assert native_boundaries.playback_sequence() == 0
+
+
+def test_old_physical_key_repeats_are_rejected_after_pause(native_boundaries):
+    assert native_boundaries.key_reset_boundary() == 0
 
 
 def test_actual_log_filter_keeps_nonprivate_records(native_boundaries):

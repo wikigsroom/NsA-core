@@ -20,6 +20,7 @@ import sys
 import tempfile
 import time
 import zipfile
+from contextlib import closing
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,8 +80,9 @@ def postgres_environment(url):
 def snapshot(settings, dump):
     if settings.database_url.startswith('sqlite:///'):
         source = Path(settings.database_url.removeprefix('sqlite:///'))
-        with sqlite3.connect(source.resolve().as_uri() + '?mode=ro', uri=True) as original, sqlite3.connect(dump) as copy:
+        with closing(sqlite3.connect(source.resolve().as_uri() + '?mode=ro', uri=True)) as original, closing(sqlite3.connect(dump)) as copy:
             original.backup(copy)
+            copy.commit()
             return 'sqlite', [json.loads(payload) for (payload,) in copy.execute("SELECT payload FROM records WHERE kind='artifact' AND state='verified'")]
     from sqlalchemy import select, text
     engine, _ = connect(settings.database_url)
@@ -165,7 +167,7 @@ def restore_extract(backup_file: Path, destination: Path, key_file: Path):
         with (extracted / 'database.dump').open('rb') as incoming:
             if hashlib.file_digest(incoming, 'sha256').hexdigest() != manifest['database_sha256']: raise ValueError('Restored database digest differs')
         if manifest['database_kind'] == 'sqlite':
-            with sqlite3.connect((extracted / 'database.dump').resolve().as_uri() + '?mode=ro', uri=True) as db:
+            with closing(sqlite3.connect((extracted / 'database.dump').resolve().as_uri() + '?mode=ro', uri=True)) as db:
                 if db.execute('PRAGMA quick_check').fetchone()[0] != 'ok': raise ValueError('Restored SQLite integrity check failed')
         # Atomic move to a nonexistent sibling on the same filesystem.
         if destination.exists(): raise ValueError('Restore destination appeared during verification')

@@ -61,7 +61,8 @@ def require_artifact_read(db, actor, row):
     if row.owner == actor.identity or row.identity in actor.artifact_ids:
         return
     referenced, games = referenced_scope(db, row.identity)
-    if referenced and (actor.all_games or games.intersection(actor.game_ids)):
+    owns_game = any((game := db.get(Record, ('game', game_id))) is not None and game.owner == actor.identity for game_id in games)
+    if referenced and (actor.all_games or games.intersection(actor.game_ids) or owns_game):
         return
     raise PermissionError('This artifact is outside the assigned review or production scope')
 

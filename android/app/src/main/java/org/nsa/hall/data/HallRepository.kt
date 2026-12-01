@@ -43,6 +43,7 @@ class HallRepository(val context: Context) {
     val initializationError = MutableStateFlow("")
     val recoveryWarning = MutableStateFlow("")
     val hasCatalogueCache = MutableStateFlow(false)
+    val restoredCatalogue = MutableStateFlow(false)
     val catalogueContext = MutableStateFlow(JSONObject().put("query", "").put("genre", ""))
     val facts = File(context.filesDir, "content").apply { mkdirs() }
     val transferRoot = File(context.filesDir, "transfers").apply { mkdirs() }
@@ -53,10 +54,37 @@ class HallRepository(val context: Context) {
     private val initializationLock = Mutex()
     private val policyLock = Mutex()
     private val catalogueCommitLock = Mutex()
+    private val transferCommandLock = Mutex()
     private var initialized = false
     @Volatile private var scheduledTransferObserved = false
     private var coldTransfersReconciled = false
+    private var exitHistoryChecked = false
     fun observeScheduledTransfer() { scheduledTransferObserved = true }
+    /** Runs before either scheduler may resume old work. Task Manager need not
+     * deliver a callback; process exit identity is consumed in the same durable
+     * transaction as conservative pause, before a new visible command is ready. */
+    private suspend fun reconcileSystemStopUnderInitializationLock() {
+        if (exitHistoryChecked) return
+        val exits = runCatching { context.getSystemService(android.app.ActivityManager::class.java)
+            .getHistoricalProcessExitReasons(context.packageName, 0, 32)
+            .filter { it.processName == context.packageName && it.reason == android.app.ApplicationExitInfo.REASON_USER_REQUESTED }
+            .map { sha256("${it.pid}:${it.timestamp}:${it.reason}".toByteArray()) } }.getOrNull()
+        operationLock.withLock { transferCommandLock.withLock {
+            val seen = dao.fact("transfer-user-stops")?.value?.let(::JSONArray)?.strings().orEmpty()
+            if (exits == null || exits.any { it !in seen }) {
+                database.withTransaction {
+                    dao.allTransfers().forEach { dao.systemPauseTransfer(it.id, it.commandGeneration, "用户或系统已结束上次下载；可信分块保留，请在大厅点击继续") }
+                    if (exits != null) dao.putFact(Fact("transfer-user-stops", JSONArray((exits + seen).distinct().take(64)).toString()))
+                }
+                dao.allTransfers().filter { it.state == "system_paused" }.forEach { TransferScheduling(this@HallRepository).cancelJob(it.id) }
+            }
+        } }
+        exitHistoryChecked = true
+    }
+    suspend fun scheduledTransferSnapshot(): List<TransferRecord> = initializationLock.withLock {
+        reconcileSystemStopUnderInitializationLock()
+        dao.allTransfers().filter { it.intent == "run" && it.ownerGameId == it.gameId && it.state !in setOf("failed", "completed", "cancelled") }
+    }
     fun releaseRoot(game: String, release: String) = File(facts, "${safeId(game)}/versions/${safeId(release)}")
     fun saveRoot(game: String) = File(context.filesDir, "players/local/saves/${safeId(game)}/committed")
     fun settingRoot(game: String) = File(context.filesDir, "players/local/settings/${safeId(game)}").apply { mkdirs() }
@@ -67,11 +95,20 @@ class HallRepository(val context: Context) {
     suspend fun initialize(transferDelivery: Boolean = false) = withContext(Dispatchers.IO) {
       initializationLock.withLock {
         try {
+        reconcileSystemStopUnderInitializationLock()
         if (!transferDelivery && !coldTransfersReconciled) {
-            operationLock.withLock { if (!scheduledTransferObserved) TransferScheduling(this@HallRepository).recoverColdStart() }
+            operationLock.withLock { transferCommandLock.withLock { if (!scheduledTransferObserved) TransferScheduling(this@HallRepository).recoverColdStart() } }
             coldTransfersReconciled = true
         }
-        if (initialized) return@withLock
+        if (initialized) {
+            if (catalogueContext.value.optString("endpoint") != api.endpoint()) catalogueCommitLock.withLock {
+                catalogueRevision.incrementAndGet(); catalog.value = emptyList(); cursor = null
+                hasCatalogueCache.value = false; restoredCatalogue.value = false; catalogueUpdated.value = ""; catalogueError.value = ""
+                catalogueContext.value = CatalogueBinding(api.endpoint(), "", "").json()
+                dao.putFact(Fact("catalogue-intent", catalogueContext.value.toString()))
+            }
+            return@withLock
+        }
         operationLock.withLock {
         val cache = dao.fact("catalogue")?.value
         val snapshot = dao.fact("catalogue-context")?.value?.let(::JSONObject)
@@ -88,6 +125,7 @@ class HallRepository(val context: Context) {
             hasCatalogueCache.value = restoredContext.has("items")
             cursor = restoredContext.optString("next_cursor").takeUnless { it.isBlank() || it == "null" }
         }
+        restoredCatalogue.value = hasCatalogueCache.value
         if (!RuntimeLease.held(context.filesDir)) trimSessionLogs()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork("local-maintenance", ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<org.nsa.hall.transfer.MaintenanceWorker>(12, java.util.concurrent.TimeUnit.HOURS).build())
         currentPolicy()?.let { policy -> trust.revokedKeys = policy.getJSONArray("revoked_key_ids").strings().toSet() + (dao.fact("policy-revoked:${endpointKey()}")?.value?.let(::JSONArray)?.strings().orEmpty()) }
@@ -120,7 +158,7 @@ class HallRepository(val context: Context) {
                     requestCursor = cursor ?: return@withContext
                 } else if (previous != binding) {
                     catalog.value = emptyList(); cursor = null
-                    hasCatalogueCache.value = false; catalogueUpdated.value = ""
+                    hasCatalogueCache.value = false; restoredCatalogue.value = false; catalogueUpdated.value = ""
                 }
                 // Persist the submitted intent before HTTP. A failed Q2 must
                 // never restore Q1 results below a Q2 search field.
@@ -149,7 +187,7 @@ class HallRepository(val context: Context) {
             if (revision != catalogueRevision.get()) return@withContext
             catalog.value = resultItems; catalogueUpdated.value = updated
             cursor = page.optString("next_cursor").takeUnless { it == "null" || it.isBlank() }
-            catalogueContext.value = snapshot; hasCatalogueCache.value = true
+            catalogueContext.value = snapshot; hasCatalogueCache.value = true; restoredCatalogue.value = false
             catalogueError.value = ""
             }
             runCatching { updatePolicies() }
@@ -193,8 +231,10 @@ class HallRepository(val context: Context) {
         // obtains its own short-lived grant when it starts or resumes.
         grant(manifest, "archive", experimental)
         val task = TransferRecord(UUID.randomUUID().toString(), gameId, releaseId, manifest.toString(), total = checkedBytes(manifest.getJSONObject("archive").getString("bytes")), cellularApproved = cellular, experimentalApproved = experimental)
-        dao.putTransfer(task)
-        TransferScheduling(this@HallRepository).submit(task.id, source)
+        transferCommandLock.withLock {
+            dao.putTransfer(task)
+            TransferScheduling(this@HallRepository).submit(task.id, source)
+        }
     }
     fun availableBytes() = StatFs(context.filesDir.absolutePath).availableBytes
     fun additionalBytes(manifest: JSONObject, downloaded: Long, installed: Long, allocatedFileIndex: Long = 0, allocatedChunkIndex: Long = 0): Long {
@@ -206,14 +246,14 @@ class HallRepository(val context: Context) {
     fun scheduleDownloads() {
         TransferScheduling(this).wakeLegacy()
     }
-    suspend fun transferAction(id: String, action: String, source: androidx.activity.ComponentActivity? = null) {
+    suspend fun transferAction(id: String, action: String, source: androidx.activity.ComponentActivity? = null) = transferCommandLock.withLock {
         when (action) {
             "pause" -> dao.pauseTransfer(id)
             "resume", "retry" -> dao.resumeTransfer(id)
             "cancel" -> dao.cancelTransfer(id)
             "cellular" -> dao.approveCellular(id)
             "cleanup" -> Unit
-            else -> return
+            else -> return@withLock
         }
         val scheduling = TransferScheduling(this)
         when (action) {

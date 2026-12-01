@@ -63,12 +63,23 @@ class TransferRunner(
                 val rows = orderedTransfers(repository.dao.allTransfers())
                 val selected = rows.firstOrNull { it.id == taskId }
                 if (selected != null && selected.commandGeneration == generation && selected.intent == "run" && selected.state !in listOf("failed", "completed", "cancelled")) {
-                    val earlier = rows.takeWhile { it.id != taskId }.any { it.intent == "run" && it.ownerGameId == it.gameId && it.state in setOf("queued", "downloading", "verifying", "installing") }
+                    val earlier = rows.takeWhile { it.id != taskId }.any { earlier ->
+                        earlier.intent == "run" && earlier.ownerGameId == earlier.gameId && earlier.state !in setOf("failed", "completed", "cancelled") && eligibleAhead(earlier)
+                    }
                     if (earlier) retry = true else execute(selected)
                 }
             }
             retry
         }
+    }
+    private suspend fun eligibleAhead(row: TransferRecord): Boolean {
+        val manager = repository.context.getSystemService(ConnectivityManager::class.java)
+        @Suppress("DEPRECATION") val networks = manager.allNetworks.mapNotNull { manager.getNetworkCapabilities(it) }
+        val validated = networks.filter { it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) }
+        val free = validated.any { it.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) && (it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || it.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) }
+        val enough = runCatching { val manifest = JSONObject(row.manifest); repository.availableBytes() >= repository.additionalBytes(manifest, row.bytes, 0, allocatedIndex(row.id, manifest, "file_index"), allocatedIndex(row.id, manifest, "chunk_index")) }.getOrDefault(false)
+        return transferBlockers(row, repository.preferences.get().wifiOnly, validated.isNotEmpty(), free,
+            repository.dao.unfinished().isNotEmpty() || RuntimeLease.held(repository.context.filesDir), System.currentTimeMillis(), enough).isEmpty()
     }
     private fun allocatedIndex(id: String, manifest: JSONObject, key: String): Long {
         return indexAllocations.getOrPut("$id:$key") {
@@ -86,12 +97,9 @@ class TransferRunner(
         if (stopped() || row.commandGeneration != expectedGeneration || row.intent != "run" || row.ownerGameId != row.gameId || row.state in listOf("completed", "cancelled", "failed")) throw Interrupted()
         val manager = repository.context.getSystemService(ConnectivityManager::class.java)
         val caps = manager.getNetworkCapabilities(network ?: manager.activeNetwork)
-        val blockers = mutableListOf<String>()
-        if (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) != true) blockers += "network"
         val freeNetwork = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true && (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
-        if (repository.preferences.get().wifiOnly && !freeNetwork && !row.cellularApproved) blockers += "cellular_consent"
-        if (repository.dao.unfinished().isNotEmpty() || RuntimeLease.held(repository.context.filesDir)) blockers += "game_running"
-        if (row.retryAt > System.currentTimeMillis()) blockers += "retry_after"
+        val blockers = transferBlockers(row, repository.preferences.get().wifiOnly, caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true, freeNetwork,
+            repository.dao.unfinished().isNotEmpty() || RuntimeLease.held(repository.context.filesDir), System.currentTimeMillis())
         if (blockers.isNotEmpty()) {
             repository.dao.transferProgress(id, "waiting", row.bytes, JSONArray(blockers).toString(), row.error, expectedGeneration)
             throw Interrupted()

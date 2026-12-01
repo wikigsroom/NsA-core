@@ -121,7 +121,9 @@ class Api(private val context: Context, private val preferences: Preferences) {
         return PolicyResponse(sha256((address + "\u0000" + auth.getString("installation_id")).toByteArray()), address, response)
     }
     private fun networkClient(url: String, network: android.net.Network?): OkHttpClient = httpFor(url).let { standard ->
-        if (network == null) standard else standard.newBuilder().socketFactory(network.socketFactory).dns { host -> network.getAllByName(host).toList() }.build()
+        if (network == null) standard else standard.newBuilder().socketFactory(network.socketFactory).dns(object : Dns {
+            override fun lookup(hostname: String) = network.getAllByName(hostname).toList()
+        }).build()
     }
     private suspend fun send(path: String, body: JSONObject?, token: String?, idempotencyKey: String? = null, baseEndpoint: String? = null, network: android.net.Network? = null): JSONObject = withContext(Dispatchers.IO) {
         val url = (baseEndpoint ?: endpoint()) + path

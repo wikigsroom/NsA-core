@@ -16,8 +16,11 @@ class TransferWorker(context: Context, parameters: WorkerParameters) : Coroutine
         if (Build.VERSION.SDK_INT >= 34) return@withContext Result.success()
         val generations = mutableMapOf<String, Long>()
         try {
+            val snapshot = repository.scheduledTransferSnapshot()
+            if (snapshot.isEmpty()) return@withContext Result.success()
+            snapshot.forEach { generations[it.id] = it.commandGeneration }
             setForeground(ForegroundInfo(1001, transferNotification(applicationContext, "", "准备游戏下载"), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC))
-            repository.dao.allTransfers().forEach { generations[it.id] = it.commandGeneration }
+            repository.observeScheduledTransfer()
             val retry = TransferRunner(repository, { isStopped }, { id, generation, text ->
                 generations[id] = generation
                 setForeground(ForegroundInfo(1001, transferNotification(applicationContext, id, text), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC))
@@ -29,8 +32,10 @@ class TransferWorker(context: Context, parameters: WorkerParameters) : Coroutine
             } }
             throw error
         } catch (_: Exception) {
-            repository.dao.allTransfers().forEach { repository.dao.systemPauseTransfer(it.id, generations[it.id] ?: it.commandGeneration, "系统暂时无法启动下载，请点击继续") }
-            Result.failure()
+            generations.forEach { (id, generation) -> repository.dao.systemPauseTransfer(id, generation, "系统暂时无法启动下载，请点击继续") }
+            // A newer explicit successor appended while this worker ran must
+            // not inherit an old foreground-start rejection as chain failure.
+            Result.success()
         }
     }
 }

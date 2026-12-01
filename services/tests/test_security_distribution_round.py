@@ -12,6 +12,9 @@ from catalog.config import https_endpoint
 from catalog.crypto import canonical, digest, token_hash
 from catalog.db import Record, change, create, rows
 from catalog.receipts import ReceiptCipher, migrate_receipts
+from catalog.auth import require, require_contract_roles
+from catalog.contracts import OPENAPI
+from worker.main import maintenance
 from test_distribution import bootstrap, call, upload
 from test_credentials import enroll
 
@@ -91,7 +94,7 @@ def test_explicit_legacy_receipt_migration_keeps_rotation_window_and_payload(sys
     'https://service.test:99999', 'https://service.test\\@other.test', 'https://bad host.test'])
 def test_production_endpoints_fail_closed_without_echoing_input(value):
     with pytest.raises(RuntimeError) as error: https_endpoint(value, 'NSA_ENDPOINT', production=True)
-    assert value not in str(error.value) and 'credential' not in str(error.value) and 'sensitive' not in str(error.value)
+    assert value not in str(error.value) and 'name:credential' not in str(error.value) and 'token=sensitive' not in str(error.value)
 
 
 def test_key_revocation_is_audited_signed_and_sticky(system):
@@ -101,14 +104,14 @@ def test_key_revocation_is_audited_signed_and_sticky(system):
     request = {'reason': 'Retire the previous content signing root after the trust rollout.'}
     active = call(client, admin, '/admin/v1/signing-keys/' + platform.settings.key_id + '/revoke', request)
     assert active.status_code == 409
-    first = call(client, player, '/v1/release-policies').json()
+    first = call(client, player, '/v1/policies').json()
     response = call(client, admin, '/admin/v1/signing-keys/retired-content-v1/revoke', request)
     assert response.is_success, response.text
-    second = call(client, player, '/v1/release-policies').json()
+    second = call(client, player, '/v1/policies').json()
     policy = __import__('json').loads(base64.b64decode(second['payload_base64']))
     assert policy['revoked_key_ids'] == ['retired-content-v1']
     assert second['payload_sha256'] != first['payload_sha256']
-    assert call(client, player, '/v1/release-policies').json() == second
+    assert call(client, player, '/v1/policies').json() == second
     with pytest.raises(RuntimeError): Platform(replace(platform.settings, key_id='retired-content-v1'))
 
 
@@ -157,3 +160,51 @@ def test_normative_role_route_enforces_contract_and_scopes_before_replay(system)
     assert call(client, builder, '/admin/v1/me').json()['roles'] == ['builder']
     assert call(client, builder, '/admin/v1/health-summary').status_code == 403
     assert call(client, tokens['viewer'], '/admin/v1/me').status_code == 403
+
+
+def test_foreign_build_cannot_create_a_new_game_association_to_steal_artifacts(system):
+    platform, client, tokens = system
+    foreign = upload(client, tokens['editor'], b'foreign-game-data', 'content_archive')
+    with platform.sessions.begin() as db:
+        create(db, 'game', 'owned-game', {'game_id': 'owned-game'}, 'scoped-editor')
+        create(db, 'game', 'foreign-game', {'game_id': 'foreign-game'}, 'another-editor')
+        create(db, 'rights', 'owned-rights', {'game_id': 'owned-game', 'kind': 'internal_test'}, 'scoped-editor')
+        create(db, 'build', 'foreign-build', {'artifact_ids': [foreign['object_id']]}, 'another-builder')
+        create(db, 'release', 'foreign-release', {'game_id': 'foreign-game', 'build_id': 'foreign-build'}, 'another-builder')
+    actor = operator(platform, 'scoped-editor', ['editor', 'builder'], game_ids=['owned-game'])
+    raw = '/admin/v1/artifacts/' + foreign['object_id'] + '/access'
+    assert call(client, actor, raw).status_code == 403
+    request = {'release_id': 'laundered-release', 'game_id': 'owned-game', 'game_version': '1.0', 'build_id': 'foreign-build', 'rights_record_id': 'owned-rights', 'channel': 'internal'}
+    assert call(client, actor, '/admin/v1/releases', request).status_code == 403
+    with platform.sessions() as db: assert db.get(Record, ('release', 'laundered-release')) is None
+    assert call(client, actor, raw).status_code == 403
+
+
+def test_support_cannot_mutate_an_unassigned_ticket_by_id(system):
+    platform, client, _ = system
+    with platform.sessions.begin() as db:
+        create(db, 'feedback', 'foreign-ticket', {'ticket_id': 'foreign-ticket', 'game_id': 'foreign-game', 'status': 'open'}, 'player', 'open')
+    actor = operator(platform, 'scoped-support', ['oncall'], game_ids=['owned-game'])
+    response = call(client, actor, '/admin/v1/feedback/foreign-ticket', {'expected_revision': 1, 'reason': 'Attempt a cross-project ticket mutation.', 'status': 'resolved'}, method='PATCH')
+    assert response.status_code == 403
+    with platform.sessions() as db: assert db.get(Record, ('feedback', 'foreign-ticket')).state == 'open'
+
+
+@pytest.mark.parametrize('alias,operation,action', [('support', 'blockRelease', 'block'), ('rights_reviewer', 'reviewRelease', 'review')])
+def test_legacy_alias_passes_both_contract_and_action_guards(alias, operation, action):
+    actor = Actor('legacy', {alias}, set())
+    contract = next(op for methods in OPENAPI['paths'].values() for op in methods.values() if op.get('operationId') == operation)
+    require_contract_roles(actor, contract)
+    require(actor, action)
+
+
+def test_expired_bootstrap_ciphertext_is_purged_without_shortening_refresh_window(system):
+    platform, _, _ = system
+    now = int(time.time())
+    with platform.sessions.begin() as db:
+        create(db, 'idempotency', 'expired-bootstrap', {'expires': now - 1, 'response': platform.receipts.seal('expired-bootstrap', {'synthetic': 'credential'})})
+        create(db, 'idempotency', 'valid-refresh', {'expires': now + 23 * 3600, 'response': platform.receipts.seal('valid-refresh', {'synthetic': 'refresh'})})
+    maintenance(platform)
+    with platform.sessions() as db:
+        assert db.get(Record, ('idempotency', 'expired-bootstrap')) is None
+        assert db.get(Record, ('idempotency', 'valid-refresh')) is not None

@@ -9,8 +9,20 @@ import org.nsa.hall.data.restoreCatalogueContext
 import org.nsa.hall.runtime.PlaybackGate
 import org.nsa.hall.runtime.sessionUnresponsive
 import org.nsa.hall.transfer.remainingStorageBudget
+import org.nsa.hall.transfer.transferBlockers
+import org.nsa.hall.data.TransferRecord
 
 class DevelopmentRoundTest {
+    @Test fun queuedWifiTaskCannotBlockAnEligibleCellularTask() {
+        val first = TransferRecord("first", "a", "r", "{}", state = "queued")
+        val second = TransferRecord("second", "b", "r", "{}", cellularApproved = true)
+        assertEquals(listOf("cellular_consent"), transferBlockers(first, true, true, false, false, 100))
+        assertTrue(transferBlockers(second, true, true, false, false, 100).isEmpty())
+        assertTrue(transferBlockers(first, true, true, true, false, 100).isEmpty())
+        assertEquals(listOf("retry_after"), transferBlockers(first.copy(retryAt = 200), true, true, true, false, 100))
+        assertTrue("game_running" in transferBlockers(second, false, true, false, true, 100))
+        assertTrue("storage" in transferBlockers(first, true, true, true, false, 100, false))
+    }
     @Test fun failedSubmittedSearchSurvivesMainProcessReconstructionWithoutOldResults() {
         val endpoint = "https://catalogue.test"
         val old = CatalogueBinding(endpoint, "first", "puzzle").json().put("items", JSONArray().put(JSONObject().put("game_id", "old"))).put("next_cursor", "old-cursor")

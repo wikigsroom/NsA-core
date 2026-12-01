@@ -74,11 +74,10 @@ class TransferScheduling(private val repository: HallRepository) {
         if (Build.VERSION.SDK_INT >= 34) repository.dao.fact("uidt-job:$id")?.value?.toInt()?.let { scheduler().cancel(it) }
     }
     suspend fun recoverColdStart() {
-        if (Build.VERSION.SDK_INT < 34) return
         repository.dao.allTransfers().forEach { row ->
-            if (repository.dao.fact("uidt-submission:${row.id}") != null) {
-                if (repository.dao.systemPauseTransfer(row.id, row.commandGeneration, "上次下载被系统中断；可信分块已保留，请点击继续") == 1) cancelJob(row.id)
-            }
+            // Covers migrated WorkManager rows and a death between durable
+            // enqueue and scheduler submission, not just rows with a marker.
+            if (repository.dao.systemPauseTransfer(row.id, row.commandGeneration, "上次下载被系统中断；可信分块已保留，请点击继续") == 1) cancelJob(row.id)
         }
     }
     fun cleanup() {

@@ -49,6 +49,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import org.nsa.hall.*
+import org.nsa.hall.R
 import org.nsa.hall.data.*
 import org.nsa.hall.security.sha256
 import org.nsa.hall.security.strings
@@ -82,6 +83,8 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
     val networkError by repository.catalogueError.collectAsStateWithLifecycle()
     val catalogueUpdated by repository.catalogueUpdated.collectAsStateWithLifecycle()
     val hasCache by repository.hasCatalogueCache.collectAsStateWithLifecycle()
+    val restoredCache by repository.restoredCatalogue.collectAsStateWithLifecycle()
+    val catalogueContext by repository.catalogueContext.collectAsStateWithLifecycle()
     val ready by repository.ready.collectAsStateWithLifecycle()
     val initializationError by repository.initializationError.collectAsStateWithLifecycle()
     val recoveryWarning by repository.recoveryWarning.collectAsStateWithLifecycle()
@@ -90,6 +93,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
     val notice by model.notice.collectAsStateWithLifecycle()
     val launchMessage by model.controller.message.collectAsStateWithLifecycle()
     val launching by model.controller.launching.collectAsStateWithLifecycle()
+    val connectingExisting by model.controller.connectingExisting.collectAsStateWithLifecycle()
     val protectedRuntime by model.controller.protectedRuntime.collectAsStateWithLifecycle()
     val latest by model.session.collectAsStateWithLifecycle()
     val transferNavigation by activity.transferNavigation.collectAsStateWithLifecycle()
@@ -110,7 +114,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
     var cellular by rememberSaveable { mutableStateOf(false) }
     var experimental by rememberSaveable { mutableStateOf(false) }
     var keepSaves by rememberSaveable { mutableStateOf(true) }
-    var restoredCatalogueContext by rememberSaveable { mutableStateOf(false) }
+    var catalogueUiEndpoint by rememberSaveable { mutableStateOf("") }
     var resultText by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val selectedRecord = games.firstOrNull { it.id == selected }
@@ -140,8 +144,8 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
             activity.transferCancelRequest.value = ""
         }
     }
-    LaunchedEffect(ready) {
-        if (ready && !restoredCatalogueContext) { query = repository.catalogueContext.value.optString("query"); genre = repository.catalogueContext.value.optString("genre"); restoredCatalogueContext = true }
+    LaunchedEffect(ready, catalogueContext.optString("endpoint")) {
+        if (ready && catalogueUiEndpoint != catalogueContext.optString("endpoint")) { query = catalogueContext.optString("query"); genre = catalogueContext.optString("genre"); catalogueUiEndpoint = catalogueContext.optString("endpoint") }
     }
     pendingSave?.let { pending -> key(pending.getString("id")) {
         val id = pending.getString("id")
@@ -191,6 +195,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                         "root" -> when (tab) {
                             "discover" -> LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
                                 item { PageHeading("发现游戏", "找到下一段属于你的旅程") }
+                                if (restoredCache) item { Text("目录缓存 · " + catalogueUpdated.ifBlank { "时间未知" }, color = Secondary, fontSize = 13.sp); TextButton({ model.refresh(query, genre) }) { Text("刷新目录") } }
                                 item { SearchField(query, { query = it }, { go("search"); model.refresh(query, genre) }) }
                                 if (networkError.isNotEmpty()) item { MessageCard("暂时无法更新目录", if (hasCache) "正在展示缓存资料（" + catalogueUpdated.ifBlank { "时间未知" } + "）。已安装游戏仍可按离线策略运行。" else "此设备尚无目录缓存，请联网获取游戏列表。可在我的游戏中查看本地安装。", Icons.Outlined.CloudOff, "重试") { model.refresh(query, genre) } }
                                 item { CatalogueFilters(catalogueFilter) { catalogueFilter = it } }
@@ -368,7 +373,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
             }
         }
         if (notice.isNotEmpty()) AlertDialog(onDismissRequest = model::dismissNotice, title = { Text("操作提示") }, text = { Text(notice) }, confirmButton = { TextButton(onClick = model::dismissNotice) { Text("知道了") } })
-        if (launching) AlertDialog(onDismissRequest = {}, title = { Text("正在启动游戏") }, text = { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text(launchMessage.ifEmpty { "检查组件、资源与存档，准备进入横屏。" }) } }, confirmButton = { TextButton(onClick = { model.controller.cancel() }) { Text("取消启动") } })
+        if (launching) AlertDialog(onDismissRequest = {}, title = { Text(if (connectingExisting) "正在连接原游戏" else "正在启动游戏") }, text = { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text(launchMessage.ifEmpty { if (connectingExisting) "连接原游戏会话，存档继续受保护。" else "检查组件、资源与存档，准备进入横屏。" }) } }, confirmButton = { TextButton(onClick = { model.controller.cancel() }) { Text(if (connectingExisting) "停止连接" else "取消启动") } })
         if (!launching && launchMessage.isNotEmpty()) AlertDialog(onDismissRequest = { model.controller.message.value = "" }, title = { Text("游戏运行提示") }, text = { Text(launchMessage) }, confirmButton = { TextButton(onClick = { model.controller.message.value = "" }) { Text("返回大厅") } }, dismissButton = { Row { if (protectedRuntime) TextButton(onClick = { model.controller.reconnect() }) { Text("重试连接") }; if (protectedRuntime || latest?.state !in listOf(null, "ended", "failed", "cancelled", "crashed")) TextButton(onClick = { dialog = "force-exit" }) { Text("结束游戏进程") } } })
         when (dialog) {
             "cancel-transfer" -> AlertDialog(onDismissRequest = { dialog = "" }, title = { Text("取消此下载任务？") }, text = { Text("此任务尚未完成的下载文件会被删除。已安装的资源与存档会保留；需要保留下载进度时请选择暂停。") }, confirmButton = { TextButton(onClick = { model.perform { repository.transferAction(cancelTransfer, "cancel", activity); withContext(Dispatchers.Main) { dialog = ""; cancelTransfer = "" } } }) { Text("取消任务", color = Error) } }, dismissButton = { TextButton(onClick = { dialog = "" }) { Text("保留任务") } })

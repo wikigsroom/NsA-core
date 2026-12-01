@@ -87,3 +87,5 @@ services/.venv/Scripts/python.exe -m worker.main
 首帧不能成为健康/已验证标签。App 更新要求包名和签名连续；修改已发布字节或移动标签不能作为修复方式，产物变化应发布新版本。
 
 [发行技术约束](engineering/07-build-release-operations.md) · [契约](engineering/contracts/README.md) · [当前验收状态](hall/implementation-status.md)
+
+首次管理员：迁移后在受信主机执行 `hall_ops.py --env-file 私有配置 provision-admin --subject 实际OIDC主体 --reason "首次生产管理员初始化说明"`。只创建管理权限和审计，不生成本地登录口令；已有任一管理员时拒绝重复初始化。主体必须属于已配置 OIDC issuer，后续授权改走已登录的权限管理。新候选版本为 `android/version.properties` 中的 0.2.0/code 2，历史 0.1.0-dev 实机记录保留原身份；正式构建缺少生产配置或签名会失败。

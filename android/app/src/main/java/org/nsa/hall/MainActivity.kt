@@ -49,7 +49,10 @@ class HallViewModel(val repository: HallRepository, val controller: SessionContr
             repository.dao.deleteFact("session-interruption")
         }
         if (recoveredStoppedSession) repository.scheduleDownloads()
-        if (repository.preferences.get().welcomed) repository.refresh(repository.catalogueContext.value.optString("query"), repository.catalogueContext.value.optString("genre"))
+        if (repository.preferences.get().welcomed) withContext(Dispatchers.Main) {
+            if (!repository.hasCatalogueCache.value) refresh(repository.catalogueContext.value.optString("query"), repository.catalogueContext.value.optString("genre"))
+            else viewModelScope.launch(Dispatchers.IO) { runCatching { repository.updatePolicies() } }
+        }
     }
     fun perform(action: suspend () -> Unit) { viewModelScope.launch { actionLock.withLock { working.value = true; try { withContext(Dispatchers.IO) { action() } } catch (error: CancellationException) { throw error } catch (error: Exception) { notice.value = error.message ?: "操作失败，请重试" } finally { working.value = false } } } }
     fun beginSave(game: String, kind: String, source: String) = perform { repository.saveExchange.begin(game, kind, source) }
@@ -60,7 +63,9 @@ class HallViewModel(val repository: HallRepository, val controller: SessionContr
         repository.saveExchange.claimPicker(id)?.let { kind -> withContext(Dispatchers.Main) { launch(kind) } }
     }
     fun confirmSave(id: String) = perform { repository.saveExchange.confirm(id); notice.value = "存档已导入；重新启动游戏后读取" }
-    fun refresh(query: String = "", genre: String = "", more: Boolean = false) = perform { repository.refresh(query, genre, more) }
+    // Read-only catalogue I/O has its own revision/commit lock. It must not
+    // queue a new submitted search behind unrelated long business operations.
+    fun refresh(query: String = "", genre: String = "", more: Boolean = false) = viewModelScope.launch { repository.refresh(query, genre, more) }
     fun launch(activity: ComponentActivity, id: String) {
         if (!repository.ready.value || actionLock.isLocked) { notice.value = "请等待当前数据操作完成，再开始游戏"; return }
         viewModelScope.launch { actionLock.withLock { controller.launch(activity, id) } }

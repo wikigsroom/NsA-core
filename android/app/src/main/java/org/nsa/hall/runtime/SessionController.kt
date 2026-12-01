@@ -24,6 +24,7 @@ class SessionController(private val repository: HallRepository, private val scop
     val message = MutableStateFlow("")
     val launching = MutableStateFlow(false)
     val protectedRuntime = MutableStateFlow(false)
+    val connectingExisting = MutableStateFlow(false)
     private var game: Messenger? = null
     private var session: SessionRecord? = null
     private var nonce = ""
@@ -35,8 +36,10 @@ class SessionController(private val repository: HallRepository, private val scop
     private var finishing = false
     private var recovering = false
     private var connection: ServiceConnection? = null
+    private var connectionEpoch = 0L
     private var pid = 0
     private var lastHeartbeat = 0L
+    private var watchdogWarned = false
     private var timeout: Job? = null
     private var pendingContext: JSONObject? = null
     private val events = Channel<Pair<Int, Bundle>>(256)
@@ -97,34 +100,39 @@ class SessionController(private val repository: HallRepository, private val scop
     }
     private fun connect(config: JSONObject, reconnect: Boolean) {
         val id = config.getString("session_id")
+        val epoch = ++connectionEpoch
+        connectingExisting.value = reconnect
+        if (reconnect) enterGameRequested = false
         connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-                if (cancelled || launchToken != id || finishing) return
+                if (cancelled || launchToken != id || finishing || epoch != connectionEpoch) return
                 game = Messenger(binder)
-                runCatching { binder?.linkToDeath({ scope.launch { connectionLost(id) } }, 0) }
+                runCatching { binder?.linkToDeath({ scope.launch { connectionLost(id, epoch) } }, 0) }
                 runCatching { game?.send(Message.obtain(null, if (reconnect) Protocol.RECONNECT else Protocol.PREPARE).apply { replyTo = incoming; data = Bundle().apply { putString("json", config.toString()) } }) }
-                    .onFailure { scope.launch { connectionLost(id) } }
+                    .onFailure { scope.launch { connectionLost(id, epoch) } }
             }
-            override fun onServiceDisconnected(name: ComponentName?) { scope.launch { connectionLost(id) } }
-            override fun onBindingDied(name: ComponentName?) { scope.launch { connectionLost(id) } }
+            override fun onServiceDisconnected(name: ComponentName?) { scope.launch { connectionLost(id, epoch) } }
+            override fun onBindingDied(name: ComponentName?) { scope.launch { connectionLost(id, epoch) } }
         }
         require(repository.context.bindService(Intent(repository.context, GameProcessService::class.java), connection!!, Context.BIND_AUTO_CREATE))
         timeout?.cancel()
         val connectedAt = SystemClock.elapsedRealtime()
         lastHeartbeat = 0L
+        watchdogWarned = false
         timeout = scope.launch {
             while (session != null && launchToken == id) {
                 delay(10000)
-                if (sessionUnresponsive(SystemClock.elapsedRealtime(), connectedAt, lastHeartbeat)) {
+                if (!watchdogWarned && sessionUnresponsive(SystemClock.elapsedRealtime(), connectedAt, lastHeartbeat)) {
+                    watchdogWarned = true
                     launching.value = false
                     message.value = "游戏进程暂时没有响应；资源与存档继续受保护，可重试连接或选择结束"
                 }
             }
         }
     }
-    private suspend fun connectionLost(id: String) {
+    private suspend fun connectionLost(id: String, epoch: Long) {
         delay(500)
-        if (id != launchToken || finishing) return
+        if (id != launchToken || finishing || epoch != connectionEpoch) return
         if (!RuntimeLease.held(repository.context.filesDir)) finish("crashed", "游戏进程已结束；可重新启动或导出诊断", id)
         else { launching.value = false; message.value = "与游戏失去连接，存档仍受保护；请重试连接或结束游戏" }
     }
@@ -201,7 +209,7 @@ class SessionController(private val repository: HallRepository, private val scop
         val active = session ?: return
         if (cancelled || finishing || !preparedForActivity || !launching.value || source.isFinishing || source.isDestroyed || (source as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) != true) return
         source.startActivity(Intent(source, GameActivity::class.java).putExtra("session_id", active.id).putExtra("nonce", nonce))
-        preparedForActivity = false; launching.value = false; message.value = ""
+        preparedForActivity = false; enterGameRequested = false; launching.value = false; message.value = ""
     }
     private suspend fun prepared(bundle: Bundle) {
         val active = session ?: return
@@ -210,6 +218,7 @@ class SessionController(private val repository: HallRepository, private val scop
         pid = bundle.getInt("pid")
         require(pid != Process.myPid() && pid > 0)
         protectedRuntime.value = true
+        connectingExisting.value = false
         lastHeartbeat = SystemClock.elapsedRealtime()
         preparedForActivity = enterGameRequested
         if (enterGameRequested) startPreparedActivity()
@@ -248,7 +257,16 @@ class SessionController(private val repository: HallRepository, private val scop
         if (event.optString("event_type") == "fatal_error") finish("failed", "游戏运行中断 · ${event.optString("error_code")}", event.optString("session_id"))
         if (event.optString("event_type") == "exit_complete") finish("ended", expectedId = event.optString("session_id"))
     }
-    fun cancel() { cancelled = true; runCatching { game?.send(Message.obtain(null, Protocol.COMMAND).apply { arg1 = 4 }) }; val id = launchToken; scope.launch { finish("cancelled", "已取消启动", id) } }
+    fun cancel() {
+        if (connectingExisting.value) {
+            ++connectionEpoch; timeout?.cancel(); timeout = null
+            connection?.let { runCatching { repository.context.unbindService(it) } }; connection = null; game = null
+            preparedForActivity = false; enterGameRequested = false; connectingExisting.value = false; launching.value = false
+            message.value = "已停止重新连接。原游戏和存档继续受保护；可稍后重试连接。"
+            return
+        }
+        cancelled = true; runCatching { game?.send(Message.obtain(null, Protocol.COMMAND).apply { arg1 = 4 }) }; val id = launchToken; scope.launch { finish("cancelled", "已取消启动", id) }
+    }
     fun reconnect() { if (finishing) return; val config = pendingContext ?: run { message.value = "恢复信息不完整，请先结束游戏进程；当前存档仍受保护"; return }; connection?.let { runCatching { repository.context.unbindService(it) } }; cancelled = false; launching.value = true; connect(config, true) }
     fun forceExit() {
         scope.launch {
@@ -267,6 +285,7 @@ class SessionController(private val repository: HallRepository, private val scop
     private suspend fun finish(state: String, error: String = "", expectedId: String = launchToken, terminateUnknown: Boolean = false) {
         if (finishing || expectedId.isEmpty() || expectedId != launchToken) return
         finishing = true; cancelled = true
+        ++connectionEpoch; connectingExisting.value = false
         val current = session
         timeout?.cancel(); timeout = null
         connection?.let { runCatching { repository.context.unbindService(it) } }; connection = null

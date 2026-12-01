@@ -48,7 +48,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Backend checks failed' }
           tools/hall/gradle-8.13/bin/gradle.bat -p android --no-daemon --console=plain testDebugUnitTest lintDebug assembleCandidate assembleDebugAndroidTest
           if ($LASTEXITCODE -ne 0) { throw 'Android build/checks failed' }
-          services/.venv/Scripts/python.exe -X utf8 devtools/hall_verify_apk.py android/app/build/outputs/apk/candidate/app-candidate.apk --sdk tools/hall/android-sdk --application-id org.nsa.hall.candidate --version-code 2
+          $appVersion = (Get-Content android/version.properties -Raw | ConvertFrom-StringData).versionCode
+          services/.venv/Scripts/python.exe -X utf8 devtools/hall_verify_apk.py android/app/build/outputs/apk/candidate/app-candidate.apk --sdk tools/hall/android-sdk --application-id org.nsa.hall.candidate --version-code $appVersion
           if ($LASTEXITCODE -ne 0) { throw 'APK identity verification failed' }
       - uses: actions/upload-artifact@v7
         with:

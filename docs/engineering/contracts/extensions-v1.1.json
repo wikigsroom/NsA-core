@@ -358,7 +358,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "domain.schema.json#/$defs/ArtifactAccess"
+                  "$ref": "domain.schema.json#/$defs/DiagnosticAccess"
                 }
               }
             }

@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'devtools'))
 from hall_backup import backup, restore_extract, encrypt_stream, decrypt_stream, CHUNK
-from hall_ops import load_environment, preflight
+from hall_ops import load_environment, preflight, provision_admin
 
 
 def test_encrypted_backup_round_trip_preserves_database_and_signing_state(system, tmp_path):
@@ -61,3 +61,29 @@ def test_environment_file_is_data_and_offline_plan_is_not_deployment_acceptance(
     assert preflight(platform.settings, online=False)['ready'] is False
     path.write_text('PATH=dangerous\n', encoding='utf-8')
     with pytest.raises(ValueError): load_environment(path)
+
+
+def test_initial_admin_bootstrap_is_audited_and_cannot_replace_existing_admin(system):
+    from catalog.db import Audit, Record
+    from sqlalchemy import select
+    platform, _, _ = system
+    result = provision_admin(platform.settings, 'oidc-initial-operator', 'Initial host bootstrap before public service startup.')
+    assert result['local_login_created'] is False
+    with platform.sessions() as db:
+        assert db.get(Record, ('roles', 'oidc-initial-operator')).data()['roles'] == ['admin']
+        audit = db.scalar(select(Audit).where(Audit.action == 'provisionInitialAdmin'))
+        assert audit.target == 'oidc-initial-operator' and audit.actor == 'host-bootstrap'
+    with pytest.raises(ValueError): provision_admin(platform.settings, 'other-operator', 'Attempting another host bootstrap must be rejected.')
+    with platform.sessions() as db: assert db.get(Record, ('roles', 'other-operator')) is None
+
+
+def test_concurrent_first_admin_bootstrap_creates_exactly_one_assignment(system):
+    from concurrent.futures import ThreadPoolExecutor
+    from catalog.db import rows
+    platform, _, _ = system
+    def attempt(subject):
+        try: return provision_admin(platform.settings, subject, 'Concurrent synthetic bootstrap fixture.')['state']
+        except ValueError: return 'rejected'
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert sorted(pool.map(attempt, ['oidc-a', 'oidc-b'])) == ['provisioned', 'rejected']
+    with platform.sessions() as db: assert len([r for r in rows(db, 'roles') if 'admin' in r.data()['roles']]) == 1

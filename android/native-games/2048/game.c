@@ -18,6 +18,7 @@
 #include <unistd.h>
 #include "../../../docs/engineering/contracts/runtime-api-v1.h"
 #include "hall_identity.h"
+#include "../../app/src/main/cpp/playback_state.h"
 
 NSA_RUNTIME_EXPORT const char nsa_runtime_identity_json_v1[] __attribute__((section(".nsa_identity"))) = NSA_RUNTIME_IDENTITY_JSON;
 
@@ -180,6 +181,7 @@ static int input(AInputEvent *event) {
     int64_t stamp = AInputEvent_getType(event) == AINPUT_EVENT_TYPE_KEY ? AKeyEvent_getEventTime(event) : AMotionEvent_getEventTime(event);
     if (stamp < atomic_load(&input_cutoff)) return 0;
     if (AInputEvent_getType(event) == AINPUT_EVENT_TYPE_KEY && AKeyEvent_getAction(event) == AKEY_EVENT_ACTION_DOWN) {
+        if (!nsa_key_after_reset(stamp, AKeyEvent_getDownTime(event), AKeyEvent_getRepeatCount(event), atomic_load(&input_cutoff))) return 0;
         switch (AKeyEvent_getKeyCode(event)) { case AKEYCODE_DPAD_LEFT: move(0); return 1; case AKEYCODE_DPAD_RIGHT: move(1); return 1; case AKEYCODE_DPAD_UP: move(2); return 1; case AKEYCODE_DPAD_DOWN: move(3); return 1; case AKEYCODE_BUTTON_X: undo(); return 1; default: return 0; }
     }
     if (AInputEvent_getType(event) != AINPUT_EVENT_TYPE_MOTION) return 0;

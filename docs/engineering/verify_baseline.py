@@ -247,6 +247,7 @@ def main():
 
     check("json_schema_definitions", schema_check)
     api = read(CONTRACTS / "openapi.json")
+    merged_api = {**api, "paths": {**api["paths"], **read(CONTRACTS / "extensions-v1.1.json")["paths"]}}
 
     def api_check():
         from jsonschema_path import SchemaPath
@@ -260,13 +261,13 @@ def main():
             require(path.is_relative_to(CONTRACTS), "external local API reference")
             return read(path)
 
-        spec = SchemaPath.from_dict(api, base_uri=(CONTRACTS / "openapi.json").as_uri(),
+        spec = SchemaPath.from_dict(merged_api, base_uri=(CONTRACTS / "openapi.json").as_uri(),
                                     handlers={"file": load_local, "http": deny_remote,
                                               "https": deny_remote, "<all_urls>": deny_remote})
         OpenAPIV31SpecValidator(spec).validate()
         ids = {r["id"] for r in read(DOCS / "product/data/requirements.json")["requirements"]}
         operations = []
-        for path, verbs in api["paths"].items():
+        for path, verbs in merged_api["paths"].items():
             for method, operation in verbs.items():
                 if method not in ("get", "post", "put", "patch", "delete"):
                     continue
@@ -277,8 +278,11 @@ def main():
                     require(operation.get("x-allowed-roles"), "missing server RBAC")
                 if method != "get":
                     require({"$ref": "#/components/parameters/IdempotencyKey"} in operation["parameters"], "missing mutation idempotency")
-        require(len(operations) == len(set(operations)) == 43 and len(api["paths"]) == 40, "API inventory mismatch")
-        return {"openapi": api["openapi"], "paths": len(api["paths"]), "operations": len(operations), "auth_and_idempotency": "checked"}
+        base_count = sum(method in ("get", "post", "put", "patch", "delete") for verbs in api["paths"].values() for method in verbs)
+        require(base_count == 43 and len(api["paths"]) == 40, "baseline API inventory mismatch")
+        require(len(operations) == len(set(operations)) == 53 and len(merged_api["paths"]) == 48, "merged API inventory mismatch")
+        return {"openapi": api["openapi"], "baseline_paths": len(api["paths"]), "baseline_operations": base_count,
+                "paths": len(merged_api["paths"]), "operations": len(operations), "auth_and_idempotency": "checked"}
 
     check("openapi_and_operation_guards", api_check)
 
@@ -303,7 +307,7 @@ def main():
                 for child in node.values():
                     walk(child, document)
 
-        for path in [CONTRACTS / "openapi.json", *CONTRACTS.glob("*.schema.json")]:
+        for path in [CONTRACTS / "openapi.json", CONTRACTS / "extensions-v1.1.json", *CONTRACTS.glob("*.schema.json")]:
             walk(read(path), path.resolve())
         return {"resolved_local_references": seen}
 

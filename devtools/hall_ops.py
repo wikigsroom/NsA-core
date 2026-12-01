@@ -66,6 +66,36 @@ def preflight(settings, online=False):
             'ready': online and all(v is True for v in checks.values())}
 
 
+def provision_admin(settings, subject, reason):
+    """One-time host operator bootstrap after migration, never a public route.
+
+    OIDC still authenticates the exact issuer/subject; no local login credential
+    is created. Subsequent assignments use the audited administrative API.
+    """
+    if not subject or subject != subject.strip() or len(subject) > 160 or any(ord(c) < 32 for c in subject):
+        raise ValueError('Provide one exact bounded OIDC subject')
+    if not reason or not 10 <= len(reason.strip()) <= 1000:
+        raise ValueError('Provide a bounded bootstrap reason of at least ten characters')
+    from catalog.db import Audit, Record, change, connect, create, rows
+    from catalog.policy import write_fence
+    engine, sessions = connect(settings.database_url)
+    try:
+        with sessions.begin() as db:
+            write_fence(db)  # Missing migration fails; concurrent bootstraps serialize.
+            if any(set(row.data().get('roles', [])).intersection({'admin', 'administrator'}) for row in rows(db, 'roles')):
+                raise ValueError('An administrator already exists; use the authenticated role API')
+            data = {'roles': ['admin'], 'game_ids': [], 'artifact_ids': [], 'all_games': True}
+            row = db.get(Record, ('roles', subject))
+            if row is None: row = create(db, 'roles', subject, data, state='active')
+            else: row = change(db, row, row.revision, data, 'active')
+            db.add(Audit(identity=secrets.token_hex(16), actor='host-bootstrap', action='provisionInitialAdmin',
+                         target=subject, request_id=secrets.token_hex(16), occurred=int(time.time()),
+                         payload=json.dumps({'reason': reason.strip(), 'revision': row.revision})))
+        return {'schema': 1, 'subject': subject, 'roles': ['admin'], 'state': 'provisioned', 'local_login_created': False}
+    finally:
+        engine.dispose()
+
+
 def paths(settings, kind):
     control = settings.local_root / 'control'; control.mkdir(parents=True, exist_ok=True)
     return control, control / (kind + '.json')
@@ -117,11 +147,12 @@ def run_managed(settings, kind, instance):
     try:
         if kind == 'worker':
             from catalog.app import Platform
-            from worker.main import run_once, maintenance, record_heartbeat
+            from worker.main import run_once, MaintenanceLoop, record_heartbeat
             platform = Platform(settings)
-            while not stop.exists():
-                record_heartbeat(platform, instance)
-                if not run_once(platform): maintenance(platform); halt.wait(2)
+            with MaintenanceLoop(platform):
+                while not stop.exists():
+                    record_heartbeat(platform, instance)
+                    if not run_once(platform): halt.wait(2)
         else:
             import uvicorn
             # Public TLS is terminated by the operator's reverse proxy. The
@@ -142,13 +173,15 @@ def run_managed(settings, kind, instance):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--env-file', type=Path)
-    parser.add_argument('command', choices=['plan', 'preflight', 'migrate', 'start', 'stop', 'status', '_run'])
+    parser.add_argument('command', choices=['plan', 'preflight', 'migrate', 'provision-admin', 'start', 'stop', 'status', '_run'])
     parser.add_argument('--online', action='store_true'); parser.add_argument('--kind', choices=['api', 'worker'], default='api'); parser.add_argument('--instance')
+    parser.add_argument('--subject'); parser.add_argument('--reason')
     args = parser.parse_args()
     try:
         if args.env_file: load_environment(args.env_file)
         settings = Settings.load()
         if args.command in ('plan', 'preflight'): result = preflight(settings, args.online)
+        elif args.command == 'provision-admin': result = provision_admin(settings, args.subject, args.reason)
         elif args.command == 'migrate':
             from catalog.db import Base, connect
             from catalog.policy import initialize_policy_sequence

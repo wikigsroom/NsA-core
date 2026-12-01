@@ -9,3 +9,7 @@ static inline int nsa_playback_transition(NsaPlaybackState *state, int resumed, 
     state->effective = next;
     return changed ? (next ? 0 : 1) : -1;
 }
+/* Android key repeats keep their original physical down time across focus. */
+static inline int nsa_key_after_reset(long long event_time, long long down_time, int repeat, long long cutoff) {
+    return event_time >= cutoff && (repeat <= 0 || down_time >= cutoff);
+}
