@@ -2,6 +2,8 @@ param([Parameter(Mandatory=$true)][ValidateSet('setup','serve','worker','identit
 $ErrorActionPreference = 'Stop'
 $HallRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $HallPython = Join-Path $HallRoot 'services\.venv\Scripts\python.exe'
+$HallSdk = Join-Path $HallRoot 'tools\hall\android-sdk'
+$HallVersionCode = (Get-Content (Join-Path $HallRoot 'android\version.properties') -Raw | ConvertFrom-StringData).versionCode
 $env:PYTHONUTF8 = '1'
 $env:PYTHONPATH = (Join-Path $HallRoot 'services') + ';' + $HallRoot
 $env:NSA_MODE = 'development'
@@ -27,8 +29,8 @@ try {
         'publish-2048' { & $HallPython -m content_tools.publish --game nsa-2048 }
         'publish-fifteen' { & $HallPython -m content_tools.publish --game nsa-fifteen }
         'publish-botw' { & $HallPython -m content_tools.publish --game botw }
-        'build' { & tools\hall\gradle-8.13\bin\gradle.bat -p android --no-daemon --console=plain assembleDebug; if ($LASTEXITCODE -eq 0) { & $HallPython devtools\hall_verify_apk.py } }
-        'rebuild' { & tools\hall\gradle-8.13\bin\gradle.bat -p android --no-daemon --console=plain clean assembleDebug; if ($LASTEXITCODE -eq 0) { & $HallPython devtools\hall_verify_apk.py } }
+        'build' { & tools\hall\gradle-8.13\bin\gradle.bat -p android --no-daemon --console=plain assembleDebug; if ($LASTEXITCODE -eq 0) { & $HallPython devtools\hall_verify_apk.py --sdk $HallSdk --application-id org.nsa.hall.debug --version-code $HallVersionCode } }
+        'rebuild' { & tools\hall\gradle-8.13\bin\gradle.bat -p android --no-daemon --console=plain clean assembleDebug; if ($LASTEXITCODE -eq 0) { & $HallPython devtools\hall_verify_apk.py --sdk $HallSdk --application-id org.nsa.hall.debug --version-code $HallVersionCode } }
         'verify' { & $HallPython -m pytest services\tests -q; if ($LASTEXITCODE -ne 0) { throw 'Service integration checks failed' }; & $HallPython -m unittest discover tests; if ($LASTEXITCODE -ne 0) { throw 'Core checks failed' }; & tools\hall\gradle-8.13\bin\gradle.bat -p android --no-daemon --continue --console=plain testDebugUnitTest lintDebug }
         'install' { & $HallPython devtools\hall_device.py install }
         'capture' { & $HallPython devtools\hall_device.py capture }

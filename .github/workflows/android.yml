@@ -36,7 +36,7 @@ jobs:
           python-version: '3.13'
       - name: Install pinned native Android SDK components
         run: ./devtools/hall_ci_sdk.ps1
-      - name: Prepare native Windows tools and original demo only
+      - name: Prepare native Windows tools and both original games
         run: |
           New-Item -ItemType Directory -Force tools/hall/tmp | Out-Null
           python -m venv services/.venv
