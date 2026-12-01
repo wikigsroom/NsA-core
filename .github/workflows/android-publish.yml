@@ -1,0 +1,69 @@
+name: Publish accepted Android APK
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing normal core release tag with complete bilingual notes
+        required: true
+        type: string
+      build_run_id:
+        description: Successful Signed Android distribution run that produced the physically tested APK
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  publish:
+    runs-on: windows-latest
+    environment: android-production
+    permissions:
+      contents: write
+      actions: read
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      BUILD_RUN_ID: ${{ inputs.build_run_id }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUTF8: '1'
+      TEMP: ${{ github.workspace }}/tools/hall/tmp
+      TMP: ${{ github.workspace }}/tools/hall/tmp
+      PIP_CACHE_DIR: ${{ github.workspace }}/tools/hall/pip-cache
+    steps:
+      - name: Prepare workspace temporary directory
+        run: New-Item -ItemType Directory -Force tools/hall/tmp | Out-Null
+      - uses: actions/checkout@v7
+        with:
+          clean: false
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: nsa-android-production-reviewed
+          path: .gamedump/Hall/release-reviewed
+          run-id: ${{ inputs.build_run_id }}
+          github-token: ${{ github.token }}
+      - name: Check exact APK and all prepublication acceptance evidence
+        run: |
+          New-Item -ItemType Directory -Force tools/hall/tmp | Out-Null
+          python packaging/android_release.py prepare --directory .gamedump/Hall/release-reviewed --tag $env:RELEASE_TAG
+          if ($LASTEXITCODE -ne 0) { throw 'Phone, deployment or artifact acceptance is incomplete' }
+          $run = gh run view $env:BUILD_RUN_ID --json conclusion,workflowName --repo wikigsroom/NsA-core | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $run.conclusion -ne 'success' -or $run.workflowName -ne 'Signed Android distribution') { throw 'The source build run is not a successful protected Android distribution run' }
+          $release = gh release view $env:RELEASE_TAG --json isDraft,isPrerelease --repo wikigsroom/NsA-core | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $release.isDraft -or $release.isPrerelease) { throw 'Complete the normal core release before attaching its accepted Android APK' }
+      - name: Upload CI artifact and verify public read-back
+        run: |
+          gh release upload $env:RELEASE_TAG .gamedump/Hall/release-reviewed/nsa-hall.apk .gamedump/Hall/release-reviewed/android-SHA256SUMS.txt .gamedump/Hall/release-reviewed/android-release-manifest.json --repo wikigsroom/NsA-core
+          if ($LASTEXITCODE -ne 0) { throw 'Release upload failed; existing assets were not replaced' }
+          gh release download $env:RELEASE_TAG --pattern nsa-hall.apk --pattern android-SHA256SUMS.txt --pattern android-release-manifest.json --dir .gamedump/Hall/release-readback --repo wikigsroom/NsA-core
+          if ($LASTEXITCODE -ne 0) { throw 'Release read-back failed' }
+          python packaging/android_release.py verify --directory .gamedump/Hall/release-readback
+          if ($LASTEXITCODE -ne 0) { throw 'Public APK read-back hash differs' }
+          gh release edit $env:RELEASE_TAG --notes-file .gamedump/Hall/release-reviewed/android-release-notes.md --repo wikigsroom/NsA-core
+          if ($LASTEXITCODE -ne 0) { throw 'Version notes update failed' }

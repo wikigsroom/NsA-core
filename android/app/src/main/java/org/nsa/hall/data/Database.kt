@@ -11,7 +11,8 @@ data class GameRecord(@PrimaryKey val id: String, val summary: String, val detai
 @Entity(tableName = "transfers", indices = [Index("gameId"), Index(value = ["ownerGameId"], unique = true)])
 data class TransferRecord(@PrimaryKey val id: String, val gameId: String, val releaseId: String, val manifest: String, val state: String = "queued", val intent: String = "run", val blockers: String = "[]", val bytes: Long = 0, val total: Long = 0, val failures: Int = 0, val error: String = "", val created: Long = System.currentTimeMillis(), val cellularApproved: Boolean = false, val experimentalApproved: Boolean = false,
     @ColumnInfo(defaultValue = "NULL") val ownerGameId: String? = if (state in listOf("completed", "cancelled")) null else gameId,
-    @ColumnInfo(defaultValue = "0") val retryAt: Long = 0)
+    @ColumnInfo(defaultValue = "0") val retryAt: Long = 0,
+    @ColumnInfo(defaultValue = "1") val commandGeneration: Long = 1)
 @Entity(tableName = "installs", primaryKeys = ["gameId", "releaseId"])
 data class InstallRecord(val gameId: String, val releaseId: String, val manifest: String, val state: String = "ready", val healthy: Boolean = false, val installed: Long = System.currentTimeMillis())
 @Entity(tableName = "sessions")
@@ -34,17 +35,19 @@ interface HallDao {
     @Query("SELECT * FROM transfers WHERE ownerGameId=:game") suspend fun activeTransfer(game: String): TransferRecord?
     @Upsert suspend fun putTransfer(transfer: TransferRecord)
     // Executors never write a stale entity back over a newer user command.
-    @Query("UPDATE transfers SET state=:state, bytes=:bytes, blockers=:blockers, error=:error WHERE id=:id AND intent='run' AND ownerGameId=gameId AND state NOT IN ('completed','cancelled','failed')")
-    suspend fun transferProgress(id: String, state: String, bytes: Long, blockers: String = "[]", error: String = ""): Int
-    @Query("UPDATE transfers SET intent='pause', state='paused' WHERE id=:id AND ownerGameId=gameId AND intent!='cancel' AND state NOT IN ('completed','cancelled')") suspend fun pauseTransfer(id: String): Int
-    @Query("UPDATE transfers SET intent='run', state='queued', failures=0, retryAt=0, error='', blockers='[]' WHERE id=:id AND ownerGameId=gameId AND intent!='cancel' AND state NOT IN ('completed','cancelled')") suspend fun resumeTransfer(id: String): Int
-    @Query("UPDATE transfers SET intent='cancel', state='waiting', blockers='[\"cancellation\"]' WHERE id=:id AND state NOT IN ('completed','cancelled')") suspend fun cancelTransfer(id: String): Int
-    @Query("UPDATE transfers SET cellularApproved=1 WHERE id=:id AND ownerGameId=gameId AND intent!='cancel' AND state NOT IN ('completed','cancelled')") suspend fun approveCellular(id: String): Int
-    @Query("UPDATE transfers SET failures=MIN(failures+1,5), retryAt=:retryAt, state=CASE WHEN failures+1>=5 OR :permanent THEN 'failed' ELSE 'waiting' END, error=:error WHERE id=:id AND intent='run' AND ownerGameId=gameId AND state NOT IN ('completed','cancelled','failed')")
-    suspend fun transferFailure(id: String, error: String, permanent: Boolean = false, retryAt: Long = 0): Int
+    @Query("UPDATE transfers SET state=:state, bytes=:bytes, blockers=:blockers, error=:error WHERE id=:id AND (:generation<0 OR commandGeneration=:generation) AND intent='run' AND ownerGameId=gameId AND state NOT IN ('completed','cancelled','failed')")
+    suspend fun transferProgress(id: String, state: String, bytes: Long, blockers: String = "[]", error: String = "", generation: Long = -1): Int
+    @Query("UPDATE transfers SET intent='pause', state='paused', commandGeneration=commandGeneration+1 WHERE id=:id AND ownerGameId=gameId AND intent!='cancel' AND state NOT IN ('completed','cancelled')") suspend fun pauseTransfer(id: String): Int
+    @Query("UPDATE transfers SET intent='run', state='queued', failures=0, retryAt=0, error='', blockers='[]', commandGeneration=commandGeneration+1 WHERE id=:id AND ownerGameId=gameId AND intent!='cancel' AND state NOT IN ('completed','cancelled')") suspend fun resumeTransfer(id: String): Int
+    @Query("UPDATE transfers SET intent='cancel', state='waiting', blockers='[\"cancellation\"]', commandGeneration=commandGeneration+1 WHERE id=:id AND state NOT IN ('completed','cancelled')") suspend fun cancelTransfer(id: String): Int
+    @Query("UPDATE transfers SET cellularApproved=1, intent='run', state='queued', commandGeneration=commandGeneration+1 WHERE id=:id AND ownerGameId=gameId AND intent!='cancel' AND state NOT IN ('completed','cancelled')") suspend fun approveCellular(id: String): Int
+    @Query("UPDATE transfers SET failures=MIN(failures+1,5), retryAt=:retryAt, state=CASE WHEN failures+1>=5 OR :permanent THEN 'failed' ELSE 'waiting' END, error=:error WHERE id=:id AND (:generation<0 OR commandGeneration=:generation) AND intent='run' AND ownerGameId=gameId AND state NOT IN ('completed','cancelled','failed')")
+    suspend fun transferFailure(id: String, error: String, permanent: Boolean = false, retryAt: Long = 0, generation: Long = -1): Int
+    @Query("UPDATE transfers SET intent='pause', state='system_paused', blockers='[\"system\"]', error=:reason WHERE id=:id AND commandGeneration=:generation AND intent='run' AND ownerGameId=gameId AND state NOT IN ('completed','cancelled','failed')")
+    suspend fun systemPauseTransfer(id: String, generation: Long, reason: String): Int
     @Query("UPDATE transfers SET state='completed', bytes=total, ownerGameId=NULL, blockers='[]', error='' WHERE id=:id AND state!='cancelled'") suspend fun completeTransfer(id: String): Int
     @Query("UPDATE transfers SET state='cancelled', bytes=0, ownerGameId=NULL, blockers='[]', error='' WHERE id=:id AND intent='cancel' AND state!='completed'") suspend fun acknowledgeCancellation(id: String): Int
-    @Query("UPDATE transfers SET bytes=:bytes, state=CASE WHEN intent='cancel' THEN 'waiting' WHEN intent='pause' THEN 'paused' WHEN state='failed' THEN 'failed' ELSE 'queued' END WHERE id=:id AND state NOT IN ('completed','cancelled')") suspend fun reconcileTransfer(id: String, bytes: Long): Int
+    @Query("UPDATE transfers SET bytes=:bytes, state=CASE WHEN intent='cancel' THEN 'waiting' WHEN state='system_paused' THEN 'system_paused' WHEN intent='pause' THEN 'paused' WHEN state='failed' THEN 'failed' ELSE 'queued' END WHERE id=:id AND state NOT IN ('completed','cancelled')") suspend fun reconcileTransfer(id: String, bytes: Long): Int
     @Query("UPDATE transfers SET error=:error WHERE id=:id") suspend fun transferNotice(id: String, error: String)
     @Query("DELETE FROM transfers WHERE id=:id") suspend fun deleteTransfer(id: String)
     @Query("SELECT * FROM installs WHERE gameId=:gameId AND releaseId=:releaseId") suspend fun install(gameId: String, releaseId: String): InstallRecord?
@@ -64,7 +67,7 @@ interface HallDao {
     @Query("DELETE FROM facts WHERE `key`=:key") suspend fun deleteFact(key: String)
 }
 
-@Database(entities = [GameRecord::class, TransferRecord::class, InstallRecord::class, SessionRecord::class, Fact::class], version = 2, exportSchema = true)
+@Database(entities = [GameRecord::class, TransferRecord::class, InstallRecord::class, SessionRecord::class, Fact::class], version = 3, exportSchema = true)
 abstract class HallDatabase : RoomDatabase() {
     abstract fun dao(): HallDao
     companion object {
@@ -78,6 +81,11 @@ abstract class HallDatabase : RoomDatabase() {
                 db.execSQL("CREATE UNIQUE INDEX index_transfers_ownerGameId ON transfers(ownerGameId)")
             }
         }
-        fun open(context: Context) = Room.databaseBuilder(context, HallDatabase::class.java, "hall.db").addMigrations(MIGRATION_1_2).build()
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE transfers ADD COLUMN commandGeneration INTEGER NOT NULL DEFAULT 1")
+            }
+        }
+        fun open(context: Context) = Room.databaseBuilder(context, HallDatabase::class.java, "hall.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
     }
 }

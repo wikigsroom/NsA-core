@@ -3,11 +3,91 @@
   "$id": "https://schemas.nsa.invalid/v1/operations-extension.schema.json",
   "$defs": {
     "AppUpdatePublishRequest": {
-      "type": "object", "additionalProperties": false,
-      "required": ["reason", "metadata"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason",
+        "metadata"
+      ],
       "properties": {
-        "reason": {"type": "string", "minLength": 10, "maxLength": 1000},
-        "metadata": {"$ref": "app-update.schema.json"}
+        "reason": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "metadata": {
+          "$ref": "app-update.schema.json"
+        }
+      }
+    },
+    "KeyRevocationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000
+        }
+      }
+    },
+    "DiagnosticReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "app_version",
+        "capability",
+        "transfers"
+      ],
+      "properties": {
+        "app_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+(?:-(?:dev|candidate))?$",
+          "maxLength": 64
+        },
+        "capability": {
+          "$ref": "domain.schema.json#/$defs/Capability"
+        },
+        "transfers": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "state",
+              "bytes",
+              "failures"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "queued",
+                  "downloading",
+                  "waiting",
+                  "paused",
+                  "system_paused",
+                  "verifying",
+                  "installing",
+                  "completed",
+                  "failed",
+                  "cancelled"
+                ]
+              },
+              "bytes": {
+                "$ref": "domain.schema.json#/$defs/ByteCount"
+              },
+              "failures": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              }
+            }
+          }
+        }
       }
     }
   }

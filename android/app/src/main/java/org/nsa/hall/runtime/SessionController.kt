@@ -29,6 +29,7 @@ class SessionController(private val repository: HallRepository, private val scop
     private var nonce = ""
     private var activity = WeakReference<Activity>(null)
     private var preparedForActivity = false
+    private var enterGameRequested = false
     @Volatile private var launchToken = ""
     @Volatile private var cancelled = false
     private var finishing = false
@@ -62,7 +63,8 @@ class SessionController(private val repository: HallRepository, private val scop
             if (session != null || launching.value || finishing) return false
             when (ownership) {
                 is SessionReconciliation.Idle -> {
-                    if (protectedRuntime.value) message.value = ""
+                    if (ownership.closedSessions > 0) message.value = "上次游戏进程已结束。请从游戏库重新进入，读取已提交的存档；未写入的即时进度无法恢复。"
+                    else if (protectedRuntime.value) message.value = ""
                     protectedRuntime.value = false
                     return ownership.closedSessions > 0
                 }
@@ -85,6 +87,7 @@ class SessionController(private val repository: HallRepository, private val scop
                 return false
             }
             pendingContext = stored; nonce = storedNonce; launching.value = true
+            enterGameRequested = false
             message.value = "正在重新连接上次游戏；完成前继续保护存档"
             connect(stored, true)
             return false
@@ -107,12 +110,15 @@ class SessionController(private val repository: HallRepository, private val scop
         }
         require(repository.context.bindService(Intent(repository.context, GameProcessService::class.java), connection!!, Context.BIND_AUTO_CREATE))
         timeout?.cancel()
+        val connectedAt = SystemClock.elapsedRealtime()
+        lastHeartbeat = 0L
         timeout = scope.launch {
-            delay(120000)
-            if (session != null && launching.value) message.value = "连接耗时较长；可以结束游戏进程后返回大厅"
-            while (session != null) {
-                if (lastHeartbeat > 0 && SystemClock.elapsedRealtime() - lastHeartbeat > 60000) message.value = "游戏进程暂时没有响应，可选择结束"
+            while (session != null && launchToken == id) {
                 delay(10000)
+                if (sessionUnresponsive(SystemClock.elapsedRealtime(), connectedAt, lastHeartbeat)) {
+                    launching.value = false
+                    message.value = "游戏进程暂时没有响应；资源与存档继续受保护，可重试连接或选择结束"
+                }
             }
         }
     }
@@ -141,6 +147,7 @@ class SessionController(private val repository: HallRepository, private val scop
             return
         }
         val id = UUID.randomUUID().toString(); launchToken = id; cancelled = false
+        enterGameRequested = true
         activity = WeakReference(source)
         launching.value = true; message.value = "正在检查游戏与设备"
         scope.launch { beginLaunch(id, gameId) }
@@ -204,7 +211,9 @@ class SessionController(private val repository: HallRepository, private val scop
         require(pid != Process.myPid() && pid > 0)
         protectedRuntime.value = true
         lastHeartbeat = SystemClock.elapsedRealtime()
-        preparedForActivity = true; startPreparedActivity()
+        preparedForActivity = enterGameRequested
+        if (enterGameRequested) startPreparedActivity()
+        else { launching.value = false; message.value = "已连接到原游戏会话。可从游戏库点击继续游戏，或留在大厅。" }
     }
     private suspend fun acceptEvent(json: String) {
         if (json.toByteArray().size > 16384) return
@@ -272,7 +281,7 @@ class SessionController(private val repository: HallRepository, private val scop
         }
         session = null
         protectedRuntime.value = false
-        game = null; pid = 0; pendingContext = null; activity.clear(); nonce = ""; preparedForActivity = false; lastHeartbeat = 0
+        game = null; pid = 0; pendingContext = null; activity.clear(); nonce = ""; preparedForActivity = false; enterGameRequested = false; lastHeartbeat = 0
         try {
             withContext(Dispatchers.IO) { repository.operationLock.withLock {
                 val saved = repository.dao.session(expectedId) ?: current

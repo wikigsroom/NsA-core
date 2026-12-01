@@ -1,5 +1,7 @@
 # NsA 完整文档索引
 
+当前批次：[Android 完整实现与运维说明](hall/development-round-2026-12-01.zh-CN.md)、[交付账本](hall/delivery-ledger.md)。真机验收和实际部署按用户明确指示暂缓。
+
 [English](README.md) · [项目首页](../README.zh-CN.md) · [版本说明](releases/v0.4.0.md)
 
 本体系围绕统一 Android 游戏大厅和原生内容制作流程，分别提供玩家操作、开发、部署、设计及实际验证入口。

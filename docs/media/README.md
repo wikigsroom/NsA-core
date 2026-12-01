@@ -2,11 +2,11 @@
 
 [Project / 项目](../../README.md) · [中文项目说明](../../README.zh-CN.md) · [Player guide / 玩家手册](../hall/README.md) · [Verification / 验证](../hall/implementation-status.md)
 
-This gallery contains actual USB phone captures and separately identified desktop staff-site captures. It includes **real BotW gameplay and original native 2048 gameplay**. Design images remain in [the design directory](../design/obsidian-portrait/README.md).
+The 2026-12-01 development batch captures no new phone media; physical acceptance is user-deferred. This gallery contains actual USB phone captures and separately identified desktop staff-site captures. It includes **real BotW gameplay and original native 2048 gameplay**. Design images remain in [the design directory](../design/obsidian-portrait/README.md).
 
 这里包含真实 USB 手机截图、游戏游玩片段，以及单独标记的桌面运营后台。设计图不作为程序运行截图。公开版本说明允许展示已检查的游戏画面，商业游戏程序、密钥、内部 APK 与玩家存档继续保留本机。
 
-## Current phone gameplay / 当前实机游戏
+## Historical phone evidence / 最近一次实机证据 · 2026-11-07
 
 Android source `5c1bff0`; native source `d427f08`; installed APK SHA-256 **`3bd6c8a7e5a06bc1679df78792f97827455f8c915e5be4c31728ca15f6a3451d`**. Device: Motorola edge plus, Android 12 / API 31, Snapdragon 865 / Adreno 650, arm64-v8a, 4096-byte pages. Date: 2026-11-07, Asia/Taipei.
 

@@ -1,6 +1,7 @@
 package org.nsa.hall
 
 import android.os.Bundle
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -26,6 +27,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.nsa.hall.data.*
 import org.nsa.hall.runtime.SessionController
+import org.nsa.hall.transfer.AppUpdater
 import org.nsa.hall.ui.HallApp
 
 class HallViewModel(val repository: HallRepository, val controller: SessionController) : ViewModel() {
@@ -42,6 +44,10 @@ class HallViewModel(val repository: HallRepository, val controller: SessionContr
     fun initialize() = perform {
         repository.initialize(); repository.saveExchange.recover()
         val recoveredStoppedSession = withContext(Dispatchers.Main) { controller.recover() }
+        repository.dao.fact("session-interruption")?.let {
+            notice.value = "上次游戏已中断。重新进入会读取已提交的存档，不会恢复未写入的即时进度。"
+            repository.dao.deleteFact("session-interruption")
+        }
         if (recoveredStoppedSession) repository.scheduleDownloads()
         if (repository.preferences.get().welcomed) repository.refresh(repository.catalogueContext.value.optString("query"), repository.catalogueContext.value.optString("genre"))
     }
@@ -62,12 +68,22 @@ class HallViewModel(val repository: HallRepository, val controller: SessionContr
     fun dismissNotice() { notice.value = "" }
 }
 class MainActivity : ComponentActivity() {
+    val transferNavigation = MutableStateFlow(0L to "")
+    val transferCancelRequest = MutableStateFlow("")
+    private fun readNavigation(intent: Intent?) {
+        if (intent?.action != "org.nsa.hall.OPEN_TRANSFER") return
+        val id = intent.getStringExtra("transfer_id")?.takeIf { it.matches(Regex("[A-Za-z0-9._-]{1,128}")) } ?: return
+        transferNavigation.value = (transferNavigation.value.first + 1) to id
+        transferCancelRequest.value = if (intent.getStringExtra("transfer_action") == "cancel") id else ""
+    }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); readNavigation(intent) }
     private class HallMotionScale : MotionDurationScale {
         override var scaleFactor: Float by mutableFloatStateOf(1f)
     }
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) readNavigation(intent)
         enableEdgeToEdge()
         val app = application as HallApplication
         val repository = app.repository
@@ -85,5 +101,13 @@ class MainActivity : ComponentActivity() {
         })[HallViewModel::class.java]
         setContent { HallApp(model, this) }
     }
-    override fun onResume() { super.onResume(); (application as HallApplication).sessionController.attach(this) }
+    override fun onResume() {
+        super.onResume()
+        val app = application as HallApplication
+        app.sessionController.attach(this)
+        lifecycleScope.launch { runCatching { AppUpdater(app.repository).reconcile() }.getOrNull()?.let { message ->
+            // Persist the return result for the update page, including a cold restart.
+            app.repository.dao.putFact(Fact("app-update-result", message))
+        } }
+    }
 }

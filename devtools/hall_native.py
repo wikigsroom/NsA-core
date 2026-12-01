@@ -17,7 +17,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--slots', type=Path, required=True, help='Local JSON {slots:[{library_path, registry:{...}}]}')
     parser.add_argument('--ndk', type=Path, default=ROOT / 'tools/player/toolchains/android-ndk-r27c')
+    parser.add_argument('--output-root', type=Path, default=ROOT / 'android/app/src/debug')
+    parser.add_argument('--app-version-code', type=int)
     args = parser.parse_args()
+    if subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=ROOT, text=True).strip():
+        raise ValueError('Commit the complete source batch before collecting native distribution bytes')
     entries = json.loads(args.slots.read_text(encoding='utf-8'))['slots']
     # Check the metadata in the same compiled unit as get_info, before copying
     # any slot. Hashing a stale library and assigning a new registry is unsafe.
@@ -27,11 +31,12 @@ def main():
         verify_compiled_identity(image, entry['registry'])
         compiled.append(image)
     primary_names = {entry['registry']['library_name'] for entry in entries}
-    target = ROOT / 'android/app/src/main/jniLibs/arm64-v8a'; target.mkdir(parents=True, exist_ok=True)
+    target = args.output_root / 'jniLibs/arm64-v8a'; target.mkdir(parents=True, exist_ok=True)
     clang = args.ndk / 'toolchains/llvm/prebuilt/windows-x86_64/bin/clang.exe'
     subprocess.run([str(clang), '--target=aarch64-linux-android31', '-O2', '-shared', '-fPIC', '-Wall', '-Werror=return-type',
                     str(ROOT / 'android/app/src/main/cpp/bootstrap.c'), '-o', str(target / 'libnsa_bootstrap.so'), '-landroid', '-llog', '-ldl', '-Wl,-z,max-page-size=16384'], check=True)
-    registry = {'registry_schema': 1, 'app_version_code': 1, 'bootstrap_api_version': 1, 'slots': []}
+    version = dict(line.split('=', 1) for line in (ROOT / 'android/version.properties').read_text().splitlines() if '=' in line)
+    registry = {'registry_schema': 1, 'app_version_code': args.app_version_code or int(version['versionCode']), 'bootstrap_api_version': 1, 'slots': []}
     seen = set()
     expected_libraries = {'libnsa_bootstrap.so'}
     for entry, image in zip(entries, compiled):
@@ -59,7 +64,7 @@ def main():
     # unselected private runtime from an earlier two-game development build.
     for previous in target.glob('*.so'):
         if previous.name not in expected_libraries: previous.unlink()
-    assets = ROOT / 'android/app/src/main/assets'; assets.mkdir(parents=True, exist_ok=True)
+    assets = args.output_root / 'assets'; assets.mkdir(parents=True, exist_ok=True)
     (assets / 'runtime-registry.json').write_text(json.dumps(registry, separators=(',', ':')), encoding='utf-8')
     print('Bootstrap and', len(seen), 'compiled slots prepared. No game content was embedded.')
 

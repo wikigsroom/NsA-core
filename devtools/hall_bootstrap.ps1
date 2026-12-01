@@ -13,7 +13,7 @@ try {
         & python -m venv services\.venv
         if ($LASTEXITCODE -ne 0) { throw 'Python environment creation failed' }
     }
-    & $HallPython -m pip install -r services\requirements-dev.txt
+    & $HallPython -m pip install -r services\requirements-dev-windows.lock
     if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed' }
     $HallScript = Join-Path $PSScriptRoot 'hall.ps1'
     & $HallScript setup

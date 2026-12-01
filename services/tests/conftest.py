@@ -22,7 +22,7 @@ def system(tmp_path, monkeypatch):
     monkeypatch.setenv('NSA_PUBLIC_URL', 'https://testserver')
     app = create_app(Settings.load())
     tokens = {'editor': secrets.token_urlsafe(48), 'reviewer': secrets.token_urlsafe(48), 'viewer': secrets.token_urlsafe(48)}
-    roles = {'editor': ['editor', 'publisher', 'rights_reviewer', 'support'], 'reviewer': ['reviewer', 'rights_reviewer'], 'viewer': ['viewer']}
+    roles = {'editor': ['editor', 'builder', 'qa', 'publisher', 'rights_reviewer', 'support'], 'reviewer': ['reviewer', 'rights_reviewer'], 'viewer': ['viewer']}
     with app.state.platform.sessions() as db:
         for actor, token in tokens.items(): create(db, 'dev_admin', token_hash(token), {'subject': actor, 'roles': roles[actor]}, state='active')
         db.commit()

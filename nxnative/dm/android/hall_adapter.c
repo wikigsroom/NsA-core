@@ -30,32 +30,37 @@ static uint64_t base_ms;
 
 /* A fresh process owns this pipe. Producers have bounded kernel buffering;
    the writer retains at most four 10 MiB files in the current session. */
-typedef struct { int reader, writer; char root[4096]; } HallLog;
+#include "log_privacy.h"
+typedef struct { int reader, writer; char root[4096]; uint64_t written; } HallLog;
 static HallLog log_sink;
 static void log_path(char *out, size_t size, int index) {
     if (index) snprintf(out, size, "%s/log.%d.txt", log_sink.root, index);
     else snprintf(out, size, "%s/log.txt", log_sink.root);
 }
-static void *log_drain(void *unused) {
-    (void)unused; char buffer[4096], path[4160], older[4160];
-    uint64_t written = 0; ssize_t count;
-    while ((count = read(log_sink.reader, buffer, sizeof buffer)) != 0) {
-        if (count < 0) { if (errno == EINTR) continue; break; }
-        if (written + (uint64_t)count > 10u * 1024u * 1024u) {
+static void filtered_log_write(void *unused, const char *buffer, size_t count) {
+    (void)unused; char path[4160], older[4160];
+        if (log_sink.written + (uint64_t)count > 10u * 1024u * 1024u) {
             close(log_sink.writer);
             log_path(path, sizeof path, 3); unlink(path);
             for (int i = 2; i >= 0; i--) { log_path(path, sizeof path, i); log_path(older, sizeof older, i + 1); rename(path, older); }
             log_path(path, sizeof path, 0);
-            log_sink.writer = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600); written = 0;
+            log_sink.writer = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600); log_sink.written = 0;
         }
         size_t offset = 0;
         while (log_sink.writer >= 0 && offset < (size_t)count) {
             ssize_t done = write(log_sink.writer, buffer + offset, (size_t)count - offset);
             if (done < 0 && errno == EINTR) continue;
             if (done <= 0) { close(log_sink.writer); log_sink.writer = -1; break; }
-            offset += (size_t)done; written += (uint64_t)done;
+            offset += (size_t)done; log_sink.written += (uint64_t)done;
         }
+}
+static void *log_drain(void *unused) {
+    (void)unused; char buffer[4096]; ssize_t count; NsaLogFilter filter = {0};
+    while ((count = read(log_sink.reader, buffer, sizeof buffer)) != 0) {
+        if (count < 0) { if (errno == EINTR) continue; break; }
+        nsa_log_filter_feed(&filter, buffer, (size_t)count, filtered_log_write, NULL);
     }
+    nsa_log_filter_end(&filter, filtered_log_write, NULL);
     if (log_sink.writer >= 0) close(log_sink.writer);
     close(log_sink.reader); return NULL;
 }

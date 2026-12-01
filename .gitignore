@@ -39,6 +39,9 @@ title.keys
 /android/app/src/debug/assets/internal-grant.txt
 /android/app/src/main/assets/runtime-registry.json
 /android/app/src/main/assets/trusted-keys.json
+/android/app/src/debug/assets/runtime-registry.json
+/android/app/src/debug/assets/trusted-keys.json
+/android/app/src/debug/jniLibs/
 /services/.venv/
 /services/local/
 /output/hall/

@@ -105,6 +105,14 @@ static gesture_state g_gr[16]; static uint64_t g_gw;   // history: g_gr[(g_gw - 
 static gesture_props g_glast, g_gdown;                  // the fingers of the last entry; where the gesture's fingers went down
 static int64_t g_gctx; static int g_gforce, g_gtap_ok, g_gslop;
 static uint64_t g_gupd_ns, g_gtap_ns; static float g_gpan_dt;
+void dm_touch_reset(void) {
+    pthread_mutex_lock(&g_tl);
+    memset(g_f, 0, sizeof g_f); memset(g_gf, 0, sizeof g_gf); memset(g_gr, 0, sizeof g_gr);
+    memset(&g_glast, 0, sizeof g_glast); memset(&g_gdown, 0, sizeof g_gdown);
+    g_gw = 0; g_gforce = g_gtap_ok = g_gslop = 0; g_gupd_ns = g_gtap_ns = g_tlast_ns = 0; g_gpan_dt = 0;
+    /* Sampling/context identities remain monotonic across the interruption. */
+    pthread_mutex_unlock(&g_tl);
+}
 
 static void gesture_read(gesture_props *g) {   // the fingers down now (or pressed since the last sample), in finger id order, at most 4
     memset(g, 0, sizeof *g);

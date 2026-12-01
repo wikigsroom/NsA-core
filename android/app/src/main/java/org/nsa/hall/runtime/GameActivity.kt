@@ -26,13 +26,18 @@ class GameActivity : NativeActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private var closed = false
     private var menu: AlertDialog? = null
-    private var interrupted = false
+    private val playback = PlaybackGate()
     private var receiverRegistered = false
     private val audioManager by lazy { getSystemService(AudioManager::class.java) }
     private val audioFocus by lazy {
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-            .setOnAudioFocusChangeListener({ change -> if (change != AudioManager.AUDIOFOCUS_GAIN) interruptPlayback() }, handler)
+            .setWillPauseWhenDucked(true)
+            .setOnAudioFocusChangeListener({ change ->
+                playback.focus(change == AudioManager.AUDIOFOCUS_GAIN)
+                reconcilePlayback()
+                if (change != AudioManager.AUDIOFOCUS_GAIN) interruptPlayback()
+            }, handler)
             .build()
     }
     private val noisyOutput = object : BroadcastReceiver() {
@@ -61,37 +66,43 @@ class GameActivity : NativeActivity() {
         super.onCreate(savedInstanceState)
         ContextCompat.registerReceiver(this, noisyOutput, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED)
         receiverRegistered = true
-        if (audioManager.requestAudioFocus(audioFocus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) interruptPlayback()
         if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { pauseMenu() }
     }
     @Suppress("unused") fun getRuntimeField(key: String): String = when (key) { "library_path" -> File(applicationInfo.nativeLibraryDir, config.getString("library_name")).absolutePath; else -> config.opt(key)?.toString() ?: "" }
     @Suppress("unused") fun onRuntimeEvent(json: String) { if (!closed && json.toByteArray().size <= 16384) GameProcess.send(Protocol.EVENT, json) }
     external fun nativeRequest(command: Int): Int
     external fun nativeDestroy()
-    fun requestCommand(command: Int) { if (!closed) runCatching { nativeRequest(command) } }
+    private fun reconcilePlayback() { if (!closed) runCatching { nativeRequest(if (playback.canRun) 2 else 1) } }
+    fun requestCommand(command: Int) {
+        if (closed) return
+        when (command) { 1 -> { playback.pause(); reconcilePlayback() }; 2 -> resumeGame(); else -> { playback.pause(); reconcilePlayback(); runCatching { nativeRequest(command) } } }
+    }
     private fun interruptPlayback() {
         if (closed) return
-        interrupted = true; requestCommand(1)
+        playback.interrupt(); reconcilePlayback()
         if (hasWindowFocus() && !isFinishing) handler.post { pauseMenu() }
     }
     private fun resumeGame() {
+        playback.continueByUser()
         if (audioManager.requestAudioFocus(audioFocus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-            interrupted = false; requestCommand(2)
+            playback.focus(true); reconcilePlayback()
         } else {
-            interrupted = true; requestCommand(1)
+            playback.focus(false); reconcilePlayback()
             Toast.makeText(this, "请结束通话或声音占用后，再继续游戏", Toast.LENGTH_LONG).show()
             handler.postDelayed({ pauseMenu() }, 250)
         }
     }
-    override fun onPause() { interrupted = true; requestCommand(1); super.onPause() }
-    override fun onStop() { audioManager.abandonAudioFocusRequest(audioFocus); super.onStop() }
+    override fun onPause() { playback.lifecycle(false); reconcilePlayback(); super.onPause() }
+    override fun onStop() { playback.focus(false); audioManager.abandonAudioFocusRequest(audioFocus); super.onStop() }
     override fun onResume() {
         super.onResume()
-        if (interrupted) { requestCommand(1); handler.post { if (!isFinishing && !closed) pauseMenu() } }
+        playback.lifecycle(true)
+        if (playback.interrupted || playback.userPaused) { reconcilePlayback(); handler.post { if (!isFinishing && !closed) pauseMenu() } }
+        else { playback.focus(audioManager.requestAudioFocus(audioFocus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED); reconcilePlayback(); if (!playback.canRun) interruptPlayback() }
     }
     private fun pauseMenu() {
         if (closed || menu?.isShowing == true) return
-        requestCommand(1)
+        playback.pause(); reconcilePlayback()
         menu = AlertDialog.Builder(this).setTitle(config.optString("game_name", "游戏已暂停")).setMessage("请确认当前进度已保存。未保存的进度可能丢失。")
             .setPositiveButton("继续游戏") { _, _ -> resumeGame() }
             .setNeutralButton("返回游戏大厅") { _, _ -> exitConfirmation() }
@@ -114,7 +125,7 @@ class GameActivity : NativeActivity() {
     @SuppressLint("GestureBackNavigation")
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean = if (Build.VERSION.SDK_INT < 33 && keyCode == KeyEvent.KEYCODE_BACK) { pauseMenu(); true } else super.onKeyDown(keyCode, event)
     override fun onDestroy() {
-        closed = true; handler.removeCallbacksAndMessages(null); menu?.dismiss()
+        playback.close(); reconcilePlayback(); closed = true; handler.removeCallbacksAndMessages(null); menu?.dismiss()
         if (receiverRegistered) unregisterReceiver(noisyOutput)
         audioManager.abandonAudioFocusRequest(audioFocus)
         runCatching { nativeDestroy() }

@@ -2,9 +2,12 @@
 from catalog.config import Settings
 from catalog.db import Base, connect
 from catalog.policy import initialize_policy_sequence
+from catalog.receipts import ReceiptCipher, migrate_receipts
 
 if __name__ == '__main__':
-    engine, sessions = connect(Settings.load().database_url)
+    settings = Settings.load()
+    engine, sessions = connect(settings.database_url)
     Base.metadata.create_all(engine)
     initialize_policy_sequence(sessions)
-    print('Schema version 1 and policy sequence installed. Existing records were retained.')
+    converted = migrate_receipts(sessions, ReceiptCipher(settings.secret))
+    print(f'Schema version 1 and policy sequence installed; encrypted {converted} legacy replay receipts. Existing expiry and records retained.')

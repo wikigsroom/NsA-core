@@ -164,14 +164,26 @@ def maintenance(platform):
             for row in rows(db, kind):
                 if row.data().get('expires', now) < now - 86400:
                     db.delete(row)
+        for row in rows(db, 'worker_heartbeat'):
+            if row.data().get('observed_at', 0) < now - 86400: db.delete(row)
         db.commit()
+
+def record_heartbeat(platform, worker_id):
+    with platform.sessions.begin() as db:
+        row = db.get(Record, ('worker_heartbeat', worker_id))
+        data = {'observed_at': int(time.time())}
+        if row: change(db, row, row.revision, data, 'active')
+        else: create(db, 'worker_heartbeat', worker_id, data, state='active')
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--once', action='store_true')
     args = parser.parse_args()
     platform = Platform(Settings.load())
+    worker_id = uuid.uuid4().hex
     while True:
+        record_heartbeat(platform, worker_id)
         worked = run_once(platform)
         if args.once: break
         if not worked:

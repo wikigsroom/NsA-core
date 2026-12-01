@@ -3,8 +3,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import sys
+import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,20 +19,35 @@ REQUIRED_CLASSES = (
     b'Lorg/nsa/hall/runtime/GameProcessService;',
     b'Lorg/nsa/hall/transfer/TransferWorker;',
     b'Lorg/nsa/hall/transfer/Installation;',
+    b'Lorg/nsa/hall/transfer/TransferJobService;',
+    b'Lorg/nsa/hall/transfer/TransferRunner;',
 )
 
 
-def verify(path: Path):
+def verify(path: Path, inputs: Path | None = None, sdk: Path | None = None, application_id=None, version_code=None, certificate=None, public=False, report=None, catalogue_url=None):
+    if public:
+        if inputs is None or not all((application_id, version_code, certificate, catalogue_url)): raise ValueError('Public APK verification requires explicit inputs, identity, certificate and catalogue')
+        from hall_distribution import validate_inputs
+        validate_inputs(inputs, catalogue_url, version_code)
+    inputs = inputs or ROOT / 'android/app/src/debug'
     with zipfile.ZipFile(path) as apk:
+        if len(apk.namelist()) != len(set(apk.namelist())): raise ValueError('APK contains duplicate entries')
         dex = [apk.read(name) for name in apk.namelist() if name.endswith('.dex')]
+        if catalogue_url and not any(catalogue_url.encode('utf-8') in part for part in dex): raise ValueError('APK does not contain the configured catalogue URL')
         missing = [name.decode() for name in REQUIRED_CLASSES if not any(name in part for part in dex)]
         if missing:
             raise ValueError('APK contains stale or missing classes; run a clean build: ' + ', '.join(missing))
         raw = apk.read('assets/runtime-registry.json')
-        generated = ROOT / 'android/app/src/main/assets/runtime-registry.json'
+        generated = inputs / 'assets/runtime-registry.json'
         if raw != generated.read_bytes():
             raise ValueError('APK runtime registry differs from the generated registry')
         registry = json.loads(raw)
+        if version_code is not None and registry['app_version_code'] != version_code: raise ValueError('APK registry version differs from app version')
+        if apk.read('assets/trusted-keys.json') != (inputs / 'assets/trusted-keys.json').read_bytes(): raise ValueError('APK contains unexpected content trust')
+        expected_libraries = {path.name for path in (inputs / 'jniLibs/arm64-v8a').glob('*.so')}
+        actual_libraries = {name.removeprefix('lib/arm64-v8a/') for name in apk.namelist() if name.startswith('lib/arm64-v8a/') and name.endswith('.so')}
+        if actual_libraries != expected_libraries: raise ValueError('APK contains a missing or unselected native library')
+        if public and any(name in apk.namelist() for name in ('assets/local-ca.pem', 'assets/internal-grant.txt')): raise ValueError('Production APK contains development provisioning')
         for slot in registry['slots']:
             library = apk.read('lib/arm64-v8a/' + slot['library_name'])
             if hashlib.sha256(library).hexdigest() != slot['library_sha256']:
@@ -38,13 +55,43 @@ def verify(path: Path):
             verify_compiled_identity(library, slot)
         if 'lib/arm64-v8a/libnsa_bootstrap.so' not in apk.namelist():
             raise ValueError('APK is missing the native activity bootstrap')
+    metadata = {}
+    if sdk is not None:
+        tools = max((p for p in (sdk / 'build-tools').iterdir() if p.is_dir()), key=lambda p: tuple(int(n) for n in re.findall(r'\d+', p.name)))
+        aapt = tools / ('aapt2.exe' if sys.platform == 'win32' else 'aapt2')
+        badging = subprocess.check_output([str(aapt), 'dump', 'badging', str(path)], text=True, encoding='utf-8')
+        package = re.search(r"package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'", badging)
+        if not package: raise ValueError('APK package identity could not be read')
+        metadata.update(application_id=package[1], version_code=int(package[2]), version_name=package[3])
+        if application_id is not None and metadata['application_id'] != application_id: raise ValueError('APK application ID differs')
+        if version_code is not None and metadata['version_code'] != version_code: raise ValueError('APK version code differs')
+        signer = tools / ('apksigner.bat' if sys.platform == 'win32' else 'apksigner')
+        signature = subprocess.check_output([str(signer), 'verify', '--verbose', '--print-certs', str(path)], text=True, encoding='utf-8')
+        certificates = re.findall(r'Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})', signature)
+        if len(certificates) != 1: raise ValueError('Expected one verified APK signer')
+        metadata['signing_certificate_sha256'] = certificates[0].lower()
+        if certificate and metadata['signing_certificate_sha256'] != certificate.lower(): raise ValueError('APK signing certificate differs from approved certificate')
+    elif public or certificate or application_id:
+        raise ValueError('Android SDK is required for package/signature verification')
     with path.open('rb') as incoming:
         digest = hashlib.file_digest(incoming, 'sha256').hexdigest()
     print(f'APK contents verified: {len(registry["slots"])} runtime slots; SHA-256 {digest}')
+    if metadata: print(json.dumps(metadata, sort_keys=True))
+    if report:
+        record = {'apk_verification_schema': 1, 'source_revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+                  'apk_sha256': digest, 'apk_bytes': path.stat().st_size, 'public': public,
+                  'runtime_registry_sha256': hashlib.sha256(raw).hexdigest(), 'runtime_slots': registry['slots'],
+                  'catalogue_url': catalogue_url, **metadata}
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
     return digest
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('apk', type=Path, nargs='?', default=ROOT / 'android/app/build/outputs/apk/debug/app-debug.apk')
-    verify(parser.parse_args().apk)
+    parser.add_argument('--input', type=Path); parser.add_argument('--sdk', type=Path); parser.add_argument('--application-id')
+    parser.add_argument('--version-code', type=int); parser.add_argument('--certificate-sha256'); parser.add_argument('--public', action='store_true')
+    parser.add_argument('--report', type=Path); parser.add_argument('--catalogue-url')
+    args = parser.parse_args()
+    verify(args.apk, args.input, args.sdk, args.application_id, args.version_code, args.certificate_sha256, args.public, args.report, args.catalogue_url)

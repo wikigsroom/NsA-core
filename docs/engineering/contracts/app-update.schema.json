@@ -47,6 +47,13 @@
     },
     "published_at": {
       "$ref": "domain.schema.json#/$defs/UtcTime"
+    },
+    "channel": {
+      "enum": [
+        "official",
+        "internal"
+      ],
+      "default": "official"
     }
   },
   "required": [

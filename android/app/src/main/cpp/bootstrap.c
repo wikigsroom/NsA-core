@@ -11,12 +11,15 @@
 #include <time.h>
 #include <vulkan/vulkan.h>
 #include "../../../../../docs/engineering/contracts/runtime-api-v1.h"
+#include "../../../../../nxnative/dm/android/log_privacy.h"
+#include "playback_state.h"
 
 static ANativeActivity *activity;
 static struct ANativeActivityCallbacks runtime_callbacks;
 static ANativeWindow *window;
 static AInputQueue *queue;
-static int resumed, focused, installed;
+static int focused, installed;
+static NsaPlaybackState playback = {.effective = 1};
 static _Atomic int cancelled;
 static pthread_mutex_t event_lock = PTHREAD_MUTEX_INITIALIZER;
 static JavaVM *vm;
@@ -61,14 +64,32 @@ static int32_t emit(void *user, const char *json, size_t size) {
     return failed ? -1 : 0;
 }
 static int32_t is_cancelled(void *user) { (void)user; return atomic_load(&cancelled); }
-static void log_message(void *user, int32_t level, const char *text) { (void)user; __android_log_print(level >= 3 ? ANDROID_LOG_ERROR : ANDROID_LOG_INFO, "NsARuntime", "%.2048s", text ? text : ""); }
+static void filtered_android_log(void *user, const char *bytes, size_t count) {
+    int32_t level = *(int32_t *)user;
+    __android_log_print(level >= 3 ? ANDROID_LOG_ERROR : ANDROID_LOG_INFO, "NsARuntime", "%.*s", (int)count, bytes);
+}
+static void log_message(void *user, int32_t level, const char *text) {
+    (void)user; NsaLogFilter filter = {0};
+    if (!text) return;
+    size_t size = strnlen(text, 4097);
+    if (size > 4096) filter.overflow = 1;
+    else nsa_log_filter_feed(&filter, text, size, filtered_android_log, &level);
+    nsa_log_filter_end(&filter, filtered_android_log, &level);
+}
+static void sync_playback(int resumed, int authorized, int force) {
+    int result = nsa_playback_transition(&playback, resumed, authorized, force);
+    if (result < 0 || !installed) return;
+    if (runtime_request) runtime_request(context.session_id, context.generation, result ? NSA_RUNTIME_RESUME : NSA_RUNTIME_PAUSE);
+    if (result && runtime_callbacks.onResume) runtime_callbacks.onResume(activity);
+    if (!result && runtime_callbacks.onPause) runtime_callbacks.onPause(activity);
+}
 static int32_t callbacks(void *user, const struct ANativeActivityCallbacks *table) {
     (void)user;
     if (!table || installed++) return NSA_RUNTIME_ALREADY_STARTED;
     runtime_callbacks = *table;
     if (window && table->onNativeWindowCreated) table->onNativeWindowCreated(activity, window);
     if (queue && table->onInputQueueCreated) table->onInputQueueCreated(activity, queue);
-    if (resumed && table->onResume) table->onResume(activity);
+    sync_playback(-1, -1, 1);
     if (table->onWindowFocusChanged) table->onWindowFocusChanged(activity, focused);
     return NSA_RUNTIME_OK;
 }
@@ -78,8 +99,8 @@ static void resized_window(ANativeActivity *a, ANativeWindow *w) { if (installed
 static void redraw_window(ANativeActivity *a, ANativeWindow *w) { if (installed && runtime_callbacks.onNativeWindowRedrawNeeded) runtime_callbacks.onNativeWindowRedrawNeeded(a, w); }
 static void created_queue(ANativeActivity *a, AInputQueue *q) { queue = q; if (installed && runtime_callbacks.onInputQueueCreated) runtime_callbacks.onInputQueueCreated(a, q); }
 static void destroyed_queue(ANativeActivity *a, AInputQueue *q) { if (installed && runtime_callbacks.onInputQueueDestroyed) runtime_callbacks.onInputQueueDestroyed(a, q); queue = NULL; }
-static void resume(ANativeActivity *a) { resumed = 1; if (installed && runtime_callbacks.onResume) runtime_callbacks.onResume(a); }
-static void pause_game(ANativeActivity *a) { resumed = 0; if (installed && runtime_callbacks.onPause) runtime_callbacks.onPause(a); }
+static void resume(ANativeActivity *a) { (void)a; sync_playback(1, -1, 0); }
+static void pause_game(ANativeActivity *a) { (void)a; sync_playback(0, 0, 0); }
 static void focus(ANativeActivity *a, int value) { focused = value; if (installed && runtime_callbacks.onWindowFocusChanged) runtime_callbacks.onWindowFocusChanged(a, value); }
 static void configuration(ANativeActivity *a) { if (installed && runtime_callbacks.onConfigurationChanged) runtime_callbacks.onConfigurationChanged(a); }
 static void memory(ANativeActivity *a) { if (installed && runtime_callbacks.onLowMemory) runtime_callbacks.onLowMemory(a); }
@@ -88,6 +109,10 @@ static void destroy(ANativeActivity *a) { atomic_store(&cancelled, 1); if (insta
 JNIEXPORT jint JNICALL Java_org_nsa_hall_runtime_GameActivity_nativeRequest(JNIEnv *env, jobject object, jint command) {
     (void)env; (void)object;
     if (command == NSA_RUNTIME_CANCEL_LAUNCH) atomic_store(&cancelled, 1);
+    if (command == NSA_RUNTIME_PAUSE || command == NSA_RUNTIME_RESUME) {
+        sync_playback(-1, command == NSA_RUNTIME_RESUME, 0);
+        return NSA_RUNTIME_OK;
+    }
     return runtime_request ? runtime_request(context.session_id, context.generation, command) : NSA_RUNTIME_NOT_STARTED;
 }
 JNIEXPORT void JNICALL Java_org_nsa_hall_runtime_GameActivity_nativeDestroy(JNIEnv *env, jobject object) { (void)env; (void)object; atomic_store(&cancelled, 1); }

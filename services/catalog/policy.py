@@ -22,7 +22,7 @@ def initialize_policy_sequence(sessions):
                 raise
 
 
-def policy_snapshot(db, signer, internal: bool):
+def write_fence(db):
     # A write fence works for SQLite development and PostgreSQL, including two
     # API processes. A Python mutex would not serialize independent workers.
     fenced = db.execute(update(Record).where(Record.kind == 'policy_sequence', Record.identity == 'global')
@@ -30,13 +30,18 @@ def policy_snapshot(db, signer, internal: bool):
     if fenced.rowcount != 1:
         raise RuntimeError('Policy sequence is missing; run services/migrate.py before starting the API')
     db.expire_all()
-    sequence = db.get(Record, ('policy_sequence', 'global'))
+    return db.get(Record, ('policy_sequence', 'global'))
+
+
+def policy_snapshot(db, signer, internal: bool):
+    sequence = write_fence(db)
     scope = 'internal' if internal else 'official'
     releases = sorted(({'release_id': r.identity, 'state': r.state,
                         'reason_code': r.data().get('policy_reason', 'publication_state')}
                        for r in rows(db, 'release') if r.state in ('published', 'blocked', 'unlisted')
                        and (r.data()['channel'] != 'internal' or internal)), key=lambda item: item['release_id'])
-    semantic = {'visibility_scope': scope, 'releases': releases, 'revoked_key_ids': []}
+    semantic = {'visibility_scope': scope, 'releases': releases,
+                'revoked_key_ids': sorted(r.identity for r in rows(db, 'revoked_key'))}
     fingerprint = digest(canonical(semantic))
     previous = db.get(Record, ('policy_snapshot', scope))
     if previous is not None and previous.data()['semantic_sha256'] == fingerprint:

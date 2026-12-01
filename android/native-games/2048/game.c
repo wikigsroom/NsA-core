@@ -29,7 +29,12 @@ static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t event_mutex = PTHREAD_MUTEX_INITIALIZER;
 static ANativeWindow *window;
 static AInputQueue *queue, *attached;
-static _Atomic int stopped, paused, tone_frames;
+static _Atomic int stopped, tone_frames;
+static _Atomic int paused = 1;
+static _Atomic unsigned input_epoch;
+static _Atomic int64_t input_cutoff;
+static unsigned applied_input_epoch;
+static int touch_armed;
 static int started, first_frame, interactive, dirty = 1, undo_available;
 static uint32_t sequence, commit_sequence;
 static uint64_t began;
@@ -169,15 +174,21 @@ static void render(void) {
     if (presented && !first_frame) { first_frame = 1; event("first_frame", 0); }
 }
 static int input(AInputEvent *event) {
+    unsigned epoch = atomic_load(&input_epoch);
+    if (epoch != applied_input_epoch) { touch_armed = 0; applied_input_epoch = epoch; }
     if (atomic_load(&paused)) return 0;
+    int64_t stamp = AInputEvent_getType(event) == AINPUT_EVENT_TYPE_KEY ? AKeyEvent_getEventTime(event) : AMotionEvent_getEventTime(event);
+    if (stamp < atomic_load(&input_cutoff)) return 0;
     if (AInputEvent_getType(event) == AINPUT_EVENT_TYPE_KEY && AKeyEvent_getAction(event) == AKEY_EVENT_ACTION_DOWN) {
         switch (AKeyEvent_getKeyCode(event)) { case AKEYCODE_DPAD_LEFT: move(0); return 1; case AKEYCODE_DPAD_RIGHT: move(1); return 1; case AKEYCODE_DPAD_UP: move(2); return 1; case AKEYCODE_DPAD_DOWN: move(3); return 1; case AKEYCODE_BUTTON_X: undo(); return 1; default: return 0; }
     }
     if (AInputEvent_getType(event) != AINPUT_EVENT_TYPE_MOTION) return 0;
     int action = AMotionEvent_getAction(event) & AMOTION_EVENT_ACTION_MASK;
     float x = AMotionEvent_getX(event, 0), y = AMotionEvent_getY(event, 0);
-    if (action == AMOTION_EVENT_ACTION_DOWN) { touch_x = x; touch_y = y; return 1; }
-    if (action == AMOTION_EVENT_ACTION_UP) {
+    if (action == AMOTION_EVENT_ACTION_DOWN) { touch_armed = 1; touch_x = x; touch_y = y; return 1; }
+    if (action == AMOTION_EVENT_ACTION_CANCEL) { touch_armed = 0; return 1; }
+    if (action == AMOTION_EVENT_ACTION_UP && touch_armed) {
+        touch_armed = 0;
         float dx = x - touch_x, dy = y - touch_y;
         if (fabsf(dx) + fabsf(dy) > 32) move(fabsf(dx) > fabsf(dy) ? (dx > 0 ? 1 : 0) : (dy > 0 ? 3 : 2));
         else if (x > board_x + board_size) { if (y < board_y + board_size / 2) undo(); else new_game(); }
@@ -204,8 +215,13 @@ static void created_window(ANativeActivity *a, ANativeWindow *w) { (void)a; pthr
 static void destroyed_window(ANativeActivity *a, ANativeWindow *w) { (void)a; (void)w; pthread_mutex_lock(&mutex); window = NULL; pthread_mutex_unlock(&mutex); }
 static void created_queue(ANativeActivity *a, AInputQueue *q) { (void)a; pthread_mutex_lock(&mutex); queue = q; pthread_mutex_unlock(&mutex); }
 static void destroyed_queue(ANativeActivity *a, AInputQueue *q) { (void)a; pthread_mutex_lock(&mutex); if (attached == q) { AInputQueue_detachLooper(attached); attached = NULL; } if (queue == q) queue = NULL; pthread_mutex_unlock(&mutex); }
-static void on_pause(ANativeActivity *a) { (void)a; atomic_store(&paused, 1); }
-static void on_resume(ANativeActivity *a) { (void)a; atomic_store(&paused, 0); dirty = 1; }
+static void playback_pause(int value) {
+    struct timespec now; clock_gettime(CLOCK_MONOTONIC, &now);
+    atomic_store(&input_cutoff, (int64_t)now.tv_sec * 1000000000 + now.tv_nsec);
+    atomic_fetch_add(&input_epoch, 1); atomic_store(&paused, value);
+}
+static void on_pause(ANativeActivity *a) { (void)a; playback_pause(1); }
+static void on_resume(ANativeActivity *a) { (void)a; playback_pause(0); dirty = 1; }
 static void on_destroy(ANativeActivity *a) { (void)a; atomic_store(&stopped, 1); }
 NSA_RUNTIME_EXPORT int32_t nsa_runtime_get_info_v1(NsaRuntimeInfoV1 *info) { if (!info || info->struct_size < sizeof *info) return -1; *info = (NsaRuntimeInfoV1){sizeof *info,1,NSA_SLOT_ID,NSA_CORE_REVISION,NSA_PROFILE_SHA256,NSA_MODULE_IDS,NSA_SHADER_CHAIN,1,0}; return 0; }
 NSA_RUNTIME_EXPORT int32_t nsa_runtime_start_v1(const NsaRuntimeContextV1 *value) {
@@ -222,8 +238,8 @@ NSA_RUNTIME_EXPORT int32_t nsa_runtime_start_v1(const NsaRuntimeContextV1 *value
 }
 NSA_RUNTIME_EXPORT int32_t nsa_runtime_request_v1(const char *session, uint32_t generation, NsaRuntimeCommandV1 command) {
     if (!session || strcmp(session, context.session_id) || generation != context.generation) return -3;
-    if (command == NSA_RUNTIME_PAUSE) atomic_store(&paused, 1);
-    else if (command == NSA_RUNTIME_RESUME) atomic_store(&paused, 0);
+    if (command == NSA_RUNTIME_PAUSE) playback_pause(1);
+    else if (command == NSA_RUNTIME_RESUME) playback_pause(0);
     else if (command == NSA_RUNTIME_REQUEST_NORMAL_EXIT || command == NSA_RUNTIME_CANCEL_LAUNCH) { event("exit_requested", 0); atomic_store(&stopped, 1); }
     else return -1;
     return 0;

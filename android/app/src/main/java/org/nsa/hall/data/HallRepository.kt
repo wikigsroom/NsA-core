@@ -16,6 +16,8 @@ import org.json.JSONObject
 import org.nsa.hall.BuildConfig
 import org.nsa.hall.security.*
 import org.nsa.hall.transfer.TransferWorker
+import org.nsa.hall.transfer.TransferScheduling
+import org.nsa.hall.transfer.remainingStorageBudget
 import org.nsa.hall.transfer.Installation
 import org.nsa.hall.transfer.SaveManager
 import org.nsa.hall.transfer.StorageReconciliation
@@ -52,6 +54,9 @@ class HallRepository(val context: Context) {
     private val policyLock = Mutex()
     private val catalogueCommitLock = Mutex()
     private var initialized = false
+    @Volatile private var scheduledTransferObserved = false
+    private var coldTransfersReconciled = false
+    fun observeScheduledTransfer() { scheduledTransferObserved = true }
     fun releaseRoot(game: String, release: String) = File(facts, "${safeId(game)}/versions/${safeId(release)}")
     fun saveRoot(game: String) = File(context.filesDir, "players/local/saves/${safeId(game)}/committed")
     fun settingRoot(game: String) = File(context.filesDir, "players/local/settings/${safeId(game)}").apply { mkdirs() }
@@ -59,23 +64,29 @@ class HallRepository(val context: Context) {
         val binding = sha256((manifest.getJSONObject("runtime").toString() + trust.slot(manifest).getString("library_sha256") + capability().optString("gpu_driver_digest") + Build.FINGERPRINT).toByteArray())
         return File(context.filesDir, "runtime-cache/${safeId(game)}/$binding").apply { mkdirs() }
     }
-    suspend fun initialize() = withContext(Dispatchers.IO) {
+    suspend fun initialize(transferDelivery: Boolean = false) = withContext(Dispatchers.IO) {
       initializationLock.withLock {
+        try {
+        if (!transferDelivery && !coldTransfersReconciled) {
+            operationLock.withLock { if (!scheduledTransferObserved) TransferScheduling(this@HallRepository).recoverColdStart() }
+            coldTransfersReconciled = true
+        }
         if (initialized) return@withLock
-        try { operationLock.withLock {
+        operationLock.withLock {
         val cache = dao.fact("catalogue")?.value
+        val snapshot = dao.fact("catalogue-context")?.value?.let(::JSONObject)
+        val submitted = dao.fact("catalogue-intent")?.value?.let(::JSONObject)
+        val restoredContext = restoreCatalogueContext(api.endpoint(), submitted, snapshot)
         val cachedEndpoint = dao.fact("catalogue-endpoint")?.value ?: dao.fact("catalogue-context")?.value?.let(::JSONObject)?.optString("endpoint")
         hasCatalogueCache.value = cache != null && (cachedEndpoint == null || cachedEndpoint == api.endpoint())
         catalog.value = if (hasCatalogueCache.value) JSONArray(cache!!).objects() else emptyList()
         catalogueUpdated.value = if (hasCatalogueCache.value) dao.fact("catalogue-updated")?.value.orEmpty() else ""
-        dao.fact("catalogue-context")?.value?.let { raw ->
-            val restored = JSONObject(raw)
-            if (restored.optString("endpoint") == api.endpoint()) {
-                catalogueContext.value = restored
-                restored.optJSONArray("items")?.let { catalog.value = it.objects() }
-                catalogueUpdated.value = restored.optString("updated_at")
-                hasCatalogueCache.value = restored.has("items")
-            }
+        catalogueContext.value = restoredContext
+        if (submitted != null || snapshot != null) {
+            catalog.value = restoredContext.optJSONArray("items")?.objects().orEmpty()
+            catalogueUpdated.value = restoredContext.optString("updated_at")
+            hasCatalogueCache.value = restoredContext.has("items")
+            cursor = restoredContext.optString("next_cursor").takeUnless { it.isBlank() || it == "null" }
         }
         if (!RuntimeLease.held(context.filesDir)) trimSessionLogs()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork("local-maintenance", ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<org.nsa.hall.transfer.MaintenanceWorker>(12, java.util.concurrent.TimeUnit.HOURS).build())
@@ -97,9 +108,25 @@ class HallRepository(val context: Context) {
     }
     suspend fun refresh(query: String = "", genre: String = "", more: Boolean = false) = withContext(Dispatchers.IO) {
         val revision = catalogueRevision.incrementAndGet()
-        val requestCursor = if (more) cursor else null
+        val binding = CatalogueBinding(api.endpoint(), query.take(64), genre)
+        var requestCursor: String? = null
         busy.value = true
         try {
+            catalogueCommitLock.withLock {
+                if (revision != catalogueRevision.get()) return@withContext
+                val previous = CatalogueBinding.read(catalogueContext.value)
+                if (more) {
+                    require(previous == binding && hasCatalogueCache.value) { "筛选已改变，请先重新搜索再加载更多" }
+                    requestCursor = cursor ?: return@withContext
+                } else if (previous != binding) {
+                    catalog.value = emptyList(); cursor = null
+                    hasCatalogueCache.value = false; catalogueUpdated.value = ""
+                }
+                // Persist the submitted intent before HTTP. A failed Q2 must
+                // never restore Q1 results below a Q2 search field.
+                dao.putFact(Fact("catalogue-intent", binding.json().toString()))
+                catalogueContext.value = binding.json()
+            }
             val params = buildList { add("limit=24"); if (query.isNotBlank()) add("q=" + URLEncoder.encode(query.take(64), "UTF-8")); if (genre.isNotBlank()) add("genre=" + URLEncoder.encode(genre, "UTF-8")); if (requestCursor != null) add("cursor=" + URLEncoder.encode(requestCursor, "UTF-8")) }
             val page = api.request("/v1/catalogue?" + params.joinToString("&"))
             val items = page.getJSONArray("items").objects()
@@ -111,9 +138,9 @@ class HallRepository(val context: Context) {
             if (revision != catalogueRevision.get()) return@withContext
             val resultItems = if (more) (catalog.value + items).distinctBy { it.getString("game_id") } else items
             val updated = page.optString("updated_at")
-            val snapshot = JSONObject().put("query", query).put("genre", genre).put("endpoint", api.endpoint()).put("items", JSONArray(resultItems)).put("updated_at", updated)
+            val snapshot = binding.json().put("items", JSONArray(resultItems)).put("updated_at", updated).put("next_cursor", page.optString("next_cursor"))
             catalogueCommitLock.withLock {
-            if (revision != catalogueRevision.get()) return@withContext
+            if (revision != catalogueRevision.get() || api.endpoint() != binding.endpoint) return@withContext
             database.withTransaction {
                 dao.putFact(Fact("catalogue-context", snapshot.toString()))
                 if (query.isBlank() && genre.isBlank()) { dao.putFact(Fact("catalogue", JSONArray(resultItems).toString())); dao.putFact(Fact("catalogue-updated", updated)); dao.putFact(Fact("catalogue-endpoint", api.endpoint())) }
@@ -148,11 +175,11 @@ class HallRepository(val context: Context) {
         catch (error: Exception) { if (game?.detail?.isNotEmpty() == true) JSONObject(game.detail).put("cached", true) else throw error }
     }
     fun capability() = DeviceCapabilities.read(context)
-    suspend fun grant(manifest: JSONObject, objectKey: String, experimental: Boolean): JSONObject {
-        val evaluation = api.request("/v1/compatibility/evaluate", JSONObject().put("app_version_code", BuildConfig.VERSION_CODE).put("runtime_registry_sha256", trust.registryHash).put("capability", capability()).put("release_ids", JSONArray().put(manifest.getString("release_id"))))
-        return api.request("/v1/download-sessions", JSONObject().put("release_id", manifest.getString("release_id")).put("manifest_sha256", manifest.getString("_verified_sha256")).put("object_id", manifest.getJSONObject(objectKey).getString("object_id")).put("app_version_code", BuildConfig.VERSION_CODE).put("runtime_registry_sha256", trust.registryHash).put("capability_context_id", evaluation.getString("capability_context_id")).put("experimental_acknowledged", experimental))
+    suspend fun grant(manifest: JSONObject, objectKey: String, experimental: Boolean, network: android.net.Network? = null): JSONObject {
+        val evaluation = api.request("/v1/compatibility/evaluate", JSONObject().put("app_version_code", BuildConfig.VERSION_CODE).put("runtime_registry_sha256", trust.registryHash).put("capability", capability()).put("release_ids", JSONArray().put(manifest.getString("release_id"))), network)
+        return api.request("/v1/download-sessions", JSONObject().put("release_id", manifest.getString("release_id")).put("manifest_sha256", manifest.getString("_verified_sha256")).put("object_id", manifest.getJSONObject(objectKey).getString("object_id")).put("app_version_code", BuildConfig.VERSION_CODE).put("runtime_registry_sha256", trust.registryHash).put("capability_context_id", evaluation.getString("capability_context_id")).put("experimental_acknowledged", experimental), network)
     }
-    suspend fun enqueue(detail: JSONObject, cellular: Boolean, experimental: Boolean) = operationLock.withLock {
+    suspend fun enqueue(detail: JSONObject, cellular: Boolean, experimental: Boolean, source: androidx.activity.ComponentActivity? = null) = operationLock.withLock {
         val summary = detail.getJSONObject("game"); val gameId = summary.getString("game_id"); val releaseId = summary.getString("release_id")
         require(dao.activeTransfer(gameId) == null) { "此游戏已有任务；请继续、重试，或等待取消清理完成" }
         val envelope = api.request("/v1/releases/$releaseId/manifest")
@@ -165,22 +192,21 @@ class HallRepository(val context: Context) {
         // Recheck server authorization before persisting a task. The worker
         // obtains its own short-lived grant when it starts or resumes.
         grant(manifest, "archive", experimental)
-        dao.putTransfer(TransferRecord(UUID.randomUUID().toString(), gameId, releaseId, manifest.toString(), total = checkedBytes(manifest.getJSONObject("archive").getString("bytes")), cellularApproved = cellular, experimentalApproved = experimental))
-        scheduleDownloads()
+        val task = TransferRecord(UUID.randomUUID().toString(), gameId, releaseId, manifest.toString(), total = checkedBytes(manifest.getJSONObject("archive").getString("bytes")), cellularApproved = cellular, experimentalApproved = experimental)
+        dao.putTransfer(task)
+        TransferScheduling(this@HallRepository).submit(task.id, source)
     }
     fun availableBytes() = StatFs(context.filesDir.absolutePath).availableBytes
-    fun additionalBytes(manifest: JSONObject, downloaded: Long, installed: Long): Long {
+    fun additionalBytes(manifest: JSONObject, downloaded: Long, installed: Long, allocatedFileIndex: Long = 0, allocatedChunkIndex: Long = 0): Long {
         val archive = checkedBytes(manifest.getJSONObject("archive").getString("bytes")); val expanded = checkedBytes(manifest.getString("unpacked_bytes")); val working = checkedBytes(manifest.getString("working_bytes"))
-        val reserve = maxOf(2L * 1024 * 1024 * 1024, Math.addExact(expanded / 20, if (expanded % 20 > 0) 1L else 0L))
-        return Math.addExact(Math.addExact((archive - downloaded).coerceAtLeast(0), (expanded - installed).coerceAtLeast(0)), Math.addExact(working, reserve))
+        return remainingStorageBudget(archive, expanded, working,
+            checkedBytes(manifest.getJSONObject("file_index").getString("bytes")), checkedBytes(manifest.getJSONObject("chunk_index").getString("bytes")),
+            downloaded, installed, allocatedFileIndex, allocatedChunkIndex)
     }
     fun scheduleDownloads() {
-        // A successor survives the last-query/worker-finish race. It is serial,
-        // not a second connection. Cleanup must also be executable while offline.
-        val work = OneTimeWorkRequestBuilder<TransferWorker>().setBackoffCriteria(BackoffPolicy.EXPONENTIAL, java.time.Duration.ofSeconds(10)).build()
-        WorkManager.getInstance(context).enqueueUniqueWork("content-transfer", ExistingWorkPolicy.APPEND_OR_REPLACE, work)
+        TransferScheduling(this).wakeLegacy()
     }
-    suspend fun transferAction(id: String, action: String) {
+    suspend fun transferAction(id: String, action: String, source: androidx.activity.ComponentActivity? = null) {
         when (action) {
             "pause" -> dao.pauseTransfer(id)
             "resume", "retry" -> dao.resumeTransfer(id)
@@ -189,7 +215,12 @@ class HallRepository(val context: Context) {
             "cleanup" -> Unit
             else -> return
         }
-        scheduleDownloads()
+        val scheduling = TransferScheduling(this)
+        when (action) {
+            "pause" -> scheduling.cancelJob(id)
+            "cancel", "cleanup" -> { scheduling.cancelJob(id); scheduling.cleanup() }
+            else -> scheduling.submit(id, source)
+        }
     }
     suspend fun favorite(id: String) = database.withTransaction { dao.game(id)?.let { dao.putGame(it.copy(favorite = !it.favorite)) } }
     private suspend fun endpointKey() = sha256(api.endpoint().toByteArray())
@@ -205,8 +236,8 @@ class HallRepository(val context: Context) {
         }
         return null
     }
-    suspend fun updatePolicies() {
-        val response = api.policyResponse()
+    suspend fun updatePolicies(network: android.net.Network? = null) {
+        val response = api.policyResponse(network)
         policyLock.withLock { database.withTransaction {
             val envelope = response.envelope
             val incoming = trust.verify(envelope.toString().toByteArray(), "policy")

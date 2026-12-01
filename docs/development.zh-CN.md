@@ -1,5 +1,7 @@
 # 开发与本地复现手册
 
+当前 Android 构建变体、原生身份、依赖锁和验证约束见[2026-12-01 完整批次](hall/development-round-2026-12-01.zh-CN.md)。
+
 [English](development.md) · [项目首页](../README.zh-CN.md) · [部署](deployment.zh-CN.md) · [技术基线](engineering/README.md)
 
 ## 工程结构与前置条件

@@ -1,5 +1,7 @@
 # NsA documentation
 
+Current batch: [Android implementation and operating changes](hall/development-round-2026-12-01.md), [delivery ledger](hall/delivery-ledger.md). Device acceptance and actual deployment are explicitly deferred by the user.
+
 [简体中文](README.zh-CN.md) · [Project home](../README.md) · [Release notes](releases/v0.4.0.md)
 
 This documentation describes the unified Android game hall and its native content-production pipeline. Player behavior, development setup, deployment, design and actual verification have separate entry points.

@@ -1,0 +1,62 @@
+name: Android hall build
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'nxnative/dm/android/**', 'devtools/hall_*.py', 'services/**', 'docs/engineering/contracts/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  candidate:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      NSA_MODE: development
+      NSA_KEY_ID: local-ci-development
+      GRADLE_USER_HOME: ${{ github.workspace }}/tools/hall/gradle-home
+      ANDROID_USER_HOME: ${{ github.workspace }}/tools/hall/android-user
+      PIP_CACHE_DIR: ${{ github.workspace }}/tools/hall/pip-cache
+      PYTHONUTF8: '1'
+      TEMP: ${{ github.workspace }}/tools/hall/tmp
+      TMP: ${{ github.workspace }}/tools/hall/tmp
+    steps:
+      - name: Prepare workspace temporary directory
+        run: New-Item -ItemType Directory -Force tools/hall/tmp | Out-Null
+      - uses: actions/checkout@v7
+        with:
+          clean: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Prepare native Windows tools and original demo only
+        run: |
+          New-Item -ItemType Directory -Force tools/hall/tmp | Out-Null
+          python -m venv services/.venv
+          services/.venv/Scripts/python.exe -m pip install -r services/requirements-dev-windows.lock
+          ./devtools/hall.ps1 setup
+          ./devtools/hall.ps1 identities
+          ./devtools/hall.ps1 native
+      - name: Consolidated backend, Android unit, lint and APK build
+        run: |
+          services/.venv/Scripts/python.exe -X utf8 -m pytest services/tests -q
+          if ($LASTEXITCODE -ne 0) { throw 'Backend checks failed' }
+          tools/hall/gradle-8.13/bin/gradle.bat -p android --no-daemon --console=plain testDebugUnitTest lintDebug assembleCandidate assembleDebugAndroidTest
+          if ($LASTEXITCODE -ne 0) { throw 'Android build/checks failed' }
+          services/.venv/Scripts/python.exe -X utf8 devtools/hall_verify_apk.py android/app/build/outputs/apk/candidate/app-candidate.apk --sdk tools/hall/android-sdk --application-id org.nsa.hall.candidate --version-code 2
+          if ($LASTEXITCODE -ne 0) { throw 'APK identity verification failed' }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nsa-android-internal-candidate
+          path: |
+            android/app/build/outputs/apk/candidate/app-candidate.apk
+            android/app/build/reports/tests/testDebugUnitTest/
+            android/app/build/reports/lint-results-debug.html
+          if-no-files-found: error
+          retention-days: 14
+      # No USB, emulator, production key or deployment credential is used here.

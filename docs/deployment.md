@@ -1,5 +1,7 @@
 # Deployment and content operations
 
+Native process control, preflight, encrypted backup, isolated extraction and protected Android CI are now implemented; see the [2026-12-01 operating guide](hall/development-round-2026-12-01.md). Actual deployment remains user-deferred.
+
 [简体中文](deployment.zh-CN.md) · [Development](development.md) · [Release procedure](releases/README.md)
 
 v0.4.0 publishes source and desktop authoring tools. No public catalogue is deployed by this release. The following is the implementation's deployment configuration and operating sequence, not a claim that production infrastructure already exists.

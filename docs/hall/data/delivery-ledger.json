@@ -1,0 +1,813 @@
+{
+  "ledger_schema": 1,
+  "date": "2026-12-01",
+  "source_revision": null,
+  "app_version_code": 2,
+  "app_version_name": "0.2.0",
+  "apk_sha256": null,
+  "constraints": {
+    "physical_acceptance": "deferred_by_user",
+    "actual_deployment": "deferred_by_user",
+    "virtualization": "forbidden"
+  },
+  "items": [
+    {
+      "id": "U-001",
+      "category": "正式 Android 包与发行范围",
+      "title": "安卓产品发行主线",
+      "acceptance": "将正式 Android 安装包列为主交付，桌面制作工具作为配套，不再替代手机产品。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "source",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "U-002",
+      "category": "正式 Android 包与发行范围",
+      "title": "首发游戏、版本及交付范围",
+      "acceptance": "列明首发游戏/版本、公开或内测范围；明确 BotW 实验状态与可交付内容。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "source",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "U-003",
+      "category": "正式 Android 包与发行范围",
+      "title": "首发支持设备清单",
+      "acceptance": "记录实际支持的系统、GPU、内存、驱动和页大小；未验证组合明确标记。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-004",
+      "category": "正式 Android 包与发行范围",
+      "title": "正式包身份与版本规则",
+      "acceptance": "冻结 applicationId、名称/图标、签名连续性与递增 versionCode，分开记录仓库/App/内容版本。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "source",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "U-005",
+      "category": "正式 Android 包与发行范围",
+      "title": "发行签名与密钥保管",
+      "acceptance": "配置正式 APK 签名，区分内容签名；有保护、备份与连续升级方案。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-006",
+      "category": "正式 Android 包与发行范围",
+      "title": "正式网络与信任配置",
+      "acceptance": "连接真实 HTTPS 服务；正式包使用正确公钥信任，排除本地 CA、内测邀请及不应公开配置。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-007",
+      "category": "正式 Android 包与发行范围",
+      "title": "最终游戏模块与资源绑定",
+      "acceptance": "正式 APK 的 slot、原生库、profile、驱动、资源版本及摘要逐项匹配，真实加载通过。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "source",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "U-008",
+      "category": "正式 Android 包与发行范围",
+      "title": "可重现构建与产物清单",
+      "acceptance": "补齐依赖/工具链版本和摘要锁、源码/输入溯源、SBOM 与组件许可记录。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "source",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "U-009",
+      "category": "正式 Android 包与发行范围",
+      "title": "正式签名 APK",
+      "acceptance": "生成可安装正式包，交付文件大小、SHA-256、证书与版本信息。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-010",
+      "category": "公网目录、资源及运营服务",
+      "title": "公网 HTTPS API",
+      "acceptance": "提供稳定的真实服务地址、证书和反向代理，手机无需 USB 转发即可访问。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-011",
+      "category": "公网目录、资源及运营服务",
+      "title": "生产数据库与迁移",
+      "acceptance": "配置生产数据库并验证初始化/迁移，保留既有记录，有失败恢复记录。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-012",
+      "category": "公网目录、资源及运营服务",
+      "title": "生产对象存储与交付",
+      "acceptance": "配置私有对象存储及按需 CDN；对象不可变，授权地址和访问权限正确。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-013",
+      "category": "公网目录、资源及运营服务",
+      "title": "生产校验 worker",
+      "acceptance": "真实对象上传后回读，验证归档/索引/摘要与任务归属，异常不会发布半成品。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-014",
+      "category": "公网目录、资源及运营服务",
+      "title": "运营身份、权限与独立审核",
+      "acceptance": "真实登录、角色最小权限、作者/审核者分离及发布审计通过。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-015",
+      "category": "公网目录、资源及运营服务",
+      "title": "正式目录元数据",
+      "acceptance": "提供真实首发条目、名称/封面、大小、操作、兼容与限制信息，明确匹配 APK 依赖。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-016",
+      "category": "公网目录、资源及运营服务",
+      "title": "首发内容实际发布",
+      "acceptance": "完成登记、上传、worker 验证、独立审核和范围发布，目录只暴露可交付版本。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-017",
+      "category": "公网目录、资源及运营服务",
+      "title": "公网大包下载与续签",
+      "acceptance": "实际公网验证 Range/ETag、过期授权续签、对象身份及下载后摘要。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-018",
+      "category": "公网目录、资源及运营服务",
+      "title": "撤回、阻断与签名策略",
+      "acceptance": "演练精确下架/阻断、撤钥、epoch 防回退及已安装内容处理，不误删存档。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-019",
+      "category": "公网目录、资源及运营服务",
+      "title": "监控、日志与诊断保留",
+      "acceptance": "区分目录、授权、下载、安装、运行失败；落实日志轮转、脱敏及诊断到期清理。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-020",
+      "category": "公网目录、资源及运营服务",
+      "title": "备份与真实恢复演练",
+      "acceptance": "备份数据库/对象与必要信任配置，并在隔离位置真实恢复核对。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-021",
+      "category": "公网目录、资源及运营服务",
+      "title": "应急运行手册与责任",
+      "acceptance": "明确服务故障、错误发行、签名风险、阻断/回退的负责人、动作与恢复验证。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-022",
+      "category": "公网目录、资源及运营服务",
+      "title": "容量、流量与可用性记录",
+      "acceptance": "核算保留对象/回退/备份及大包流量，启用持续统计；不提前宣称月度可用率达标。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "deployment",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-023",
+      "category": "普通用户的真实使用闭环",
+      "title": "真机测试执行前置",
+      "acceptance": "连接并授权实机，确认不与其他测试争用，记录精确设备和候选身份。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-024",
+      "category": "普通用户的真实使用闭环",
+      "title": "独立环境全新安装",
+      "acceptance": "通过正式入口安装候选，不预放资源、不依赖开发凭据，保护现有玩家数据。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-025",
+      "category": "普通用户的真实使用闭环",
+      "title": "完整在线使用闭环",
+      "acceptance": "连续完成安装→找游戏→下载→准备→运行→保存→返回→重读，全程无需开发电脑/USB。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-026",
+      "category": "普通用户的真实使用闭环",
+      "title": "目录、缓存与离线全状态",
+      "acceptance": "核对搜索/筛选/稳定分页、无缓存与有缓存离线、上下文隔离及策略不回退。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-027",
+      "category": "设计还原与界面验收",
+      "title": "定稿布局还原",
+      "acceptance": "修正主卡按钮排列、比例与首屏密度等已观察差异，并保留对照证据。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-028",
+      "category": "设计还原与界面验收",
+      "title": "最终封面与展示内容",
+      "acceptance": "使用发行范围内的正式素材和元数据，核对裁切/缺图兜底，不以占位图冒充完成。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-029",
+      "category": "设计还原与界面验收",
+      "title": "完整页面与交互状态",
+      "acceptance": "对照 32 页、73 典型状态、INT-01～10，补齐缺口并记录实际结果。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-030",
+      "category": "设计还原与界面验收",
+      "title": "方向与返回来源恢复",
+      "acceptance": "非游戏流程含准备保持竖屏；运行才横屏，取消/失败/退出正确恢复来源页面。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-031",
+      "category": "设计还原与界面验收",
+      "title": "无障碍与屏幕适配",
+      "acceptance": "验证字体放大、48dp 目标、读屏/焦点、IME/安全区，以及声明支持的小屏/平板布局。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-032",
+      "category": "同包多游戏与生命周期",
+      "title": "同一最终包的双游戏基线",
+      "acceptance": "同一 APK 加载两个真实模块，记录库、注册表、进程和内容身份。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-033",
+      "category": "同包多游戏与生命周期",
+      "title": "最终包五轮切换",
+      "acceptance": "完成五轮 A→大厅→B→大厅→A，各次保存/重读、PID 与资源释放正确。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-034",
+      "category": "同包多游戏与生命周期",
+      "title": "受控大厅进程丢失后的存活重连",
+      "acceptance": "只终止已确认大厅进程，游戏存活；认证重连同一会话/PID，无第二实例。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-035",
+      "category": "同包多游戏与生命周期",
+      "title": "大厅重建与游戏退出竞争",
+      "acceptance": "补受控时序覆盖：游戏退出后旧会话自动收口，可直接开下一局，无需手工重启大厅。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-036",
+      "category": "同包多游戏与生命周期",
+      "title": "游戏崩溃、卡死与未知占用",
+      "acceptance": "大厅存活，重试/确认退出可用；未知归属保持保护，不伪造保存或正常退出。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-037",
+      "category": "同包多游戏与生命周期",
+      "title": "后台、锁屏与界面重建",
+      "acceptance": "核对 Surface/Activity 重建、锁屏/来电/音频焦点变化及输入恢复。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-038",
+      "category": "同包多游戏与生命周期",
+      "title": "退出后任务与状态恢复",
+      "acceptance": "恢复竖屏、解除正确运行保护并唤醒允许任务，拒绝过期暂停/退出事件。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-039",
+      "category": "同包多游戏与生命周期",
+      "title": "跨游戏数据与资源隔离",
+      "acceptance": "反复核对存档/设置/缓存/路径及音频、输入、图形资源，不串用、不持续累积。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-040",
+      "category": "BotW 正式可玩性",
+      "title": "代表性性能基线",
+      "acceptance": "固定手机、驱动、分辨率和画质，测实际代表场景，不以菜单或短神庙片段代替。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-041",
+      "category": "BotW 正式可玩性",
+      "title": "帧率与帧时间优化",
+      "acceptance": "30 FPS 档默认平均≥27、p95≤50ms、1% low≥20；完整保留低速与卡顿样本。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-042",
+      "category": "BotW 正式可玩性",
+      "title": "游戏逻辑速度",
+      "acceptance": "按游戏时钟/逻辑事件验证 0.95～1.05 倍速度，不能只用渲染 FPS 推断。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-043",
+      "category": "BotW 正式可玩性",
+      "title": "图形保真问题",
+      "acceptance": "定位现有渲染差异与缺失，完成必要修正并记录剩余限制。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-044",
+      "category": "BotW 正式可玩性",
+      "title": "BotW 声音与音画同步",
+      "acceptance": "验证真实游戏声音、同步、焦点丢失/恢复；2048 测试音不作为替代。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-045",
+      "category": "BotW 正式可玩性",
+      "title": "真实操作覆盖",
+      "acceptance": "核对声明支持的触控/手柄、组合按键、暂停和恢复，完成代表性操作。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-046",
+      "category": "BotW 正式可玩性",
+      "title": "连续 30 分钟实机游玩",
+      "acceptance": "含移动/代表场景、保存与重启读档，记录冷热性能、温度、内存和稳定性。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-047",
+      "category": "可靠性、兼容与验收账本",
+      "title": "网络异常与网络切换",
+      "acceptance": "断连/恢复、Wi-Fi/移动网络及计费同意变化后保持正确任务和用户意图。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-048",
+      "category": "可靠性、兼容与验收账本",
+      "title": "断点、对象变化与授权过期",
+      "acceptance": "验证分块复用、Range/ETag 变化、过期链接、摘要损坏及正确重试。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-049",
+      "category": "可靠性、兼容与验收账本",
+      "title": "队列与操作竞争",
+      "acceptance": "覆盖重复点击、暂停/取消/重试、失败预算和优先级，避免重复下载或错误自动恢复。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-050",
+      "category": "可靠性、兼容与验收账本",
+      "title": "系统下载调度与权限",
+      "acceptance": "按拟支持 API 验证 UIDT/FGS、通知拒绝、系统停止/超时与恢复。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-051",
+      "category": "可靠性、兼容与验收账本",
+      "title": "安装中断与事务恢复",
+      "acceptance": "覆盖解包/日志/READY/版本切换边界及物理中断，半包不激活、不破坏旧版本。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-052",
+      "category": "可靠性、兼容与验收账本",
+      "title": "低空间、写满与临时清理",
+      "acceptance": "验证空间复查、ENOSPC 和异常清理，已完成归档不长期遗留，存档不误删。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-053",
+      "category": "可靠性、兼容与验收账本",
+      "title": "大包内存和空间曲线",
+      "acceptance": "在≥10 GiB、≥4 万文件规模下记录流式内存、64 位进度、峰值分配与释放。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-054",
+      "category": "可靠性、兼容与验收账本",
+      "title": "存档选择器与确认竞争",
+      "acceptance": "验证取消/晚结果/进程重建的操作归属，重复确认不重复提交，不串游戏。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-055",
+      "category": "可靠性、兼容与验收账本",
+      "title": "存档交换和备份恢复",
+      "acceptance": "用隔离数据覆盖交换各边界、写满/中断、索引和备份恢复，保留正确已提交快照。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-056",
+      "category": "可靠性、兼容与验收账本",
+      "title": "内容更新、回退与兼容",
+      "acceptance": "保留旧版、会话版本和存档关系，拒绝不兼容回退，资源删除默认保留存档。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-057",
+      "category": "可靠性、兼容与验收账本",
+      "title": "App 更新与系统安装结果",
+      "acceptance": "核对错签名/包名/低版本、来源权限、取消和失败；保留旧 App 及仍需模块。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-058",
+      "category": "可靠性、兼容与验收账本",
+      "title": "数据库迁移与恢复对账",
+      "acceptance": "验证受支持旧库、目录/索引/任务状态对账及失败保护，不靠清数据通过。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-059",
+      "category": "可靠性、兼容与验收账本",
+      "title": "系统、GPU、内存与页大小",
+      "acceptance": "真实验证拟支持组合；16 KiB 页或其他未测组合明确未验证/不支持。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-060",
+      "category": "可靠性、兼容与验收账本",
+      "title": "大厅与目录响应指标",
+      "acceptance": "至少 20 次测缓存冷启动 p95≤3s、目录首屏 p95≤2s，并报告失败与冷热差异。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-061",
+      "category": "可靠性、兼容与验收账本",
+      "title": "最终安全与诊断边界",
+      "acceptance": "验签/畸形包/路径/授权越界被拒绝，诊断主动选择并脱敏，不含私人游戏或凭据。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-062",
+      "category": "可靠性、兼容与验收账本",
+      "title": "最终候选回归与跳过说明",
+      "acceptance": "运行适用构建/单元/集成/真机检查；逐项说明跳过项并补必需覆盖，不强行计通过。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-063",
+      "category": "可靠性、兼容与验收账本",
+      "title": "逐需求验收账本",
+      "acceptance": "将 85 项 P0/340 条规则及关联案例逐项绑定最终候选、实际结果和证据，未覆盖保持开放。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-064",
+      "category": "文档、素材与正式 Release",
+      "title": "纠正 README 发布状态",
+      "acceptance": "区分“说明/标签已准备”和“Release 已发布”，移除尚无附件的完成式下载表述。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "source",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "U-065",
+      "category": "文档、素材与正式 Release",
+      "title": "统一规范与历史状态入口",
+      "acceptance": "修正旧快照的过期当前态表述，保留原始失败、旧包与新候选的身份边界。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "source",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "U-066",
+      "category": "文档、素材与正式 Release",
+      "title": "双语正式版使用文档",
+      "acceptance": "同步真正 APK 下载、联网准备、使用/升级/恢复与限制，开发配置不作为玩家步骤。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "source",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "U-067",
+      "category": "文档、素材与正式 Release",
+      "title": "最终包页面与游戏素材",
+      "acceptance": "从同一最终候选采集页面/关键状态、真实游戏操作与读档，补正式流程视频/GIF。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-068",
+      "category": "文档、素材与正式 Release",
+      "title": "新素材来源与隐私复核",
+      "acceptance": "记录新素材 APK/源码/时间/摘要/时长，核对敏感信息；历史素材不改写身份。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    },
+    {
+      "id": "U-069",
+      "category": "文档、素材与正式 Release",
+      "title": "最终版本说明与许可附件",
+      "acceptance": "写清实际变化、安装升级、测试/已知问题，附真实版本、许可与 SBOM/产物清单。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "source",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "U-070",
+      "category": "文档、素材与正式 Release",
+      "title": "GitHub 构建执行前置",
+      "acceptance": "使用有权限的发布身份启动实际工作流，取得日志；当前 0 次运行不能视为已跑通。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "publication",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "U-071",
+      "category": "文档、素材与正式 Release",
+      "title": "Android 正式发行 CI",
+      "acceptance": "自动构建/验证正式 Android 包并安全签名，产物进入发行流程。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "source",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "U-072",
+      "category": "文档、素材与正式 Release",
+      "title": "Windows/macOS 配套构建",
+      "acceptance": "按现有配套发布计划分别实构建/校验两个桌面包；它们不替代 Android 交付。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "publication",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "U-073",
+      "category": "文档、素材与正式 Release",
+      "title": "发行附件与摘要清单",
+      "acceptance": "上传实际附件，生成并核对 SHA256SUMS/release-manifest，草稿回读一致。",
+      "implementation": "batch_written_pending_verification",
+      "acceptance_kind": "source",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "U-074",
+      "category": "文档、素材与正式 Release",
+      "title": "公开正式 Release",
+      "acceptance": "发布正常正式版本，提供 Android 安装包、相应附件及准确中英版本说明。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "publication",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "U-075",
+      "category": "文档、素材与正式 Release",
+      "title": "发布后下载与安装回验",
+      "acceptance": "从公开入口重新下载验摘要、实机新装/升级并走用户流程，记录实际结果。",
+      "implementation": "existing_or_external",
+      "acceptance_kind": "device",
+      "status": "deferred_by_user",
+      "evidence": []
+    }
+  ],
+  "optional_p1": [
+    {
+      "编号": "P1-01",
+      "类别": "后续可选能力",
+      "关联缺口": "CAT-10",
+      "未完成事项": "收藏、排序与推荐增强",
+      "当前状态": "P1 后续范围",
+      "完成标准": "按另行选择的版本范围开发并验收，不阻塞当前 P0 首版。",
+      "范围": "原规范 P1，未默认纳入首版"
+    },
+    {
+      "编号": "P1-02",
+      "类别": "后续可选能力",
+      "关联缺口": "DL-15",
+      "未完成事项": "下载限速、队列调整及可选自动开始",
+      "当前状态": "P1 后续范围",
+      "完成标准": "选择进入版本的能力分别有真实行为和测试，未选择的不宣称支持。",
+      "范围": "原规范 P1，未默认纳入首版"
+    },
+    {
+      "编号": "P1-03",
+      "类别": "后续可选能力",
+      "关联缺口": "RUN-12",
+      "未完成事项": "陀螺仪、振动及外接屏等高级能力",
+      "当前状态": "P1 后续范围",
+      "完成标准": "按游戏/设备逐项验证后声明，不以基础触控通过推定支持。",
+      "范围": "原规范 P1，未默认纳入首版"
+    },
+    {
+      "编号": "P1-04",
+      "类别": "后续可选能力",
+      "关联缺口": "SAVE-07",
+      "未完成事项": "账号同步、云存档与冲突处理",
+      "当前状态": "P1 后续范围",
+      "完成标准": "明确账号/存储/冲突规则、迁移与数据保护后单独实现和验收。",
+      "范围": "原规范 P1，未默认纳入首版"
+    },
+    {
+      "编号": "P1-05",
+      "类别": "后续可选能力",
+      "关联缺口": "UPD-08",
+      "未完成事项": "灰度和内容增量交付",
+      "当前状态": "P1 后续范围",
+      "完成标准": "按独立范围实现版本/回退/完整性与负例验证，不计入当前已完成能力。",
+      "范围": "原规范 P1，未默认纳入首版"
+    }
+  ],
+  "evidence_policy": "Only executed, artifact-bound observations may become accepted. Source, host, physical device, deployment and publication evidence are distinct."
+}

@@ -1,5 +1,7 @@
 # Development and reproducible local setup
 
+Current Android build types, native identities, locks and verification: [2026-12-01 implementation](hall/development-round-2026-12-01.md).
+
 [简体中文](development.zh-CN.md) · [Project](../README.md) · [Deployment](deployment.md) · [Technical baseline](engineering/README.md)
 
 ## Source layout and prerequisites

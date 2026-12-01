@@ -22,6 +22,19 @@ import java.util.UUID
 /** Exercises real Android SQLite/fsync under a unique, disposable private root. */
 @RunWith(AndroidJUnit4::class)
 class TransferPersistenceTest {
+    @Test fun oldSystemCallbacksCannotPauseOrWriteAfterExplicitResume() = runBlocking { isolated { r ->
+        r.dao.putTransfer(TransferRecord("generation", "game-gen", "r", "{}", total = 100))
+        val old = r.dao.transfer("generation")!!.commandGeneration
+        r.dao.pauseTransfer("generation"); r.dao.resumeTransfer("generation")
+        assertEquals(0, r.dao.systemPauseTransfer("generation", old, "late system stop"))
+        assertEquals(0, r.dao.transferProgress("generation", "downloading", 99, generation = old))
+        assertEquals(0, r.dao.transferFailure("generation", "late failure", generation = old))
+        val current = r.dao.transfer("generation")!!
+        assertEquals("run", current.intent); assertEquals("queued", current.state); assertEquals(0L, current.bytes)
+        assertEquals(1, r.dao.systemPauseTransfer(current.id, current.commandGeneration, "system stop"))
+        r.dao.reconcileTransfer(current.id, 0)
+        assertEquals("system_paused", r.dao.transfer(current.id)!!.state)
+    } }
     private class IsolatedContext(base: Context, private val root: File) : ContextWrapper(base) {
         override fun getFilesDir() = File(root, "files").apply { mkdirs() }
         override fun getCacheDir() = File(root, "cache").apply { mkdirs() }

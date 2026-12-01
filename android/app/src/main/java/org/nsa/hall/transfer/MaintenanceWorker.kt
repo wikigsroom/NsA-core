@@ -15,14 +15,16 @@ class MaintenanceWorker(context: Context, parameters: WorkerParameters) : Corout
         val repository = (applicationContext as HallApplication).repository
         val lease = TransferLease.acquire(repository.context.filesDir) ?: return@withContext Result.retry()
         lease.use {
-            repository.initialize()
+            // A periodic maintenance wake-up is not a user reopening the hall.
+            repository.initialize(transferDelivery = true)
             repository.operationLock.withLock {
                 if (repository.dao.unfinished().isEmpty() && !RuntimeLease.held(repository.context.filesDir)) {
                     Installation(repository).recover()
+                    repository.dao.allTransfers().filter { it.intent == "cancel" && it.state !in listOf("completed", "cancelled") }.forEach { Installation(repository).cancel(it.id) }
                     repository.trimSessionLogs()
                 }
             }
         }
-        Result.success()
+        if (repository.dao.allTransfers().any { it.intent == "cancel" && it.state !in listOf("completed", "cancelled") }) Result.retry() else Result.success()
     }
 }

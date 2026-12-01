@@ -22,14 +22,17 @@ from jsonschema import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
-from .auth import Actor, Auth, CredentialExpired, require
+from .auth import Actor, Auth, CredentialExpired, require, require_contract_roles, canonical_roles
 from .capability import meets_minimum
 from .config import Settings
 from .contracts import OPENAPI, strict_json, validate
 from .crypto import Signer, canonical, digest, seal, token_hash, unseal
 from .db import Audit, Base, Conflict, Record, change, connect, create, rows
 from .storage import Objects
-from .policy import initialize_policy_sequence, policy_snapshot
+from .policy import initialize_policy_sequence, policy_snapshot, write_fence
+from .receipts import ReceiptCipher
+from .artifact_access import require_artifact_read, require_reference_access
+from .diagnostics import verify_diagnostic
 
 logger = logging.getLogger('nsa.contracts')
 
@@ -63,6 +66,10 @@ class Platform:
             Base.metadata.create_all(self.engine)
             initialize_policy_sequence(self.sessions)
         self.signer, self.objects, self.auth = Signer(settings), Objects(settings), Auth(settings)
+        self.receipts = ReceiptCipher(settings.secret)
+        with self.sessions() as db:
+            if db.get(Record, ('revoked_key', settings.key_id)) is not None:
+                raise RuntimeError('The configured signing key has been permanently revoked')
         self.limits = defaultdict(deque)
         self.rate_lock = Lock()
         self.catalogue_observations = deque()
@@ -133,6 +140,7 @@ class Platform:
         game = needed(db, 'game', release.data()['game_id']).data()
         manifest = self.manifest(db, release)
         return {'game_id': game['game_id'], 'name': game['name'], 'aliases': game.get('aliases', []), 'genre': game['genre'],
+                **({'cover_url': game['cover_url']} if game.get('cover_url') else {}),
                 'release_id': release.identity, 'published_at': release.data().get('published_at', utc(release.updated)),
                 'compatibility': self.compatibility(db, release), 'download_bytes': manifest['archive']['bytes']}
 
@@ -150,9 +158,9 @@ class Platform:
 
     def dispatch(self, db, op, body, path, query, actor, request_id):
         if op == 'getAppUpdateArtifact':
-            updates = [r for r in rows(db, 'app_update') if r.state == 'published']
-            if not updates: return None
-            info = updates[0].data()['apk']
+            update = self.app_update(db, query, actor, artifact=True)
+            if update is None: return None
+            info = update['apk']
             row = needed(db, 'artifact', info['object_id'])
             if row.state != 'verified': raise Conflict('Update artifact is not verified')
             return {**info, 'download_url': self.signed_url(row.identity, 'update-' + actor.identity), 'expires_at': utc(time.time() + 900)}
@@ -219,7 +227,7 @@ class Platform:
             manifest = self.manifest(db, release)
             return {'game': self.summary(db, release), 'game_version': release.data()['game_version'], 'manifest_sha256': digest(canonical(manifest)),
                     'languages': game['languages'], 'input_modes': game['input_modes'], 'description': game['description'],
-                    'download_bytes': manifest['archive']['bytes'], 'unpacked_bytes': manifest['unpacked_bytes'], 'working_bytes': manifest['working_bytes'],
+                    'download_bytes': manifest['archive']['bytes'], 'unpacked_bytes': manifest['unpacked_bytes'], 'working_bytes': manifest['working_bytes'], 'file_index_bytes': manifest['file_index']['bytes'], 'chunk_index_bytes': manifest['chunk_index']['bytes'],
                     'runtime_slot_id': manifest['runtime']['runtime_slot_id'], 'offline_permitted': manifest['offline_permitted'], 'release_state': release.state}
         if op == 'evaluateCompatibility':
             context = identity('cap-')
@@ -265,9 +273,8 @@ class Platform:
         if op == 'getReleasePolicies':
             return policy_snapshot(db, self.signer, 'internal_content' in actor.scopes)
         if op == 'getAppUpdate':
-            candidates = [r for r in rows(db, 'app_update') if r.state == 'published']
-            if not candidates: return None
-            return self.signer.envelope('app_update', candidates[0].data())
+            candidate = self.app_update(db, query, actor)
+            return self.signer.envelope('app_update', candidate) if candidate else None
         if op == 'createDiagnosticUpload':
             if int(body['bytes']) > 10 * 1024 * 1024: raise ValueError('Diagnostic limit is 10 MiB')
             upload_id = identity('diagnostic-')
@@ -276,8 +283,13 @@ class Platform:
         if op == 'completeDiagnosticUpload':
             row = needed(db, 'diagnostic', path['upload_id'])
             if row.owner != actor.identity: raise PermissionError('Diagnostic owner differs')
+            if row.state == 'verified':
+                if row.data()['sha256'] != body['sha256']: raise Conflict('Diagnostic digest changed')
+                return {'upload_id': row.identity, 'verified': True, 'retention_until': utc(row.data()['retention_until'])}
+            if row.state != 'pending' or row.data()['expires'] < time.time(): raise PermissionError('Diagnostic upload has expired')
             size, sha = self.objects.size_hash(row.identity)
             if sha != body['sha256'] or sha != row.data()['sha256'] or size != int(row.data()['bytes']): raise ValueError('Diagnostic read-back verification failed')
+            verify_diagnostic(self.objects.read(row.identity, 10 * 1024 * 1024))
             change(db, row, row.revision, {**row.data(), 'retention_until': int(time.time()) + 30 * 86400}, 'verified')
             return {'upload_id': row.identity, 'verified': True, 'retention_until': utc(row.data()['retention_until'])}
         if op == 'submitFeedback':
@@ -294,35 +306,94 @@ class Platform:
         return {'download_session_id': key, **{k: data[k] for k in ('release_id', 'manifest_sha256', 'object_id', 'bytes', 'sha256')},
                 'etag': data.get('etag', '"' + data['sha256'] + '"'), 'url': self.signed_url(data['object_id'], owner), 'expires_at': utc(time.time() + 900)}
 
+    def app_update(self, db, query, actor, artifact=False):
+        current = int(query['app_version_code'])
+        if current < 0: raise ValueError('Invalid installed version')
+        application = query.get('application_id', 'org.nsa.hall')
+        channel = query.get('channel', 'official')
+        if channel not in ('official', 'internal'): raise ValueError('Invalid update channel')
+        if channel == 'internal' and 'internal_content' not in actor.scopes:
+            raise PermissionError('Internal update channel requires an internal installation')
+        api_level, abi = int(query.get('api_level', 2**31 - 1)), query.get('abi', 'arm64-v8a')
+        requested = int(query['version_code']) if artifact else None
+        candidates = [r.data() for r in rows(db, 'app_update') if r.state == 'published']
+        candidates = [item for item in candidates if item['application_id'] == application
+                      and item.get('channel', 'official') == channel and current < item['version_code']
+                      and item['min_api'] <= api_level and abi in item['abis']
+                      and (requested is None or item['version_code'] == requested)]
+        return max(candidates, key=lambda item: item['version_code']) if candidates else None
+
     def admin(self, db, op, body, path, query, actor, request_id):
-        if op in ('getSubjectRoles', 'changeSubjectRoles'):
+        if op == 'getOperatorIdentity':
+            return {'subject_id': actor.identity, 'roles': sorted(canonical_roles(actor)), 'game_ids': sorted(actor.game_ids), 'artifact_ids': sorted(actor.artifact_ids), 'all_games': actor.all_games}
+        if op == 'listAppUpdates':
+            require(actor, 'read')
+            return self.page(db, 'app_update', query)
+        if op == 'getCompatibilityEvidence':
+            require(actor, 'read')
+            row = needed(db, 'evidence', path['evidence_id'])
+            release = needed(db, 'release', row.data()['release_id'])
+            if not (actor.all_games or row.owner == actor.identity or release.data()['game_id'] in actor.game_ids): raise PermissionError('Evidence is outside the assigned scope')
+            return view(row)
+        if op == 'getDiagnosticAccess':
+            require(actor, 'feedback')
+            ticket = needed(db, 'feedback', path['ticket_id'])
+            diagnostic_id = ticket.data().get('diagnostic_upload_id')
+            if not diagnostic_id: raise ApiError('NOT_FOUND', 'This ticket has no diagnostic attachment', 404)
+            if not (actor.all_games or diagnostic_id in actor.artifact_ids or ticket.data().get('game_id') in actor.game_ids):
+                raise PermissionError('This diagnostic ticket is outside the assigned support scope')
+            row = needed(db, 'diagnostic', diagnostic_id)
+            if row.state != 'verified' or row.data().get('retention_until', 0) < time.time(): raise ApiError('NOT_FOUND', 'Diagnostic retention has ended', 404)
+            return {**artifact(row), 'download_url': self.signed_url(row.identity, actor.identity), 'expires_at': utc(time.time() + 900)}
+        if op in ('getSigningKeyStatus', 'revokeSigningKey'):
+            require(actor, 'keys')
+            if op == 'getSigningKeyStatus':
+                return {'active_key_id': self.settings.key_id, 'revoked_key_ids': sorted(r.identity for r in rows(db, 'revoked_key'))}
+            key_id = path['key_id']
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,159}', key_id): raise ValueError('Invalid signing key identity')
+            if key_id == self.settings.key_id:
+                raise Conflict('Install and activate a replacement trust root before revoking the active signing key')
+            write_fence(db)
+            row = create(db, 'revoked_key', key_id, {'key_id': key_id, 'reason': body['reason'], 'revoked_at': utc()}, actor.identity, 'revoked')
+            self.audit(db, actor, op, key_id, request_id, body)
+            return self.admin_result(db, row, request_id)
+        if op in ('getSubjectRoles', 'changeSubjectRoles', 'setPrincipalRoles'):
             require(actor, 'roles')
-            subject = path['subject_id']
+            subject = path.get('subject_id', path.get('principal_id'))
             row = db.get(Record, ('roles', subject))
-            if op == 'getSubjectRoles': return {'subject_id': subject, 'revision': row.revision if row else 0, 'roles': row.data()['roles'] if row else ['viewer']}
+            if op == 'getSubjectRoles': return {'subject_id': subject, 'revision': row.revision if row else 0,
+                                               **(row.data() if row else {'roles': ['viewer'], 'game_ids': [], 'artifact_ids': [], 'all_games': False})}
             if subject == actor.identity: raise PermissionError('An administrator cannot change their own roles')
             from .auth import ROLE_ACTIONS
             if any(role not in ROLE_ACTIONS for role in body['roles']): raise ValueError('Unknown role')
-            if row: row = change(db, row, body['expected_revision'], {'roles': body['roles']}, 'active')
+            assignment = {key: body.get(key, default) for key, default in [('roles', []), ('game_ids', []), ('artifact_ids', []), ('all_games', False)]}
+            if row: row = change(db, row, body['expected_revision'], assignment, 'active')
             else:
                 if body['expected_revision'] != 0: raise Conflict('Role record has not been created')
-                row = create(db, 'roles', subject, {'roles': body['roles']}, actor.identity, 'active')
+                row = create(db, 'roles', subject, assignment, actor.identity, 'active')
             self.audit(db, actor, op, subject, request_id, body)
             return self.admin_result(db, row, request_id)
         if op == 'publishAppUpdate':
             require(actor, 'publish')
             metadata = body['metadata']; validate(metadata, 'app-update.schema.json')
+            write_fence(db)
+            previous = [r.data()['version_code'] for r in rows(db, 'app_update')
+                        if r.data()['application_id'] == metadata['application_id']
+                        and r.data().get('channel', 'official') == metadata.get('channel', 'official')]
+            if previous and metadata['version_code'] <= max(previous):
+                raise Conflict('App update version must increase within the application and channel')
             apk = needed(db, 'artifact', metadata['apk']['object_id'])
+            require_artifact_read(db, actor, apk)
             if apk.state != 'verified' or apk.data()['kind'] != 'app_apk' or any(apk.data()[key] != metadata['apk'][key] for key in ('bytes', 'sha256')): raise Conflict('App update APK is not verified')
             self.signer.envelope('app_update', metadata)
-            row = create(db, 'app_update', metadata['application_id'] + '-' + str(metadata['version_code']), metadata, actor.identity, 'published')
+            row = create(db, 'app_update', metadata['application_id'] + '-' + metadata.get('channel', 'official') + '-' + str(metadata['version_code']), metadata, actor.identity, 'published')
             self.audit(db, actor, op, row.identity, request_id, body)
             return self.admin_result(db, row, request_id)
         reads = {'listAdminGames': 'game', 'listAdminReleases': 'release', 'listFeedbackTickets': 'feedback'}
         singles = {'getAdminGame': ('game', 'game_id'), 'getAdminRelease': ('release', 'release_id'), 'getRightsRecord': ('rights', 'rights_record_id'), 'getBuildRecord': ('build', 'build_id'), 'getAdminOperation': ('operation', 'operation_id')}
         if op in reads:
-            require(actor, 'read')
-            return self.page(db, reads[op], query)
+            require(actor, 'feedback' if op == 'listFeedbackTickets' else 'read')
+            return self.page(db, reads[op], query, predicate=lambda row: op != 'listFeedbackTickets' or actor.all_games or row.data().get('game_id') in actor.game_ids or row.data().get('diagnostic_upload_id') in actor.artifact_ids)
         if op in singles:
             require(actor, 'read')
             kind, key = singles[op]
@@ -334,6 +405,8 @@ class Platform:
             failures = sum(status >= 500 for _, status in self.catalogue_observations)
             rate = failures / len(self.catalogue_observations) if self.catalogue_observations else 0.0
             return {'observed_at': utc(), 'window_seconds': 300, 'catalogue_error_rate': rate, 'failed_jobs': len([r for r in rows(db, 'operation') if r.state == 'failed']),
+                    'worker_ready': any(r.data().get('observed_at', 0) > time.time() - 90 for r in rows(db, 'worker_heartbeat')) or any(r.state == 'running' and r.data().get('lease_until', 0) > time.time() for r in rows(db, 'operation')),
+                    'queued_jobs': len([r for r in rows(db, 'operation') if r.state in ('pending', 'queued')]),
                     'signer_available': self.settings.signing_key.is_file(), 'object_store_available': self.objects.available()}
         if op == 'listAuditLog':
             require(actor, 'read')
@@ -346,6 +419,7 @@ class Platform:
             require(actor, 'read')
             row = needed(db, 'artifact', path['object_id'])
             if row.state != 'verified': raise Conflict('Artifact is not verified')
+            require_artifact_read(db, actor, row)
             return {**artifact(row), 'download_url': self.signed_url(row.identity, actor.identity), 'expires_at': utc(time.time() + 900)}
         creates = {'createGame': ('game', 'game_id', 'game'), 'createRightsRecord': ('rights', 'rights_record_id', 'rights'),
                    'registerBuild': ('build', 'build_id', 'build'), 'createRelease': ('release', 'release_id', 'release'),
@@ -353,6 +427,7 @@ class Platform:
         if op in creates:
             kind, key, permission = creates[op]
             require(actor, permission)
+            require_reference_access(db, actor, body)
             if kind in ('rights', 'release'): needed(db, 'game', body['game_id'])
             if kind == 'build':
                 for obj in body['artifact_ids']:
@@ -374,6 +449,7 @@ class Platform:
             row = create(db, kind, body[key], body, actor.identity, 'recorded' if kind in ('evidence', 'build') else 'draft')
         elif op == 'updateGame':
             require(actor, 'game')
+            require_reference_access(db, actor, body['changes'])
             row = needed(db, 'game', path['game_id'])
             row = change(db, row, body['expected_revision'], {**row.data(), **body['changes']})
         elif op == 'triageFeedbackTicket':
@@ -442,7 +518,7 @@ class Platform:
                     if needed(db, 'artifact', obj).state != 'verified': raise Conflict('Rights document is not verified')
             row = change(db, row, body['expected_revision'], {**row.data(), 'reviewer_id': actor.identity, 'review_reason': body['reason']}, 'approved' if body['verdict'] == 'approve' else 'rejected')
         elif op == 'verifyReleaseArtifacts':
-            require(actor, 'release')
+            require(actor, 'verify')
             row = needed(db, 'release', path['release_id'])
             if row.state not in ('draft', 'verification_failed', 'verified', 'rejected'): raise Conflict('Release cannot enter verification from this state')
             operation = identity('op-')
@@ -509,6 +585,7 @@ def create_app(settings=None):
                     # Object read-back, OIDC and database work must not block the ASGI loop.
                     with platform.sessions() as db:
                         actor = Actor('bootstrap', set(), set(), True) if public else platform.auth.actor(db, request.headers.get('Authorization', ''), admin)
+                        if admin: require_contract_roles(actor, operation)
                         now = time.monotonic()
                         rate_key = (actor.identity if not public else (request.client.host if request.client else 'local'), operation['operationId'])
                         with platform.rate_lock:
@@ -526,7 +603,9 @@ def create_app(settings=None):
                             if previous and previous.data()['expires'] >= time.time():
                                 saved = previous.data()
                                 if saved['digest'] != request_digest: raise Conflict('Idempotency key was reused for different input')
-                                return JSONResponse(saved['response'], status_code=saved['status'])
+                                replay = platform.receipts.replay(db, previous)
+                                db.commit()
+                                return Response(status_code=204) if saved['status'] == 204 else JSONResponse(replay, status_code=saved['status'])
                         result = platform.dispatch(db, operation['operationId'], body, request.path_params, dict(request.query_params), actor, request_id)
                         statuses = [int(code) for code in operation['responses'] if code.isdigit() and int(code) < 300]
                         status = min(statuses or [200])
@@ -534,9 +613,9 @@ def create_app(settings=None):
                         receipt_seconds = 86400 if not public or operation['operationId'] == 'refreshInstallationCredential' else 600
                         if mutation:
                             if previous:
-                                change(db, previous, previous.revision, {'digest': request_digest, 'response': result, 'status': status, 'expires': int(time.time()) + receipt_seconds})
+                                change(db, previous, previous.revision, {'digest': request_digest, 'response': platform.receipts.seal(key, result), 'status': status, 'expires': int(time.time()) + receipt_seconds})
                             else:
-                                create(db, 'idempotency', key, {'digest': request_digest, 'response': result, 'status': status, 'expires': int(time.time()) + receipt_seconds})
+                                create(db, 'idempotency', key, {'digest': request_digest, 'response': platform.receipts.seal(key, result), 'status': status, 'expires': int(time.time()) + receipt_seconds})
                         db.commit()
                         return Response(status_code=204) if status == 204 else JSONResponse(result, status_code=status)
                 return await run_in_threadpool(execute)

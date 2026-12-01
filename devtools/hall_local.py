@@ -40,14 +40,13 @@ def initialize():
         certificate.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
     android = ROOT / 'android/app/src'
     (android / 'debug/assets').mkdir(parents=True, exist_ok=True)
-    (android / 'main/assets').mkdir(parents=True, exist_ok=True)
     shutil.copy2(certificate, android / 'debug/assets/local-ca.pem')
-    (android / 'main/assets/trusted-keys.json').write_bytes(canonical(platform.signer.public_document()))
+    (android / 'debug/assets/trusted-keys.json').write_bytes(canonical(platform.signer.public_document()))
     credentials_path = local / 'development-credentials.json'
     if not credentials_path.exists():
         credentials = {}
         with platform.sessions() as db:
-            for subject, roles in [('local-editor', ['editor', 'publisher', 'support', 'administrator', 'rights_reviewer']), ('local-reviewer', ['reviewer', 'rights_reviewer', 'viewer'])]:
+            for subject, roles in [('local-editor', ['editor', 'builder', 'qa', 'publisher', 'support', 'administrator', 'rights_reviewer']), ('local-reviewer', ['reviewer', 'rights_reviewer', 'viewer'])]:
                 token = secrets.token_urlsafe(48)
                 create(db, 'dev_admin', token_hash(token), {'subject': subject, 'roles': roles}, state='active')
                 credentials[subject] = token
@@ -78,7 +77,7 @@ def prepare_slots(with_botw=False):
             'profile_digest': hash_file(source), 'supported_module_build_ids': [hash_file(source)], 'shader_chain_id': 'software-rgba-v1',
             'shader_bundle_versions': [1], 'approved_driver_ids': ['system'], 'settings_schema_version': 1}
     write_json(local / '2048-identity.json', mini)
-    generated = ROOT / '.gamedump/Hall/build/2048'; generated.mkdir(parents=True, exist_ok=True)
+    generated = ROOT / '.gamedump/Hall/build' / revision / '2048'; generated.mkdir(parents=True, exist_ok=True)
     write_identity_header(generated / 'hall_identity.h', mini)
     if not with_botw:
         write_json(local / 'slots.json', {'slots': [{'library_path': str(generated / 'libnsa_2048.so'), 'registry': mini}]})
@@ -99,9 +98,9 @@ def prepare_slots(with_botw=False):
     write_json(local / 'botw-identity.json', botw)
     dependencies = [ROOT / '.gamedump/BOTW/host' / name for name in ('libadrenotools.so', 'libhook_impl.so', 'libmain_hook.so', 'libfile_redirect_hook.so', 'libgsl_alloc_hook.so')]
     driver = ROOT / '.gamedump/BOTW/graphics-debug/turnip26-sysmem/vulkan.ad07xx.so'
-    bundled_driver = ROOT / '.gamedump/Hall/build/libnsa_driver_ad07xx.so'; bundled_driver.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(driver, bundled_driver)
+    bundled_driver = generated.parent / 'libnsa_driver_ad07xx.so'; bundled_driver.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(driver, bundled_driver)
     dependencies.append(bundled_driver)
-    slot_file = {'slots': [{'library_path': str(generated / 'libnsa_2048.so'), 'registry': mini}, {'library_path': str(ROOT / '.gamedump/Hall/build/botw/libnsa_botw.so'), 'registry': {k: v for k, v in botw.items() if k != 'runtime_env'}, 'dependencies': [str(p) for p in dependencies]}]}
+    slot_file = {'slots': [{'library_path': str(generated / 'libnsa_2048.so'), 'registry': mini}, {'library_path': str(generated.parent / 'botw/libnsa_botw.so'), 'registry': {k: v for k, v in botw.items() if k != 'runtime_env'}, 'dependencies': [str(p) for p in dependencies]}]}
     write_json(local / 'slots.json', slot_file)
     print('Two explicit compiled-slot identities prepared; BotW remains experimental.')
 
@@ -109,11 +108,12 @@ def native_build():
     local = ROOT / 'services/local'
     ndk = ROOT / 'tools/player/toolchains/android-ndk-r27c'
     clang = ndk / 'toolchains/llvm/prebuilt/windows-x86_64/bin/clang.exe'
-    mini = ROOT / '.gamedump/Hall/build/2048'
-    subprocess.run([str(clang), '--target=aarch64-linux-android31', '-O2', '-shared', '-fPIC', '-I' + str(mini), str(ROOT / 'android/native-games/2048/game.c'), '-o', str(mini / 'libnsa_2048.so'), '-landroid', '-laaudio', '-lm', '-llog', '-Wl,-soname,libnsa_2048.so', '-Wl,-z,max-page-size=16384'], check=True)
     slots = json.loads((local / 'slots.json').read_text(encoding='utf-8'))['slots']
+    mini = Path(next(item['library_path'] for item in slots if item['registry']['runtime_slot_id'] == 'nsa-2048-v1')).parent
+    subprocess.run([str(clang), '--target=aarch64-linux-android31', '-O2', '-shared', '-fPIC', '-I' + str(mini), str(ROOT / 'android/native-games/2048/game.c'), '-o', str(mini / 'libnsa_2048.so'), '-landroid', '-laaudio', '-lm', '-llog', '-Wl,-soname,libnsa_2048.so', '-Wl,-z,max-page-size=16384'], check=True)
     if any(item['registry']['library_name'] == 'libnsa_botw.so' for item in slots):
-        subprocess.run([sys.executable, str(ROOT / 'nxnative/dm/android/build.py'), '--game', '01007EF00011E000', '--ndk', str(ndk), '--out', str(ROOT / '.gamedump/Hall/build/botw'), '--lib', '--hall-identity', str(local / 'botw-identity.json'), '--jobs', '4'], check=True)
+        botw_out = Path(next(item['library_path'] for item in slots if item['registry']['library_name'] == 'libnsa_botw.so')).parent
+        subprocess.run([sys.executable, str(ROOT / 'nxnative/dm/android/build.py'), '--game', '01007EF00011E000', '--ndk', str(ndk), '--out', str(botw_out), '--lib', '--hall-identity', str(local / 'botw-identity.json'), '--jobs', '4'], check=True)
     subprocess.run([sys.executable, str(ROOT / 'devtools/hall_native.py'), '--slots', str(local / 'slots.json'), '--ndk', str(ndk)], check=True)
 
 def content_prepare():
@@ -127,7 +127,9 @@ def content_prepare():
         inputs.append(('botw', ROOT / '.gamedump/BOTW/output/ZeldaBreathOfTheWild-data', 'botw-identity.json'))
     for game, source, identity_file in inputs:
         profile = json.loads((local / identity_file).read_text(encoding='utf-8'))
-        spec = {'game_id': game, 'release_id': game + '-local-v1', 'game_version': '1.0' if game == 'nsa-2048' else '1.9.0', 'channel': 'internal', 'required_app_version_code': 1,
+        release_id = game + '-local-' + profile['profile_digest'][:12] if game == 'nsa-2048' else game + '-local-v1'
+        write_json(local / (game + '-content-selection.json'), {'release_id': release_id})
+        spec = {'game_id': game, 'release_id': release_id, 'game_version': '1.0' if game == 'nsa-2048' else '1.9.0', 'channel': 'internal', 'required_app_version_code': 2 if game == 'nsa-2048' else 1,
                 'runtime': {'runtime_api_version': 1, 'runtime_slot_id': profile['runtime_slot_id'], 'profile_digest': profile['profile_digest'], 'module_build_ids': profile['supported_module_build_ids'],
                             'shader_chain_id': profile['shader_chain_id'], 'shader_bundle_version': 1, 'approved_driver_ids': profile['approved_driver_ids']},
                 'save': {'compatibility_group': game + '-save-v1', 'compatible_previous_releases': [], 'backup_before_upgrade': True}, 'offline_permitted': True, 'minimum_capability': {'api_level': 31, 'abi': 'arm64-v8a'}}

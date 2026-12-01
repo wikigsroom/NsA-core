@@ -1,12 +1,479 @@
 {
   "openapi": "3.1.1",
-  "info": {"title": "NsA implementation additions", "version": "1.1.0"},
+  "info": {
+    "title": "NsA implementation additions",
+    "version": "1.2.0"
+  },
   "paths": {
-    "/v1/app-update/download": {"get": {"operationId": "getAppUpdateArtifact", "responses": {"200": {"description": "Private verified APK grant", "content": {"application/json": {"schema": {"$ref": "domain.schema.json#/$defs/ArtifactAccess"}}}}, "204": {"description": "No published update"}}}},
-    "/admin/v1/app-updates": {"post": {"operationId": "publishAppUpdate", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "operations-extension.schema.json#/$defs/AppUpdatePublishRequest"}}}}, "responses": {"201": {"description": "Signed update publication recorded"}}}},
+    "/v1/app-update/download": {
+      "get": {
+        "operationId": "getAppUpdateArtifact",
+        "responses": {
+          "200": {
+            "description": "Private verified APK grant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/ArtifactAccess"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No published update"
+          },
+          "default": {
+            "description": "Structured authorization, scope, revision or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "app_version_code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "application_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "abi",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "api_level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "version_code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "installationBearer": []
+          }
+        ],
+        "x-requirements": [
+          "UPD-05"
+        ]
+      }
+    },
+    "/admin/v1/app-updates": {
+      "post": {
+        "operationId": "publishAppUpdate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "operations-extension.schema.json#/$defs/AppUpdatePublishRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Signed update publication recorded"
+          },
+          "default": {
+            "description": "Structured authorization, scope, revision or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-requirements": [
+          "UPD-05"
+        ],
+        "x-allowed-roles": [
+          "publisher",
+          "admin"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      },
+      "get": {
+        "operationId": "listAppUpdates",
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-requirements": [
+          "UPD-05"
+        ],
+        "x-allowed-roles": [
+          "publisher",
+          "builder",
+          "qa",
+          "admin"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Published app-update records; no raw private APK grant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/v1/roles/{subject_id}": {
-      "get": {"operationId": "getSubjectRoles", "responses": {"200": {"description": "Current role revision"}}},
-      "patch": {"operationId": "changeSubjectRoles", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "domain.schema.json#/$defs/RoleChange"}}}}, "responses": {"200": {"description": "Role change recorded and audited"}}}
+      "get": {
+        "operationId": "getSubjectRoles",
+        "responses": {
+          "200": {
+            "description": "Current role revision"
+          },
+          "default": {
+            "description": "Structured authorization, scope, revision or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-requirements": [
+          "NFR-06"
+        ],
+        "x-allowed-roles": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "subject_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "domain.schema.json#/$defs/Id"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "changeSubjectRoles",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "domain.schema.json#/$defs/RoleChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Role change recorded and audited"
+          },
+          "default": {
+            "description": "Structured authorization, scope, revision or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-requirements": [
+          "NFR-06"
+        ],
+        "x-allowed-roles": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "subject_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "domain.schema.json#/$defs/Id"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/admin/v1/signing-keys": {
+      "get": {
+        "operationId": "getSigningKeyStatus",
+        "responses": {
+          "200": {
+            "description": "Active key and permanent revocations; key administrator only"
+          },
+          "default": {
+            "description": "Structured authorization, scope, revision or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-requirements": [
+          "NFR-06"
+        ],
+        "x-allowed-roles": [
+          "admin"
+        ],
+        "parameters": []
+      }
+    },
+    "/admin/v1/signing-keys/{key_id}/revoke": {
+      "post": {
+        "operationId": "revokeSigningKey",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "operations-extension.schema.json#/$defs/KeyRevocationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Permanent revocation; the current signer cannot revoke itself"
+          },
+          "default": {
+            "description": "Structured authorization, scope, revision or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-requirements": [
+          "NFR-06"
+        ],
+        "x-allowed-roles": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "domain.schema.json#/$defs/Id"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/admin/v1/feedback/{ticket_id}/diagnostic": {
+      "get": {
+        "operationId": "getDiagnosticAccess",
+        "responses": {
+          "200": {
+            "description": "Ticket-scoped, consented diagnostic read grant for assigned support operators",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/ArtifactAccess"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured authorization, scope, revision or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-requirements": [
+          "NFR-06"
+        ],
+        "x-allowed-roles": [
+          "oncall",
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "domain.schema.json#/$defs/Id"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/v1/me": {
+      "get": {
+        "operationId": "getOperatorIdentity",
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-requirements": [
+          "NFR-06"
+        ],
+        "x-allowed-roles": [
+          "builder",
+          "editor",
+          "qa",
+          "reviewer",
+          "publisher",
+          "oncall",
+          "admin"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Role/scope checked result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/compatibility-evidence/{evidence_id}": {
+      "get": {
+        "operationId": "getCompatibilityEvidence",
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-requirements": [
+          "NFR-06"
+        ],
+        "x-allowed-roles": [
+          "qa",
+          "reviewer",
+          "publisher",
+          "oncall",
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "evidence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "domain.schema.json#/$defs/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Role/scope checked result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/EvidenceView"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

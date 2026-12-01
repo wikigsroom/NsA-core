@@ -2,6 +2,7 @@ package org.nsa.hall.runtime
 
 import androidx.room.withTransaction
 import org.nsa.hall.data.HallRepository
+import org.nsa.hall.data.Fact
 
 internal sealed interface SessionReconciliation {
     data class Idle(val closedSessions: Int) : SessionReconciliation
@@ -23,6 +24,7 @@ internal suspend fun HallRepository.reconcileStoppedSessionsUnderOperationLock()
             stopped.forEach { session ->
                 dao.putSession(session.copy(state = "crashed", error = "上次游戏进程已结束；存档状态以上次真实写入为准", updated = now))
                 dao.deleteFact("runtime-context:${session.id}")
+                dao.putFact(Fact("session-interruption", session.id))
             }
             SessionReconciliation.Idle(stopped.size)
         }

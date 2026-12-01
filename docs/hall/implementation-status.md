@@ -1,5 +1,7 @@
 # Implementation and verification record
 
+Current source batch: [2026-12-01 implementation](development-round-2026-12-01.md) and [delivery ledger](delivery-ledger.md). Source/host verification does not promote the historical phone observations below; new physical acceptance and actual deployment are user-deferred.
+
 ## Current session-recovery candidate / 当前恢复候选
 
 Android source **`5c1bff0`**, APK **`3bd6c8…3451d`** is installed and has bounded device evidence. Its 11 packaged native libraries are byte-identical to `d427f08`; resource identities remain 2048 v4 / BotW v1. All 22 preexisting player files were unchanged after overlay/instrumentation. The later game inputs legitimately changed progress without removing player files.

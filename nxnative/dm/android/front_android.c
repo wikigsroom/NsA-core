@@ -114,7 +114,17 @@ void dm_haptics_suspend(unsigned reason, int suspended);
 __attribute__((weak)) void dm_overlay_redraw(void) {}   // the backend presents the last frame again (the pause menu changed while the game is held)
 
 // ---- holding the game: in the background and while the pause menu is open. Its clock reads wait (reason 1) and its audio goes to the silent sink ----
-static _Atomic int g_running, g_bg, g_menu;
+static _Atomic int g_running, g_menu;
+#ifdef DM_HALL_BINDING
+static _Atomic int g_bg = 1, g_want_bg = 1;
+#else
+static _Atomic int g_bg, g_want_bg;
+#endif
+static pthread_mutex_t g_playback_mu = PTHREAD_MUTEX_INITIALIZER;
+static _Atomic unsigned g_input_epoch;
+static unsigned g_input_applied;
+static _Atomic int64_t g_input_cutoff;
+static void request_input_reset(void);
 static pthread_mutex_t g_hold_mu = PTHREAD_MUTEX_INITIALIZER; static int g_held;
 static _Atomic int g_tx_on;   // text entry open (front_text_input): the game is held as by the menu
 static void hold_sync(void) {
@@ -124,9 +134,16 @@ static void hold_sync(void) {
     pthread_mutex_unlock(&g_hold_mu);
 }
 static void shake_sensor(int on);   // the accelerometer, off in the background (input, below)
-static void go_background(void) { if (!atomic_load(&g_running) || atomic_exchange(&g_bg, 1)) return; dm_focus_set(2); dm_focus_set(3);   // through OutOfFocus, as a game sees HOME and then the suspension (front_mac.m does the same)
-    hold_sync(); dm_gfx_suspend(1); shake_sensor(0); }
-static void go_foreground(void) { if (!atomic_load(&g_running) || !atomic_exchange(&g_bg, 0)) return; dm_gfx_suspend(0); hold_sync(); dm_focus_set(2); shake_sensor(1); }
+static void go_background(void) {
+    pthread_mutex_lock(&g_playback_mu);
+    atomic_store(&g_want_bg, 1); atomic_store(&g_bg, 1); request_input_reset();
+    pthread_mutex_unlock(&g_playback_mu);
+}
+static void go_foreground(void) {
+    pthread_mutex_lock(&g_playback_mu);
+    atomic_store(&g_want_bg, 0); request_input_reset();
+    pthread_mutex_unlock(&g_playback_mu);
+}
 static void on_pause(ANativeActivity *a) { (void)a; go_background(); }
 // Back in front, the game is out of focus until the window has the input focus again (Android sends it after onResume): without this it stayed OutOfFocus for good,
 // and Blasphemous 2's Unity, which asks for focus notifications, kept its title paused and ignored every press after a trip to another app. A window losing focus while in
@@ -156,6 +173,12 @@ void dm_front_hall_command(int command) {
 
 // ---- input ----
 static AInputQueue *g_queue; static ALooper *g_ilooper;
+static void request_input_reset(void) {
+    struct timespec now; clock_gettime(CLOCK_MONOTONIC, &now);
+    atomic_store(&g_input_cutoff, (int64_t)now.tv_sec * 1000000000 + now.tv_nsec);
+    atomic_fetch_add(&g_input_epoch, 1);
+    if (g_ilooper) ALooper_wake(g_ilooper);
+}
 // Java's dialog has its own input channel; hand its events to the normal input thread.
 typedef struct ext_touch { const AInputEvent *event; struct ext_touch *next; unsigned epoch; } ext_touch;
 static pthread_mutex_t g_ext_touch_mu = PTHREAD_MUTEX_INITIALIZER;
@@ -201,6 +224,7 @@ JNIEXPORT void JNICALL Java_org_nx2a_ExternalActivity_externalAudio(JNIEnv *env,
 JNIEXPORT void JNICALL Java_org_nx2a_ExternalActivity_externalHaptic(JNIEnv *env, jclass cls) { (void)env; (void)cls; dm_haptics_android_tap(); }
 JNIEXPORT void JNICALL Java_org_nx2a_ExternalActivity_externalInput(JNIEnv *env, jclass cls, jlong buttons, jint lx, jint ly, jint rx, jint ry, jboolean menu) {
     (void)env; (void)cls;
+    if (atomic_load(&g_bg)) return;
     uint64_t old = atomic_exchange(&g_ext_buttons, (uint64_t)buttons);
     atomic_fetch_or(&g_ext_presses, (uint64_t)buttons & ~old);
     if (((uint64_t)buttons & ~old) || menu) dm_haptics_android_tap();
@@ -209,6 +233,7 @@ JNIEXPORT void JNICALL Java_org_nx2a_ExternalActivity_externalInput(JNIEnv *env,
     if (g_ilooper) ALooper_wake(g_ilooper);
 }
 static uint64_t g_btn; static float g_ax[8]; static int g_pad_used;   // lx ly rx ry lt rt hatx haty
+static int g_pad_neutral;
 static uint64_t key_bit(int32_t k) {   // Nintendo layout by position: the bottom face button is B, the right one A (as the iOS front end maps)
     switch (k) {
     case AKEYCODE_BUTTON_A: return DM_BTN_B; case AKEYCODE_BUTTON_B: return DM_BTN_A; case AKEYCODE_BUTTON_X: return DM_BTN_Y; case AKEYCODE_BUTTON_Y: return DM_BTN_X;
@@ -294,6 +319,7 @@ JNIEXPORT jfloatArray JNICALL Java_org_nx2a_ExternalActivity_externalOverlay(JNI
     return out;
 }
 static int g_ptr_ctl[32];   // pointer id → control index + 1 (0 = the touch screen)
+static unsigned char g_ptr_armed[32];
 static int ctl_at(float x, float y, float W, float H) {   // the control under (x, y) in pixels, -1 if none (in the layout editor: every control, shown or not)
     int best = -1, vis = atomic_load(&g_edit) ? 1 : dm_overlay_visible(), shown = vis == 1; float bd = 1e9f;
     if (!vis) return -1;   // a controller is attached: every touch is the game's
@@ -804,6 +830,7 @@ static void touch_event(AInputEvent *e) {
         int i = act == AMOTION_EVENT_ACTION_DOWN ? 0 : ai, id = AMotionEvent_getPointerId(e, (size_t)i) & 31;
         int c = ctl_at(AMotionEvent_getX(e, (size_t)i), AMotionEvent_getY(e, (size_t)i), W, H);
         g_ptr_ctl[id] = c + 1;
+        g_ptr_armed[id] = 1;
         if (c >= 0 && OV_CTLS[c].kind == OV_MENU) { atomic_store(&g_menu_t, mono_ns()); dm_haptics_android_tap(); menu_grab(id, &OV_CTLS[c], AMotionEvent_getX(e, (size_t)i), AMotionEvent_getY(e, (size_t)i), W, H); }
         if (!atomic_load(&g_overlay) && !atomic_load(&g_pads)) { atomic_store(&g_overlay, 1); dm_haptics_android_device(-1); }   // a touch brings the gamepad back (not over an attached controller)
     }
@@ -812,6 +839,7 @@ static void touch_event(AInputEvent *e) {
     float pic[4] = {0, 0, 1, 1}; if (dm_picture_rect) dm_picture_rect(pic); if (pic[2] <= 0 || pic[3] <= 0) pic[2] = pic[3] = 1;   // gfx_vk_present.c: the picture inside the window
     for (size_t i = 0; i < pc; i++) {
         int id = AMotionEvent_getPointerId(e, i) & 31;
+        if (!g_ptr_armed[id]) continue;
         int lifted = act == AMOTION_EVENT_ACTION_UP || act == AMOTION_EVENT_ACTION_CANCEL || (act == AMOTION_EVENT_ACTION_POINTER_UP && (int)i == ai);
         float x = AMotionEvent_getX(e, i), y = AMotionEvent_getY(e, i);
         int c = g_ptr_ctl[id] - 1;
@@ -822,7 +850,7 @@ static void touch_event(AInputEvent *e) {
                 else open = act != AMOTION_EVENT_ACTION_CANCEL;
                 if (id == g_drag.id) g_drag.id = -1;
             }
-            g_ptr_ctl[id] = 0; continue;
+            g_ptr_ctl[id] = 0; g_ptr_armed[id] = 0; continue;
         }
         if (c < 0) { if (n < 16) { t[n].id = (uint32_t)id & 15; t[n].x = (x / W - pic[0]) / pic[2]; t[n].y = (y / H - pic[1]) / pic[3]; n++; } continue; }   // relative to the game's picture
         const ov_ctl *k = &OV_CTLS[c];
@@ -852,6 +880,8 @@ static void touch_event(AInputEvent *e) {
 }
 static int handle_event(AInputEvent *e) {
     int32_t src = AInputEvent_getSource(e), type = AInputEvent_getType(e);
+    int64_t stamp = type == AINPUT_EVENT_TYPE_KEY ? AKeyEvent_getEventTime(e) : AMotionEvent_getEventTime(e);
+    if (atomic_load(&g_bg) || stamp < atomic_load(&g_input_cutoff)) return 0;
     if (type == AINPUT_EVENT_TYPE_KEY) {
         int32_t k = AKeyEvent_getKeyCode(e), down = AKeyEvent_getAction(e) == AKEY_EVENT_ACTION_DOWN;
 #ifdef DM_HALL_BINDING
@@ -873,6 +903,7 @@ static int handle_event(AInputEvent *e) {
         }
         atomic_store(&g_overlay, 0); g_pad_used = 1; atomic_store(&g_pad_in, AInputEvent_getDeviceId(e)); dm_haptics_android_device(AInputEvent_getDeviceId(e));   // a controller is in use: the gamepad steps aside (until a touch)
         if (atomic_load(&g_menu)) { if (down && AKeyEvent_getRepeatCount(e) == 0) menu_key(bit); return 1; }
+        if (down && AKeyEvent_getRepeatCount(e) > 0 && !(g_btn & bit)) return 1;
         if (down) g_btn |= bit; else if (AKeyEvent_getAction(e) == AKEY_EVENT_ACTION_UP) g_btn &= ~bit;
         dm_pad_players(1); pad_publish(); return 1;
     }
@@ -902,15 +933,43 @@ static int handle_event(AInputEvent *e) {
         g_ax[4] = AMotionEvent_getAxisValue(e, AMOTION_EVENT_AXIS_LTRIGGER, 0); g_ax[5] = AMotionEvent_getAxisValue(e, AMOTION_EVENT_AXIS_RTRIGGER, 0);
         g_ax[6] = AMotionEvent_getAxisValue(e, AMOTION_EVENT_AXIS_HAT_X, 0); g_ax[7] = AMotionEvent_getAxisValue(e, AMOTION_EVENT_AXIS_HAT_Y, 0);
         if (g_ax[4] == 0) g_ax[4] = AMotionEvent_getAxisValue(e, AMOTION_EVENT_AXIS_BRAKE, 0); if (g_ax[5] == 0) g_ax[5] = AMotionEvent_getAxisValue(e, AMOTION_EVENT_AXIS_GAS, 0);
+        if (g_pad_neutral) { for (int i = 0; i < 8; i++) if (fabsf(g_ax[i]) > .12f) return 1; g_pad_neutral = 0; }
         dm_pad_players(1); pad_publish(); return 1;
     }
     if ((src & AINPUT_SOURCE_TOUCHSCREEN) == AINPUT_SOURCE_TOUCHSCREEN) { touch_event(e); return 1; }
     return 0;
 }
+static void apply_input_reset(void) {
+    unsigned epoch = atomic_load(&g_input_epoch);
+    if (epoch == g_input_applied) return;
+    g_btn = g_touch_btn = g_shake_btn = 0; memset(g_ax, 0, sizeof g_ax); g_pad_neutral = 1;
+    memset(g_ptr_ctl, 0, sizeof g_ptr_ctl); memset(g_ptr_armed, 0, sizeof g_ptr_armed); g_drag.id = -1;
+    for (int i = 0; i < 16; i++) atomic_store(&g_press_t[i], 0);
+    atomic_store(&g_menu_t, 0);
+    for (int s = 0; s < 2; s++) { atomic_store(&g_stick_t[s], 0); for (int a = 0; a < 2; a++) atomic_store(&g_knob[s][a], 0); }
+    atomic_store(&g_ext_buttons, 0); atomic_store(&g_ext_presses, 0); atomic_store(&g_ext_menu, 0);
+    atomic_store(&g_ext_lx, 0); atomic_store(&g_ext_ly, 0); atomic_store(&g_ext_rx, 0); atomic_store(&g_ext_ry, 0);
+    atomic_fetch_add(&g_external_epoch, 1);
+    dm_input_reset(); dm_touch_reset();
+    pthread_mutex_lock(&g_playback_mu);
+    if (epoch == atomic_load(&g_input_epoch)) {
+        int background = atomic_load(&g_want_bg);
+        if (atomic_load(&g_running)) atomic_store(&g_bg, background);
+        g_input_applied = epoch;
+    }
+    pthread_mutex_unlock(&g_playback_mu);
+    if (atomic_load(&g_running)) {
+        int background = atomic_load(&g_bg);
+        if (background) { dm_focus_set(2); dm_focus_set(3); }
+        dm_gfx_suspend(background); hold_sync(); shake_sensor(!background);
+        if (!background) dm_focus_set(2);
+    }
+}
 static int on_input(int fd, int events, void *data) {
     (void)fd; (void)events; (void)data;
     AInputEvent *e;
     while (g_queue && AInputQueue_getEvent(g_queue, &e) >= 0) {
+        apply_input_reset();
         // no preDispatch: the app shows no soft keyboard (the text entry draws its own), and the IME's pre-dispatch swallowed a keyboard's letter keys
         AInputQueue_finishEvent(g_queue, e, handle_event(e));
     }
@@ -980,6 +1039,7 @@ static int on_sensor(int fd, int events, void *data) {
     if (!thr) { const char *e = getenv("DM_SHAKE_G"); thr = e && atof(e) > 0 ? atof(e) : 1.5; }
     ASensorEvent ev[16]; ssize_t n;
     while ((n = ASensorEventQueue_getEvents(g_sq, ev, 16)) > 0) for (ssize_t i = 0; i < n; i++) {
+        if (atomic_load(&g_bg)) { last = -1; init = 0; continue; }
         if (ev[i].type == ASENSOR_TYPE_GYROSCOPE) { motion_feed(&ev[i], acc); continue; }
         if (ev[i].type != ASENSOR_TYPE_ACCELEROMETER) continue;
         acc[0] = ev[i].acceleration.x; acc[1] = ev[i].acceleration.y; acc[2] = ev[i].acceleration.z;
@@ -1017,7 +1077,10 @@ static void *input_thread(void *a) {
     uint64_t prev = 0, latched = 0, sample = 0; int64_t since = 0;
     for (;;) {
         ALooper_pollOnce(latched ? 10 : -1, NULL, NULL, NULL);
+        unsigned before = g_input_applied; apply_input_reset();
+        if (before != g_input_applied) { prev = latched = sample = 0; since = 0; }
         ext_touch_drain();
+        if (atomic_load(&g_bg)) { prev = latched = 0; continue; }
         if (!dm_external_active()) { prev = latched = 0; atomic_store(&g_ext_presses, 0); atomic_store(&g_ext_touch_enabled, 0); continue; }
         if (atomic_load(&g_ext_touch_enabled)) continue;
         int toggle = atomic_exchange(&g_ext_menu, 0);
@@ -1035,7 +1098,7 @@ static void *input_thread(void *a) {
     return NULL;
 }
 static void on_queue_created(ANativeActivity *a, AInputQueue *q) { (void)a; g_queue = q; while (!g_ilooper) usleep(1000); AInputQueue_attachLooper(q, g_ilooper, 1, on_input, NULL); }
-static void on_queue_destroyed(ANativeActivity *a, AInputQueue *q) { (void)a; AInputQueue_detachLooper(q); g_queue = NULL; }
+static void on_queue_destroyed(ANativeActivity *a, AInputQueue *q) { (void)a; AInputQueue_detachLooper(q); g_queue = NULL; request_input_reset(); }
 
 // ---- the host ----
 int main(int argc, char **argv);   // dm/host/main.c
@@ -1044,6 +1107,8 @@ static void *host_thread(void *a) {
     char mods[600]; snprintf(mods, sizeof mods, "%s/mods", getenv("DM_ROOT") ? getenv("DM_ROOT") : g_root);
     char *argv[] = {"dmhost", mods, NULL};
     atomic_store(&g_running, 1);
+    if (atomic_load(&g_bg)) { hold_sync(); dm_gfx_suspend(1); }
+    request_input_reset();
     int rc = main(2, argv);
     LOG("host returned %d", rc);
     _exit(rc);

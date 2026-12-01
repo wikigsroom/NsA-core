@@ -89,7 +89,7 @@ def test_expensive_api_operation_does_not_block_health(system, monkeypatch):
         return original(db, operation, *args)
     monkeypatch.setattr(platform, 'dispatch', slow)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        expensive = pool.submit(client.get, '/admin/v1/health-summary', headers={'Authorization': 'Bearer ' + tokens['viewer']})
+        expensive = pool.submit(client.get, '/admin/v1/health-summary', headers={'Authorization': 'Bearer ' + tokens['editor']})
         try:
             assert entered.wait(5)
             health = pool.submit(client.get, '/healthz')

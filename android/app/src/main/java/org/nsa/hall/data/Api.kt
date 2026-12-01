@@ -73,59 +73,62 @@ class Api(private val context: Context, private val preferences: Preferences) {
         }
         return standard
     }
-    suspend fun endpoint() = preferences.get().endpoint.trimEnd('/').also { val u = it.toHttpUrlOrNull(); require(u != null && u.isHttps && u.username.isEmpty() && u.password.isEmpty() && u.query == null) }
-    private suspend fun credentials(force: Boolean = false, failedToken: String? = null): JSONObject = credentialLock.withLock {
+    suspend fun endpoint() = preferences.get().endpoint.trimEnd('/').also { val u = it.toHttpUrlOrNull(); require(u != null && u.isHttps && u.username.isEmpty() && u.password.isEmpty() && u.query == null && u.fragment == null && '\\' !in it) }
+    private suspend fun credentials(force: Boolean = false, failedToken: String? = null, network: android.net.Network? = null): JSONObject = credentialLock.withLock {
         val endpoint = endpoint()
         val current = vault.read()?.takeIf { it.optString("endpoint") == endpoint }
         if (current?.has("access_token") == true && ((!force && current.optLong("local_expiry") > System.currentTimeMillis() + 30000) || (force && failedToken != null && current.getString("access_token") != failedToken))) return@withLock current
         val result = if (current?.has("refresh_token") == true) {
             val key = current.optString("pending_refresh_key").ifBlank { UUID.randomUUID().toString() }
             vault.write(current.put("pending_refresh_key", key))
-            try { send("/v1/credentials/refresh", JSONObject().put("refresh_token", current.getString("refresh_token")), null, key) }
+            try { send("/v1/credentials/refresh", JSONObject().put("refresh_token", current.getString("refresh_token")), null, key, network = network) }
             catch (error: ApiException) {
                 // Connectivity, rate limiting and server faults retain the exact
                 // pending receipt. Only an authoritative rejection resets identity.
                 if (error.status != 401 || error.code != "AUTH_EXPIRED") throw error
-                vault.clear(); bootstrap(null)
+                vault.clear(); bootstrap(null, network)
             }
-        } else bootstrap(current)
+        } else bootstrap(current, network)
         result.put("endpoint", endpoint).put("local_expiry", java.time.Instant.parse(result.getString("expires_at")).toEpochMilli())
         vault.write(result); result
     }
-    private suspend fun bootstrap(existing: JSONObject?): JSONObject {
+    private suspend fun bootstrap(existing: JSONObject?, network: android.net.Network?): JSONObject {
         val grant = if (BuildConfig.DEBUG) runCatching { context.assets.open("internal-grant.txt").bufferedReader().use { it.readText().trim() } }.getOrNull() else null
         val grantDigest = sha256((grant ?: "").toByteArray())
         val pending = existing?.takeIf { it.has("bootstrap_body") && it.optString("bootstrap_grant_digest") == grantDigest } ?: JSONObject().put("endpoint", endpoint()).put("bootstrap_key", UUID.randomUUID().toString()).put("bootstrap_grant_digest", grantDigest).put("bootstrap_body",
             JSONObject().put("app_version_code", BuildConfig.VERSION_CODE).put("installation_nonce", UUID.randomUUID().toString() + UUID.randomUUID().toString()).put("locale", preferences.get().language).put("channel", if (grant != null) "internal" else "official").apply { if (grant != null) put("access_grant", grant) })
         vault.write(pending)
         val body = pending.getJSONObject("bootstrap_body")
-        return send("/v1/bootstrap", body, null, pending.getString("bootstrap_key"))
+        return send("/v1/bootstrap", body, null, pending.getString("bootstrap_key"), network = network)
     }
-    suspend fun request(path: String, body: JSONObject? = null): JSONObject {
-        val auth = credentials()
-        try { return send(path, body, auth.getString("access_token")) } catch (error: ApiException) {
+    suspend fun request(path: String, body: JSONObject? = null, network: android.net.Network? = null): JSONObject {
+        val auth = credentials(network = network)
+        try { return send(path, body, auth.getString("access_token"), network = network) } catch (error: ApiException) {
             if (error.status != 401 || error.code != "AUTH_EXPIRED") throw error
-            return send(path, body, credentials(true, auth.getString("access_token")).getString("access_token"))
+            return send(path, body, credentials(true, auth.getString("access_token"), network).getString("access_token"), network = network)
         }
     }
-    suspend fun policyResponse(): PolicyResponse {
-        var auth = credentials()
+    suspend fun policyResponse(network: android.net.Network? = null): PolicyResponse {
+        var auth = credentials(network = network)
         var address = auth.getString("endpoint")
-        val response = try { send("/v1/policies", null, auth.getString("access_token"), baseEndpoint = address) }
+        val response = try { send("/v1/policies", null, auth.getString("access_token"), baseEndpoint = address, network = network) }
         catch (error: ApiException) {
             if (error.status != 401 || error.code != "AUTH_EXPIRED") throw error
-            auth = credentials(true, auth.getString("access_token"))
+            auth = credentials(true, auth.getString("access_token"), network)
             address = auth.getString("endpoint")
-            send("/v1/policies", null, auth.getString("access_token"), baseEndpoint = address)
+            send("/v1/policies", null, auth.getString("access_token"), baseEndpoint = address, network = network)
         }
         return PolicyResponse(sha256((address + "\u0000" + auth.getString("installation_id")).toByteArray()), address, response)
     }
-    private suspend fun send(path: String, body: JSONObject?, token: String?, idempotencyKey: String? = null, baseEndpoint: String? = null): JSONObject = withContext(Dispatchers.IO) {
+    private fun networkClient(url: String, network: android.net.Network?): OkHttpClient = httpFor(url).let { standard ->
+        if (network == null) standard else standard.newBuilder().socketFactory(network.socketFactory).dns { host -> network.getAllByName(host).toList() }.build()
+    }
+    private suspend fun send(path: String, body: JSONObject?, token: String?, idempotencyKey: String? = null, baseEndpoint: String? = null, network: android.net.Network? = null): JSONObject = withContext(Dispatchers.IO) {
         val url = (baseEndpoint ?: endpoint()) + path
         val request = Request.Builder().url(url).header("Accept", "application/json")
         if (token != null) request.header("Authorization", "Bearer $token")
         if (body != null) request.header("Idempotency-Key", idempotencyKey ?: UUID.randomUUID().toString()).post(body.toString().toRequestBody("application/json".toMediaType()))
-        httpFor(url).newCall(request.build()).execute().use { response ->
+        networkClient(url, network).newCall(request.build()).execute().use { response ->
             val data = response.body?.byteStream()?.use { it.readBounded(3 * 1024 * 1024 + 1) } ?: ByteArray(0)
             require(data.size <= 3 * 1024 * 1024) { "服务响应过大" }
             if (response.code == 204) return@withContext JSONObject()
@@ -138,11 +141,11 @@ class Api(private val context: Context, private val preferences: Preferences) {
             json
         }
     }
-    suspend fun open(url: String, range: String? = null, etag: String? = null): Response = withContext(Dispatchers.IO) {
+    suspend fun open(url: String, range: String? = null, etag: String? = null, network: android.net.Network? = null): Response = withContext(Dispatchers.IO) {
         val request = Request.Builder().url(url).header("Accept-Encoding", "identity")
         if (range != null) request.header("Range", range)
         if (etag != null) request.header("If-Range", etag)
-        httpFor(url).newCall(request.build()).execute()
+        networkClient(url, network).newCall(request.build()).execute()
     }
     suspend fun upload(url: String, file: java.io.File) = withContext(Dispatchers.IO) {
         val body = object : RequestBody() {

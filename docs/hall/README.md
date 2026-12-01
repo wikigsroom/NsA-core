@@ -1,8 +1,10 @@
 # NsA player and operating guide
 
+Current behavior changes and exact operating commands: [2026-12-01 batch](development-round-2026-12-01.md). The user deferred new-device acceptance and actual deployment. Existing media identifies its historical APK.
+
 [简体中文](README.zh-CN.md) · [Project README](../../README.md) · [All documentation](../README.md) · [Actual media](../media/README.md)
 
-NsA's intended flow is **install → find → download → prepare → play → save → return** in one Android app. This guide describes implemented behavior. A catalogue operator prepares supported content and a matching app beforehand. The public v0.4.0 release supplies source and desktop authoring tools; the local two-game APK and a hosted public catalogue are not included.
+NsA's intended flow is **install → find → download → prepare → play → save → return** in one Android app. This guide describes implemented behavior. A catalogue operator prepares supported content and a matching app beforehand. The prepared v0.4.0 source/tool scope includes companion authoring tools; publication must be confirmed from actual downloadable assets; the local two-game APK and a hosted public catalogue are not included.
 
 ## Orientation and navigation
 

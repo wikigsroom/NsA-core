@@ -139,7 +139,9 @@ def main():
     credentials = json.loads(args.credentials.read_text(encoding='utf-8'))
     publisher = Publisher(args.endpoint, args.ca, credentials['local-editor'], credentials['local-reviewer'])
     is_botw = args.game == 'botw'
-    metadata = {'game_id': args.game, 'release_id': args.release_id or args.game + '-local-v1', 'name': '塞尔达传说 旷野之息' if is_botw else '2048 · 数字花园', 'genre': 'adventure' if is_botw else 'puzzle',
+    selection = ROOT / 'services/local' / (args.game + '-content-selection.json')
+    release_id = args.release_id or (json.loads(selection.read_text(encoding='utf-8'))['release_id'] if selection.exists() else args.game + '-local-v1')
+    metadata = {'game_id': args.game, 'release_id': release_id, 'name': '塞尔达传说 旷野之息' if is_botw else '2048 · 数字花园', 'genre': 'adventure' if is_botw else 'puzzle',
                 'description': '本机已有游戏数据的内部实验适配。当前仍需在统一大厅中重新验证操作、声音、存档与重新读取，不能视为已验证可玩。' if is_botw else '滑动方块，合并相同的数字，挑战 2048。支持方向键与手柄；右侧 1 为撤回一步、0 为新的一局。每次有效移动后保存，退出后可继续。',
                 'languages': ['en-US'] if is_botw else ['zh-CN', 'en-US'], 'input_modes': ['touch', 'controller'], 'rights_kind': 'internal_test' if is_botw else 'open_license'}
     material = ROOT / '.gamedump/Hall/content' / args.game / 'rights.txt'

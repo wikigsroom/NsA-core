@@ -138,7 +138,7 @@ class Installation(private val repository: HallRepository) {
         atomicJson(file, journal)
         if (staging.exists()) removeOwnedTree(staging)
         durableMkdirs(staging, ::syncDirectory)
-        require(repository.dao.transferProgress(record.id, "installing", record.total) == 1) { "下载意图已改变" }
+        require(repository.dao.transferProgress(record.id, "installing", record.total, generation = record.commandGeneration) == 1) { "下载意图已改变" }
         rejectLinksAndSpecialEntries(archive)
         val entries = index.getJSONArray("files").objects()
         require(entries.size == manifest.getInt("file_count") && index.getInt("file_count") == entries.size && entries.size in 1..250000)
@@ -156,7 +156,7 @@ class Installation(private val repository: HallRepository) {
                 val entry = iterator.nextElement(); val expected = files[entry.name] ?: error("发现未登记的文件")
                 require(seen.add(entry.name) && !entry.isDirectory && entry.method in listOf(0, 8))
                 val bytes = checkedBytes(expected.getString("bytes")); require(bytes == entry.size)
-                require(repository.availableBytes() >= repository.additionalBytes(manifest, record.total, total)) { "安装空间不足" }
+                require(repository.availableBytes() >= repository.additionalBytes(manifest, record.total, total, checkedBytes(manifest.getJSONObject("file_index").getString("bytes")), checkedBytes(manifest.getJSONObject("chunk_index").getString("bytes")))) { "安装空间不足" }
                 val outputFile = safeChild(staging, entry.name); outputFile.parentFile!!.mkdirs()
                 var count = 0L
                 zip.getInputStream(entry).use { input -> outputFile.outputStream().use { output ->

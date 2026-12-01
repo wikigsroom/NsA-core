@@ -56,6 +56,13 @@ void dm_pad_set_player(int p, uint64_t buttons, int32_t lx, int32_t ly, int32_t 
     if (!p) shake_note();
 }
 void dm_pad_set(uint64_t buttons, int32_t lx, int32_t ly, int32_t rx, int32_t ry) { dm_pad_set_player(0, buttons, lx, ly, rx, ry); }
+/* A lifecycle reset discards unconsumed edges as well as held values. The
+   platform input thread owns the boundary and gates further publications. */
+void dm_input_reset(void) {
+    atomic_store(&g_btn, 0); atomic_store(&g_axes, 0); atomic_store(&g_latch, 0);
+    for (int p = 0; p < DM_PLAYERS; p++) { atomic_store(&g_pad_btn[p], 0); atomic_store(&g_pad_axes[p], 0); atomic_store(&g_pad_latch[p], 0); }
+    atomic_store(&g_shake_on, 0); atomic_store(&g_shake_t0, 0); atomic_store(&g_shake_end, 0);
+}
 uint64_t dm_input_samples(void) { return (uint64_t)atomic_load(&g_sampling); }
 // DM_KEYS scripted input (for tests): "seconds:key[+key][~hold seconds][*count/interval seconds],...", e.g. "8:A,12:A,15:Down~0.5,16:A+B,40:A*80/2" (A every 2 s from 40 s on, 80 times). Key names A B X Y LS RS L R ZL ZR (plus the sticks LLeft LUp LRight LDown and RLeft RUp RRight RDown) Plus Minus Left Up Right Down, left stick LLeft LUp LRight LDown,
 //   T<x>x<y> = a touch at normalized picture coordinates (origin top left) for the hold time, and Shake = the controller shaken for the hold time (at least one whole shake);

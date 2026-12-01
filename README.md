@@ -6,6 +6,12 @@
 
 The interface follows the finalized **Obsidian** design: dark surfaces, restrained accents and portrait navigation. A game switches to landscape only when its runtime takes over; leaving it restores the portrait hall.
 
+## Current development batch
+
+Android code 2 / 0.2.0 separates debug, candidate and production inputs. The batch covers transfer scheduling/recovery, pause/input boundaries, staff roles/artifact scope, diagnostic preview, update round trips, signing isolation, native deployment/backup tools and Android build/accepted-artifact publication workflows. Read the [complete implementation guide](docs/hall/development-round-2026-12-01.md) and [75-item delivery ledger](docs/hall/delivery-ledger.md).
+
+The real phone media below belongs to the 2026-11-07 historical APK. It does not accept this new candidate.
+
 ## Actual gameplay on a physical phone
 
 ![Breath of the Wild running on the USB-connected Android phone](docs/media/botw-gameplay.png)
@@ -25,9 +31,9 @@ These are real USB captures from a Motorola edge plus, Android 12, Snapdragon 86
 
 [2048 MP4](docs/media/session-play.mp4) · [Reloaded board](docs/media/session-reloaded.png) · [Media identities and historical captures](docs/media/README.md)
 
-## What this release contains
+## Distribution preparation and deliverables
 
-**v0.4.0 is a formal GitHub release of the source and desktop authoring tools.** Download the Windows or macOS archive, or check out the tagged source. The archives include both README languages, the full documentation and reviewed screenshots/GIFs. `SHA256SUMS.txt` and `release-manifest.json` identify the actual assets and source commit.
+**v0.4.0 has a tag and release preparation records; a tag or workflow is not a published downloadable release.** The 2026-12-01 audit found no published GitHub assets. Check actual Releases and read-back hashes for publication. The Android APK is the primary deliverable; Windows/macOS authoring tools are companions.
 
 | Deliverable | Purpose | Prerequisites |
 |---|---|---|
@@ -37,7 +43,7 @@ These are real USB captures from a Motorola edge plus, Android 12, Snapdragon 86
 | Reviewed media | See the actual hall and phone gameplay | Any image/video viewer |
 | Internal two-game APK | Retained locally for USB integration tests | Local credentials and private game modules; **not a public release attachment** |
 
-There is no hosted public game catalogue or ready-to-install public hall APK in this release. The documented local setup builds the open-source 2048 profile without commercial game inputs. An operator must deploy a real service, configure signing/trust and prepare approved content before offering the target player flow to general users. Source publication does not include game programs, keys, personal saves or the internal APK.
+The user deferred physical acceptance and will provide deployment details later. No hosted public catalogue or public hall APK is currently delivered. The documented local setup builds the open-source 2048 profile without commercial game inputs. An operator must deploy a real service, configure signing/trust and prepare approved content before offering the target player flow to general users. Source publication does not include game programs, keys, personal saves or the internal APK.
 
 ## Player experience
 

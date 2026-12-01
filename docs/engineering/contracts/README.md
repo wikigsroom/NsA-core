@@ -1,5 +1,7 @@
 # 可执行契约与验证说明
 
+2026-12-01 实现扩展保存在 [extensions-v1.1.json](extensions-v1.1.json)，其 info 版本已增至 1.2.0；历史文件名保留以兼容加载入口。服务将其与规范 OpenAPI 合并。新增独立运营身份、精确版本 App 更新授权、角色范围、签名永久撤销、按工单读取诊断、证据读取和 App 更新管理入口；请求仍使用明确认证和幂等约束。`operations-extension.schema.json` 增加严格诊断白名单。Room schema 3 的下载指令代号是本地迁移，不改变 C ABI v1。完整行为和兼容说明见[本轮手册](../../hall/development-round-2026-12-01.zh-CN.md)。
+
 [ADR 0009](../decisions/0009-compiled-slot-identity-and-unicode-builds.md) 新增编译产物身份 schema 1。它是构建检查，不改变运行 ABI、注册表 schema 或存档格式；原生构建、收集和最终 APK 检查必须同时遵守。
 
 新增 [ADR 0008](../decisions/0008-transfer-ownership-and-install-recovery.md) 明确 Room schema 2 及 Android `journal_schema:2` 的私有持久化映射。local-records 新增 AndroidInstallJournalV2 分支，原 record_schema:1 DTO 和既有示例保持兼容；这不表示全部命令 revision/receipt 规则已实现。

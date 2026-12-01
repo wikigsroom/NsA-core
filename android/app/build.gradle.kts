@@ -1,4 +1,5 @@
 import java.net.URI
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -9,6 +10,9 @@ plugins {
 }
 val hallCatalogueUrl = providers.gradleProperty("nsa.catalogUrl").orElse("https://localhost:8443").get().trimEnd('/')
 val hallCatalogueUri = URI(hallCatalogueUrl)
+val appVersion = Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }
+val releaseInputs = providers.environmentVariable("NSA_ANDROID_RELEASE_INPUT").map { file(it) }.orElse(rootProject.file("../.gamedump/Hall/distribution/production")).get()
+val signingStore = providers.environmentVariable("NSA_ANDROID_KEYSTORE").orNull
 require(hallCatalogueUri.scheme == "https" && hallCatalogueUri.host != null && hallCatalogueUri.userInfo == null && hallCatalogueUri.query == null && hallCatalogueUri.fragment == null && !hallCatalogueUrl.any { it == '"' || it == '\\' || it.code < 32 }) {
     "nsa.catalogUrl must be an absolute HTTPS service URL without credentials, query or fragment"
 }
@@ -19,15 +23,30 @@ android {
         applicationId = "org.nsa.hall"
         minSdk = 31
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersion.getProperty("versionCode").toInt()
+        versionName = appVersion.getProperty("versionName")
         ndk { abiFilters += "arm64-v8a" }
         buildConfigField("String", "DEFAULT_ENDPOINT", "\"$hallCatalogueUrl\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    signingConfigs {
+        create("production") {
+            if (signingStore != null) storeFile = file(signingStore)
+            storePassword = providers.environmentVariable("NSA_ANDROID_STORE_PASSWORD").orNull
+            keyAlias = providers.environmentVariable("NSA_ANDROID_KEY_ALIAS").orNull
+            keyPassword = providers.environmentVariable("NSA_ANDROID_KEY_PASSWORD").orNull
+        }
+    }
     buildTypes {
         debug { applicationIdSuffix = ".debug"; versionNameSuffix = "-dev" }
-        release { isMinifyEnabled = false; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
+        create("candidate") { initWith(getByName("debug")); applicationIdSuffix = ".candidate"; versionNameSuffix = "-candidate"; matchingFallbacks += "debug" }
+        release { signingConfig = signingConfigs.getByName("production"); isMinifyEnabled = false; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
+    }
+    sourceSets {
+        getByName("main") { assets.setSrcDirs(emptyList<String>()); jniLibs.setSrcDirs(emptyList<String>()) }
+        getByName("debug") { assets.setSrcDirs(listOf("src/debug/assets")); jniLibs.setSrcDirs(listOf("src/debug/jniLibs")) }
+        getByName("candidate") { assets.setSrcDirs(listOf("src/debug/assets")); jniLibs.setSrcDirs(listOf("src/debug/jniLibs")) }
+        getByName("release") { assets.setSrcDirs(listOf(releaseInputs.resolve("assets"))); jniLibs.setSrcDirs(listOf(releaseInputs.resolve("jniLibs"))) }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true; buildConfig = true }
@@ -36,6 +55,18 @@ android {
 }
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 kapt { arguments { arg("room.schemaLocation", "$projectDir/schemas") } }
+dependencyLocking { lockAllConfigurations() }
+val verifyProductionInputs by tasks.registering(Exec::class) {
+    group = "verification"
+    val python = providers.environmentVariable("NSA_PYTHON").orElse(rootProject.file("../services/.venv/Scripts/python.exe").absolutePath)
+    commandLine(python.get(), rootProject.file("../devtools/hall_distribution.py"), "validate", "--input", releaseInputs.absolutePath,
+        "--endpoint", hallCatalogueUrl, "--version-code", appVersion.getProperty("versionCode"))
+    doFirst {
+        require(!signingStore.isNullOrBlank() && file(signingStore).isFile && signingConfigsComplete()) { "Production APK requires an explicit keystore and all four NSA_ANDROID signing settings" }
+    }
+}
+fun signingConfigsComplete() = listOf("NSA_ANDROID_STORE_PASSWORD", "NSA_ANDROID_KEY_ALIAS", "NSA_ANDROID_KEY_PASSWORD").all { !System.getenv(it).isNullOrBlank() }
+tasks.configureEach { if (name == "preReleaseBuild") dependsOn(verifyProductionInputs) }
 // Source files remain UTF-8; the Gradle launcher uses the native Windows charset
 // for JDK argument files (Gradle #30304) when the workspace contains Chinese.
 tasks.withType<JavaCompile>().configureEach { options.encoding = "UTF-8" }

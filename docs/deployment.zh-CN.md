@@ -1,5 +1,7 @@
 # 部署与内容运营手册
 
+已补入原生主机启停、预检、加密备份、隔离恢复和受保护 Android 流水线，见[本轮运维说明](hall/development-round-2026-12-01.zh-CN.md)。实际部署仍按用户指示暂缓。
+
 [English](deployment.md) · [开发](development.zh-CN.md) · [发行流程](releases/README.md)
 
 v0.4.0 公开源码与桌面制作工具，本次不会自动部署公共游戏目录。下文说明已有实现的生产配置与操作顺序，不代表生产基础设施已经上线。

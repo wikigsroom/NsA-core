@@ -1,0 +1,120 @@
+package org.nsa.hall.transfer
+
+import android.app.Notification
+import android.app.PendingIntent
+import android.app.job.JobInfo
+import android.app.job.JobScheduler
+import android.content.*
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
+import android.os.Build
+import android.os.PersistableBundle
+import androidx.activity.ComponentActivity
+import androidx.annotation.RequiresApi
+import androidx.core.app.NotificationCompat
+import androidx.lifecycle.Lifecycle
+import androidx.room.withTransaction
+import androidx.work.*
+import kotlinx.coroutines.*
+import org.json.JSONObject
+import org.nsa.hall.HallApplication
+import org.nsa.hall.MainActivity
+import org.nsa.hall.R
+import org.nsa.hall.data.*
+import java.time.Duration
+
+/** A distinct persisted job per task prevents an A-finished/B-enqueued race. */
+class TransferScheduling(private val repository: HallRepository) {
+    @RequiresApi(34)
+    private fun scheduler(): JobScheduler = repository.context.getSystemService(JobScheduler::class.java).forNamespace("nsa-content")
+    suspend fun submit(id: String, source: ComponentActivity?) {
+        if (Build.VERSION.SDK_INT < 34) { wakeLegacy(); return }
+        val row = repository.dao.transfer(id) ?: return
+        if (row.intent != "run" || row.state in setOf("completed", "cancelled", "failed")) return
+        val jobId = repository.database.withTransaction {
+            repository.dao.fact("uidt-job:$id")?.value?.toInt() ?: run {
+                val next = Math.addExact(repository.dao.fact("uidt-counter")?.value?.toInt() ?: 10000, 1)
+                require(next > 10000)
+                repository.dao.putFact(Fact("uidt-counter", next.toString()))
+                repository.dao.putFact(Fact("uidt-job:$id", next.toString()))
+                next
+            }
+        }
+        // Record the entire submitted sibling set. Task Manager can kill the
+        // process without any onStopJob callback, including queued siblings.
+        repository.dao.putFact(Fact("uidt-submission:$id", JSONObject().put("generation", row.commandGeneration).put("state", "submitted").toString()))
+        val success = withContext(Dispatchers.Main) {
+            try {
+                val jobs = scheduler()
+                if (source == null || !source.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || !jobs.canRunUserInitiatedJobs()) false
+                else {
+                    val wifiOnly = repository.preferences.get().wifiOnly && !row.cellularApproved
+                    val network = NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).apply {
+                        if (wifiOnly) addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+                    }.build()
+                    val extras = PersistableBundle().apply { putString("task_id", id); putLong("generation", row.commandGeneration) }
+                    val manifest = JSONObject(row.manifest)
+                    val total = listOf("archive", "file_index", "chunk_index").fold(0L) { value, key -> Math.addExact(value, manifest.getJSONObject(key).getString("bytes").toLong()) }
+                    val info = JobInfo.Builder(jobId, ComponentName(repository.context, TransferJobService::class.java))
+                        .setUserInitiated(true).setRequiredNetwork(network).setExtras(extras)
+                        .setEstimatedNetworkBytes((total - row.bytes).coerceAtLeast(1), 0)
+                        .setBackoffCriteria(10_000, JobInfo.BACKOFF_POLICY_EXPONENTIAL).build()
+                    jobs.schedule(info) == JobScheduler.RESULT_SUCCESS
+                }
+            } catch (_: Exception) { false }
+        }
+        if (!success) repository.dao.systemPauseTransfer(id, row.commandGeneration, "系统暂未接受下载任务；请保持大厅可见后点击继续")
+    }
+    fun wakeLegacy() {
+        if (Build.VERSION.SDK_INT >= 34) return
+        val work = OneTimeWorkRequestBuilder<TransferWorker>().setBackoffCriteria(BackoffPolicy.EXPONENTIAL, Duration.ofSeconds(10)).build()
+        WorkManager.getInstance(repository.context).enqueueUniqueWork("content-transfer", ExistingWorkPolicy.APPEND_OR_REPLACE, work)
+    }
+    suspend fun cancelJob(id: String) {
+        if (Build.VERSION.SDK_INT >= 34) repository.dao.fact("uidt-job:$id")?.value?.toInt()?.let { scheduler().cancel(it) }
+    }
+    suspend fun recoverColdStart() {
+        if (Build.VERSION.SDK_INT < 34) return
+        repository.dao.allTransfers().forEach { row ->
+            if (repository.dao.fact("uidt-submission:${row.id}") != null) {
+                if (repository.dao.systemPauseTransfer(row.id, row.commandGeneration, "上次下载被系统中断；可信分块已保留，请点击继续") == 1) cancelJob(row.id)
+            }
+        }
+    }
+    fun cleanup() {
+        WorkManager.getInstance(repository.context).enqueueUniqueWork("transfer-cleanup", ExistingWorkPolicy.APPEND_OR_REPLACE, OneTimeWorkRequestBuilder<MaintenanceWorker>().build())
+    }
+}
+
+fun transferNotification(context: Context, taskId: String, text: String): Notification {
+    val open = Intent(context, MainActivity::class.java).setAction("org.nsa.hall.OPEN_TRANSFER").setData(android.net.Uri.parse("nsa://transfer/$taskId"))
+        .putExtra("transfer_id", taskId).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+    val content = PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    val builder = NotificationCompat.Builder(context, "downloads").setSmallIcon(R.drawable.ic_launcher)
+        .setContentTitle("NsA · 游戏下载").setContentText(text).setContentIntent(content).setOngoing(true).setOnlyAlertOnce(true)
+    if (taskId.isNotEmpty()) listOf("pause" to "暂停", "cancel" to "取消").forEach { (command, title) ->
+        val pending = if (command == "cancel") {
+            val confirmation = Intent(open).setData(android.net.Uri.parse("nsa://transfer/$taskId/cancel")).putExtra("transfer_action", "cancel")
+            PendingIntent.getActivity(context, 0, confirmation, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        } else {
+            val intent = Intent(context, TransferActionReceiver::class.java).setAction(command).setData(android.net.Uri.parse("nsa://transfer/$taskId/$command")).putExtra("transfer_id", taskId)
+            PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        }
+        builder.addAction(0, title, pending)
+    }
+    return builder.build()
+}
+
+/** A resume always opens the hall first; a receiver never fabricates UIDT eligibility. */
+class TransferActionReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val id = intent.getStringExtra("transfer_id") ?: return
+        val action = intent.action?.takeIf { it == "pause" } ?: return
+        val result = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try { withTimeout(8000) { (context.applicationContext as HallApplication).repository.transferAction(id, action) } }
+            catch (_: Exception) { /* The durable command is reconciled on the next hall entry. */ }
+            finally { result.finish() }
+        }
+    }
+}

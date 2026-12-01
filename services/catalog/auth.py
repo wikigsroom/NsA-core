@@ -1,5 +1,5 @@
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import secrets
 import time
 import jwt
@@ -15,13 +15,32 @@ class Actor:
     roles: set[str]
     scopes: set[str]
     installation: bool = False
+    game_ids: set[str] = field(default_factory=set)
+    artifact_ids: set[str] = field(default_factory=set)
+    all_games: bool = False
 
 ROLE_ACTIONS = {
     'viewer': {'read'}, 'editor': {'read', 'game', 'build', 'upload', 'release', 'evidence'},
     'rights_reviewer': {'read', 'rights', 'rights_review'},
     'reviewer': {'read', 'review'}, 'publisher': {'read', 'publish', 'unlist', 'block', 'unblock'},
     'support': {'read', 'feedback'}, 'administrator': {'read', 'roles'},
+    'builder': {'read', 'build', 'upload', 'release', 'verify'}, 'qa': {'read', 'evidence', 'upload', 'verify'},
+    'oncall': {'read', 'feedback', 'block', 'unlist'}, 'admin': {'read', 'roles', 'keys'},
 }
+ROLE_ACTIONS['administrator'].add('keys')
+ROLE_ACTIONS['editor'].add('rights')
+ROLE_ACTIONS['reviewer'].add('rights_review')
+ROLE_ALIASES = {'rights_reviewer': 'reviewer', 'support': 'oncall', 'administrator': 'admin'}
+
+
+def canonical_roles(actor):
+    return {ROLE_ALIASES.get(role, role) for role in actor.roles}
+
+
+def require_contract_roles(actor, operation):
+    allowed = operation.get('x-allowed-roles')
+    if allowed and (actor.installation or not canonical_roles(actor).intersection(allowed)):
+        raise PermissionError('This role cannot access this operation')
 
 class Auth:
     def __init__(self, settings):
@@ -44,15 +63,22 @@ class Auth:
             if record and record.state == 'active':
                 data = record.data()
                 assigned = db.get(Record, ('roles', data['subject']))
-                return Actor(data['subject'], set(assigned.data()['roles'] if assigned else data['roles']), {'internal_content'})
+                permissions = assigned.data() if assigned else data
+                return Actor(data['subject'], set(permissions['roles']), {'internal_content'},
+                             game_ids=set(permissions.get('game_ids', [])), artifact_ids=set(permissions.get('artifact_ids', [])),
+                             all_games=permissions.get('all_games', True))
         if not self.jwks:
             raise PermissionError('OIDC is required for operations access')
         key = self.jwks.get_signing_key_from_jwt(token).key
         claims = jwt.decode(token, key, algorithms=['RS256', 'ES256'], audience=self.settings.oidc_audience,
                             issuer=self.settings.oidc_issuer, options={'require': ['exp', 'iat', 'sub', 'iss', 'aud']})
         roles = db.get(Record, ('roles', claims['sub']))
-        return Actor(claims['sub'], set(roles.data()['roles']) if roles else {'viewer'}, set(claims.get('scope', '').split()))
+        permissions = roles.data() if roles else {'roles': ['viewer']}
+        return Actor(claims['sub'], set(permissions['roles']), set(claims.get('scope', '').split()),
+                     game_ids=set(permissions.get('game_ids', [])), artifact_ids=set(permissions.get('artifact_ids', [])),
+                     all_games=permissions.get('all_games', False))
 
 def require(actor: Actor, action: str):
+    if not actor.installation and 'admin' in canonical_roles(actor): return
     if actor.installation or not any(action in ROLE_ACTIONS.get(role, set()) for role in actor.roles):
         raise PermissionError('This role cannot perform this action')

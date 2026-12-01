@@ -1,0 +1,99 @@
+# Android 完整开发批次 · 2026-12-01
+
+[English](development-round-2026-12-01.md) · [交付账本](delivery-ledger.md) · [工程决策](../engineering/decisions/0012-android-distribution-and-complete-development.md)
+
+交付目标是 Android App 的“安装 → 发现游戏 → 下载 → 准备资源 → 本机游玩 → 保存 → 返回大厅”。Windows/macOS 制作工具是配套。用户本轮明确暂缓真机验收，并将在后续提供部署位置；因此本轮完成源码、构建、部署工具与电脑验证，实际部署和新包真机验收继续保留。
+
+## 版本和输入
+
+| 对象 | 约束 |
+|---|---|
+| Android | `version.properties`：code 2 / 0.2.0；仓库制作工具版本独立管理 |
+| Debug | `org.nsa.hall.debug`；保留既有本地玩家路径；只使用生成的 debug 输入 |
+| Candidate | `org.nsa.hall.candidate`；明确标为内部候选，独立于已安装 debug App |
+| Production | `org.nsa.hall`；独立生产输入、真实 HTTPS 目录、生产内容信任、正式 APK 证书 |
+| 原生 ABI | 保持 v1；原生实现变更必须重新编译，不能给旧二进制改写新提交号 |
+| 本地数据库 | Room 3；1→2→3 顺序迁移，2→3 增加下载指令代号，不删除玩家记录 |
+| 首个公开模块 | 原创 MIT 2048；BotW 继续是本机私有实验，不装入公开输入 |
+| 手机支持 | 最低 API 31、arm64-v8a 是构建约束；实际设备支持范围须由对应包的测试确定 |
+
+`src/main` 中曾生成的原生库和信任文件不再参与任何变体的资源合并。debug/candidate 从 `src/debug` 读取；release 只从 `NSA_ANDROID_RELEASE_INPUT` 读取。`hall_distribution.py` 检查公开范围、真实编译身份、实际库摘要、索引版本、生产 Ed25519 公钥以及完整文件集合，拒绝内测邀请、本地 CA、开发公钥和私有游戏模块。生产 APK 验证再检查包名、版本、实际证书及 APK 内实际目录地址。
+
+本轮没有生成或代管生产签名密钥。运营方应将 APK keystore、密码和内容签名私钥分别保管；流水线只从受保护的 `android-production` 环境获取构建所需配置。生产地址未提供时，release 构建会明确失败，debug/candidate 仍可独立构建。
+
+## 玩家流程与页面
+
+继续采用 Obsidian 暗色竖屏设计。游戏库恢复主卡和次级网格的比例；窄屏或大字体自动减少列数、将操作纵向排列。目录可提供稳定 HTTPS 封面；原创 2048 使用数字方块视觉，其他内容缺图时显示已制作的深色占位图。
+
+搜索草稿、游戏库本地筛选、已提交目录请求和成功结果分开保存。提交 Q2 后即使网络失败，主进程重建仍恢复 Q2，不能把 Q1 结果与游标拼到 Q2 下方；服务地址、关键词或类型改变也不能继续使用旧游标。成功缓存保留请求绑定和更新时间。
+
+通知打开下载中心并定位任务。通知“取消”先回到大厅显示取消确认；暂停直接写入持久指令。反馈默认不附加诊断；勾选后先生成并显示这次附件的全部 JSON、压缩后大小和保留期，只有再次确认才上传同一份已校验附件。诊断仅含版本、设备能力以及最近 100 项任务的状态、字节和失败次数。
+
+## 下载和空间
+
+Android 14/API 34 及以上使用 UIDT JobScheduler，每个任务有持久、互不冲突的 job ID；Android 12–13 保留 foreground WorkManager。两者共用 `TransferRunner`、内核排他租约、分块摘要、落盘后记账、对象绑定和安装事务。API 34+ 不会在 UIDT 资格失败后偷偷改用长时间前台服务。
+
+只有可见大厅中的主动下载、继续或移动网络授权会创建新的 UIDT 请求。初始化、维护和结束游戏不伪造新的用户发起资格。任务排队、资源被游戏占用或空间不足，由系统退避重试，不承诺精确唤醒时刻。长传输内容请求、凭证更新和授权请求使用系统分配的网络。
+
+每个暂停、继续、取消或移动网络指令更新 `commandGeneration`。旧网络、停止和失败回调不能修改新代号的任务。网络约束停止可由系统重新交付；其他未知停止持久标为 `system_paused`。系统任务管理器可能直接杀死进程且不发停止回调：下次用户打开大厅时，对未被合法 UIDT 交付接管的旧提交保留可信分块，要求手动继续，并覆盖当时已排队的兄弟任务。
+
+空间预算包含：剩余 archive、剩余展开数据、声明工作空间、两个下载索引、安装目录中的最终文件索引副本、元数据预留，以及至少 2 GiB/展开量 5% 中的较大值。索引下载之前就做预算，已校验并实际占用的索引不重复计费。旧详情缓存缺少索引大小时显示保守估算；真正入队使用签名 manifest 的精确数值。
+
+## 运行、恢复与隐私
+
+Java 统一维护可见状态、音频焦点、用户暂停、中断确认和关闭状态。焦点恢复不能清除用户暂停。`setWillPauseWhenDucked(true)` 让需要暂停的失焦路径进入协调器。Bootstrap 的系统 onResume 只记录生命周期，必须收到新的 Java 运行授权才允许原生恢复；初始默认暂停。原创 2048 和 Switch 运行模块共用此 ABI1 边界。
+
+Android 原生前端通过输入线程的重置代次清理按钮、轴、触点、短按锁存和手势历史；旧事件按时间边界丢弃，触控须重新按下，摇杆须回中后重新启用。可能等待图形 API 的暂停工作放在输入侧，Java 不等待输入线程完成。此实现仍需要用户暂缓的真实后台/锁屏/声音场景验证。
+
+大厅只读重连现存会话后留在大厅，用户点击继续才带回游戏窗口。60 秒单调时钟看门狗从连接开始计时，也覆盖未收到 PREPARED 的情况。无响应不代表租约已经释放，存档和资源继续受保护。发现死会话时显示中断说明，只承诺读取已真实提交的存档，不恢复未写入的内存快照。
+
+原生 stderr 在写入私有日志之前按完整有界记录过滤；管道分段不会把被拆开的敏感标记直接写出。绝对路径、授权/令牌、密钥文件和带地址的私有记录整体脱敏；过长记录整体舍弃。Bootstrap 日志也使用同一过滤逻辑。诊断上传不包含这些原始日志。
+
+## 服务、权限与更新
+
+服务实际合并规范 OpenAPI 和实现扩展。全部管理接口先执行契约角色限制，再处理幂等回执；`/admin/v1/principals/{principal_id}/roles` 接通同一个带审计的权限修改流程。规范角色为 builder/editor/qa/reviewer/publisher/oncall/admin；兼容旧 rights_reviewer/support/administrator 别名。未分配的 viewer 不能获取管理资料或私有产物。
+
+原始产物读取同时检查用途角色以及所有者、明确 object 授权或已关联游戏范围。独立审核员可以跨所有者审核被分配的材料；编辑时也检查已有引用权限，防止通过挂接猜到的 object ID 获得访问。诊断下载必须关联可见工单并具备支持范围，保留到期后不可读取。后台按角色展示菜单，构建人员不再被只允许运维访问的健康页挡在登录入口。
+
+持久 HTTP 回执使用 AES-256-GCM，加密键由服务 secret 域隔离派生，并绑定回执标识。重试仍返回同一响应；bootstrap 保持 10 分钟，refresh 保持 24 小时。`services/migrate.py` 批量迁移旧明文回执，保留原请求摘要、失效时间和响应；读取旧回执也可原地升级。服务 secret 必须随加密备份保留，否则旧回执无法解密。
+
+生产配置检查公开 API、OIDC issuer/JWKS/授权/token 地址与可选 S3 endpoint，拒绝明文、内嵌账号、query/fragment、非法端口、本地或元数据地址。生产路径和内容 key ID 必须明确提供。密钥撤销为审计后的永久记录，进入单调签名策略；当前签名者不能撤销自己，服务也拒绝回退到已撤销签名者。先部署替换信任和新签名者，再撤销旧根。
+
+App 更新按包名、渠道、已安装版本、API 和 ABI 筛选；同包同渠道发布版本只增不减。下载授权绑定选定版本，避免更新发布竞争换错 APK。页面显示包大小和更新说明。客户端复核摘要、包名、证书和版本并备份存档；系统权限页/安装器前持久记录尝试，返回后读取实际安装版本及权限。未安装时提供继续入口，不把打开系统页面当成安装成功。
+
+## 原生主机部署和备份
+
+复制 `services/production.env.example` 到 `.gamedump/Hall/deployment/` 下的私有配置文件，填写后保留在版本控制之外。真实 PostgreSQL、版本化 S3、组织 OIDC 与公网 TLS 由后续部署位置决定。
+
+```powershell
+services/.venv/Scripts/python.exe -X utf8 devtools/hall_ops.py --env-file .gamedump/Hall/deployment/production.env plan
+services/.venv/Scripts/python.exe -X utf8 devtools/hall_ops.py --env-file .gamedump/Hall/deployment/production.env migrate
+services/.venv/Scripts/python.exe -X utf8 devtools/hall_ops.py --env-file .gamedump/Hall/deployment/production.env preflight --online
+services/.venv/Scripts/python.exe -X utf8 devtools/hall_ops.py --env-file .gamedump/Hall/deployment/production.env start --kind api
+services/.venv/Scripts/python.exe -X utf8 devtools/hall_ops.py --env-file .gamedump/Hall/deployment/production.env start --kind worker
+```
+
+迁移入口加载相同私有环境，保留既有数据并升级旧回执。`plan` 只检查本地配置，不算部署通过；`--online` 才检查 DB、OIDC、对象版本化和已部署公开健康地址。API 仅绑定 localhost，由运营方真实反向代理提供公网 TLS。`status` 查看自有实例心跳，`stop` 通过实例专属文件协作退出，不按可复用 PID 杀进程；当前校验事务完成后结束。
+
+备份使用单独的 32 字节密钥文件，必须离线另存。`hall_backup.py backup` 生成分块认证加密文件，包含一致数据库快照、服务 secret、内容私钥及对象恢复清单。PostgreSQL 使用共享导出快照；生产 S3 必须开启版本化并保留清单中的版本。开发 SQLite 采用在线 backup 并复制实际验证的本地对象。`restore-extract` 只恢复到全新隔离目录，拒绝篡改、截断、重复/越界条目和已有目录，先验证数据库摘要与 SQLite 完整性，不连接或覆盖生产 DB。PostgreSQL 恢复、S3 逐项摘要和恢复后完整业务演练仍需在后续部署环境执行。
+
+```powershell
+services/.venv/Scripts/python.exe -X utf8 devtools/hall_backup.py backup --env-file .gamedump/Hall/deployment/production.env --key-file .gamedump/Hall/signing/backup-key.bin --output .gamedump/Hall/backups/catalogue-YYYYMMDD.nsa-backup
+services/.venv/Scripts/python.exe -X utf8 devtools/hall_backup.py restore-extract --backup-file .gamedump/Hall/backups/catalogue-YYYYMMDD.nsa-backup --key-file .gamedump/Hall/signing/backup-key.bin --output .gamedump/Hall/restore/drill-YYYYMMDD
+```
+
+## 构建、CI 与发布
+
+先提交完整代码批次，再执行 native identities/build，保证编入的 core revision 有真实来源。新原生输出在 `.gamedump/Hall/build/<revision>/`；旧构建和原始输入保留。2048 新源码使用派生的不可变资源版本；BotW 已有相同内容绑定可复用，不重新复制整个游戏目录。
+
+Windows Python 完整版本锁在 `services/requirements*-windows.lock`；原始 requirements 保留直接依赖和平台条件。Android 启用依赖锁，实际锁文件由集中构建生成并审核。锁定版本不替代漏洞维护；也不声称所有平台字节级可重现。
+
+`Android hall build` 构建原创演示候选、运行服务回归/JVM/lint并检查实际 APK。`Signed Android distribution` 要求真实生产配置，只生成受保护的正式签名候选和验证记录。`Publish accepted Android APK` 下载已测的原 CI 产物，不重编或重签；先检查稳定账本、每份证据摘要和精确 APK，再附到已完成的普通核心 Release，并下载回验。
+
+用户本轮暂缓的真机/部署字段会让 `hall_acceptance.py check-release` 明确失败，不能靠把主机测试改名为真机证据通过。U-074/U-075 为发布和发布后步骤，不作为发布前的循环依赖。Windows/macOS 核心工具发布仍由原有双平台流程构建和回读；标签、草稿和 CI 配置本身都不表示已公开提供可用附件。
+
+## 验证记录与后续条件
+
+新增回归覆盖搜索提交恢复、看门狗、暂停所有权、索引空间峰值、下载指令代号、私有产物范围、角色入口、回执密文/迁移/篡改、更新单调性、端点边界、实际 C 日志过滤、原生暂停状态机、SQLite 加密备份与隔离恢复，以及交付闸门。完成本批源码和文档之后集中执行，结果与实际 APK 身份另记，不提前声称通过。
+
+目前公开截图、GIF、MP4 是 2026-11-07 的真实旧包证据；新包尚未采集。BotW 仍缺代表场景、声音、逻辑速度、帧时间、连续 30 分钟和最终双游戏切换等验收。没有本轮真机观察时，不宣称帧率提升、G0 完成或正式可玩。

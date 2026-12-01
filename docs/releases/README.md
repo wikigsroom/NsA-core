@@ -1,5 +1,9 @@
 # Release process / 版本发布流程
 
+Android is the primary deliverable. The current Android path is `android.yml` (internal original-demo candidate), `android-production.yml` (protected real signing/configuration), then `android-publish.yml` (the exact accepted CI artifact). Production inputs are isolated and the delivery/per-rule ledger must pass; see [v0.5.0 preparation](v0.5.0.md). The source/tool procedure below remains a companion process. 用户暂缓的真机与实际部署不因主机构建成功而放行。
+
+2026-12-01 status / 状态：v0.4.0 is a tag/preparation record, not proof of a published downloadable release. Android is the primary product; see [the current batch](../hall/development-round-2026-12-01.md) and [delivery gates](../hall/delivery-ledger.md). Device acceptance and actual deployment are user-deferred.
+
 [Project](../../README.md) · [中文项目](../../README.zh-CN.md) · [v0.4.0 notes / 版本说明](v0.4.0.md)
 
 The user-selected destination is **`wikigsroom/NsA-core`**, branch **`main`**. Every `gh` operation explicitly selects that repository. Do not push a release to an inherited upstream destination.
@@ -15,7 +19,7 @@ The user-selected destination is **`wikigsroom/NsA-core`**, branch **`main`**. E
 7. CI uploads to a draft, downloads all its assets again, verifies bytes and contents, then changes the completed draft to a normal published release. It does not set the prerelease flag.
 8. Check actual job completion, both downloadable bundles and their checksums. A source tag or an incomplete draft is not a completed release.
 
-The first v0.4.0 release contains public source and desktop authoring tools. It does not publish the private two-game Android APK, commercial game programs, signing credentials or player saves. The internal Android app still reports its own `0.1.0-dev` version. A hosted public catalogue and production Android distribution have their own deployment/signing/content gates.
+The prepared v0.4.0 scope contains source and desktop authoring tools; a published downloadable release was not present in the 2026-12-01 audit. It does not publish the private two-game Android APK, commercial game programs, signing credentials or player saves. The internal Android app still reports its own `0.1.0-dev` version. A hosted public catalogue and production Android distribution have their own deployment/signing/content gates.
 
 ## Automation detail
 

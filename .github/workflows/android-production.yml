@@ -1,0 +1,79 @@
+name: Signed Android distribution
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Reviewed immutable source revision
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  distribution:
+    runs-on: windows-latest
+    environment: android-production
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      GRADLE_USER_HOME: ${{ github.workspace }}/tools/hall/gradle-home
+      ANDROID_USER_HOME: ${{ github.workspace }}/tools/hall/android-user
+      PIP_CACHE_DIR: ${{ github.workspace }}/tools/hall/pip-cache
+      TEMP: ${{ github.workspace }}/tools/hall/tmp
+      TMP: ${{ github.workspace }}/tools/hall/tmp
+      NSA_ANDROID_RELEASE_INPUT: ${{ github.workspace }}/.gamedump/Hall/distribution/production
+      NSA_ANDROID_KEYSTORE: ${{ github.workspace }}/.gamedump/Hall/signing/production.jks
+      NSA_ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+      NSA_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      NSA_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      NSA_CATALOGUE_URL: ${{ vars.NSA_CATALOGUE_URL }}
+      NSA_CERTIFICATE_SHA256: ${{ vars.NSA_CERTIFICATE_SHA256 }}
+      NSA_PUBLIC_TRUST: ${{ vars.NSA_PUBLIC_TRUST_JSON }}
+      NSA_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - name: Prepare workspace temporary directory
+        run: New-Item -ItemType Directory -Force tools/hall/tmp | Out-Null
+      - uses: actions/checkout@v7
+        with:
+          clean: false
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Require the actual deployment and signing inputs
+        run: |
+          foreach ($value in @($env:NSA_CATALOGUE_URL, $env:NSA_CERTIFICATE_SHA256, $env:NSA_PUBLIC_TRUST, $env:NSA_KEYSTORE_BASE64, $env:NSA_ANDROID_STORE_PASSWORD, $env:NSA_ANDROID_KEY_PASSWORD, $env:NSA_ANDROID_KEY_ALIAS)) {
+            if ([string]::IsNullOrWhiteSpace($value)) { throw 'Configure the protected android-production environment before building' }
+          }
+          New-Item -ItemType Directory -Force tools/hall/tmp,.gamedump/Hall/signing | Out-Null
+          [IO.File]::WriteAllBytes($env:NSA_ANDROID_KEYSTORE, [Convert]::FromBase64String($env:NSA_KEYSTORE_BASE64))
+          [IO.File]::WriteAllText((Join-Path $pwd '.gamedump/Hall/signing/trusted-keys.json'), $env:NSA_PUBLIC_TRUST, [Text.UTF8Encoding]::new($false))
+      - name: Build only the licensed original module and isolated production APK
+        run: |
+          python -m venv services/.venv
+          services/.venv/Scripts/python.exe -m pip install -r services/requirements-dev-windows.lock
+          ./devtools/hall.ps1 setup
+          ./devtools/hall.ps1 identities
+          ./devtools/hall.ps1 native
+          services/.venv/Scripts/python.exe -X utf8 devtools/hall_distribution.py prepare --input $env:NSA_ANDROID_RELEASE_INPUT --slots services/local/slots.json --trust .gamedump/Hall/signing/trusted-keys.json
+          if ($LASTEXITCODE -ne 0) { throw 'Public distribution preparation failed' }
+          tools/hall/gradle-8.13/bin/gradle.bat -p android --no-daemon --console=plain "-Pnsa.catalogUrl=$env:NSA_CATALOGUE_URL" testReleaseUnitTest lintRelease assembleRelease
+          if ($LASTEXITCODE -ne 0) { throw 'Signed APK build/checks failed' }
+          services/.venv/Scripts/python.exe -X utf8 devtools/hall_verify_apk.py android/app/build/outputs/apk/release/app-release.apk --input $env:NSA_ANDROID_RELEASE_INPUT --sdk tools/hall/android-sdk --application-id org.nsa.hall --version-code 2 --certificate-sha256 $env:NSA_CERTIFICATE_SHA256 --public --catalogue-url $env:NSA_CATALOGUE_URL --report .gamedump/Hall/distribution-evidence/apk-verification.json
+          if ($LASTEXITCODE -ne 0) { throw 'Public APK read-back verification failed' }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nsa-android-production-reviewed
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            .gamedump/Hall/distribution/production/distribution.json
+            .gamedump/Hall/distribution-evidence/apk-verification.json
+          if-no-files-found: error
+      - name: Remove ephemeral signing material
+        if: always()
+        run: |
+          if (Test-Path -LiteralPath $env:NSA_ANDROID_KEYSTORE) { Remove-Item -LiteralPath $env:NSA_ANDROID_KEYSTORE }
+      # Publication/deployment is separate from a successful signed build. A
+      # physical acceptance record and real service checks still gate delivery.
