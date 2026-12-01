@@ -121,3 +121,5 @@ Windows Python 完整版本锁在 `services/requirements*-windows.lock`；原始
 UIDT 服务默认资源关闭，API 34 资源才启用，并声明其 API 适用范围；代码仍保留系统版本检查。调度交付证明改为任务/指令代号映射：B 的真实交付不能掩盖 A 孤儿任务，也不能证明 A 的更新代号已提交。取消按钮固定显示时的连接代次和模式，控制器先拒绝已完成、过期或不匹配的回调。维护删除使用读取时的记录 revision，避免过期请求键被合法复用后误删新回执；新增真实第二 SQLite 事务交叠回归。Android 兄弟任务/新代号持久化案例只编译，不冒充真机执行。
 
 受保护流水线仅为三个明确已审核文件允许隐藏路径，保证 `.gamedump` 下两份公开 JSON 进入产物；不包含签名目录或目录通配。参考 [GitHub Action 隐藏文件规则](https://github.com/actions/upload-artifact#uploading-hidden-files)。后续真实结果和安装包身份单独记录，不将本轮修正前的失败改写为通过。
+
+最后一项服务端修正：维护删除同时匹配读取的 revision 与完整持久内容。另一清理者可能先删除旧行，API 再以相同身份、revision 1 建立新有效回执；只比 revision 不足以排除此交叠。更新与删除重建两种交叠均使用真实独立 SQLite 事务回归。此项不改 Android 或原生源码，原生库保留实际 `0f783fe` 编译身份，不改写为后续服务提交。

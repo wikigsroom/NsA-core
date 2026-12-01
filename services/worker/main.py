@@ -164,13 +164,15 @@ def maintenance(platform):
             for row in rows(db, kind):
                 if row.data().get('expires', now) < now - (0 if kind == 'idempotency' else 86400):
                     # A key may have been reused after this expired snapshot.
-                    # Never delete its newer, valid response receipt.
+                    # Never delete its newer, valid response receipt. Payload
+                    # also prevents ABA if another cleaner deleted the old row
+                    # before that same identity was recreated at revision one.
                     db.execute(delete(Record).where(Record.kind == row.kind, Record.identity == row.identity,
-                               Record.revision == row.revision), execution_options={'synchronize_session': False})
+                               Record.revision == row.revision, Record.payload == row.payload), execution_options={'synchronize_session': False})
         for row in rows(db, 'worker_heartbeat'):
             if row.data().get('observed_at', 0) < now - 86400:
                 db.execute(delete(Record).where(Record.kind == row.kind, Record.identity == row.identity,
-                           Record.revision == row.revision), execution_options={'synchronize_session': False})
+                           Record.revision == row.revision, Record.payload == row.payload), execution_options={'synchronize_session': False})
         db.commit()
 
 def record_heartbeat(platform, worker_id):
