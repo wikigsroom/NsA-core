@@ -80,4 +80,13 @@ Room **3→4** 给 transfers 增加 `errorCode`、`errorPhase`、`requestId` 三
 
 待用户安排：新候选的两游戏 G0、音频、存读档、连续运行、系统回收、网络/磁盘故障、真实大包内存曲线、设备矩阵；实际服务器/域名/证书/数据库/对象存储/OIDC/正式签名以及部署恢复演练。既有 BotW 7～13 FPS 历史观察仍不能作为持续可玩的结论。新候选实拍截图/GIF/录屏等待真实执行后制作，不能用设计图代替。
 
-当前集中主机结果：[执行记录](verification/optimization-2026-12-02/implementation.json)。服务回归 **141/141**；核心 **146 项、5 项跳过、0 失败**；JVM **40/40**，lint **0 错误／22 警告**，仪器测试包只编译；契约 **8/8 组**。核心记录区分实际 NDK Clang/GNU 主机适配工具与真实 GCC／POSIX 执行。四万索引测量约 100 KB Python 堆、约 60 MiB 进程峰值，包含 tracemalloc 计时开销且不含完整 ZIP 解包；5000 游戏的快照 2 次 SQL、首批 24 条 1 次 SQL。[规模原始记录](verification/optimization-2026-12-02/host-scale.json)保留并行主机检查环境与未提交源码标记。原生最终工件结果将在固定源码后追加。
+当前集中主机结果：[执行记录](verification/optimization-2026-12-02/implementation.json)。服务回归 **141/141**；核心 **146 项、5 项跳过、0 失败**；JVM **40/40**，lint **0 错误／22 警告**，仪器测试包只编译；契约 **8/8 组**。核心记录区分实际 NDK Clang/GNU 主机适配工具与真实 GCC／POSIX 执行。四万索引测量约 100 KB Python 堆、约 60 MiB 进程峰值，包含 tracemalloc 计时开销且不含完整 ZIP 解包；5000 游戏的快照 2 次 SQL、首批 24 条 1 次 SQL。[规模原始记录](verification/optimization-2026-12-02/host-scale.json)保留并行主机检查环境与未提交源码标记。原生最终工件身份见下表。
+
+最终本地候选均已组装并核对包名、code 3、调试签名、全部资源/原生库、编译身份及 SONAME；都属于内部开发输入，不能作为公开生产 APK 发布。两款原创资源包也经生产验证函数完整回读。
+
+| 候选范围 | 原生源码 | 槽位 | APK SHA-256 | 大小 MiB |
+|---|---|---|---|---|
+| 双原创开发候选 | 7ff14c3 | 2 | be613eb62a22f25542ab327eac6f373ea797e8f598ffb3888733b28d63446367 | 66.958 |
+| 原创 + BotW 内部候选 | 49070b6 | 3 | 8c6da5fa7f4c0b69713f6ccf94d4e31f88c998add919c599a6e966a99ad19272 | 74.088 |
+
+BotW 的 145 个原生源文件全部重新编译成功，3 槽位内部候选保持隔离；没有触碰原始游戏输入或实际手机。独立源码复核及反证覆盖 PKG-04、SAVE-04、NFR-02、NFR-10 共 16 条规则，余下 344 条没有在本轮逐条完成同等深度审计。[完整机器记录](verification/optimization-2026-12-02/implementation.json)保留首次失败、修正和所有边界。

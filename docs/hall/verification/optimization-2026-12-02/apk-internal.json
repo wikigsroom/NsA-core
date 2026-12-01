@@ -1,0 +1,104 @@
+{
+  "apk_verification_schema": 1,
+  "source_revision": "49070b6d01c10d1d3e50cad6485093aec8dc1ac1",
+  "apk_sha256": "8c6da5fa7f4c0b69713f6ccf94d4e31f88c998add919c599a6e966a99ad19272",
+  "apk_bytes": 77686953,
+  "public": false,
+  "runtime_registry_sha256": "fb223e9c7b8e8000c1adc54c8a93e2b384cbe2ee17b8987829fc1aa1f6fd61d9",
+  "runtime_slots": [
+    {
+      "approved_driver_ids": [
+        "system"
+      ],
+      "core_revision": "49070b6d01c10d1d3e50cad6485093aec8dc1ac1",
+      "library_name": "libnsa_2048.so",
+      "profile_digest": "2114ab1d2574e496321535f5eaa27087cb1be230d8ba4da6f4f978d98577bb3d",
+      "runtime_api_version": 1,
+      "runtime_slot_id": "nsa-2048-v1",
+      "settings_schema_version": 1,
+      "shader_bundle_versions": [
+        1
+      ],
+      "shader_chain_id": "software-rgba-v1",
+      "supported_module_build_ids": [
+        "2114ab1d2574e496321535f5eaa27087cb1be230d8ba4da6f4f978d98577bb3d"
+      ],
+      "library_sha256": "06ed2d8482b112a0724426c6d52a84703c8f3ead22d0afb12aad85779f666a84"
+    },
+    {
+      "approved_driver_ids": [
+        "system"
+      ],
+      "core_revision": "49070b6d01c10d1d3e50cad6485093aec8dc1ac1",
+      "library_name": "libnsa_fifteen.so",
+      "profile_digest": "0774c1e92bb38a205b47e1d042b217ffd29f18da70ca74d6b64d32f1861f39f7",
+      "runtime_api_version": 1,
+      "runtime_slot_id": "nsa-fifteen-v1",
+      "settings_schema_version": 1,
+      "shader_bundle_versions": [
+        1
+      ],
+      "shader_chain_id": "software-rgba-v1",
+      "supported_module_build_ids": [
+        "0774c1e92bb38a205b47e1d042b217ffd29f18da70ca74d6b64d32f1861f39f7"
+      ],
+      "library_sha256": "abe7ebc05c348263acf5f268a1d9cf4990225dbfbd142ec8690e5f16f8622e5f"
+    },
+    {
+      "approved_driver_ids": [
+        "turnip26-sysmem-adreno650"
+      ],
+      "core_revision": "49070b6d01c10d1d3e50cad6485093aec8dc1ac1",
+      "library_name": "libnsa_botw.so",
+      "profile_digest": "c329645b44fa82a9d72dfb21a7c422d74c9cbf40cd6fca4a33e3d043045f17fa",
+      "runtime_api_version": 1,
+      "runtime_slot_id": "botw-190-arm64-v1",
+      "settings_schema_version": 1,
+      "shader_bundle_versions": [
+        1
+      ],
+      "shader_chain_id": "nx2a-dmsv-v1",
+      "supported_module_build_ids": [
+        "cd57b23fa4bbad65803d9788c01821ee00000000000000000000000000000000",
+        "f39f4c431234c72eb520cfdd1001bbcf02b3e885000000000000000000000000",
+        "574284b40c06cf1821a44857939083bee5716820000000000000000000000000"
+      ],
+      "library_sha256": "3c1e15f2d7c9d4a14cdcbed821f583adda64719f2141fce415b75e366b2247db"
+    }
+  ],
+  "native_dependencies": [
+    {
+      "name": "libandroidx.graphics.path.so",
+      "coordinate": "androidx.graphics:graphics-path:1.0.1",
+      "aar_url": "https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-path/1.0.1/graphics-path-1.0.1.aar",
+      "aar_sha256": "8ca4032b6d79b351f0b59ad4b580eddbb9423e1652f7c958830687f1eee2ec03",
+      "library_sha256": "41e9a793c43a0f4fddb19e33f346bace464f30f888ba7b9eaf96294ea115bfb6",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "libdatastore_shared_counter.so",
+      "coordinate": "androidx.datastore:datastore-core-android:1.1.7",
+      "aar_url": "https://dl.google.com/dl/android/maven2/androidx/datastore/datastore-core-android/1.1.7/datastore-core-android-1.1.7.aar",
+      "aar_sha256": "adca1d7cde73406fcca2a0eeabac63459adc9d1fe201b79ba08711fa2e331984",
+      "library_sha256": "d3e48717c9aa147e0ab21063ba0e8e0211cabf8bf40b222640829519edbf58e1",
+      "license": "Apache-2.0"
+    }
+  ],
+  "selected_native_sha256": {
+    "libadrenotools.so": "ba4927250887521f333ac54d8b11d88c222e0c7a229a648c040c07a4e827d035",
+    "libfile_redirect_hook.so": "245e537ee7ed1e2d1b150a4e415759e4f175a435a5fbc0b8ce7a7ef3f954bc3b",
+    "libgsl_alloc_hook.so": "92a552e06163df95312d557dc9be06285a8190b113701c2ee2146293f6ca1a4e",
+    "libhook_impl.so": "b233a341fb2b4245fc3beaa8468ee6d26a0d83a7ad73f7b2c408e88e3f09cffc",
+    "libmain_hook.so": "e227899cdd07ab9b5fb6b758c6f914d7ea4988c3589eb0287f989cccf18a3fac",
+    "libnsa_2048.so": "06ed2d8482b112a0724426c6d52a84703c8f3ead22d0afb12aad85779f666a84",
+    "libnsa_bootstrap.so": "88fa381d74cf1997e39740072ade5857af7df1bb00a638a90198e85225221a93",
+    "libnsa_botw.so": "3c1e15f2d7c9d4a14cdcbed821f583adda64719f2141fce415b75e366b2247db",
+    "libnsa_driver_ad07xx.so": "4f6db0bc489123882d5c07d36b716b28388989c4e7a033dd8fde38b5b21d491b",
+    "libnsa_fifteen.so": "abe7ebc05c348263acf5f268a1d9cf4990225dbfbd142ec8690e5f16f8622e5f"
+  },
+  "catalogue_url": "https://localhost:8443",
+  "application_id": "org.nsa.hall.candidate",
+  "version_code": 3,
+  "version_name": "0.3.0-candidate",
+  "signing_certificate_sha256": "f9f28c419ae8393a062f2e9b72b60f0abec84c46511c161f96f398f61f1f69de"
+}

@@ -9,10 +9,10 @@ This archive contains the **nx2android desktop authoring GUI/CLI**, its native e
 Choose the Windows x64 or matching macOS archive from [NsA Core Releases](https://github.com/wikigsroom/NsA-core/releases), together with that release's `SHA256SUMS.txt`. Compare the ZIP's SHA-256 before extracting:
 
 ```powershell
-Get-FileHash ./nx2android-v0.5.2-windows-x64.zip -Algorithm SHA256
+Get-FileHash ./nx2android-v0.6.0-windows-x64.zip -Algorithm SHA256
 ```
 
-The v0.5.2 macOS companion target is Intel x64 on macOS 15. Apple Silicon execution requires the operating system's x64 compatibility support and is not a native arm64 acceptance result.
+The v0.6.0 macOS companion target is Intel x64 on macOS 15. Apple Silicon execution requires the operating system's x64 compatibility support and is not a native arm64 acceptance result.
 
 On macOS use `shasum -a 256 <archive.zip>`. `VERSION` identifies the exact tag. Keep the whole extracted folder, including `_internal`, `nxnative` and documentation. Put new tools/caches/game preparation within the selected `游戏移植/` root and allow room for extraction/compilation. No Docker, WSL or emulator is required.
 
@@ -45,4 +45,4 @@ The standalone installer can verify/reuse an accessible matching device RomFS ra
 
 On macOS replace `./nx2android.exe` with `./nx2android`. For portrait discovery → download/prepare → landscape play, check out the same tag and follow [development](../docs/development.md), [deployment](../docs/deployment.md) and [player instructions](../docs/hall/README.md). This archive contains no public service, private two-game APK or commercial game program.
 
-Keep error lines, exact `VERSION`, profile, game version, GPU and Android version when reporting to [Issues](https://github.com/wikigsroom/NsA-core/issues). Exclude keys, credentials, saves and game files. Graphics support depends on the host/driver; Mali/PowerVR and untested combinations are not accepted by this local record. Unpack updates separately and preserve inputs/outputs/configuration/progress. Read the [release notes](../docs/releases/v0.5.2.md); BotW remains experimental and sustained-performance/device/production gates remain open.
+Keep error lines, exact `VERSION`, profile, game version, GPU and Android version when reporting to [Issues](https://github.com/wikigsroom/NsA-core/issues). Exclude keys, credentials, saves and game files. Graphics support depends on the host/driver; Mali/PowerVR and untested combinations are not accepted by this local record. Unpack updates separately and preserve inputs/outputs/configuration/progress. Read the [release notes](../docs/releases/v0.6.0.md); BotW remains experimental and sustained-performance/device/production gates remain open.

@@ -1,6 +1,6 @@
 # NsA Core
 
-[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.5.2 release notes](docs/releases/v0.5.2.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
+[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.6.0 release notes](docs/releases/v0.6.0.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
 
 **One Android app: discover a supported game, download its resources, and play locally.** NsA adds a portrait game hall, content delivery, installation, saves and operations services to the native nx2android/nxnative runtime.
 
@@ -35,9 +35,11 @@ These are real USB captures from a Motorola edge plus, Android 12, Snapdragon 86
 
 ## Distribution preparation and deliverables
 
-**[v0.5.2 is published](https://github.com/wikigsroom/NsA-core/releases/tag/v0.5.2): source and Windows/macOS x64 companion authoring tools.** All four public assets were independently downloaded without a login; hashes, CRC, VERSION and all 396 tracked document/media paths and bytes per archive matched the exact tag. See the [release receipt](docs/hall/verification/release-v0.5.2.json). The Android APK remains the primary product; the private two-game candidate and deferred phone/deployment gates remain outside this companion publication.
+**[v0.6.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.0) identifies this batch's source and Windows/macOS x64 companion authoring tools.** The unified workflow uses platform locks, generates actual dependency inventories/SBOMs, checks both ZIPs and tagged documentation/media, then verifies uploaded bytes before publication. Consult the release page for actual assets/checksums. Android candidates and phone/deployment gates remain separate.
 
-[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/nx2android-v0.5.2-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/nx2android-v0.5.2-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/SHA256SUMS.txt) · [Manifest](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/release-manifest.json)
+[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.0/nx2android-v0.6.0-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.0/nx2android-v0.6.0-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.0/SHA256SUMS.txt) · [Manifest](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.0/release-manifest.json)
+
+The prior v0.5.2 [independent public read-back](docs/hall/verification/release-v0.5.2.json) retains its original identity. This batch is tracked in the [optimization execution record](docs/hall/verification/optimization-2026-12-02/implementation.json).
 
 | Deliverable | Purpose | Prerequisites |
 |---|---|---|
@@ -45,7 +47,7 @@ These are real USB captures from a Motorola edge plus, Android 12, Snapdragon 86
 | Windows x64 bundle | Desktop GUI/CLI for preparing supported native ports | Windows, tool downloads, your own required game inputs |
 | macOS bundle | Desktop GUI/CLI; architecture is in the asset name | Matching macOS architecture and tool downloads |
 | Reviewed media | See the actual hall and phone gameplay | Any image/video viewer |
-| Internal two-game APK | Retained locally for USB integration tests | Local credentials and private game modules; **not a public release attachment** |
+| Internal development candidates | Originals-only and originals + BotW builds retained locally | Local credentials and private game modules; **not a public release attachment** |
 
 The user deferred physical acceptance and will provide deployment details later. No hosted public catalogue or public hall APK is currently delivered. The documented local setup builds both original open-source profiles without commercial game inputs. An operator must deploy a real service, configure signing/trust and prepare approved content before offering the target player flow to general users. Source publication does not include game programs, keys, personal saves or the internal APK.
 
@@ -156,6 +158,8 @@ The hall targets Android API 31+, arm64-v8a. The tested phone has 4096-byte page
 
 ## Verification and known limits
 
+Current host results: 141 service regressions, 146 core cases (five skipped), 40 JVM cases, eight contract groups and candidate artifact read-back. See the [execution record](docs/hall/verification/optimization-2026-12-02/implementation.json). The table below retains historical 2026-11-07 device identities and does not accept a new candidate.
+
 | Evidence | Actual scope |
 |---|---|
 | Recovery candidate | Android source `5c1bff0`; APK `3bd6c8…3451d`; native libraries reused exactly from `d427f08` |
@@ -177,7 +181,7 @@ A GitHub release records a software version; the open gameplay and production ga
 | [Development guide](docs/development.md) | Build, service startup, content preparation, testing and adding games |
 | [Deployment guide](docs/deployment.md) | Production configuration, signing/trust, identity, storage and maintenance |
 | [Media index](docs/media/README.md) | Real phone screenshots, game GIF/MP4, desktop captures and provenance |
-| [v0.5.2 release notes](docs/releases/v0.5.2.md) | Contents, changes, upgrade path, validation and limits |
+| [v0.6.0 release notes](docs/releases/v0.6.0.md) | Contents, changes, upgrade path, validation and limits |
 | [Product baseline](docs/product/README.md) | 90 requirements, 360 detailed rules and page/acceptance definitions |
 | [Engineering constraints](docs/engineering/README.md) | Architecture, contracts, runtime/install/save/release rules |
 | [Finalized design](docs/design/obsidian-portrait/README.md) | Portrait Obsidian design, screens, components and prototype |

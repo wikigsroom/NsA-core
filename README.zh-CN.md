@@ -1,6 +1,6 @@
 # NsA Core
 
-[English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.5.2 版本说明](docs/releases/v0.5.2.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
+[English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.6.0 版本说明](docs/releases/v0.6.0.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
 
 **一个 Android App：找到支持的游戏，下载资源，然后直接在本机游玩。** NsA 基于 nx2android/nxnative 原生运行能力，补齐竖屏大厅、内容交付、安装、存档与运营后台。
 
@@ -35,9 +35,11 @@
 
 ## 发行准备与实际交付范围
 
-**[v0.5.2 已正式公开](https://github.com/wikigsroom/NsA-core/releases/tag/v0.5.2)：源码与 Windows/macOS x64 配套制作工具。** 已在未登录情况下独立下载 4 份公开附件，摘要、CRC、VERSION 及每包 396 份标签文档/实拍文件的路径和内容字节全部一致，详见[发行回验记录](docs/hall/verification/release-v0.5.2.json)。Android 仍是主产品；内部双游戏候选包，以及用户暂缓的真机/部署门槛继续独立保留。
+**[v0.6.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.0) 对应本轮源码与 Windows/macOS x64 配套制作工具。** 统一工作流使用三平台依赖锁完成检查，生成实际依赖清单与 SBOM，核对两份 ZIP、标签文档/实拍文件及上传回读后发布；实际附件与摘要以发行页为准。Android 新候选与真机／部署门槛继续独立保留。
 
-[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/nx2android-v0.5.2-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/nx2android-v0.5.2-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/SHA256SUMS.txt) · [发行清单](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/release-manifest.json)
+[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.0/nx2android-v0.6.0-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.0/nx2android-v0.6.0-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.0/SHA256SUMS.txt) · [发行清单](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.0/release-manifest.json)
+
+前一正式版本 v0.5.2 的[独立公开回验](docs/hall/verification/release-v0.5.2.json)保留原身份；本轮验证见[优化实施记录](docs/hall/verification/optimization-2026-12-02/implementation.json)。
 
 | 交付内容 | 用途 | 使用前提 |
 |---|---|---|
@@ -45,7 +47,7 @@
 | Windows x64 制作工具 | 通过桌面界面或命令行准备支持的原生移植 | Windows、工具下载、本人需要的游戏输入 |
 | macOS 制作工具 | 桌面界面与命令行，架构以附件名称为准 | 对应架构的 macOS 与工具依赖 |
 | 实拍媒体 | 查看大厅与手机实际游戏效果 | 图片或视频查看器 |
-| 内部双游戏 APK | 保留在本机进行 USB 集成测试 | 包含本地凭据与商业游戏模块，**不作为公开附件** |
+| 内部开发候选 | 双原创及包含 BotW 的候选分别保留本机 | 包含本地凭据与商业游戏模块，**不作为公开附件** |
 
 本轮用户明确暂缓真机验收，部署位置稍后提供；当前没有已部署的公共游戏目录或公开大厅 APK。按下方本地流程，可以在不使用商业游戏材料的情况下构建两款原创开源游戏演示。面向普通玩家提供完整服务前，运营方仍须部署真实服务、配置签名与信任、准备获准交付的内容。源码发布不包含商业游戏程序、密钥、个人存档或内部安装包。
 
@@ -177,7 +179,7 @@ GitHub Release 用于固定软件版本，开放的游戏与生产门槛继续�
 | [开发手册](docs/development.zh-CN.md) | 构建、服务启动、内容准备、测试与新增游戏 |
 | [部署手册](docs/deployment.zh-CN.md) | 生产配置、签名信任、应用身份、存储及维护 |
 | [截图与录屏索引](docs/media/README.md) | 实机页面、游戏 GIF/MP4、后台截图及来源 |
-| [v0.5.2 版本说明](docs/releases/v0.5.2.md) | 交付物、变更、升级、验证与限制 |
+| [v0.6.0 版本说明](docs/releases/v0.6.0.md) | 交付物、变更、升级、验证与限制 |
 | [产品需求基线](docs/product/README.md) | 90 项需求、360 条细则、页面与验收定义 |
 | [技术开发约束](docs/engineering/README.md) | 架构、契约、运行/安装/存档/发行规则 |
 | [完整设计定稿](docs/design/obsidian-portrait/README.md) | 曜黑竖屏设计、页面、组件和原型 |

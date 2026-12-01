@@ -1,0 +1,76 @@
+{
+  "apk_verification_schema": 1,
+  "source_revision": "7ff14c37e9569a36772d999ad5119f83eaaffa9e",
+  "apk_sha256": "be613eb62a22f25542ab327eac6f373ea797e8f598ffb3888733b28d63446367",
+  "apk_bytes": 70210304,
+  "public": false,
+  "runtime_registry_sha256": "5be18157e08052b74d75987ef77a6e946055ada33310ee2dba7b692930606420",
+  "runtime_slots": [
+    {
+      "approved_driver_ids": [
+        "system"
+      ],
+      "core_revision": "7ff14c37e9569a36772d999ad5119f83eaaffa9e",
+      "library_name": "libnsa_2048.so",
+      "profile_digest": "2114ab1d2574e496321535f5eaa27087cb1be230d8ba4da6f4f978d98577bb3d",
+      "runtime_api_version": 1,
+      "runtime_slot_id": "nsa-2048-v1",
+      "settings_schema_version": 1,
+      "shader_bundle_versions": [
+        1
+      ],
+      "shader_chain_id": "software-rgba-v1",
+      "supported_module_build_ids": [
+        "2114ab1d2574e496321535f5eaa27087cb1be230d8ba4da6f4f978d98577bb3d"
+      ],
+      "library_sha256": "448104e1e773884099b1c18c0bf894320e320898e8a1057b0ea7c035bd7918a4"
+    },
+    {
+      "approved_driver_ids": [
+        "system"
+      ],
+      "core_revision": "7ff14c37e9569a36772d999ad5119f83eaaffa9e",
+      "library_name": "libnsa_fifteen.so",
+      "profile_digest": "0774c1e92bb38a205b47e1d042b217ffd29f18da70ca74d6b64d32f1861f39f7",
+      "runtime_api_version": 1,
+      "runtime_slot_id": "nsa-fifteen-v1",
+      "settings_schema_version": 1,
+      "shader_bundle_versions": [
+        1
+      ],
+      "shader_chain_id": "software-rgba-v1",
+      "supported_module_build_ids": [
+        "0774c1e92bb38a205b47e1d042b217ffd29f18da70ca74d6b64d32f1861f39f7"
+      ],
+      "library_sha256": "c505657eb0370212393b7a205953987b442d4137caab12758da6369d6777200d"
+    }
+  ],
+  "native_dependencies": [
+    {
+      "name": "libandroidx.graphics.path.so",
+      "coordinate": "androidx.graphics:graphics-path:1.0.1",
+      "aar_url": "https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-path/1.0.1/graphics-path-1.0.1.aar",
+      "aar_sha256": "8ca4032b6d79b351f0b59ad4b580eddbb9423e1652f7c958830687f1eee2ec03",
+      "library_sha256": "41e9a793c43a0f4fddb19e33f346bace464f30f888ba7b9eaf96294ea115bfb6",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "libdatastore_shared_counter.so",
+      "coordinate": "androidx.datastore:datastore-core-android:1.1.7",
+      "aar_url": "https://dl.google.com/dl/android/maven2/androidx/datastore/datastore-core-android/1.1.7/datastore-core-android-1.1.7.aar",
+      "aar_sha256": "adca1d7cde73406fcca2a0eeabac63459adc9d1fe201b79ba08711fa2e331984",
+      "library_sha256": "d3e48717c9aa147e0ab21063ba0e8e0211cabf8bf40b222640829519edbf58e1",
+      "license": "Apache-2.0"
+    }
+  ],
+  "selected_native_sha256": {
+    "libnsa_2048.so": "448104e1e773884099b1c18c0bf894320e320898e8a1057b0ea7c035bd7918a4",
+    "libnsa_bootstrap.so": "88fa381d74cf1997e39740072ade5857af7df1bb00a638a90198e85225221a93",
+    "libnsa_fifteen.so": "c505657eb0370212393b7a205953987b442d4137caab12758da6369d6777200d"
+  },
+  "catalogue_url": "https://localhost:8443",
+  "application_id": "org.nsa.hall.candidate",
+  "version_code": 3,
+  "version_name": "0.3.0-candidate",
+  "signing_certificate_sha256": "f9f28c419ae8393a062f2e9b72b60f0abec84c46511c161f96f398f61f1f69de"
+}

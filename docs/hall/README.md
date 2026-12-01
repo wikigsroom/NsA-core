@@ -2,11 +2,11 @@
 
 [Current source 0.3.0 / code 3: 2048 + Fifteen, streamed validation, recovery and separate release targets](optimization-round-2026-12-02.md).
 
-Current behavior changes and exact operating commands: [2026-12-01 batch](development-round-2026-12-01.md). The user deferred new-device acceptance and actual deployment. Existing media identifies its historical APK.
+Current behavior changes and exact operating commands: [2026-12-02 batch](optimization-round-2026-12-02.md). The user deferred new-device acceptance and actual deployment. Existing media identifies its historical APK.
 
 [简体中文](README.zh-CN.md) · [Project README](../../README.md) · [All documentation](../README.md) · [Actual media](../media/README.md)
 
-NsA's intended flow is **install → find → download → prepare → play → save → return** in one Android app. This guide describes implemented behavior. A catalogue operator prepares supported content and a matching app beforehand. [v0.5.2 is published](https://github.com/wikigsroom/NsA-core/releases/tag/v0.5.2) with source and Windows/macOS companion authoring tools; [the four public assets were independently read back](verification/release-v0.5.2.json). The local two-game APK and a hosted public catalogue are not included.
+NsA's intended flow is **install → find → download → prepare → play → save → return** in one Android app. This guide describes implemented behavior. A catalogue operator prepares supported content and a matching app beforehand. [v0.6.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.0) covers source and Windows/macOS companion authoring tools; formal assets pass the unified CI build and read-back process before publication. The local two-game APK and a hosted public catalogue are not included.
 
 ## Orientation and navigation
 

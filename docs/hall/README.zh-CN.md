@@ -2,11 +2,11 @@
 
 [当前源码 0.3.0 / code 3：2048 + Fifteen、流式校验、恢复与独立发行目标](optimization-round-2026-12-02.zh-CN.md).
 
-本轮实现变化与准确操作入口见[2026-12-01 完整批次](development-round-2026-12-01.zh-CN.md)。用户已暂缓新包真机验收和实际部署；既有素材保留历史包身份。
+本轮实现变化与准确操作入口见[2026-12-02 完整批次](optimization-round-2026-12-02.zh-CN.md)。用户已暂缓新包真机验收和实际部署；既有素材保留历史包身份。
 
 [English](README.md) · [项目说明](../../README.zh-CN.md) · [文档总索引](../README.zh-CN.md) · [实机素材](../media/README.md)
 
-目标是在同一 Android App 完成**安装 → 找游戏 → 下载 → 准备 → 游玩 → 保存 → 返回**。本手册描述已有实现；运营方需要先准备支持的内容和匹配 App。[v0.5.2 已正式发布](https://github.com/wikigsroom/NsA-core/releases/tag/v0.5.2)，提供源码与 Windows/macOS 桌面制作工具，[四个公开附件均已独立下载复核](verification/release-v0.5.2.json)。不附本机双游戏 APK 或已部署的公共游戏目录。
+目标是在同一 Android App 完成**安装 → 找游戏 → 下载 → 准备 → 游玩 → 保存 → 返回**。本手册描述已有实现；运营方需要先准备支持的内容和匹配 App。[v0.6.0 发行入口](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.0)，提供源码与 Windows/macOS 桌面制作工具，正式附件由统一 CI 构建与回读验证。不附本机双游戏 APK 或已部署的公共游戏目录。
 
 ## 方向与导航
 

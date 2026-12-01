@@ -3,7 +3,7 @@
   "date": "2026-12-02",
   "timezone": "Asia/Taipei",
   "source_base_revision": "de5830614d45fb9fbde4cfba82bbbb057d963ee9",
-  "source_status": "Complete optimization working tree; committed build identity will be recorded after source fixation.",
+  "source_status": "Complete application batch committed; later documentation records do not relabel compiled source identities.",
   "scope": "OPT-01 through OPT-13 implementation and native host checks; not all 360 rules individually audited or accepted.",
   "constraints": {
     "physical_acceptance": "deferred_by_user",
@@ -61,6 +61,40 @@
       "failed": 0,
       "duration_seconds": 57.434,
       "report": "core-final.json"
+    },
+    {
+      "name": "android-public-final",
+      "source_revision": "7ff14c37e9569a36772d999ad5119f83eaaffa9e",
+      "jvm_tests": 40,
+      "failed": 0,
+      "lint_errors": 0,
+      "lint_warnings": 22,
+      "instrumentation_apk": "compiled_only",
+      "candidate_apk": "assembled_and_read_back",
+      "duration_seconds": 296
+    },
+    {
+      "name": "native-originals",
+      "source_revision": "7ff14c37e9569a36772d999ad5119f83eaaffa9e",
+      "runtime_slots": 2,
+      "compiled_identity_soname_hash": "verified"
+    },
+    {
+      "name": "native-internal-botw",
+      "source_revision": "49070b6d01c10d1d3e50cad6485093aec8dc1ac1",
+      "runtime_slots": 3,
+      "botw_sources_checked": 145,
+      "compiled": 145,
+      "cached": 0,
+      "failed": 0,
+      "compiled_identity_soname_hash": "verified"
+    },
+    {
+      "name": "local_powershell_build",
+      "action": "hall.ps1 build",
+      "state": "passed",
+      "sdk_package_signature_identity": "verified",
+      "usb_used": false
     }
   ],
   "retained_initial_failures": [
@@ -68,7 +102,8 @@
     "Legacy SQLite fixture had nine placeholders for eight columns; fixture corrected.",
     "Snapshot fixture assumed all creation timestamps tied; stable frozen metadata checked independently of position.",
     "Unclassified baseline rule kinds were accidentally frozen; public mandatory physical RUN/SAVE-02 kinds now have explicit policy while other rules require classification.",
-    "Synthetic gate fixture needed explicit evidence classification before exercising acceptance-kind tampering."
+    "Synthetic gate fixture needed explicit evidence classification before exercising acceptance-kind tampering.",
+    "First direct APK metadata check omitted --sdk and failed closed; rerun with the project SDK passed. The local build helper now explicitly verifies SDK/package/version/signature."
   ],
   "initial_source_review_corrections": [
     "Android ZIP central-directory parity and classic 65535 boundary",
@@ -91,6 +126,62 @@
     "rules": 16,
     "other_rules_not_individually_audited": 344,
     "kind": "source_only_with_independent_refutation",
-    "NFR-02_refutation": "pending"
+    "NFR-02_refutation": "completed_source_only"
+  },
+  "source_commits": {
+    "implementation": "ff7a2ad",
+    "version": "7ff14c37e9569a36772d999ad5119f83eaaffa9e",
+    "local_sdk_verification": "49070b6d01c10d1d3e50cad6485093aec8dc1ac1"
+  },
+  "artifacts": [
+    {
+      "scope": "internal-originals-development",
+      "path": ".gamedump/Hall/candidates/optimization-2026-12-02/originals/NsA-0.3.0-candidate-originals.apk",
+      "source_revision": "7ff14c37e9569a36772d999ad5119f83eaaffa9e",
+      "sha256": "be613eb62a22f25542ab327eac6f373ea797e8f598ffb3888733b28d63446367",
+      "bytes": 70210304,
+      "runtime_slots": [
+        "nsa-2048-v1",
+        "nsa-fifteen-v1"
+      ],
+      "phone_accepted": false,
+      "public_release_eligible": false
+    },
+    {
+      "scope": "internal-originals-and-botw",
+      "path": ".gamedump/Hall/candidates/optimization-2026-12-02/internal-botw/NsA-0.3.0-candidate-originals-botw.apk",
+      "source_revision": "49070b6d01c10d1d3e50cad6485093aec8dc1ac1",
+      "sha256": "8c6da5fa7f4c0b69713f6ccf94d4e31f88c998add919c599a6e966a99ad19272",
+      "bytes": 77686953,
+      "runtime_slots": [
+        "nsa-2048-v1",
+        "nsa-fifteen-v1",
+        "botw-190-arm64-v1"
+      ],
+      "phone_accepted": false,
+      "public_release_eligible": false
+    }
+  ],
+  "release_pipeline": "v0.6.0 source/desktop tool release prepared; actual remote results and anonymous read-back recorded separately after publication.",
+  "dependency_resolution": {
+    "resolver": "uv 0.13.11",
+    "initial_rejected_targets": [
+      "macOS 13: PySide6 6.12.1 requires macOS 14 wheels",
+      "manylinux 2.28: PySide6 6.12.1 requires manylinux 2.34 wheels"
+    ],
+    "selected_targets": [
+      "windows-x64 Python 3.14",
+      "macOS 14+ Intel/universal2 Python 3.13",
+      "manylinux 2.34 x64 Python 3.13"
+    ],
+    "pypi_only": true,
+    "managed_python_downloads": false,
+    "remote_main_platform_checks": {
+      "source": "49070b6d01c10d1d3e50cad6485093aec8dc1ac1",
+      "Windows": "success",
+      "macOS": "success",
+      "POSIX": "success",
+      "Android": "in_progress"
+    }
   }
 }

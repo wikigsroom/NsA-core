@@ -1,0 +1,122 @@
+[
+  {
+    "game_id": "nsa-2048",
+    "release_id": "nsa-2048-local-2114ab1d2574",
+    "verification": {
+      "files": 2,
+      "bytes": "86",
+      "archive_verified": true
+    },
+    "manifest": {
+      "archive": {
+        "bytes": "362",
+        "object_id": "nsa-2048-local-2114ab1d2574-archive",
+        "sha256": "d7388156bcd4996949154ca3baf08f3b29bb36ad9b97d4a50490f274a595987b"
+      },
+      "channel": "official",
+      "chunk_index": {
+        "bytes": "250",
+        "object_id": "nsa-2048-local-2114ab1d2574-chunks",
+        "sha256": "122bb0e25f0db3d3080ca1e927d4583615b40af62f9590b85c82fe94ccc39793"
+      },
+      "chunk_size_bytes": "8388608",
+      "created_at": "2026-12-01T20:09:03.400209Z",
+      "file_count": 2,
+      "file_index": {
+        "bytes": "377",
+        "object_id": "nsa-2048-local-2114ab1d2574-files",
+        "sha256": "bca9a6c2d2ee915cd6b1d6d18634ffdf0e0eeceb19d977200c0eae4df227248c"
+      },
+      "game_id": "nsa-2048",
+      "game_version": "1.0",
+      "manifest_schema": 1,
+      "minimum_capability": {
+        "abi": "arm64-v8a",
+        "api_level": 31
+      },
+      "offline_permitted": true,
+      "release_id": "nsa-2048-local-2114ab1d2574",
+      "required_app_version_code": 3,
+      "runtime": {
+        "approved_driver_ids": [
+          "system"
+        ],
+        "module_build_ids": [
+          "2114ab1d2574e496321535f5eaa27087cb1be230d8ba4da6f4f978d98577bb3d"
+        ],
+        "profile_digest": "2114ab1d2574e496321535f5eaa27087cb1be230d8ba4da6f4f978d98577bb3d",
+        "runtime_api_version": 1,
+        "runtime_slot_id": "nsa-2048-v1",
+        "shader_bundle_version": 1,
+        "shader_chain_id": "software-rgba-v1"
+      },
+      "save": {
+        "backup_before_upgrade": true,
+        "compatibility_group": "nsa-2048-save-v1",
+        "compatible_previous_releases": []
+      },
+      "unpacked_bytes": "86",
+      "working_bytes": "0"
+    }
+  },
+  {
+    "game_id": "nsa-fifteen",
+    "release_id": "nsa-fifteen-local-0774c1e92bb3",
+    "verification": {
+      "files": 1,
+      "bytes": "37",
+      "archive_verified": true
+    },
+    "manifest": {
+      "archive": {
+        "bytes": "187",
+        "object_id": "nsa-fifteen-local-0774c1e92bb3-archive",
+        "sha256": "17003f917932e44de30afb863bc2c27aac794cf6620c1e880fe9ec7d7a75f2c8"
+      },
+      "channel": "official",
+      "chunk_index": {
+        "bytes": "253",
+        "object_id": "nsa-fifteen-local-0774c1e92bb3-chunks",
+        "sha256": "a2b8f83afb1693f83a45a8d075869d923983f94c4e78207162a6b547bbffb8f5"
+      },
+      "chunk_size_bytes": "8388608",
+      "created_at": "2026-12-01T20:09:03.850853Z",
+      "file_count": 1,
+      "file_index": {
+        "bytes": "246",
+        "object_id": "nsa-fifteen-local-0774c1e92bb3-files",
+        "sha256": "305031a6dec13f2598c0367dec7955d1cac7bb842d92f086196cf7d49fcafa43"
+      },
+      "game_id": "nsa-fifteen",
+      "game_version": "1.0",
+      "manifest_schema": 1,
+      "minimum_capability": {
+        "abi": "arm64-v8a",
+        "api_level": 31
+      },
+      "offline_permitted": true,
+      "release_id": "nsa-fifteen-local-0774c1e92bb3",
+      "required_app_version_code": 3,
+      "runtime": {
+        "approved_driver_ids": [
+          "system"
+        ],
+        "module_build_ids": [
+          "0774c1e92bb38a205b47e1d042b217ffd29f18da70ca74d6b64d32f1861f39f7"
+        ],
+        "profile_digest": "0774c1e92bb38a205b47e1d042b217ffd29f18da70ca74d6b64d32f1861f39f7",
+        "runtime_api_version": 1,
+        "runtime_slot_id": "nsa-fifteen-v1",
+        "shader_bundle_version": 1,
+        "shader_chain_id": "software-rgba-v1"
+      },
+      "save": {
+        "backup_before_upgrade": true,
+        "compatibility_group": "nsa-fifteen-save-v1",
+        "compatible_previous_releases": []
+      },
+      "unpacked_bytes": "37",
+      "working_bytes": "0"
+    }
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "kind": "expected_fail_closed_host_check",
+  "profile": "public-originals",
+  "expected_exit": 2,
+  "observed_exit": 2,
+  "reason": "Target source and exact APK acceptance remain open",
+  "phone_acceptance": "deferred_by_user",
+  "actual_deployment": "deferred_by_user"
+}
