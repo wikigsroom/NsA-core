@@ -1,5 +1,6 @@
 """Fault-inject the actual zero-copy path without allocating GPU memory."""
 import os
+import sys
 from pathlib import Path
 import shutil
 import subprocess
@@ -57,7 +58,7 @@ int main(void) {
             subprocess.run([str(exe)], check=True, timeout=15)
 
     @unittest.skipUnless(shutil.which('cc'), 'a host C compiler is required')
-    @unittest.skipIf(os.name == 'nt', 'POSIX socket/mmap harness; required Ubuntu CI executes this case')
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux socket/mmap flags; required Ubuntu CI executes this case')
     def test_failure_stages_and_cleanup(self):
         # Host harnesses need only the committed Vulkan headers, not an installed Android NDK.
         headers = Path(__file__).resolve().parents[1] / 'nxnative/dm/third_party/vulkan-headers/include'
