@@ -1,0 +1,862 @@
+{
+  "review_schema": 1,
+  "requirement_id": "NFR-05",
+  "title": "正式可玩性能证据、测量流程与精确组合适用范围",
+  "reviewed_revision": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "review_date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "reviewer": "/root/review_nfr05; independent initial author; refutation pending",
+  "mode": "read_only_source_compliance",
+  "verdict": "partial",
+  "scope": {
+    "rules": [
+      "NFR-05.01",
+      "NFR-05.02",
+      "NFR-05.03",
+      "NFR-05.04"
+    ],
+    "source_modified": false,
+    "tests_run": false,
+    "device_used": false,
+    "browser_used": false,
+    "virtualization_used": false,
+    "deployment_performed": false,
+    "acceptance_status_modified": false,
+    "limits": "只审查本需求的四条规则及必要调用链；实际场景、原始数据、音画、速度、温度与持续可玩性仍未验收。仅写审查报告。"
+  },
+  "normative_sources": [
+    {
+      "file": "docs/product/data/requirements.json",
+      "lines": [
+        3334,
+        3369
+      ],
+      "note": "NFR-05 四条规则，implementation_status=not_accepted。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "lines": [
+        1392,
+        1406
+      ],
+      "note": "P0 规则，关联 AC-N03/T-21。"
+    },
+    {
+      "file": "docs/product/游戏大厅二次开发需求说明书.md",
+      "lines": [
+        316,
+        339
+      ],
+      "note": "最小证据组合包括游戏 release、App 构建、运行模块、驱动、设备/GPU、系统；30 分钟代表场景、性能、速度、冷热要求。"
+    },
+    {
+      "file": "docs/engineering/08-quality-governance.md",
+      "lines": [
+        68,
+        99
+      ],
+      "note": "实际呈现时点、平均FPS/p95/1%low算法；排除区间预先声明；速度不能由FPS推断；记录条件与精确身份。"
+    },
+    {
+      "file": "docs/engineering/06-services-api.md",
+      "lines": [
+        51,
+        57
+      ],
+      "note": "精确版本组合和本次App/注册表的兼容上下文。"
+    },
+    {
+      "file": "docs/engineering/06-services-api.md",
+      "lines": [
+        79,
+        95
+      ],
+      "note": "受权QA、独立审核、兼容证据发布门槛。"
+    },
+    {
+      "file": "docs/product/data/acceptance.json",
+      "lines": [
+        575,
+        584
+      ],
+      "note": "AC-N03 原始帧时间、操作录像、存读档与缺陷记录；not_run。"
+    },
+    {
+      "file": "docs/product/页面与交互验收规格.md",
+      "lines": [
+        295,
+        307
+      ],
+      "note": "S20 未知能力明确表达，兼容证据解释，不凭品牌推断。"
+    }
+  ],
+  "source_chains": [
+    {
+      "id": "SC1",
+      "name": "证据上传、登记与官方发布",
+      "steps": [
+        {
+          "file": "docs/engineering/contracts/openapi.json",
+          "lines": [
+            1622,
+            1679
+          ],
+          "note": "createCompatibilityEvidence 绑定 EvidenceRecord、qa/admin 和安装之外的管理鉴权。"
+        },
+        {
+          "file": "services/catalog/contracts.py",
+          "lines": [
+            9,
+            45
+          ],
+          "note": "合并OpenAPI、JSON Schema和严格JSON；普通请求验证器被HTTP入口使用。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            590,
+            641
+          ],
+          "note": "先验证请求Schema、认证和角色、幂等，再dispatch并提交数据库。"
+        },
+        {
+          "file": "services/catalog/artifact_access.py",
+          "lines": [
+            7,
+            77
+          ],
+          "note": "证据对象需允许角色/对象范围，不能靠附加外部对象引用扩权。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            474,
+            524
+          ],
+          "note": "上传complete通过实际对象size_hash与声明大小/摘要比较，verified只是字节完整性，不解析绩效测量内容。"
+        },
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "lines": [
+            1132,
+            1253
+          ],
+          "note": "verified条件要求时长1800、input/save_reload true、性能字段、target_fps和scene_plan_id；附加字段被拒绝。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            432,
+            462
+          ],
+          "note": "QA/对象/发布范围检查；对声明性能数值应用30/60FPS及0.95–1.05速度门槛；把证据加入release。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            525,
+            559
+          ],
+          "note": "独立候选审核和官方发布至少一条result=verified；未另计算实际帧/场景/热数据。"
+        }
+      ]
+    },
+    {
+      "id": "SC2",
+      "name": "精确组合匹配、显示与下载授权",
+      "steps": [
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "lines": [
+            426,
+            477
+          ],
+          "note": "Capability必需api_level/abi，其余图形/RAM/page_size可选；没有App构建字段。"
+        },
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "lines": [
+            576,
+            677
+          ],
+          "note": "Compatibility/Download请求有app_version_code与registry_sha256，没有app_build_id；证据记录的app_build_id没有对应请求关联。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            125,
+            142
+          ],
+          "note": "先查minimum_app_version和minimum_capability/blocked，再只按release及五项capability匹配verified证据；不比较app_build_id、runtime_slot_id或driver_digest。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            235,
+            268
+          ],
+          "note": "存一小时上下文；评估时未把registry hash传到matcher；下载只校验请求和上下文的App/registry相等，再调用同一matcher。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "lines": [
+            150,
+            239
+          ],
+          "note": "列表/详情实际调用evaluate覆盖初始摘要；发送BuildConfig.VERSION_CODE/trust.registryHash/capability，授权仍依赖服务结果。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "lines": [
+            11,
+            32
+          ],
+          "note": "测量API/ABI/pages/RAM，图形探测成功才附加GPU/driver fingerprint，避免凭品牌生成能力。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "lines": [
+            74,
+            103
+          ],
+          "note": "签名、manifest身份、slot/profile/shader/module/library hash和批准driver交集是已有强保护，但不核查兼容证据的App构建。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "lines": [
+            120,
+            129
+          ],
+          "note": "本机可玩筛选按compatibility.status=verified。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "lines": [
+            324,
+            325
+          ],
+          "note": "说明已验证含当前设备完整试玩证据。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "lines": [
+            394,
+            395
+          ],
+          "note": "verified下载无需实验确认；其他状态有实验告知。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "lines": [
+            505,
+            505
+          ],
+          "note": "verified显示已验证适配。"
+        }
+      ]
+    },
+    {
+      "id": "SC3",
+      "name": "现有采样基础与手工验收边界",
+      "steps": [
+        {
+          "file": "nxnative/dm/android/build.py",
+          "lines": [
+            69,
+            82
+          ],
+          "note": "Android编译包括gfx/nvn及android性能实现，不把iOS注释当Android实现。"
+        },
+        {
+          "file": "nxnative/dm/android/gfx_vk_present.c",
+          "lines": [
+            20,
+            52
+          ],
+          "note": "64槽实际呈现时间环。"
+        },
+        {
+          "file": "nxnative/dm/android/gfx_vk_present.c",
+          "lines": [
+            789,
+            821
+          ],
+          "note": "可用时读取VK_GOOGLE_display_timing实际呈现时点。"
+        },
+        {
+          "file": "nxnative/dm/android/gfx_vk_present.c",
+          "lines": [
+            999,
+            1012
+          ],
+          "note": "无显示时点时使用hand-over时间回退；二者不应混算为实际呈现验收数据。"
+        },
+        {
+          "file": "nxnative/dm/android/gfx_vk_present.c",
+          "lines": [
+            1048,
+            1055
+          ],
+          "note": "向NVN暴露呈现时间与刷新信息。"
+        },
+        {
+          "file": "nxnative/dm/gfx/nvn/hle_nvn.c",
+          "lines": [
+            1483,
+            1517
+          ],
+          "note": "DM_NVN_TSV启用可生成逐帧记录，已有基础，不是全无采样。"
+        },
+        {
+          "file": "nxnative/dm/gfx/nvn/hle_nvn.c",
+          "lines": [
+            1518,
+            1554
+          ],
+          "note": "300帧滚动窗口和thermal默认函数；不能以默认-1当Android实测温度。"
+        },
+        {
+          "file": "nxnative/dm/gfx/nvn/hle_nvn.c",
+          "lines": [
+            1588,
+            1606
+          ],
+          "note": "窗口分位数/显示掉帧摘要；不是整场30分钟原始分布。"
+        },
+        {
+          "file": "nxnative/dm/gfx/nvn/hle_nvn.c",
+          "lines": [
+            1635,
+            1645
+          ],
+          "note": "trow实际写TSV，而非只声明函数。"
+        },
+        {
+          "file": "nxnative/dm/gfx/nvn/hle_nvn.c",
+          "lines": [
+            1978,
+            1999
+          ],
+          "note": "写@presented_ms/@pres_at_ms并传给dm_perf_present。"
+        },
+        {
+          "file": "nxnative/dm/android/perf_android.c",
+          "lines": [
+            193,
+            225
+          ],
+          "note": "Android强定义将呈现间隔用于64帧自适应判断；每600帧日志记录work p95，不等于产品验收p95。"
+        },
+        {
+          "file": "nxnative/dm/android/perf_android.c",
+          "lines": [
+            249,
+            282
+          ],
+          "note": "ADPF/自适应及窗口帧率提示已有实现，不是逻辑速度测量器。"
+        },
+        {
+          "file": "devtools/soak.sh",
+          "lines": [
+            1,
+            14
+          ],
+          "note": "每分钟取最后一个timing日志，不能重建完整场景帧分布。"
+        },
+        {
+          "file": "devtools/hall_device.py",
+          "lines": [
+            1,
+            59
+          ],
+          "note": "只安装/截图/录屏及基本provenance，没有完整性能数据分析。"
+        },
+        {
+          "file": "docs/hall/device-validation.md",
+          "lines": [
+            78,
+            96
+          ],
+          "note": "现行手工流程明确实际呈现数据、逻辑速度、冷热条件与私有证据；不把历史例子作为当前验收。"
+        },
+        {
+          "file": "devtools/hall_acceptance.py",
+          "lines": [
+            18,
+            86
+          ],
+          "note": "公开APK门禁对证据文件/哈希/设备种类/精确APK及未通过P0失败关闭；并非这些门禁均缺失。"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "NFR-05.01",
+      "verdict": "implemented",
+      "verdict_scope": "声明值的源码准入阈值已实现；实际测量与组合效力另列未验收",
+      "confidence": "high",
+      "enforcement": [
+        "domain.schema.json:1195-1253限制30/60目标、verified时长/必填性能字段",
+        "app.py:457-460按27/50/20或54/25/40拒绝不达标声明值"
+      ],
+      "limits": [
+        "API不从原始帧重新计算，QA对真实数据负责；存在人工附件与独立审核流程，不能据此断言伪造已发生。",
+        "target_fps尚未与冻结场景计划关联，作为C01工作流优化记录。",
+        "当前候选没有本轮实际典型场景性能测量。"
+      ],
+      "related_findings": [
+        "NFR05-F01",
+        "NFR05-C01"
+      ]
+    },
+    {
+      "id": "NFR-05.02",
+      "verdict": "partial",
+      "verdict_scope": "有规范/自由scene_plan_id/附件/逐帧TSV基础；本轮无法证实逐游戏预冻结和完整测量流程已经执行",
+      "confidence": "medium",
+      "enforcement": [
+        "EvidenceRecord verified要求scene_plan_id和1-50份已验证对象",
+        "NVN实际trow/Android显示时点已有逐帧采样基础",
+        "质量章和device-validation明确加载区间事先声明、卡顿保留及计算公式"
+      ],
+      "limits": [
+        "生产调用链没有scene_plan_id查找/版本/冻结时间/加载区间绑定，也没有连接原始帧、计算方法与登记摘要的专用工具。",
+        "附件可以手工包含全部计划与原始证据；没有自动解析不等于不可能合规。",
+        "实际手工内容/仓库外QA流程未查看，故不判已违反冻结时序。"
+      ],
+      "related_findings": [
+        "NFR05-C01"
+      ]
+    },
+    {
+      "id": "NFR-05.03",
+      "verdict": "implemented",
+      "verdict_scope": "独立game_speed_ratio必填与0.95-1.05准入已实现；真实逻辑计时测量未验收",
+      "confidence": "high",
+      "enforcement": [
+        "domain.schema.json:1191-1238为verified独立要求game_speed_ratio",
+        "app.py:459检查ratio范围而不是以average_fps推导",
+        "08-quality-governance.md:83、device-validation.md:86要求实际逻辑速度证据"
+      ],
+      "limits": [
+        "没有找到将游戏时钟/逻辑事件与现场计时关联到摘要的专用采集/复核器。",
+        "这仍可由QA手工测量并放进附件；缺自动工具不是已证伪造。",
+        "当前候选没有本轮逻辑速度结果。"
+      ],
+      "related_findings": [
+        "NFR05-F01",
+        "NFR05-C01"
+      ]
+    },
+    {
+      "id": "NFR-05.04",
+      "verdict": "partial",
+      "verdict_scope": "规范要求与通用证据附件存在，冷热/热状态的结构化记录及准入关联不完整；实际结果不可判定",
+      "confidence": "medium",
+      "enforcement": [
+        "质量章、device-validation明确前后段、系统热状态、供电散热与实验标签",
+        "后端保留experimental/failed与verified区分，不会从首次运行事件自动升为verified"
+      ],
+      "limits": [
+        "EvidenceRecord无热状态/前后段性能/持续过热或降频判定字段，additionalProperties=false；可放入通用证据附件，但服务不消费这些内容作判断。",
+        "没有要求必须自动解析视频或禁止手工复核，故本项作为工作流/可重复验收优化，不报实际过热却verified的既成事故。",
+        "当前手机与部署由用户暂缓，本轮无持续运行证据。"
+      ],
+      "related_findings": [
+        "NFR05-C01"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "NFR05-F01",
+      "classification": "source_confirmed_awaiting_independent_refutation",
+      "severity": "medium",
+      "suggested_priority": "P1 before public playable compatibility claims",
+      "rule_ids": [
+        "NFR-05",
+        "NFR-05.01",
+        "NFR-05.03"
+      ],
+      "title": "旧App构建的verified证据可复用于同设备的新App/注册表",
+      "location": "services/catalog/app.py:125-140,235-261",
+      "normative_basis": "主需求17节最小证据组合包含App构建/运行模块/驱动；06服务章要求当前App/注册表的精确组合。",
+      "trigger": "已存在合法QA登记的release R、App构建A的verified证据；设备五项匹配；新App构建B或registry hash改变但仍满足R最低App版本和能力。对R执行evaluate或申请download。",
+      "source_behavior": "EvidenceRecord保存app_build_id/runtime_slot_id/driver_digest，但matcher只用release R和capability的api_level、abi、gpu_family、gpu_driver_digest、page_size_bytes筛选。app_version只与required_app_version_code比较；registry hash只在上下文和download请求之间比相等，不关联证据。因此仍选择A的verified evidence并返回给B。",
+      "consequence": "新组合可显示为当前设备已验证，进入本机可玩筛选并以verified授权下载，尽管该App构建没有本组合的性能/速度/稳定证据。未观察到真实误发或设备故障。",
+      "existing_protections": [
+        "release关联、最低版本/能力/blocked、上下文归属/过期/App+registry一致性真实存在。",
+        "AndroidTrust.slot验证签名、profile/shader/module/library/driver交集，保护程序身份；它没有查看服务证据App构建，不能补足本发现。",
+        "官方发布仍需独立候选审核及verified证据；公开APK门禁仍要求当前工件验收，当前候选保持未验收。"
+      ],
+      "recommendation": "冻结可核对的App构建/注册表/slot/profile/module/实际驱动组合身份并在证据登记和evaluate共用；新App/注册表组合没有显式已审核适用证据时返回未验证或实验。保留现有最低能力、摘要/签名和下载上下文检查。需要按明示规则复用时，以受审范围/等价性记录支持，不能忽略app_build_id。",
+      "not_claimed": [
+        "没有实测此路径；这是完整读链得出的条件性源码后果。",
+        "没有声称QA恶意、匿名用户能创建verified证据或已经发生伪造。",
+        "没有把待部署/待真机验收本身当代码故障。"
+      ],
+      "refutation_targets": [
+        "存在未读的app_build_id/registry到evidence的比较或同一证据作用域映射时，本结论应修正。",
+        "若后续ADR明确审核等价复用并机器约束，需按该明确规则评估；现行读取规范没有此豁免。"
+      ]
+    },
+    {
+      "id": "NFR05-C01",
+      "classification": "workflow_and_tooling_optimization_not_proven_false_verification",
+      "severity": "low",
+      "suggested_priority": "P2 preparation before device acceptance",
+      "rule_ids": [
+        "NFR-05.01",
+        "NFR-05.02",
+        "NFR-05.03",
+        "NFR-05.04"
+      ],
+      "title": "把已声明的人工测量规范连接成可重复的性能验收包",
+      "location": "domain.schema.json:1132-1253; services/catalog/app.py:452-460; devtools/hall_device.py; devtools/soak.sh",
+      "trigger": "准备每游戏正式设备组合性能验收时，目前需QA自行组织scene_plan、实际呈现TSV/外部采样、排除区间、逻辑计时、冷热记录，然后手填汇总与通用附件。",
+      "source_behavior": "scene_plan_id只是格式化Id，无服务端计划查询/冻结时间绑定；附件按大小/哈希/权限验证。现有NVN TSV和真实显示时点采样可以使用，但未找到按产品公式、冻结区间、速度/冷热与精确工件身份生成和交叉校验EvidenceRecord的专用工具。",
+      "consequence": "重复操作与人工抄录成本较高，容易漏字段或误用滚动work p95/截图录像帧率；不是所有附件都缺证据，也不能据此推断实际造假。",
+      "recommendation": "先冻结每游戏场景计划与适用30/60目标、加载区间和测量来源；保留完整实际呈现时点及来源标记，按规范算平均/p95/1%low；加入可验证逻辑事件/现实计时、前后段/系统热状态和供电散热记录；生成带摘要及准确App/runtime/content身份的验收包和人工审核清单。原始视频可人工审核，不必自动解析。",
+      "existing_protections": [
+        "Schema强制30分钟、输入/读档、性能摘要和scene_plan_id。",
+        "已有逐帧TSV、Android显示时间接口、自适应性能提示；不能报为全无采样。",
+        "手工device-validation已经明确要求原始数据和历史证据边界。",
+        "public APK check-release对未验收P0/缺证据失败关闭。"
+      ],
+      "not_claimed": [
+        "不把工具缺失直接标成原需求已违反。",
+        "不要求自动解析视频才能合规。",
+        "没有运行任何性能测试或从历史低FPS外推新候选。"
+      ]
+    }
+  ],
+  "searched": [
+    {
+      "scope": "services/catalog services/worker content_tools devtools android/app/src/main",
+      "patterns": [
+        "app_build_id",
+        "scene_plan_id",
+        "game_speed_ratio",
+        "frame_p95_ms",
+        "target_fps",
+        "low1_fps",
+        "average_fps",
+        "thermal",
+        "frame.?times"
+      ],
+      "result": "生产代码中性能字段只在app.py:458-459读取；scene_plan_id/app_build_id没有服务端匹配/计划处理。Schema与staff模板有这些字段；未发现额外消费者。"
+    },
+    {
+      "scope": "android/app/src/main/java/org/nsa/hall",
+      "patterns": [
+        "compatibility",
+        "evidence",
+        "app_version",
+        "runtime_registry"
+      ],
+      "result": "追到HallRepository refresh/detail/grant、Trust.slot、Capability与HallApp实际显示/筛选/下载，不以catalogue初始摘要认定最终UI。"
+    },
+    {
+      "scope": "nxnative/dm/android nxnative/dm/gfx/nvn",
+      "patterns": [
+        "mtl_presented_time",
+        "present_time_",
+        "DM_NVN_TSV",
+        "dm_perf_present",
+        "thermal",
+        "timing up to"
+      ],
+      "result": "找到并读取实际显示时间环、TSV写入、滚动统计和Android强实现；确认采样基础存在但不同于完整验收包。"
+    },
+    {
+      "scope": "devtools/hall_acceptance.py devtools/hall_device.py devtools/soak.sh devtools/rec_flicker.py devtools/burst.py docs/hall/device-validation.md",
+      "patterns": [
+        "frame",
+        "perf",
+        "thermal",
+        "temperature",
+        "present",
+        "scenario"
+      ],
+      "result": "查看公开APK失败关闭门禁、截图录屏/基本provenance、每分钟摘要和闪烁分析；不是产品规范完整分布/逻辑速度/冷热计算。"
+    },
+    {
+      "scope": "services/tests docs/engineering/contracts/examples devtools",
+      "patterns": [
+        "scene_plan_id",
+        "game_speed_ratio",
+        "target_fps",
+        "frame_p95_ms",
+        "app_build_id"
+      ],
+      "result": "没有找到验证性能证据跨App构建作用域或完整测量包的测试；此为静态搜索，未执行测试。"
+    }
+  ],
+  "read_ranges": [
+    {
+      "file": "services/catalog/app.py",
+      "lines": [
+        [
+          120,
+          145
+        ],
+        [
+          230,
+          277
+        ],
+        [
+          329,
+          355
+        ],
+        [
+          432,
+          464
+        ],
+        [
+          474,
+          559
+        ],
+        [
+          590,
+          664
+        ]
+      ]
+    },
+    {
+      "file": "services/catalog/contracts.py",
+      "lines": [
+        [
+          1,
+          45
+        ]
+      ]
+    },
+    {
+      "file": "services/catalog/artifact_access.py",
+      "lines": [
+        [
+          1,
+          77
+        ]
+      ]
+    },
+    {
+      "file": "services/catalog/capability.py",
+      "lines": [
+        [
+          1,
+          24
+        ]
+      ]
+    },
+    {
+      "file": "services/catalog/catalogue_query.py",
+      "lines": [
+        [
+          10,
+          49
+        ]
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+      "lines": [
+        [
+          150,
+          243
+        ],
+        [
+          304,
+          339
+        ]
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+      "lines": [
+        [
+          1,
+          33
+        ]
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/org/nsa/hall/security/Capability.kt",
+      "lines": [
+        [
+          1,
+          27
+        ]
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+      "lines": [
+        [
+          74,
+          122
+        ]
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+      "lines": [
+        [
+          120,
+          129
+        ],
+        [
+          324,
+          325
+        ],
+        [
+          394,
+          395
+        ],
+        [
+          505,
+          505
+        ]
+      ]
+    },
+    {
+      "file": "services/admin/app.js",
+      "lines": [
+        [
+          1,
+          24
+        ]
+      ]
+    },
+    {
+      "file": "nxnative/dm/android/build.py",
+      "lines": [
+        [
+          56,
+          88
+        ]
+      ]
+    },
+    {
+      "file": "nxnative/dm/android/gfx_vk_present.c",
+      "lines": [
+        [
+          1,
+          54
+        ],
+        [
+          789,
+          838
+        ],
+        [
+          999,
+          1027
+        ],
+        [
+          1043,
+          1055
+        ]
+      ]
+    },
+    {
+      "file": "nxnative/dm/android/perf_android.c",
+      "lines": [
+        [
+          1,
+          100
+        ],
+        [
+          145,
+          162
+        ],
+        [
+          193,
+          225
+        ],
+        [
+          249,
+          282
+        ]
+      ]
+    },
+    {
+      "file": "nxnative/dm/gfx/nvn/hle_nvn.c",
+      "lines": [
+        [
+          1430,
+          1554
+        ],
+        [
+          1588,
+          1606
+        ],
+        [
+          1635,
+          1653
+        ],
+        [
+          1978,
+          2008
+        ]
+      ]
+    },
+    {
+      "file": "devtools/hall_acceptance.py",
+      "lines": [
+        [
+          1,
+          126
+        ]
+      ]
+    },
+    {
+      "file": "devtools/hall_device.py",
+      "lines": [
+        [
+          1,
+          59
+        ]
+      ]
+    },
+    {
+      "file": "devtools/soak.sh",
+      "lines": [
+        [
+          1,
+          14
+        ]
+      ]
+    },
+    {
+      "file": "devtools/rec_flicker.py",
+      "lines": [
+        [
+          1,
+          28
+        ]
+      ]
+    },
+    {
+      "file": "devtools/burst.py",
+      "lines": [
+        [
+          1,
+          24
+        ]
+      ]
+    }
+  ],
+  "unverified": [
+    "实际QA通用证据附件的完整内容、是否预先冻结、原始帧与速度/冷热数据",
+    "新候选实际30分钟可操作性/性能/逻辑速度/温度与声音",
+    "NFR05-F01动态验证和不同作者独立反证",
+    "仓库外云端或手工QA流程"
+  ],
+  "not_checked": [
+    "其余89项需求不作本报告逐条审查结论",
+    "没有运行测试、构建、ADB/USB、浏览器、实际部署或本地虚拟化",
+    "未读取私有游戏本体、prod.keys、玩家存档或签名材料",
+    "没有修改验收账本、任何源代码或历史证据"
+  ]
+}

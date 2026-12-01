@@ -1,0 +1,32 @@
+{
+  "source_revision": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "environment": "Native Windows; test-mode ASGI TestClient; SQLite; no external network or device",
+  "request": "GET /admin/v1/audit",
+  "http_status": 200,
+  "synthetic_audit_rows": 1,
+  "observed_item_keys": [
+    "action",
+    "actor_id",
+    "audit_id",
+    "expected_revision",
+    "occurred_at",
+    "reason",
+    "request_id",
+    "target_id"
+  ],
+  "schema": "docs/engineering/contracts/domain.schema.json#/$defs/AuditPage",
+  "schema_result": {
+    "valid": false,
+    "validator": "required",
+    "instance_path": [
+      "items",
+      0
+    ],
+    "message": "'created_at' is a required property"
+  },
+  "limits": [
+    "This checks a production read endpoint with synthetic authentication and one synthetic audit row.",
+    "It does not execute publication, inspect private records or establish a production audit failure.",
+    "The timestamp exists under occurred_at; a schema mismatch does not mean an audit record was lost."
+  ]
+}

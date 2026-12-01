@@ -2,9 +2,9 @@
 
 [Current batch: two original games, bounded delivery/recovery, migrations, budgets and acceptance boundaries](hall/optimization-round-2026-12-02.md).
 
-Current batch: [Android implementation and operating changes](hall/development-round-2026-12-01.md), [delivery ledger](hall/delivery-ledger.md). Device acceptance and actual deployment are explicitly deferred by the user.
+Current implementation: [2026-12-02 complete optimization batch](hall/optimization-round-2026-12-02.md), [delivery ledger](hall/delivery-ledger.md). The [12-01 execution record](hall/development-round-2026-12-01.md) retains its own identity. Device acceptance and actual deployment are explicitly deferred by the user.
 
-Latest review: [2026-12-02 priorities and evidence](hall/optimization-review-2026-12-02.md), including the public-distribution/acceptance scope mismatch. This review does not accept the current candidate.
+Latest review: [system review after v0.6.1](hall/post-release-review-2026-12-02.md), covering nine requirements / 36 rules and OPT-14–31 with independent challenges. The [original optimization review](hall/optimization-review-2026-12-02.md) retains its older source scope; the current candidate remains unaccepted.
 
 [简体中文](README.zh-CN.md) · [Project home](../README.md) · [Release notes](releases/v0.5.2.md)
 

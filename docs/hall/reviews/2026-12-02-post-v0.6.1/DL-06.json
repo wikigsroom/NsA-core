@@ -1,0 +1,172 @@
+{
+  "requirement_id": "DL-06",
+  "review_kind": "source_compliance_review",
+  "review_date": "2026-12-02",
+  "snapshot": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "snapshot_verified": true,
+  "reviewer": "/root/review_dl06",
+  "scope": "Only DL-06.01 through DL-06.04; production entrypoints, transfer execution, identity binding, renewal, cold reconciliation and cancellation callers. Read-only; no test execution.",
+  "verdict": "implemented",
+  "confidence": "high_for_source_control_flow_only",
+  "specification": [
+    {"file": "docs/product/data/requirements.json", "lines": [913, 950]},
+    {"file": "docs/product/产品需求细则.md", "lines": [399, 410]},
+    {"file": "docs/product/页面与交互验收规格.md", "section": "S05 / S06"},
+    {"file": "docs/engineering/04-transfer-install-save.md", "lines": [9, 32]},
+    {"file": "docs/engineering/06-services-api.md", "lines": [63, 77]},
+    {"file": "docs/engineering/contracts/domain.schema.json", "lines": [679, 725]},
+    {"file": "docs/product/data/acceptance.json", "lines": [147, 154]},
+    {"file": "docs/product/data/acceptance.json", "lines": [659, 669]}
+  ],
+  "rules": [
+    {
+      "id": "DL-06.01",
+      "text": "Range 请求固定 object_id、长度、摘要和强 ETag 条件；临时 URL 只是访问位置。",
+      "verdict": "implemented",
+      "confidence": "high_for_source_only",
+      "required_property": "The immutable signed release/object/length/hash and a strong ETag remain fixed across all archive requests and runs; URL credentials do not become content identity.",
+      "enforcement": [
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "lines": [223, 239], "meaning": "Verifies the release envelope against the detail manifest SHA, game/release and compiled slot; persists a task with that manifest and checked signed total."},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "lines": [75, 88], "meaning": "Checks trusted signing key, purpose, raw payload digest and Ed25519 signature before returning the manifest."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "lines": [121, 135], "meaning": "All initial and renewed grants pass bind, which persists transfer-object:<task>:<object-kind> without a URL and checks an existing identity before opening."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt", "lines": [16, 31], "meaning": "Grant release_id, manifest_sha256, object_id, bytes and SHA must match the signed task; quoted strong ETag is required and compared with previous persisted identity."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Api.kt", "lines": [155, 159], "meaning": "Object request sends Accept-Encoding: identity, exact Range and If-Range ETag; no bearer token is attached to the object request."},
+        {"file": "services/catalog/app.py", "lines": [250, 275], "meaning": "Creates the session from the referenced immutable manifest object and recorded artifact ETag; renewal reads the same stored data and checks current owner/expiry/object/manifest."},
+        {"file": "services/catalog/app.py", "lines": [308, 310], "meaning": "Every grant repeats stable object metadata while minting a short-lived URL."}
+      ],
+      "paths_walked": [
+        "HallRepository.enqueue -> Trust.verify -> task manifest / total -> TransferRunner.perform -> grant -> HallRepository.grant -> API compatibility/download session -> bind -> TransferProtocol.identity -> Api.open.",
+        "Renewal and every resumed perform call enter the same persisted bind; changed ETag or any signed identity throws before accepting new object bytes."
+      ],
+      "searched": [
+        {"pattern": "transfer-object|download_session_id|If-Range|ETag", "scope": "Android production transfer/data and catalogue service", "result": "The only archive request sites are TransferRunner.response / Api.open; both initial and renewal flow through bind. TransferProtocol.identity contains the persisted comparison."},
+        {"pattern": "offset_bytes|length_bytes|checkChunks", "scope": "IndexStore and StorageReconciliation", "result": "IndexStore checks signed archive object/total, contiguous offsets, exact fixed chunk sizes and final size before transfer."}
+      ],
+      "reasoning": "The content identity is not reconstructed from a new URL. Both persisted binding and per-response verification enforce the rule; production S3/CDN correctness is a remaining execution gate, not a newly proven source defect.",
+      "unverified": ["Actual production S3/CDN ETag stability, immutable object configuration, identity encoding and TLS delivery were not exercised."]
+    },
+    {
+      "id": "DL-06.02",
+      "text": "恢复接受匹配的 206/Content-Range；非零偏移收到 200 不允许追加。",
+      "verdict": "implemented",
+      "confidence": "high_for_source_only",
+      "required_property": "Only an exact requested archive range with the fixed total/ETag reaches verified archive copying; a full 200 response cannot be appended at a nonzero offset.",
+      "enforcement": [
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "lines": [183, 229], "meaning": "Reads existing complete chunks and reuses only matching hashes; otherwise issues an exact range. Every non-416 response must be 206 before any body staging. Hashes and counts a bounded temporary chunk before copying it into the archive, syncing, then advancing Room progress."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt", "lines": [34, 45], "meaning": "Rejects any non-identity content encoding, wrong status/range/total or ETag."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt", "lines": [82, 95], "meaning": "Checks the chunk index total/object and exact 8 MiB / final chunk semantics."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt", "lines": [168, 190], "meaning": "Rejects unknown/duplicate index fields, bad offsets/digests and any index not matching signed bytes/hash before use."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt", "lines": [56, 78], "meaning": "Cold reconciliation rehashes the actual archive prefix against the signed chunk index, truncates untrusted tails, then reconciles the persisted offset."}
+      ],
+      "paths_walked": [
+        "TransferRunner.perform -> existing complete chunk? -> segmentHash -> reuse, otherwise response -> require 206 -> TransferProtocol.range -> temporary chunk exact count/hash -> checkpoint -> archive seek/write -> fd.sync -> conditional transferProgress.",
+        "Response 200 at offset zero or nonzero -> TransferProtocol.failure -> exception; it never enters archive body staging/copy. Rejecting zero-offset 200 is conservative for this range-only archive engine and does not violate the rule.",
+        "HallRepository.initialize -> StorageReconciliation.reconcile -> IndexStore signed chunk validation -> actual prefix hashes/truncation -> dao.reconcileTransfer; perform also rechecks existing chunks rather than trusting Room bytes alone."
+      ],
+      "searched": [
+        {"pattern": "Content-Range|range(|output.write|output.seek|code != 206", "scope": "TransferRunner, TransferProtocol, API object request", "result": "The archive copy branch is behind strict 206/range/ETag plus per-chunk SHA; auxiliary JSON indexes instead use bounded full 200 and their own signed hash and are not appended into the archive."}
+      ],
+      "reasoning": "The actual write caller reaches the checks; helper existence alone was not used as evidence. Staged invalid or partial chunks do not advance trusted progress, and restart validates actual bytes.",
+      "unverified": ["No current-device network injection, interruption/fsync/Room matrix, actual byte-reuse measurement or live CDN response was executed."]
+    },
+    {
+      "id": "DL-06.03",
+      "text": "416 需核对长度并完整校验，不能直接视为下载成功；错误页不能写进分段文件。",
+      "verdict": "implemented",
+      "confidence": "high_for_source_only",
+      "required_property": "An unsatisfied-range response can only finish from a complete signed local archive, never from its status or error body.",
+      "enforcement": [
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "lines": [200, 222], "meaning": "The 416 branch calls the checked full-file predicate and throws HTTP_RANGE_MISMATCH when false; it does not read or write its response body as content."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt", "lines": [63, 67], "meaning": "Requires identity encoding, exact Content-Range total, rejects any present differing ETag, and requires a regular local file of signed length plus full signed SHA-256. Hashing accepts the runner checkpoint."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "lines": [229, 237], "meaning": "Even the successful 416 route reaches signed total, sync and whole-archive hash before entering Installation."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt", "lines": [70, 78], "meaning": "Other unsuccessful HTTP statuses are classified and thrown before any archive body is accepted."}
+      ],
+      "paths_walked": [
+        "HTTP 416 -> completeAfter416Checked -> exact total / optional response ETag / local signed length / full SHA; false -> fail with trusted blocks retained, true -> stop chunk loop at signed total -> whole-file verification -> Installation.",
+        "HTTP 401/403/404/410/429/5xx or archive 200 -> failure before creating/writing a temporary chunk; 416 body is never used."
+      ],
+      "searched": [
+        {"pattern": "416|completeAfter416", "scope": "Android transfer production and boundary tests", "result": "Production calls the suspend checked variant at TransferRunner:203. The synchronous helper at TransferProtocol:48-54 is used by existing helper tests, not by the production runner."}
+      ],
+      "reasoning": "416 may legally lack a response ETag, but it cannot approve incomplete or altered data because the entire local archive must match the signed size and SHA. This is not an ETag-bypass content acceptance path.",
+      "unverified": ["No current-run 416 fault injection or Android runner execution was performed; the helper tests were read, not run."]
+    },
+    {
+      "id": "DL-06.04",
+      "text": "URL 续签只能授予同一对象，身份改变需新版本任务并显式处理旧临时数据。",
+      "verdict": "implemented",
+      "confidence": "high_for_source_only",
+      "required_property": "Renewal preserves the signed object identity and ETag, while a different release/object cannot silently replace the data of an existing task. Existing verified blocks survive legitimate new URLs.",
+      "enforcement": [
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt", "lines": [56, 61], "meaning": "Only 401/403 with a grant expiry reached according to object HTTP Date or fallback local time is treated as an expired object URL; other authorization failures are not automatically renewed."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "lines": [129, 140], "meaning": "Closes expired response, checkpoints and renews the existing session for its fixed object/manifest; bind checks all identity fields before opening the new URL. No alternate release is selected on 404/410."},
+        {"file": "services/catalog/app.py", "lines": [269, 275], "meaning": "Authenticated renewal requires same owner, unexpired session, matching requested object and manifest, then returns stored identity and current-visibility authorization."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Api.kt", "lines": [106, 110], "meaning": "Catalogue credential expiry is handled separately via AUTH_EXPIRED and one credential refresh retry."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "lines": [223, 239], "meaning": "A new release is separately verified and gets a UUID task; the same game cannot enqueue another while an active owner exists."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "lines": [252, 266], "meaning": "Explicit cancel/retry commands persist first and share scheduling/cleanup paths."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Database.kt", "lines": [40, 55], "meaning": "Failed tasks retain owner until confirmed cancellation/completion; user commands advance a generation and stale progress cannot overwrite them."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "lines": [253, 281], "meaning": "Cancel cleans the known transfer workspace or preserves unknown recovery material with a warning before acknowledging cancellation; a new task does not reuse the old task directory."}
+      ],
+      "paths_walked": [
+        "Expired URL -> response.close -> checkpoint -> POST same session /renew(object_id, manifest_sha256) -> authenticated session owner/expiry checks -> same stored grant -> persisted bind -> reopen same Range/If-Range.",
+        "Changed grant release/manifest/object/bytes/SHA/ETag -> identity throws before body acceptance -> permanent failure keeps existing bytes and owner; manual retry retains old identity, while replacement needs explicit cancellation / separate verified release and UUID workspace.",
+        "System pause/cancel -> persisted generation / stopped flag -> checkpoint exits with handles closed under TransferLease; legitimate resume rehashes complete signed blocks and acquires a fresh grant without treating the URL as content identity."
+      ],
+      "searched": [
+        {"pattern": "expiredUrl|/renew|bind(|transfer-object|resumeTransfer|acknowledgeCancellation", "scope": "Android production callers and service download endpoints", "result": "Single renewal call in TransferRunner:134 enters bind; no production path mutates a task manifest/object in place when renewal differs. Explicit new task flow verifies a new manifest and uses UUID workspace."},
+        {"pattern": "TransferRunner|class TransferLease|process=", "scope": "TransferWorker, TransferJobService, TransferQueue, AndroidManifest", "result": "Both Android schedulers use the same runner; TransferLease spans blocking I/O/handles, and game runtime is the separate :game process."}
+      ],
+      "reasoning": "Identity change cannot become a silent switch of URL-backed content. The server can issue a fresh URL for the same session and the client reuses only already rehashed signed blocks. Authentication/URL expiry flows are distinct in the actual callers.",
+      "unverified": ["Actual expired S3 URLs, renewed URL reuse counts, clock-skew/early temporary-credential expiry and current-device cancel/restart timing were not executed."]
+    }
+  ],
+  "findings": [],
+  "read_ranges": [
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "lines": [1, 241]},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt", "lines": [1, 80]},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt", "lines": [1, 200]},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt", "lines": [1, 89]},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/Api.kt", "lines": [1, 168]},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "lines": [96, 149]},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "lines": [200, 266]},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/Database.kt", "lines": [1, 110]},
+    {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "lines": [74, 104]},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt", "lines": [1, 48]},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt", "lines": [1, 73]},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferQueue.kt", "lines": [1, 38]},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "lines": [55, 84]},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "lines": [246, 284]},
+    {"file": "services/catalog/app.py", "lines": [84, 96]},
+    {"file": "services/catalog/app.py", "lines": [229, 310]},
+    {"file": "services/catalog/app.py", "lines": [462, 537]},
+    {"file": "services/catalog/app.py", "lines": [588, 645]},
+    {"file": "services/catalog/app.py", "lines": [663, 732]},
+    {"file": "services/catalog/auth.py", "lines": [45, 69]},
+    {"file": "services/catalog/storage.py", "lines": [1, 86]},
+    {"file": "android/app/src/test/java/org/nsa/hall/TransferBoundaryTest.kt", "lines": [1, 75], "execution": "read_only_not_run"},
+    {"file": "services/tests/test_distribution.py", "lines": [77, 103], "execution": "read_only_not_run"}
+  ],
+  "rejected_or_bounded_concerns": [
+    "No 200 append finding: archives require 206 even at offset zero, and nonzero 200 cannot reach chunk copying.",
+    "No 416-is-success finding: production uses completeAfter416Checked and then the normal full archive verification.",
+    "No renewed-URL identity switch finding: persisted strong identity is rechecked before initial and renewed reads.",
+    "A missing response ETag on 416 does not bypass full signed local-file length/hash verification.",
+    "Production S3 URLs use provider behavior rather than the development /objects proxy; this source review does not accept that deployment or its immutable-object policy."
+  ],
+  "not_checked": [
+    "No execution of unit/instrumentation/service tests, builds, network fault servers, private content, USB, phone, browser or virtualization.",
+    "No current APK exact-artifact AC-D04 / CON-04 execution or file/Room crash injection.",
+    "No real S3/CDN/HTTPS deployment, clock-skew/STS expiry, object retention/versioning or emergency URL revocation exercise.",
+    "No complete DL-07 queue or PKG-06 install audit; only their callers needed to establish DL-06 paths were followed.",
+    "No independent second review of implemented verdicts and no full 360-rule compliance claim. No new divergence is submitted for refutation."
+  ],
+  "acceptance_boundary": {
+    "DL-06": "not_accepted_preserved",
+    "AC-D04": "not_run_preserved",
+    "CON-04": "not_run_preserved",
+    "device_acceptance": "deferred_by_user",
+    "actual_deployment": "deferred_by_user",
+    "new_tests_run": 0,
+    "new_findings": 0
+  }
+}

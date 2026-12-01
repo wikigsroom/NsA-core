@@ -1,0 +1,198 @@
+{
+  "requirement_id": "RUN-08",
+  "review_kind": "independent_read_only_spec_to_code",
+  "review_date": "2026-12-02",
+  "snapshot": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "snapshot_verified": true,
+  "reviewer": "review2_run08",
+  "scope": "RUN-08 的四条规则；当前 Android 协调代码、bootstrap、2048/Fifteen 原创模块及可选内部 BotW 原生模块。源码检查不是候选 APK 的真机验收。",
+  "verdict": "partial",
+  "confidence": "high",
+  "specification": {
+    "primary": "docs/product/data/requirements.json:1941-1979",
+    "statement": "A→大厅→B→大厅→A 在新游戏进程中完成，清理旧会话的窗口、音频、输入和进程资源；禁止直接复用已初始化的原生全局状态。",
+    "priority": "P0",
+    "acceptance": "docs/product/data/acceptance.json:352-359：AC-R05 要求至少五轮切换、会话/PID 序列、内存/句柄采样与文件记录；目前 implementation_status=not_run。",
+    "related_documents": [
+      "docs/product/页面与交互验收规格.md:114-181：S07 只能返回当前会话；S09 单会话、系统返回先暂停；S11 正常退出与十秒宽限/强制确认。",
+      "docs/design/obsidian-portrait/03-screen-specs.md:282-301,347-366,409-428：竖屏游戏库、横屏运行边界与退出后恢复来源。",
+      "docs/engineering/03-runtime-integration.md:7-25,68-84：内核租约、不可变安装、显式上下文、独立游戏进程、回调归 bootstrap、停止后对账。",
+      "docs/engineering/decisions/0003-windows-build-and-device-capabilities.md:13-23：系统探针不能认证捆绑运行驱动。",
+      "docs/engineering/decisions/0009-compiled-slot-identity-and-unicode-builds.md：编译身份/SONAME 校验不能代替 driver/session 验证。",
+      "docs/engineering/decisions/0010-stopped-session-reconciliation.md:13-27：拿到真实内核排他锁后才关闭无主会话，真机重连和五轮切换仍须单独执行。",
+      "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md:3-11：公开 2048/Fifteen 与内部 BotW 分开验收，同一包证据不能借用。"
+    ]
+  },
+  "rules": [
+    {
+      "id": "RUN-08.01",
+      "text": "A→大厅→B→大厅→A 每次使用全新游戏进程和显式上下文。",
+      "verdict": "implemented",
+      "verdict_scope": "source implementation only; exact-candidate device acceptance remains unverified",
+      "evidence": [
+        "android/app/src/main/AndroidManifest.xml:16-21：GameActivity 与 GameProcessService 均为非导出的 :game 进程组件，主大厅不在该进程。",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:152-175：已有会话时只允许继续同一游戏；另一款游戏不能复用它。新启动使用 UUID，并在 operationLock 内检查资源/租约、恢复保存事务和写入新的会话 generation。",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:185-208：生成新的 nonce、独立 session 目录和 release/runtime/路径/设置上下文，持久化后才绑定游戏服务。",
+        "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt:37-44：已有 context 或 consumed 的游戏进程拒绝 PREPARE；新进程拿到 RuntimeLease 后才回应 PREPARED。",
+        "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:46-66：要求相同 session/nonce、有效租约和未消费启动；失败先于 NativeActivity.onCreate 结束进程。",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:290-326：结束时只杀本 UID、包名 :game 的进程，确认内核租约释放后才清空活动上下文/关闭数据库会话；无法确认时继续保护。",
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:304-339：新建会话必须无 unfinished row 且 RuntimeLease 未占用。"
+      ],
+      "paths_walked": [
+        "HallApp.startGame:136-138 → HallViewModel.launch(MainActivity.kt:69-71) → SessionController.launch:152-164 → beginLaunch:166-208 → GameProcessService.PREPARE:37-44 → prepared:220-231 → startPreparedActivity:213-218 → GameActivity.onCreate:46-66 → bootstrap.ANativeActivity_onCreate:166-198 → 当前槽位 start。",
+        "GameActivity.exitConfirmation:111-119 → requestCommand(3):76-78 → bootstrap.nativeRequest:109-116 → native runtime 正常结束 → EVENT(exit_complete) 或 CLOSED → SessionController.finish:295-326 → 租约释放/会话关闭 → 下一次新 PREPARE。",
+        "主进程丢失 → SessionController.recover:58-101 → SessionRecovery:14-33；旧 :game 仍持租约时按 session/generation/nonce RECONNECT；旧进程已死时排他锁内清理无主行，不把恢复数据库行误当仍然运行。"
+      ],
+      "counterevidence_to_old_findings": "singleTask 或同游戏继续并不表示已结束会话被重复初始化：继续操作保留原会话，B 被明确阻断；旧会话退出后先终止 :game 并确认租约。旧 USB-RECOVER-01 的已释放租约/残留行问题已有 SessionRecovery 和 recover 的重新对账，不重复报告为当前缺陷。",
+      "unverified": "未执行真实 A→大厅→B→大厅→A；源码不能证明当前候选每轮 PID 和实际窗口接管时序。"
+    },
+    {
+      "id": "RUN-08.02",
+      "text": "清理旧 Surface、音频、输入句柄、线程和环境，不能仅改全局 game_id 复用初始化状态。",
+      "verdict": "implemented",
+      "verdict_scope": "source implementation via lifecycle cleanup plus mandatory process death; physical resource-release measurements unverified",
+      "evidence": [
+        "android/app/src/main/cpp/bootstrap.c:86-107,166-178：bootstrap 保持唯一回调表，重放当前窗口/输入队列并转发销毁；退出清 runtime_request，不重新装载另一个游戏进程上下文。模块和 JNI 全局归整个进程生命周期所有。",
+        "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:95-101,127-135：暂停会话、放弃音频焦点、移除延迟消息/广播接收器、请求 nativeDestroy、通知大厅并结束本游戏进程。",
+        "android/native-games/2048/game.c:120-122,209-230,249-268；android/native-games/fifteen/game.c:212-238,253-272：控制线程关闭 AAudio；Surface 清指针；输入队列 detach；退出请求设置 stopped；start 防止第二次调用。",
+        "nxnative/dm/android/front_android.c:58-66,138-177,1109-1110：BotW 前端销毁窗口时释放 swapchain/surface，队列销毁 detach 并重置旧输入，on_destroy 仅在 :game 执行 _exit。",
+        "nxnative/dm/android/gfx_vk_present.c:97-103,949：swap_destroy 等待设备并销毁 view/swapchain/surface，清窗口引用。",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:295-314；runtime/RuntimeLease.kt:13-22：即使模块不主动 join 全部工作线程，旧进程仍必须结束，未知占用不会允许第二个游戏启动。"
+      ],
+      "paths_walked": [
+        "2048/Fifteen request(normal exit) → stopped=1 → loop 退出 → close_audio → exit_complete/Activity.finish → GameActivity.onDestroy → killProcess；输入/窗口 Android 销毁回调或进程结束共同完成释放。",
+        "BotW normal exit → hall_adapter.nsa_runtime_request_v1:137-147 → stopping=1/exit_requested → dm_front_hall_command:173-176 → Activity.finish → bootstrap.destroy:107 → frontend.on_destroy:167-171 → exit_complete/_exit。",
+        "崩溃/强制结束/无响应 → SessionController.finish 或 forceExit → owned :game kill → RuntimeLease 检查；不能以心跳超时或 UI 返回代替资源释放。"
+      ],
+      "counterevidence_to_old_findings": "存在原生静态全局、detached 工作线程、dlopen 不 dlclose 或未手工 unsetenv 本身不构成本规则缺陷：代码禁止第二次 start，并通过终止进程释放地址空间、线程和环境；未发现只修改全局 game_id 的切换路径。",
+      "unverified": "旧窗口/声音/输入句柄的实际释放时点、音频服务行为和至少五轮资源不累积仍需当前候选实机采样；本审查不宣告 AC-R05 通过。"
+    },
+    {
+      "id": "RUN-08.03",
+      "text": "启动前固定本次 release/runtime/driver/manifest 组合，运行期间禁止切换。",
+      "verdict": "partial",
+      "source_finding": "RUN08-F01",
+      "evidence": [
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:322-339：对已安装 manifest 重新验签并校验 game/release、能力与 registry slot。",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:186-205：固定 release_id、slot/library hash、core/profile/shader/module identities、manifest_sha256 和路径；settings_json 亦采用快照。",
+        "android/app/src/main/java/org/nsa/hall/security/Trust.kt:90-103；runtime/GameActivity.kt:54-63；cpp/bootstrap.c:181-194：库来自固定 registry，装载前核对实际 SHA，启动前比对槽位/core/profile/shader/module 元数据。",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:235-237；data/HallRepository.kt:341-342,361-364,376-399：安装、删除、清缓存、重置和回退均受操作锁/真实运行状态阻断，不能改变已运行安装。",
+        "devtools/hall_local.py:99-102：内部 BotW profile 仅批准 turnip26-sysmem-adreno650 并设定 DM_VK_DRIVER=libnsa_driver_ad07xx.so。",
+        "nxnative/dm/android/build.py:23,38-50,69-73,82；nxnative/dm/android/hall_adapter.c:109-125：统一大厅构建默认采用 Vulkan，将该 runtime_env 编译入模块，首次前端读取前设置。",
+        "nxnative/dm/android/gfx_vk_core.c:139-156：自定义驱动加载/功能探测失败仍会 dlopen 系统 libvulkan.so；没有按本次已固定驱动组合终止。"
+      ],
+      "paths_walked": [
+        "preflight/slot → immutable pendingContext → GameActivity SHA → bootstrap get_info → BotW adapter 编译环境 → dm_front_hall_on_create → Vulkan backend vk_init。",
+        "vk_init 自定义驱动成功路径固定使用所选驱动；open_vk 缺失/失败或 drv_has_gpu=false 路径设置/保留 lib=NULL → 系统驱动初始化，仍使用相同上下文和会话。"
+      ],
+      "unverified": "没有运行失败注入，也未证明当前附带驱动在参考手机上会失败；发现是源码可确认的错误路径，不是实际设备故障报告。公开 2048/Fifteen 是软件绘制，不经过此 BotW Vulkan 路径。"
+    },
+    {
+      "id": "RUN-08.04",
+      "text": "切换后读档及设置按游戏隔离，需真实场景和独立进度证据。",
+      "verdict": "partial",
+      "source_verdict": "implemented for scoped game/player namespaces",
+      "acceptance_verdict": "unverified_current_candidate; user deferred physical acceptance",
+      "evidence": [
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:89-94：安装按 game/release；存档为 players/local/saves/<safe game>/committed；设置为 players/local/settings/<safe game>；缓存亦带 game/runtime 绑定。",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:306-312；data/Database.kt:34：设置更新使用所选 game.id，页面说明下次启动生效。",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:189-203,245-255：本次 per-game settings、save/settings root 和保存索引 gameId 不会读另一游戏的选择。",
+        "android/native-games/2048/game.c:64-85,254-259；android/native-games/fifteen/game.c:66-87,258-263：各自从上下文 save_root 读取 state.dat，使用不同 magic，提交临时文件位于对应游戏根下；声音取当前 settings_json。",
+        "nxnative/dm/android/hall_adapter.c:115-119；front_android.c:81-108,1194-1213；host/hle_fs.c:493-512：DM_SAVE 映射到本次上下文，原生 settings.txt 来自 per-game settings_root，存档挂载读取 DM_SAVE。",
+        "docs/hall/data/requirement-acceptance.internal-botw.json:1721-1752；对应 public-originals/global 账本：四规则均 unverified_current_candidate、evidence=[]。",
+        "docs/releases/v0.6.1.md:11,26,30,42 明确同包 G0 仍须验证，历史 BotW 媒体不能转移为当前版本验收。"
+      ],
+      "paths_walked": [
+        "selected game → 按 id 存储 settings → 启动快照/本游戏路径 → 当前模块本地读取/提交 → SessionController 按 active.gameId 保存 native_commit_seq/save-index；返回并再进入按相同游戏根恢复。",
+        "保存导入/清除、版本修改受 requireIdle 与运行内核租约保护；这些调用不能在活动游戏仍持保存根时改写其他版本来模拟切换。"
+      ],
+      "why_partial": "已实现源码隔离，但规则明确包含真实场景和独立进度证据。当前公开双原创候选及内部三槽候选均没有可继承的本包五轮完整验收；不得将已读源码或历史有限实拍换算成通过。",
+      "recommendation": "待用户恢复真机验收时，分别在公开两槽包和内部 BotW 范围保存精确 APK/库/资源身份，完成五轮 A→大厅→B→大厅→A、新进度重读、各游戏设置差异和 PID/句柄/内存采样。此项是已知暂缓交付证据，不是本轮发现的新代码缺陷。"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RUN08-F01",
+      "rule": "RUN-08.03",
+      "title": "内部 BotW 槽在已指定自定义驱动失败后仍改用未批准的系统驱动",
+      "severity": "medium",
+      "status": "source_confirmed_awaiting_independent_refutation",
+      "location": "nxnative/dm/android/gfx_vk_core.c:147-156",
+      "compile_and_runtime_chain": "hall_local.prepare_slots(with_botw=true):99-109 固定 BotW Turnip-only registry 和 runtime_env，同时收集 driver/hooks → hall_local.py:125 调用 build.py --hall-identity，未覆盖默认 --gfx=vk → build.py:38-50 写 NSA_ENV_KEYS/VALUES，:82 定义 DM_HALL_BINDING，:69-73/113-129 收集并链接 hall_adapter.c/gfx_vk_core.c → Trust.slot:90-103 校验 manifest/registry/库 SHA → SessionController:186-203 固定槽位/manifest → GameActivity:59-66 再核库 SHA → bootstrap:187-194 比对实际 get_info 后 start → hall_adapter:115-129 设置编译环境并进入 frontend → front_android:1233 建 host_thread → :1114-1123 main → host/main.c:126-137 front_run(guest_main) → front_android:39 调 guest → host/main.c:16-36 进入 SDK/nnMain → 游戏提交 NVN 队列 → gfx/nvn/hle_nvn.c:1307-1323 submit_now/mtl_sub_begin → gfx_vk_core.c:973-974 vk_init → :139-156 自定义驱动失败后系统 fallback。",
+      "driver_identity_relationship": "公共原创 profile 声明 system/software-rgba-v1 且不走 BotW Vulkan 实现。内部 BotW profile/manifest 只声明 turnip26-sysmem-adreno650；私有 runtime_env 将其实际文件名固定为 libnsa_driver_ad07xx.so。系统能力探针描述系统驱动，ADR0003:13-23 明确不能认证捆绑驱动。Trust.slot 的已批准集合交集和库 SHA 校验确实有效，但验证的是声明/所选模块；native 失败分支在这些校验之后加载 libvulkan.so，未重新校验该实际选择是否属于批准集合。gfx_vk_core.c:181-183 记录 GPU/driver 版本日志，但该日志不会使选择满足既有批准范围，也不改变固定会话身份。",
+      "trigger": "以 devtools/hall_local.py:99-102 的 BotW profile 启动；自定义驱动缺少 adrenotools 入口、open_vk 加载失败或 drv_has_gpu 不满足 Vulkan 1.3；同时系统 libvulkan.so 能继续初始化。",
+      "observed_source_behavior": "这些分支只记日志并保持 lib=NULL；后续无条件加载系统 Vulkan。会话仍保留本次声明的 Turnip-only profile/manifest 身份，而未发布实际驱动变化或在不匹配时关闭启动。Trust.slot 只比较 approved_driver_ids 的交集，不能在此下层错误路径阻止 fallback。",
+      "consequence": "运行及排障身份可能与启动前锁定组合不一致，且会绕过本 release 对 approved driver 的约束。未断言具体手机已触发、画面必坏或存档受损。",
+      "recommendation": "统一大厅构建中按已固定 driver 严格失败；或先将可回退驱动作为经批准的独立组合在加载前选择并固定，记录实际 driver 身份及对应缓存绑定。保留上游 standalone 的策略需显式分支，不能让大厅静默继承它。",
+      "refutation_checks": [
+        "检查是否存在尚未读取的编译条件使 DM_HALL_BINDING 跳过系统 fallback；已读 build.py 的 Vulkan/Android source glob 与 gfx_vk_core.c:132-167 未见该条件。",
+        "检查是否有 manifest/ADR 明确批准 BotW 的 system fallback；当前 profile 只有 turnip26-sysmem-adreno650，ADR 0003/0009 不提供豁免。",
+        "若所有自定义驱动失败都必然导致系统初始化也失败，运行后果可能缩窄；源码没有此保证，未以设备推测证明可继续或必失败。"
+      ]
+    }
+  ],
+  "searched": [
+    {
+      "patterns": "PREPARE|PREPARED|RECONNECT|CLOSED|UNAVAILABLE|consumed|RuntimeLease|beginLaunch|finish|killOwnedGameProcess",
+      "scope": "android/app/src/main/java/org/nsa/hall/runtime 与 manifest",
+      "result": "找到完整启动/重连/正常退出/强制退出/失联链；已阅读 GameProcessService、GameActivity、SessionController、RuntimeLease、SessionRecovery、PlaybackGate。"
+    },
+    {
+      "patterns": "ANativeActivity_onCreate|nativeDestroy|nsa_runtime_start_v1|nsa_runtime_request_v1|onDestroy|onNativeWindowDestroyed|onInputQueueDestroyed|AAudioStream_close",
+      "scope": "android/app/src/main/cpp、android/native-games、nxnative/dm/android、nxnative/dm/host",
+      "result": "找到 bootstrap、三个模块入口、窗口/队列/音频控制和进程生命周期清理。没有将静态变量存在误判为跨进程状态复用。"
+    },
+    {
+      "patterns": "driver|approved_driver_ids|DM_VK_DRIVER|runtime_env|fallback|回退|降级",
+      "scope": "Trust.kt、hall_local.py、build.py、hall_adapter.c、gfx_vk_core.c、runtime-api-v1.h、runtime integration 与 ADR",
+      "result": "profile 固定 Turnip-only；native Vulkan 有三种自定义驱动失败分支后系统回退；上下文无实际 driver 字段。未找到对统一大厅禁用该回退的分支或规范豁免。"
+    },
+    {
+      "patterns": "preflightUnderOperationLock|createSessionUnderOperationLock|requireIdle|saveRoot|settingRoot|cacheRoot|gameSettings|DM_SAVE|settings_load|RUN-08|AC-R05",
+      "scope": "HallRepository、HallApp、MainActivity、Database、TransferRunner/Installation/MaintenanceWorker/SaveManager、原生槽源码及现行验收账本",
+      "result": "按游戏 namespace、持久会话与真实内核租约可确认；当前验收账本明确没有本候选四规则真机证据。"
+    },
+    {
+      "patterns": "audio_android.c、docs/qa、verification-ledger.json、nxnative/dm/*.c",
+      "scope": "最初发现命令",
+      "result": "这些候选路径不存在或 PowerShell 路径通配方式错误，已改用 rg --files、显式 host/hle_audio.c 与 compat/audiotoolbox_aaudio.c、docs/hall/data 的现行账本。未将错误搜索当作 absence 证据。"
+    }
+  ],
+  "read_ranges": [
+    "android/app/src/main/AndroidManifest.xml:1-29",
+    "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:1-329",
+    "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt:1-78",
+    "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:1-137",
+    "android/app/src/main/java/org/nsa/hall/runtime/RuntimeLease.kt:1-24",
+    "android/app/src/main/java/org/nsa/hall/runtime/SessionRecovery.kt:1-34",
+    "android/app/src/main/java/org/nsa/hall/runtime/PlaybackGate.kt:1-17",
+    "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:65-105,299-343,361-403",
+    "android/app/src/main/java/org/nsa/hall/security/Trust.kt:87-109",
+    "android/app/src/main/java/org/nsa/hall/MainActivity.kt:41-90,109-118",
+    "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:128-141,210-230,304-317；force/reconnect 的搜索命中 384/397",
+    "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:35-82,170-212；TransferRunner.kt:225-242",
+    "android/app/src/main/cpp/bootstrap.c:1-130,166-198",
+    "android/native-games/2048/game.c:1-135,209-269",
+    "android/native-games/fifteen/game.c:20-89,190-273",
+    "nxnative/dm/android/hall_adapter.c:1-149",
+    "nxnative/dm/android/front_android.c:45-68,81-108,120-190,1104-1111,1125-1143,1180-1229",
+    "nxnative/dm/android/gfx_vk_core.c:116-181；gfx_vk_present.c:97-117,949-973",
+    "nxnative/dm/android/compat/audiotoolbox_aaudio.c:68-93,136-138",
+    "nxnative/dm/host/hle_audio.c:467-490；hle_fs.c:486-520",
+    "nxnative/dm/android/build.py:14-53,57-86,107-136；devtools/hall_local.py:73-111，调用行125及manifest运行声明行146",
+    "nxnative/dm/host/main.c:16-56,126-138；nxnative/dm/gfx/nvn/hle_nvn.c:1307-1325；gfx_vk_core.c:172-196,963-979；front_android.c:39-49,1114-1125,1229-1235",
+    "docs/engineering/contracts/runtime-api-v1.h:32-112",
+    "docs/product/data/requirements.json:1941-1979；data/acceptance.json:352-359",
+    "docs/hall/data/requirement-acceptance.internal-botw.json:1721-1752；对应 public-originals/global 的同规则搜索；docs/releases/v0.6.1.md 的 G0/延期/历史证据段"
+  ],
+  "not_checked": [
+    "未构建或运行任何测试，未操作手机/USB/浏览器/本地虚拟化。",
+    "未重审游戏保存事务的完整实现、其他要求的暂停/音频主观质量或全部 API 安全属性；这里只沿 RUN-08 必需链读取。",
+    "未以当前源码身份推断已有本地 APK 内的库身份；未检查物理设备 PID、线程、句柄、音频轨道或保存字节。",
+    "不读取密钥/凭据/玩家存档，不修改源码；唯一新产物为本报告。"
+  ],
+  "unverified": [
+    "RUN08-F01 尚待另一作者源码和规范反证，未执行驱动失败注入。",
+    "当前公开双原创与内部 BotW 候选的 AC-R05/G0、真实独立进度及资源释放仍按用户要求暂缓；旧包有限证据不转移。"
+  ]
+}

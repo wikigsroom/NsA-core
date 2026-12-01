@@ -1,0 +1,289 @@
+{
+  "schema": 1,
+  "kind": "independent_code_refutation",
+  "reviewer": "/root/refute_b_code",
+  "did_not_author_initial_findings": true,
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "reviewed_source_revision": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "scope": "Six claimed findings/opportunities from CAT-01, NFR-05 and the bounded catalogue observation; not a new all-rule audit.",
+  "inputs": [
+    "CAT-01.md",
+    "CAT-01.json",
+    "NFR-05.md",
+    "NFR-05.json",
+    "catalogue_probe.py",
+    "catalogue-synthetic-complete/result.json"
+  ],
+  "execution": {
+    "source_modified": false,
+    "tests_or_builds_run": false,
+    "probe_rerun": false,
+    "device_or_usb_used": false,
+    "browser_used": false,
+    "deployment_performed": false,
+    "virtualization_used": false,
+    "acceptance_changed": false
+  },
+  "findings": [
+    {
+      "candidate_id": "CAT01-F01",
+      "verdict": "uphold",
+      "final_classification": "conditional_source_policy_gap",
+      "claim": "Configured rights regions do not participate in the repository's player visibility/authorization decisions.",
+      "independent_chain": [
+        "RightsRecord accepts a nonempty regions array; createRightsRecord uses the generic create branch and preserves it through rights approval.",
+        "bootstrapInstallation/credentials/Auth.actor produce an installation actor with identity and scopes, without a region context.",
+        "listCatalogue materializes only published/approved/in-date/scope-matching releases; its later visible recheck has the same policy inputs.",
+        "detail, evaluateCompatibility, createDownloadSession and renewDownloadSession call visible; none adds a region decision."
+      ],
+      "strongest_counterevidence": [
+        "Internal content still requires a consumed invitation-derived scope, and publication/rights-validity checks protect the normal catalogue and download paths.",
+        "A deployment outside this repository might perform a trusted region restriction; it was not inspected.",
+        "The parent's locale en-US is not the user's physical region. Its direct database seed is not a complete publication workflow."
+      ],
+      "why_counterevidence_does_not_refute": "No production Python consumer of regions/country/geo headers was found; configuration has no region decision context. Other access controls do not make a nonempty per-rights region restriction effective. An external single-region deployment could narrow operational exposure but is not implemented evidence for accepting arbitrary configured region sets.",
+      "remaining_claim": "When an otherwise available release has nonempty regional restrictions, the repository does not apply that field in these decisions. Empty/unrestricted rights do not demonstrate a current user-facing failure.",
+      "not_proven": [
+        "No known out-of-region user downloaded content in this review.",
+        "No existing public original-game rights or live production service was shown to violate a region rule.",
+        "This is not absence of all authentication or authorization."
+      ],
+      "evidence": [
+        {"file": "docs/engineering/contracts/domain.schema.json", "lines": [1593, 1639]},
+        {"file": "services/catalog/app.py", "lines": [81, 86, 112, 123, 175, 187, 195, 275, 432, 450, 525, 535]},
+        {"file": "services/catalog/auth.py", "lines": [12, 20, 50, 59]},
+        {"file": "services/catalog/catalogue_query.py", "lines": [10, 30]},
+        {"file": "services/catalog/config.py", "lines": [35, 89]},
+        {"file": "services/production.env.example", "lines": [1, 21]}
+      ]
+    },
+    {
+      "candidate_id": "CAT01-F02",
+      "verdict": "uphold",
+      "final_classification": "source_confirmed_metadata_visibility_gap",
+      "claim": "An ordinary authenticated installation that knows an official candidate release ID can read its signed manifest after artifact verification but before publication approval.",
+      "independent_chain": [
+        "verifyReleaseArtifacts accepts a draft candidate and queues verification under scoped roles.",
+        "The worker validates actual inputs and commits a manifest plus release state verified; release approval and publication are later operations.",
+        "The player manifest route uses installationBearer and the common handler authenticates/rate-limits it without a record-access or publication dependency.",
+        "getReleaseManifest rejects out-of-scope internal content and blocked releases, then signs/returns the stored manifest. It does not call visible or inspect rights validity or an existing content grant."
+      ],
+      "strongest_counterevidence": [
+        "A raw draft without a stored manifest normally fails needed(manifest); this is not a claim that every untouched draft has readable content metadata.",
+        "Normal catalogue/detail requests still filter unpublished releases.",
+        "createDownloadSession checks visible, capability context ownership and exact object identity; artifact-access APIs have additional purpose/role/scope checks.",
+        "Legitimate existing holders may need some metadata after an ordinary unlist, so simply imposing published on every historical read may be too strict."
+      ],
+      "why_counterevidence_does_not_refute": "The worker-produced verified candidate state is a normal reachable intermediate state with a stored valid manifest. Neither normal catalogue invisibility nor download protection restricts this separate read path. Existing-holder needs do not authorize an unrelated installation merely knowing the ID.",
+      "remaining_claim": "The gap concerns signed manifest metadata for verified-but-unpublished official candidates, and comparable rights-validity omissions on this route. Preserve a deliberate existing-holder policy when repairing it.",
+      "not_proven": [
+        "No game archive or private evidence download bypass was established.",
+        "No signing private key exposure or arbitrary code installation was established.",
+        "No live endpoint or complete dynamic publication experiment was performed by this reviewer."
+      ],
+      "evidence": [
+        {"file": "services/catalog/app.py", "lines": [109, 123, 245, 275, 525, 559, 565, 570, 590, 662]},
+        {"file": "services/worker/main.py", "lines": [69, 102, 130, 155]},
+        {"file": "services/catalog/contracts.py", "lines": [9, 13]},
+        {"file": "services/catalog/artifact_access.py", "lines": [55, 77]},
+        {"file": "services/catalog/crypto.py", "lines": [31, 39]}
+      ],
+      "contract_read": "openapi.json /v1/releases/{release_id}/manifest has installationBearer security and no publication dependency; extensions-v1.1.json has no replacement for this route."
+    },
+    {
+      "candidate_id": "CAT01-F03",
+      "verdict": "narrow",
+      "final_classification": "source_confirmed_card_presentation_difference",
+      "claim": "Discovery/search cards omit a per-card genre and distinct compatibility summary.",
+      "independent_chain": [
+        "The service summary includes genre and compatibility, and the Android refresh uses actual app version, registry hash and capability to overwrite each returned compatibility before committing it.",
+        "Discovery/search pass those summaries into Featured/GameRow. Their visible texts render names, installed/repair/exploration labels, timestamps or download size, not genreLabel or Compatibility.",
+        "The detail page renders both genreLabel and Compatibility and restricts unsupported/app-update-required actions."
+      ],
+      "strongest_counterevidence": [
+        "The selected catalogue filter supplies useful context: the default bucket contains verified results and is labeled as the local playable filter.",
+        "A selected genre chip also supplies some page context.",
+        "The full status and type are available after opening detail; data and current-device evaluation are not missing."
+      ],
+      "why_counterevidence_partly_refutes": "It would be too broad to say cards convey no support information or that Android displays only the server's default app-version-1 estimate. The default verified bucket gives an implicit support summary. However, nonverified results are grouped together, and the per-card genre/status texts are still absent from the actual card functions.",
+      "remaining_claim": "Keep this as a card-level presentation/usability difference, particularly for mixed unsupported/app-update-required/experimental entries and unfiltered genres. Do not describe it as lost DTO fields, missing capability evaluation or a download-authorization failure.",
+      "not_proven": [
+        "No device screenshot, TalkBack path or visual clipping was tested.",
+        "This reviewer does not decide that internal release IDs must be printed visibly on the card."
+      ],
+      "evidence": [
+        {"file": "services/catalog/catalogue_query.py", "lines": [38, 49]},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "lines": [150, 216]},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "lines": [124, 130, 197, 208, 241, 267, 436, 505]},
+        {"file": "docs/product/产品需求细则.md", "lines": [164, 167]},
+        {"file": "docs/engineering/decisions/0005-client-guardrails-and-cache.md", "lines": [3, 7]}
+      ]
+    },
+    {
+      "candidate_id": "NFR05-F01",
+      "verdict": "uphold",
+      "final_classification": "conditional_source_evidence_scope_gap",
+      "claim": "Compatibility may reuse verified evidence from App build A for a later App/registry combination B without checking that evidence applies to B.",
+      "independent_chain": [
+        "Evidence records preserve app_build_id/runtime_slot_id/driver_digest plus capability, and authorized creation validates real artifact references and declared duration/input/save/performance gates.",
+        "Platform.compatibility finds evidence by release and compares only api_level, abi, gpu_family, gpu_driver_digest and page_size_bytes; app_version is used only for the minimum required version branch.",
+        "evaluateCompatibility stores the current app version and registry hash in the short-lived context, then calls compatibility without either identity as an evidence selector.",
+        "createDownloadSession checks request/context consistency, then calls the same matcher. A fresh B context passes this consistency guard without binding the selected A evidence to B.",
+        "Android actually calls evaluateCompatibility with its current version/registry, so merely reevaluating a fetched page does not add the absent server evidence comparison."
+      ],
+      "strongest_counterevidence": [
+        "A reused stale A capability context cannot be silently submitted as B: app version/registry/owner/release checks reject that mismatch.",
+        "Trust.slot validates the local module/profile/shader/driver intersection and actual compiled library hash.",
+        "Public APK publication separately requires same-artifact device/deployment evidence and all P0 rules; these gates currently fail closed.",
+        "A given App change may preserve actual performance; unchanged supported behavior could be justified through an explicitly reviewed equivalence policy."
+      ],
+      "why_counterevidence_does_not_refute": "Those protections address request identity, compatible executable inputs or publication of the APK. They do not make the service-selected evidence's app_build_id equal to, or explicitly applicable to, the current B app/registry. No production consumer of app_build_id or scene-plan/evidence equivalence mapping was found.",
+      "remaining_claim": "If A evidence exists and B still meets the manifest minimum and the five capability fields match, the matcher can return A's verified label to B. This is evidence attribution scope, not proof of an actual B regression or a current publicly released unsafe APK.",
+      "not_proven": [
+        "No live matrix was shown to have mislabeled an actual player.",
+        "No anonymous evidence-creation or rights/download-scope bypass was established.",
+        "The current exact-APK publication gates are not bypassed by this finding."
+      ],
+      "evidence": [
+        {"file": "docs/engineering/contracts/domain.schema.json", "lines": [1132, 1253]},
+        {"file": "services/catalog/app.py", "lines": [125, 142, 235, 268, 432, 462, 554, 558]},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "lines": [171, 177, 200, 231]},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "lines": [75, 103]},
+        {"file": "devtools/hall_acceptance.py", "lines": [18, 86]},
+        {"file": "docs/product/游戏大厅二次开发需求说明书.md", "lines": [316, 337]},
+        {"file": "docs/product/产品需求细则.md", "lines": [228, 231]},
+        {"file": "docs/engineering/06-services-api.md", "lines": [55, 63]}
+      ]
+    },
+    {
+      "candidate_id": "NFR05-C01",
+      "verdict": "narrow",
+      "final_classification": "measurement_workflow_automation_opportunity_not_proven_noncompliance",
+      "claim": "Connect scene plans, raw presentation samples, logic timing and thermal observations into a repeatable evidence package.",
+      "strongest_counterevidence": [
+        "Verified EvidenceRecord already requires 1800 seconds, true input/save-reload assertions, target FPS, scene_plan_id and quantitative metrics; production code rejects failed thresholds.",
+        "Evidence artifacts are verified and purpose/scope controlled. They may contain a complete manually reviewed plan, raw samples and thermal history.",
+        "NVN already has optional per-frame TSV timing output. The Vulkan path records actual present times when available and marks/falls back to hand-over timing when not available.",
+        "The quality specification and device procedure explicitly define predeclared exclusions, full frame distribution, speed and thermal conditions."
+      ],
+      "source_fact": "scene_plan_id has an Id schema and is generically persisted; the inspected production service does not resolve a frozen plan or recompute a per-plan performance/thermal evidence bundle. Existing rolling renderer/governor summaries are not the complete 30-minute distribution.",
+      "remaining_claim": "A reproducible packaging/calculation and review workflow would reduce omissions and manual transcription. Treat this as tooling/process improvement. Missing automatic attachment interpretation does not establish that a manually supplied record violated NFR-05.02/.04.",
+      "not_proven": [
+        "No actual evidence attachment was inspected and no incomplete evidence was shown to pass independent review.",
+        "No demand for automatic video parsing follows from the inspected requirements.",
+        "The inspected NVN/Vulkan collector is not proof that every software/original-game renderer is already covered by the same measurement path."
+      ],
+      "evidence": [
+        {"file": "services/catalog/app.py", "lines": [432, 462]},
+        {"file": "docs/engineering/contracts/domain.schema.json", "lines": [1132, 1253]},
+        {"file": "nxnative/dm/gfx/nvn/hle_nvn.c", "lines": [1483, 1518, 1632, 1647, 1988, 1999]},
+        {"file": "nxnative/dm/android/gfx_vk_present.c", "lines": [20, 52, 789, 823, 997, 1013]},
+        {"file": "nxnative/dm/android/perf_android.c", "lines": [193, 225]},
+        {"file": "docs/engineering/08-quality-governance.md", "lines": [68, 97]},
+        {"file": "docs/hall/device-validation.md", "lines": [78, 96]}
+      ]
+    },
+    {
+      "candidate_id": "CATALOGUE-SNAPSHOT-CAPACITY",
+      "verdict": "narrow",
+      "final_classification": "bounded_host_observation_and_conditional_capacity_opportunity",
+      "claim": "Repeated first-page requests create full matching snapshot copies rather than reusing an existing identical query snapshot.",
+      "independent_chain": [
+        "listCatalogue derives a binding from actor/query/genre but looks up an existing snapshot only when a cursor is supplied.",
+        "Without a cursor it creates a fresh snapshot identity, materializes all matching latest releases, then selects only the requested page.",
+        "CatalogueEntry stores copied payloads under snapshot_id/ordinal. Binding has no deduplication or quota branch in this creation path.",
+        "The common handler limits authenticated requests to 120 per actor/operation/minute; cursor reads reuse the existing snapshot; the worker eventually deletes expired snapshot entries."
+      ],
+      "strongest_counterevidence": [
+        "Requested Python page allocation is already bounded and SQL-based; the prior full-Python catalogue implementation should not be reported again.",
+        "Explicit refresh must be able to admit new publications, and reusing snapshots across different owners/scopes would need strict authorization isolation.",
+        "Existing authentication/rate limits and retention prevent describing this as an entirely unbounded, never-cleaned cache.",
+        "The probe inserts minimal synthetic records and sends ten sequential requests. It does not represent production payload sizes, PostgreSQL concurrency or a full publication workflow."
+      ],
+      "correction": "The 900-second cursor lifetime is not physical retention. worker/main.py:195-204 uses expires < now-86400 for catalogue_snapshot, so normal reclamation is about 24 hours after expiry, plus maintenance scheduling/failure delay. Do not imply immediate deletion after 15 minutes.",
+      "observed_by_parent": {"synthetic_matches": 100, "first_page_requests": 10, "page_limit": 24, "snapshot_rows": 10, "snapshot_entries": 1000, "last_sqlite_logical_bytes": 696320},
+      "remaining_claim": "Full-match database work and copied payload storage multiply with new first-page searches during the physical retention window. Define a bounded retention/cardinality/byte budget and any safe generation-aware reuse while retaining refresh and withdrawal semantics.",
+      "not_proven": [
+        "No permanent leak, OOM, production storage exhaustion, latency SLO failure or attack was observed.",
+        "SQLite logical page size is not process RSS or a production billing estimate.",
+        "The review did not rerun or add to the parent's probe."
+      ],
+      "evidence": [
+        {"file": "services/catalog/app.py", "lines": [195, 225, 609, 615]},
+        {"file": "services/catalog/catalogue_query.py", "lines": [10, 35]},
+        {"file": "services/catalog/db.py", "lines": [52, 61, 105, 115]},
+        {"file": "services/worker/main.py", "lines": [161, 164, 195, 204, 234, 259]},
+        {"file": "output/hall/post-v0.6.1-review/catalogue_probe.py", "lines": [1, 95]},
+        {"file": "output/hall/post-v0.6.1-review/catalogue-synthetic-complete/result.json", "lines": [1, 111]}
+      ]
+    }
+  ],
+  "searches": [
+    {
+      "patterns": "regions|country|geoip|territor|NSA_REGION|IPCountry|x-region|locale",
+      "scope": "services/catalog, services/worker, services/admin Python/JS; region subset additionally devtools/hall_ops.py and production.env.example/config.py",
+      "result": "Only the admin rights form supplies regions:[] in the Python/JS search; no backend region/locale decision consumer. This does not audit external infrastructure."
+    },
+    {
+      "patterns": "getReleaseManifest and manifest route override",
+      "scope": "OpenAPI manifest operation, extension paths, contracts.py merger, app.py common handler and dispatch",
+      "result": "Installation authentication exists; no extension replacement or outer published/rights/holder dependency found for the manifest route."
+    },
+    {
+      "patterns": "app_build_id|runtime_registry_sha256|scene_plan_id|driver_digest",
+      "scope": "services/catalog and services/worker production Python",
+      "result": "Only device gpu_driver_digest matching and request/context app/registry equality appear; no literal app_build_id or scene_plan_id consumer. Generic record creation still stores those fields."
+    },
+    {
+      "patterns": "scene_plan|frame_time|thermal|game_speed_ratio|perfetto|framestats|DM_NVN_TSV",
+      "scope": "devtools, services/catalog, services/worker and Android main Kotlin",
+      "result": "The explicit game_speed_ratio threshold appears in app.py; no integrated plan/thermal calculation pipeline found in these paths. Separate native NVN/Vulkan sampling was then read rather than assumed absent."
+    },
+    {
+      "patterns": "CatalogueEntry|catalogue_snapshot|materialize(",
+      "scope": "services/catalog and services/worker production Python",
+      "result": "Creation is in listCatalogue/materialize; requested-page reads and worker expiry deletion were followed. No same-binding first-page reuse branch found."
+    },
+    {
+      "patterns": "region/区域, candidate manifest exception, app/registry/evidence exception",
+      "scope": "ADR directory search plus targeted reads of ADR 0005, 0012, 0013",
+      "result": "No explicit waiver found; ADR 0005 confirms actual-device reevaluation, and ADR 0013 preserves exact-artifact public gates."
+    }
+  ],
+  "read_ranges": [
+    {"file": "services/catalog/app.py", "ranges": [[66,142],[175,285],[432,462],[519,562],[565,665]]},
+    {"file": "services/catalog/catalogue_query.py", "ranges": [[1,63]]},
+    {"file": "services/catalog/auth.py", "ranges": [[1,84]]},
+    {"file": "services/catalog/config.py", "ranges": [[35,89]]},
+    {"file": "services/production.env.example", "ranges": [[1,21]]},
+    {"file": "services/catalog/contracts.py", "ranges": [[1,48]]},
+    {"file": "services/catalog/crypto.py", "ranges": [[20,55]]},
+    {"file": "services/catalog/artifact_access.py", "ranges": [[1,77]]},
+    {"file": "services/catalog/db.py", "ranges": [[49,61],[102,115]]},
+    {"file": "services/worker/main.py", "ranges": [[69,109],[130,223],[223,261]]},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "ranges": [[150,231]]},
+    {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "ranges": [[33,77]]},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "ranges": [[98,142],[191,208],[240,269],[436,505]]},
+    {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "ranges": [[75,106]]},
+    {"file": "devtools/hall_acceptance.py", "ranges": [[1,86]]},
+    {"file": "nxnative/dm/gfx/nvn/hle_nvn.c", "ranges": [[1483,1518],[1632,1647],[1988,1999]]},
+    {"file": "nxnative/dm/android/gfx_vk_present.c", "ranges": [[18,55],[789,823],[997,1013]]},
+    {"file": "nxnative/dm/android/perf_android.c", "ranges": [[193,227]]},
+    {"file": "docs/engineering/contracts/domain.schema.json", "ranges": [[1132,1258],[1593,1658]]},
+    {"file": "docs/product/页面与交互验收规格.md", "ranges": [[30,69]]},
+    {"file": "docs/product/产品需求细则.md", "ranges": [[164,167],[224,233],[1401,1404]]},
+    {"file": "docs/product/游戏大厅二次开发需求说明书.md", "ranges": [[316,337]]},
+    {"file": "docs/engineering/06-services-api.md", "ranges": [[34,77]]},
+    {"file": "docs/engineering/08-quality-governance.md", "ranges": [[68,97]]},
+    {"file": "docs/hall/device-validation.md", "ranges": [[74,96]]},
+    {"file": "docs/engineering/decisions/0005-client-guardrails-and-cache.md", "ranges": [[1,11]]},
+    {"file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "ranges": [[1,14]]}
+  ],
+  "not_checked": [
+    "External gateway geofencing or production infrastructure.",
+    "Actual evidence attachment contents, current-device visual behavior or performance.",
+    "Dynamic full publication, cross-region delivery, updated APK behavior or actual retention timing.",
+    "Other candidate groups and the remaining product requirements."
+  ]
+}

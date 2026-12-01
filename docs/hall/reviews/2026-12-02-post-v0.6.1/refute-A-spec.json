@@ -1,0 +1,140 @@
+{
+  "review_schema": 1,
+  "kind": "independent_specification_refutation",
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "source_revision": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "snapshot_verified": true,
+  "reviewer": "/root/refute_a_spec",
+  "independent_of_initial_authors": true,
+  "scope": ["PKG06-O01", "PKG06-O02", "PKG06-O03", "RUN08-F01"],
+  "execution": "Read-only specification and source inspection. No tests, build, device, USB, browser, deployment or virtualization. Only these refutation files were written by this reviewer.",
+  "findings": [
+    {
+      "id": "PKG06-O01",
+      "verdict": "narrow",
+      "classification": "mandatory_health_and_rollback_lifecycle_gap_with_separate_capacity_optimization",
+      "normative_basis": [
+        {"file": "docs/product/产品需求细则.md", "lines": [650, 653], "fact": "PKG-06.04 constrains when old resources may be reclaimed. It does not require a reclamation deadline or maximum retained count."},
+        {"file": "docs/product/产品需求细则.md", "lines": [1067, 1096], "fact": "UPD-03 requires continued use of an unblocked compatible old release and release-bound health; UPD-04 and AC-U03 require conditional recovery, not unrestricted save downgrades."},
+        {"file": "docs/engineering/04-transfer-install-save.md", "lines": [72, 76], "quote": "新版本健康至少有进入真实可操作场景、无阻断运行错误和存档兼容记录；首帧只表示呈现，不自动释放回退资源。"},
+        {"file": "docs/product/data/acceptance.json", "lines": [457, 475], "fact": "AC-U02/AC-U03 explicitly retain old-version startup and conditional rollback evidence; both remain not_run."}
+      ],
+      "strongest_refutation": "Keeping every old release satisfies the PKG-06.04 preservation safety condition. Missing true health is also a conservative refusal to trust unmeasured content. Neither fact proves unsafe reclamation, and the specification does not mandate an automatic old-version GC count/age policy.",
+      "independent_source_check": [
+        "Database.kt:20 initializes InstallRecord.healthy=false.",
+        "Installation.kt:187-195 creates a new record without promotion; repair:286-297 can only preserve true or turn it false.",
+        "A production-wide search of putInstall/healthy found creation, preservation and demotion, but no promotion or healthy=1 update.",
+        "HallRepository.kt:391-400 requires a different ready, healthy old install; the public UI exposes that rollback command at HallApp.kt:281."
+      ],
+      "final_scope": "For records created by the production client, successful play has no path to establish the health predicate used by rollback. The usable health/rollback lifecycle needs implementation or an explicit reviewed alternative. Keep this distinct from the already conservative old-copy preservation. Reference-aware GC remains a capacity/usability improvement with no demonstrated hard-deadline violation.",
+      "not_claimed": ["An old playable copy was deleted", "Current phone rollback was executed", "All UPD-03/UPD-04 rules were formally audited", "A first frame may safely set healthy=true"],
+      "verification_needed": "After implementing a genuine release-bound health record, exercise a fresh install A, documented interactive/save-compatible health, update B, B failure, valid/invalid rollback cases and explicit space release. Preserve the current safety gates."
+    },
+    {
+      "id": "PKG06-O02",
+      "verdict": "narrow",
+      "classification": "confirmed_recovery_discovery_gap_conditional_reliability_improvement_without_proven_unsafe_outcome",
+      "normative_basis": [
+        {"file": "docs/product/产品需求细则.md", "lines": [644, 655], "fact": "PKG-06 requires durable stages and filesystem/DB reconciliation after interruption. It does not name the implementation's .previous suffix."},
+        {"file": "docs/engineering/04-transfer-install-save.md", "lines": [57, 70], "fact": "Recovery must reconcile journal, READY, manifest, real directories and active pointer, keeping valid old versions or pending new recovery."},
+        {"file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md", "lines": [23, 37], "fact": "The Android adapter derives paths, retains missing/invalid candidates and actionable journals, keeps unknown/sole old copies and requires boundary fault cases."},
+        {"file": "docs/product/data/acceptance.json", "lines": [685, 695], "fact": "CON-06 requires six-stage interruption recovery and forbids incomplete startup; no current execution is implied."}
+      ],
+      "strongest_refutation": "The old database task, archive and directories remain; the next explicit retry can reconstruct staging. Pending ownership and startup completeness checks still exist. Not scanning one historical extension does not by itself prove half-package activation, deletion, unrecoverable loss or that no old usable/new pending state remains.",
+      "independent_source_check": [
+        "Installation.kt:93-109 catches ordinary finish failures and returns false; CancellationException escapes.",
+        "install:123-128 can rotate failed pre-activation VERIFIED/DIRECTORY_PUBLISHED journals as well as CREATED/EXTRACTED. It is incorrect to restrict this window only to extraction drafts.",
+        "The DB_ACTIVATED/CLEANED in-memory phase guard at 124 prevents rotation of those stages.",
+        "The old .json is renamed and its parent synchronized at 127-128; the replacement CREATED journal is written only at 137.",
+        "recover:198 scans .json; terminal backfill:214 recognizes .json/.invalid; hasPending:283 only scans .json. No production .previous reader was found; cleanup at 77-78 deletes the history after successful completion."
+      ],
+      "final_scope": "An interruption in the durable rename-to-replacement interval can leave a history record outside the recovery/discovery predicates. Close that gap or make replacement preserve a continuously discoverable current record, then inject the exact boundary. Treat the current evidence as a recovery visibility/ownership/space improvement under the mandatory recovery invariant; no unsafe final state has been demonstrated by this review.",
+      "not_claimed": ["Actual power-loss behavior", "An old active version was deleted", "Half content became runnable", "The task is irrecoverable", "All previous-only cases are confined to CREATED/EXTRACTED"],
+      "verification_needed": "Inject exit after history rename and before replacement persistence for reachable pre-activation phases, then verify task visibility, warnings, cancellation, retries, complete activation and retention of sole old copies."
+    },
+    {
+      "id": "PKG06-O03",
+      "verdict": "narrow",
+      "classification": "confirmed_source_level_test_fixture_issue_execution_not_performed",
+      "normative_basis": [
+        {"file": "docs/engineering/contracts/file-index.schema.json", "lines": [37, 66], "fact": "Each file requires role, and the top-level file index requires index_schema and release_id."},
+        {"file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "lines": [11, 13], "fact": "Streamed consumers preserve the existing JSON schema/identity and full candidate recovery protection; this is not permission to relax required fields."},
+        {"file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md", "lines": [29, 37], "fact": "Full candidate recovery and the corresponding Android positive/negative recovery cases are explicit implementation obligations."},
+        {"file": "docs/engineering/08-quality-governance.md", "lines": [41, 51], "fact": "Actual execution must retain build identity; unexecuted device cases cannot be called successful."
+        }
+      ],
+      "strongest_refutation": "A deliberately minimal test fixture need not satisfy every field of the complete release manifest if its production unit uses only a subset. Also these instrumentation cases were not run in the current batch. Thus do not claim a measured Android test failure, a runtime regression or that adding only manifest.release_id repairs the fixture.",
+      "independent_source_check": [
+        "TransferPersistenceTest.kt:156-176 builds a file index without index_schema or files[].role and a manifest without release_id.",
+        "canonicalIndexBytes in Trust.kt:37-51 sorts/serializes values without adding defaults.",
+        "IndexStore.kt:162-168 requires the complete file item field set, so the current file item is rejected before checkFiles; top-level exact keys/index_schema are also required at 184 and 86.",
+        "Once those index omissions are repaired, IndexStore.checkFiles:79-80 still requires manifest.release_id.",
+        "StorageReconciliation.kt:28-29 invokes those checks and 49-50 turns their errors into a non-null installation problem. The positive assertions at TransferPersistenceTest.kt:183-185 and 195 therefore cannot follow their intended successful candidate path with this fixture."
+      ],
+      "final_scope": "The positive controls are incompatible with the production index/manifest subset they actually exercise. Correct the complete current fixture and establish its valid positive control before the fault variants. The original report's single-field/earliest-failure explanation is insufficient; retain the broader fixture issue, not that explanation.",
+      "not_claimed": ["Instrumentation was executed", "Production validation should accept incomplete indexes", "Every Android test is broken", "JVM test results are invalid", "Only release_id needs to be added"],
+      "verification_needed": "Repair the required index_schema, file role and manifest release identity together, then run both actual instrumentation positive controls and their corruption variants on the authorized physical candidate after the complete batch."
+    },
+    {
+      "id": "RUN08-F01",
+      "verdict": "uphold",
+      "classification": "mandatory_runtime_identity_gap_conditional_internal_botw_path",
+      "normative_basis": [
+        {"file": "docs/product/产品需求细则.md", "lines": [821, 834], "quote": "启动前固定本次 release/runtime/driver/manifest 组合，运行期间禁止切换。"},
+        {"file": "docs/engineering/decisions/0003-windows-build-and-device-capabilities.md", "lines": [13, 24], "fact": "System-driver capability probing does not certify a bundled runtime driver; missing requirements cannot be assumed satisfied."},
+        {"file": "docs/engineering/decisions/0009-compiled-slot-identity-and-unicode-builds.md", "lines": [15, 19], "fact": "Compiled identity metadata cannot relax runtime driver/session/content checks. Standalone native behavior remains distinct."},
+        {"file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "lines": [3, 9], "fact": "Public originals and internal BotW are distinct targets; experimental scope does not create a driver-identity exemption, and evidence cannot be transferred between APKs."}
+      ],
+      "strongest_refutation": "The fallback can occur during initial graphics setup rather than after a working game has hot-switched its driver. It improves standalone compatibility, has diagnostic logs, and system initialization may fail too. Public original software renderers do not take this path. None of these facts authorizes system in the current Turnip-only integrated profile.",
+      "independent_source_check": [
+        "hall_local.py:99-102 only approves turnip26-sysmem-adreno650 and fixes DM_VK_DRIVER to the bundled library; originals at 77-81 approve system separately.",
+        "hall_local.py:123-125 selects the hall build, build.py:23 defaults vk, 38-50 compiles the fixed env, 69-82 includes the Vulkan source and DM_HALL_BINDING, and 113-129 links those inputs.",
+        "hall_adapter.c:115-129 installs that compiled environment before entering the frontend.",
+        "gfx_vk_core.c:147-156 falls back to system libvulkan.so after custom-driver initialization failures, with no DM_HALL_BINDING approved-driver branch.",
+        "Trust.kt:90-103 checks the declared slot/manifest driver-set intersection and library identity; it does not validate this lower-level actual fallback choice."
+      ],
+      "final_scope": "If this internal BotW custom driver fails while system Vulkan can proceed, the actual driver no longer matches the approved fixed combination. Fail that integrated launch or explicitly approve/select and record an alternative before execution. Preserve standalone fallback independently. Do not describe the result as an observed live driver hot-swap, a current-phone rendering failure or a public-originals blocker.",
+      "not_claimed": ["Reference phone triggered fallback", "Public 2048/Fifteen are affected", "A running initialized driver was hot-swapped", "Gameplay necessarily renders badly", "A save was damaged"],
+      "verification_needed": "Inject each custom-driver failure with system available/unavailable, check declared/actual identity, fail-closed launch or separately approved preselected fallback, diagnostics and source portrait return. No such execution occurred here."
+    }
+  ],
+  "searches": [
+    {"pattern": "healthy|putInstall", "scope": "android/app/src/main/java/**/*.kt", "result": "Only default false, activation/preservation, demotions and rollback predicate found; no true/healthy=1 production writer."},
+    {"pattern": "\\.previous|hasPending|rollback", "scope": "android/app/src/main/java/org/nsa/hall/**/*.kt", "result": "History rotation/deletion and .json-only recovery predicates; no history read path found."},
+    {"pattern": "driver|驱动|fallback|回退|healthy|健康|previous", "scope": "docs/engineering/decisions/*.md", "result": "No explicit exemption for the integrated BotW Turnip-only fallback or for missing health-promotion capability found; separate public scope and preserved standalone behavior noted."},
+    {"pattern": "CON-06|AC-P05|AC-U02|AC-U03", "scope": "docs/product/data/acceptance.json and 开发计划与验收矩阵.md", "result": "Mandatory recovery and conditional rollback cases exist and retain not_run; no acceptance was promoted."}
+  ],
+  "read_ranges": [
+    {"file": "docs/product/产品需求细则.md", "ranges": [[641, 655], [820, 834], [1066, 1096]]},
+    {"file": "docs/product/data/requirements.json", "selection": "PKG-06, RUN-08, UPD-03, UPD-04 statements/priorities/rules"},
+    {"file": "docs/product/data/acceptance.json", "ranges": [[275, 288], [454, 480], [682, 697]]},
+    {"file": "docs/engineering/04-transfer-install-save.md", "ranges": [[53, 76]]},
+    {"file": "docs/engineering/03-runtime-integration.md", "ranges": [[55, 73]]},
+    {"file": "docs/engineering/08-quality-governance.md", "ranges": [[39, 51]]},
+    {"file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md", "selection": "full document"},
+    {"file": "docs/engineering/decisions/0003-windows-build-and-device-capabilities.md", "selection": "full document"},
+    {"file": "docs/engineering/decisions/0009-compiled-slot-identity-and-unicode-builds.md", "selection": "full document"},
+    {"file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "selection": "full document"},
+    {"file": "docs/engineering/contracts/file-index.schema.json", "ranges": [[1, 67]]},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "ranges": [[315, 359], [389, 402]]},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "ranges": [[1, 56], [57, 140], [184, 219], [279, 300]]},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt", "ranges": [[20, 60]]},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt", "ranges": [[16, 56]]},
+    {"file": "android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt", "ranges": [[154, 213]]},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt", "ranges": [[69, 87], [146, 200]]},
+    {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "ranges": [[32, 51], [90, 104]]},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/Database.kt", "ranges": [[16, 22]]},
+    {"file": "devtools/hall_local.py", "ranges": [[68, 86], [88, 126]]},
+    {"file": "nxnative/dm/android/build.py", "ranges": [[18, 51], [65, 86], [113, 131]]},
+    {"file": "nxnative/dm/android/hall_adapter.c", "ranges": [[112, 132]]},
+    {"file": "nxnative/dm/android/gfx_vk_core.c", "ranges": [[132, 163]]}
+  ],
+  "not_checked": [
+    "All other requirement rules and a complete independent re-audit of RUN-08/PKG-06",
+    "Current physical candidate behavior, five switching rounds, actual rollback or physical power loss",
+    "Live deployment, production signing or external infrastructure",
+    "Measurements of leaked bytes, bad frames, resource growth or persistence latency"
+  ],
+  "acceptance_changed": false
+}

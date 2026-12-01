@@ -1,0 +1,232 @@
+{
+  "review_schema": 1,
+  "kind": "independent_specification_refutation",
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "source_revision": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "snapshot_verified": true,
+  "reviewer": "/root/refute_c_spec",
+  "independent_of_initial_authors": true,
+  "scope": ["OPS08-D01", "OPS08-D02", "OPS08-D03", "OPS08-C01", "UPD05-F01", "UPD05-O01", "UPD05-O02", "APP06-F01", "APP06-F02", "OPS10-F01", "OPS10-F02", "OPS10-F03"],
+  "execution": "Read-only normative/ADR review with directed production-source checks. No tests, build, phone, USB, browser, network service, deployment, Docker, WSL or virtualization. No key/private-game/player-data files read. Only this JSON and its companion Markdown were written; no acceptance status changed.",
+  "verdict_meaning": {
+    "uphold": "Retain the candidate within its stated bounded category; an upheld optimization is not thereby mandatory.",
+    "narrow": "Retain only the final_scope, excluding the stronger mandatory, deployment or observed-outcome interpretation.",
+    "reject": "No supported candidate remains.",
+    "unverified": "Evidence insufficient for a conclusion. Unverified consequences can also be listed inside a narrowed candidate."
+  },
+  "summary": {"candidates": 12, "uphold": 7, "narrow": 5, "reject": 0, "unverified": 0, "mandatory_violation_not_established": ["UPD05-F01", "UPD05-O01", "UPD05-O02", "OPS08-C01"], "actual_layout_failure_unverified": ["APP06-F01"]},
+  "normative_precedence": [
+    {"file": "docs/product/产品需求细则.md", "lines": [3, 7], "fact": "The numbered implementation rules, finalized design and engineering baseline jointly constrain development; their existence is not acceptance."},
+    {"file": "docs/engineering/README.md", "lines": [43, 48], "quote": "产品/页面定义行为，机器契约固定线上/本地格式和状态，技术章固定实现约束，设计源固定视觉。冲突需同步修订，不选一个旧稿绕过另一规范。"},
+    {"file": "docs/engineering/decisions/0012-android-distribution-and-complete-development.md", "lines": [7, 22], "fact": "Device and actual deployment are explicitly deferred. Independent source/preparation work continues; prepared scripts and old results do not accept a new artifact."},
+    {"file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "lines": [3, 7], "fact": "Public scope does not waive P0 rules or physical/deployment gates."}
+  ],
+  "findings": [
+    {
+      "id": "OPS08-D01",
+      "verdict": "uphold",
+      "classification": "mandatory_panel_classification_gap_in_repository_path",
+      "normative_basis": [
+        {"file": "docs/product/产品需求细则.md", "lines": [1286, 1286], "quote": "面板分开统计传输失败、校验失败、安装失败、启动失败、运行崩溃和用户取消。"},
+        {"file": "docs/engineering/07-build-release-operations.md", "lines": [113, 113], "fact": "Stage distinctions and truthful attempt denominators are required; cancellation and system pause are separate."},
+        {"file": "docs/engineering/06-services-api.md", "lines": [101, 101], "quote": "诊断默认不上传。玩家选择后先看预览/清单和大小"}
+      ],
+      "strongest_refutation": "The local structured diagnostics, cancellation states and staff attachment reader are real. HealthSummary's wire schema does not require six counters, and an external production panel could supply them. Thus neither no diagnostics nor no possible external observability follows. However, a permissive/minimum schema does not supersede the explicit product panel rule, and the repository's health path does not consume these diagnostics as statistics.",
+      "source_spot_check": ["services/catalog/app.py:286-305 validates/completes diagnostic attachments without aggregating the parsed report; :406-418 returns catalogue/job/worker/retention/provider state.", "services/admin/app.js:24-38 renders this JSON and offers per-feedback downloads.", "DiagnosticFields.kt:8-28 and SessionDiagnostics.kt:14-49 preserve useful result and exact-identity fields; HallApp.kt:579-627 requires per-submission selection/preview."],
+      "final_scope": "Retain a source-level gap: the built-in staff path lacks the six separately classified client-result statistics. Freeze consent, collection scope, attempts/outcomes, deduplication and retention before adding aggregation. Ratios must use actual attempts in their declared collected scope; voluntary recent diagnostic attachments are not all-player/all-attempt denominators.",
+      "not_claimed": ["Diagnostics are absent", "Every player must upload telemetry without consent", "failed_jobs counts player installation failures", "An external deployed panel was inspected", "An actual production failure rate or severity was measured"],
+      "read_ranges": ["产品需求细则.md:1277-1305", "06-services-api.md:97-111", "07-build-release-operations.md:101-121", "app.py:269-305,406-425", "admin/app.js:1-50", "DiagnosticFields.kt:1-28", "SessionDiagnostics.kt:14-49", "HallApp.kt:579-627"]
+    },
+    {
+      "id": "OPS08-D02",
+      "verdict": "narrow",
+      "classification": "mandatory_signal_preparation_gap_with_deferred_deployment_inputs",
+      "normative_basis": [
+        {"file": "docs/product/产品需求细则.md", "lines": [1287, 1287], "quote": "观察链接续签率、Range 异常、CDN 可用性、任务重试与安装空间失败，定义告警负责人。"},
+        {"file": "docs/engineering/06-services-api.md", "lines": [109, 109], "fact": "Object-read/queue/signing/error/retention failures must be observable and alertable with responsibility assigned."},
+        {"file": "docs/engineering/07-build-release-operations.md", "lines": [121, 121], "fact": "Runbooks require identification signal, owner, mitigation and verified recovery; no particular monitoring supplier or numeric thresholds are prescribed."},
+        {"file": "docs/engineering/decisions/0012-android-distribution-and-complete-development.md", "lines": [7, 15], "fact": "Prepare independent source/operations work; actual deployment is deferred."}
+      ],
+      "strongest_refutation": "Range codes, retry state, storage blockers, job attempts and persisted retention health already exist. A bucket HEAD is a valid limited provider health signal. Named real on-call people, notification routes and deployed CDN probes depend on deliberately deferred deployment. The specification does not demand a specific in-repository monitoring stack, threshold number or continuous synthetic-probe implementation.",
+      "source_spot_check": ["app.py:269-275 returns a renewal without a result counter; :406-418 exposes no renewal/Range/client-retry/space aggregate.", "storage.py:24-31 checks head_bucket or directory existence, not the delivered object's GET/Range path.", "TransferRunner.kt:114-140 records storage waiting and performs renewal; DiagnosticFields.kt:8-28 excludes blocker state.", "worker/main.py:104-115 increments attempts; maintenance_health.py:14-51 durably records cleanup outcomes and backlog."],
+      "final_scope": "Retain the missing integrated observation/alert-preparation path for the named signals. Existing local data and retention health remain counterevidence. Require a declared delivery-read availability signal and useful renewal/Range/retry/space outcomes, but treat real supplier, named on-call ownership, exact thresholds/routes and alert delivery as deferred deployment configuration/acceptance. Do not describe them as current online failure.",
+      "not_claimed": ["All signal collection is absent", "A real CDN is unavailable", "A live alert or person failed", "Kubernetes/Prometheus/a particular vendor is mandatory"],
+      "read_ranges": ["产品需求细则.md:1277-1289", "06-services-api.md:105-111", "07-build-release-operations.md:113-121", "ADR0012:1-24", "docs/deployment.zh-CN.md:1-62", "app.py:269-275,406-418", "storage.py:1-34", "TransferRunner.kt:114-140", "DiagnosticFields.kt:1-28", "worker/main.py:92-115", "maintenance_health.py:1-51"]
+    },
+    {
+      "id": "OPS08-D03",
+      "verdict": "narrow",
+      "classification": "mandatory_exact_version_and_supported_device_grouping_not_arbitrary_dimension_cross_product",
+      "normative_basis": [
+        {"file": "docs/product/产品需求细则.md", "lines": [1288, 1288], "quote": "聚合按精确版本和支持设备分组，不能把全站均值覆盖某款游戏持续失败。"},
+        {"file": "docs/engineering/07-build-release-operations.md", "lines": [113, 113], "quote": "指标只用低基数维度和去标识统计，session_id/request_id 留受限追踪而非所有指标标签。"}
+      ],
+      "strongest_refutation": "Diagnostic identities and capability summaries already permit manual exact-case investigation. The rule does not explicitly require every App/runtime/profile/core/module hash as an independent metric label, an unrestricted device identifier, or a complete cross product. Such a design could itself conflict with the low-cardinality/privacy constraints.",
+      "source_spot_check": ["app.py:581-586 retains only time/status/duration per catalogue sample; :413 groups operations only by state.", "DiagnosticFields.kt:11-24, SessionDiagnostics.kt:20-38 and HallApp.kt:611-613 preserve exact references but are recent, opt-in diagnostic snapshots."],
+      "final_scope": "Retain missing built-in aggregation by game/precise content version and the declared supported-device/capability group, with sample/window information and separate outcomes. Add App/runtime distinctions only as needed to disambiguate the actual supported combination; preserve exact IDs in restricted drill-down. Neither recent opt-in attachments nor all-site catalogue averages establish all real player-attempt denominators.",
+      "not_claimed": ["A specific game/device currently has a measured sustained failure", "Every build hash must be a metric label", "All users consented to centralized collection"],
+      "read_ranges": ["产品需求细则.md:1277-1289", "07-build-release-operations.md:113", "app.py:406-418,570-588", "admin/app.js:24-38", "DiagnosticFields.kt:1-28", "SessionDiagnostics.kt:14-49", "HallApp.kt:608-627"]
+    },
+    {
+      "id": "OPS08-C01",
+      "verdict": "narrow",
+      "classification": "conditional_window_coverage_explanation_not_confirmed_OPS08_04_violation",
+      "normative_basis": [
+        {"file": "docs/product/产品需求细则.md", "lines": [1289, 1289], "quote": "真实周期不足只显示样本与观察窗口，不提前宣称月可用率达标。"},
+        {"file": "docs/engineering/contracts/domain.schema.json", "lines": [1384, 1387], "fact": "window_seconds is an integer window parameter; the schema does not define it as proof of uninterrupted elapsed coverage."},
+        {"file": "docs/engineering/contracts/domain.schema.json", "lines": [1410, 1413], "fact": "catalogue_samples explicitly has a maximum of 10000."},
+        {"file": "docs/engineering/08-quality-governance.md", "lines": [70, 76], "fact": "99.5% is a monthly target, not an achieved result."}
+      ],
+      "strongest_refutation": "The deque is bounded to 10000 and evicts samples older than 300 seconds. Returning sample count with a configured 300-second window is a reasonable reading of the current wire contract, and no monthly-success claim was found. Truncation/multiple instances are conditional, not observed. The rule does not prescribe first/last/instance/truncated fields.",
+      "source_spot_check": ["app.py:79,408-418,581-586 shows bounded per-Platform memory samples, window=300 and sample count; admin/app.js:30-33 displays the object.", "docs/hall/requirement-coverage.md:96-101 expressly retains pending deployment/monthly measurements."],
+      "final_scope": "Keep only an optional explanation/coverage improvement: expose actual collection start/coverage and truncation/instance scope when a 10000-sample cap, restart or multiple instances matters. More than 10000 catalogue requests within 300 seconds can shorten retained coverage (about 33.3 requests/second if uniform). Do not downgrade OPS-08.04 to failed or claim unbounded growth, incorrect measured monthly availability or observed fleet aggregation.",
+      "read_ranges": ["产品需求细则.md:1289", "08-quality-governance.md:63-80", "domain.schema.json:1378-1422,1462-1486", "app.py:59-85,406-425,570-588", "admin/app.js:24-38", "requirement-coverage.md:92-104"]
+    },
+    {
+      "id": "UPD05-F01",
+      "verdict": "narrow",
+      "classification": "conditional_cached_update_trust_hardening_normative_lifecycle_ambiguous",
+      "normative_basis": [
+        {"file": "docs/product/产品需求细则.md", "lines": [1107, 1108], "quote": "官网更新包通过可信更新元数据给出版本、大小、摘要、签名谱系与下载来源。"},
+        {"file": "docs/engineering/07-build-release-operations.md", "lines": [49, 49], "quote": "已知 revoked key 不能验证新内容；已安装内容如何处理由签名策略的精确 release 状态决定"},
+        {"file": "docs/engineering/decisions/0007-policy-runtime-save-recovery.md", "lines": [15, 15], "quote": "New downloads and other signed objects continue to reject revoked keys."},
+        {"file": "docs/product/页面与交互验收规格.md", "lines": [330, 333], "fact": "S22 uses trusted metadata, validated APK and real system state, but defines no cached pending-install trust reevaluation transition."},
+        {"file": "docs/engineering/contracts/app-update.schema.json", "lines": [5, 72], "fact": "The complete closed schema has published_at and no expiry/revocation-effective-time field."}
+      ],
+      "strongest_refutation": "Initial verification can establish trust in a fixed object before a later revocation. Neither UPD-05 nor S22 explicitly says whether accepting that previously trusted, not-yet-installed APK is a new verification subject to retroactive revocation. ADR0007's installed-release exception is narrow and its 'other signed objects' language supports a strict reading, but it is not an explicit pending-App-update lifecycle rule. Absence of an installed-App exception does not itself prove a repeated-verification obligation. The SHA/length, current/next APK certificate, package, higher versionCode and system confirmation still protect the installation.",
+      "source_spot_check": ["HallApp.kt:638-643 verifies an envelope on check, then retains payload; AppUpdater.kt:24-60 persists raw metadata.", "AppUpdater.kt:96-99 reuses it; :32 can skip network for valid cached bytes; :45-50 repeats package/certificate/version checks and :62-78 rehashes/opens system UI.", "Trust.kt:75-88 rejects known revocations on new verification and permits installedPayload only for a pinned release."],
+      "final_scope": "Do not report a confirmed mandatory UPD-05 violation. Retain a conditional hardening/design question: if pending updates must respond to later-known metadata-key revocation, retain the signed envelope/key identity and revalidate against current known policy before reuse/install. Explicitly define the trust-freeze/recheck point and compatibility behavior first. No metadata expiry, retroactive update withdrawal, instantaneous offline revocation or arbitrary-code-installation claim is supported by this contract.",
+      "read_ranges": ["产品需求细则.md:1099-1112", "页面与交互验收规格.md:324-335", "07-build-release-operations.md:31-49,68-76", "ADR0007:1-53", "app-update.schema.json:1-72", "AppUpdater.kt:1-101", "Trust.kt:70-88", "HallApp.kt:631-645"]
+    },
+    {
+      "id": "UPD05-O01",
+      "verdict": "uphold",
+      "classification": "capacity_retention_optimization_not_mandatory_UPD05_failure",
+      "normative_basis": [
+        {"file": "docs/product/产品需求细则.md", "lines": [1107, 1110], "fact": "UPD-05 requires trusted/forward/system-mediated updates and preservation of the old App; it sets no retained APK count, age, byte budget or GC deadline."},
+        {"file": "docs/product/页面与交互验收规格.md", "lines": [218, 223], "fact": "S14 defines actual ownership/reclaimability and safe cleanup, not a prescribed files/updates retention policy."}
+      ],
+      "strongest_refutation": "Each download is limited to 2 GiB with a free-space check; same-SHA retries overwrite their partial and successful rename removes it. A pending installer may still need its file. Retention can be conservative safety, and UPD-05 does not mandate automatic immediate deletion after installation. Missing GC does not establish current-App loss or actual disk exhaustion.",
+      "source_spot_check": ["AppUpdater.kt:28-42 names files by SHA and does not enumerate other SHA files; :80-94 only changes the attempt stage.", "Production search for updates/app-update-attempt reaches AppUpdater and UI only; MaintenanceWorker.kt:13-30 and HallApp.kt:289 do not reclaim files/updates."],
+      "final_scope": "Retain as an optional storage/recovery improvement: repeated distinct versions or failed partials can accumulate. Introduce explicit active/pending-installer references and safe count/byte/age limits if selected. Keep this separate from a demonstrated UPD-05 defect; no current filling, unbounded single write, user-data loss or mandated retention deadline was established.",
+      "read_ranges": ["产品需求细则.md:1099-1112", "页面与交互验收规格.md:211-225", "04-transfer-install-save.md:33-50", "AppUpdater.kt:1-101", "MaintenanceWorker.kt:1-30", "HallApp.kt:285-293,631-645"]
+    },
+    {
+      "id": "UPD05-O02",
+      "verdict": "uphold",
+      "classification": "conditional_future_rotation_capability_not_current_security_bypass",
+      "normative_basis": [
+        {"file": "docs/product/产品需求细则.md", "lines": [1101, 1110], "fact": "The current distribution demands signing continuity and higher versionCode; no required date or explicit commitment to change certificates is given."},
+        {"file": "docs/product/页面与交互验收规格.md", "lines": [332, 332], "quote": "同包名/签名谱系/更高versionCode；按可信更新元数据核验"},
+        {"file": "docs/engineering/contracts/app-update.schema.json", "lines": [40, 42], "fact": "The frozen contract contains one signing_certificate_sha256, with no lineage/set policy."}
+      ],
+      "strongest_refutation": "A fixed certificate is a valid continuous signing identity for the current scheme. 'Signing lineage' alone does not require an unplanned future rotation or a permissive multi-signer match. Retaining the strict same-certificate check is protective under the frozen release configuration.",
+      "source_spot_check": ["AppUpdater.kt:45-50 requires the approved digest among current and next apkContentsSigners; the production source search found no signingCertificateHistory policy."],
+      "final_scope": "Retain only a conditional future capability: if a platform-acceptable rotation changes the current signer or multi-signer set, the precheck may reject it. Before promising such a release, define lineage/platform/set/repair semantics and upgrade tests. Do not classify the currently frozen same-certificate channel as a demonstrated defect or weaken checks merely to satisfy the report.",
+      "read_ranges": ["产品需求细则.md:1099-1112", "页面与交互验收规格.md:324-335", "07-build-release-operations.md:68-76", "app-update.schema.json:1-72", "AppUpdater.kt:1-101"]
+    },
+    {
+      "id": "APP06-F01",
+      "verdict": "narrow",
+      "classification": "source_overflow_escape_gap_with_unverified_device_layout_consequence",
+      "normative_basis": [
+        {"file": "docs/product/产品需求细则.md", "lines": [115, 116], "fact": "APP-06 requires 200% text and responsive safe-area/IME/tablet/forced-window layout without reducing text scale."},
+        {"file": "docs/design/obsidian-portrait/06-accessibility.md", "lines": [13, 15], "quote": "内容区域增长和滚动，不能通过缩小字体、锁缩放、剪掉标签来“通过”。"},
+        {"file": "docs/design/obsidian-portrait/06-accessibility.md", "lines": [41, 45], "fact": "Small-phone text can scroll; 200% controls grow; forced/split windows remain operable."}
+      ],
+      "strongest_refutation": "The requirement is reachable content/actions, not use of a named helper or one particular layout implementation. SpaceBetween can fit a normal viewport; ordinary pages scroll and primary buttons have minimum rather than fixed height. The code alone does not identify a real supported viewport/font metric where a particular label or CTA was clipped. There is no new device, screenshot, pixel or accessibility-tree evidence.",
+      "source_spot_check": ["HallApp.kt:177-194 provides no scrolling ancestor to first-use Welcome; :422 is a finite-height, 40dp-padded Column with two non-scrollable groups and no short-height branch; :420 scrolls ordinary pages only; :423 preserves a minimum 56dp CTA."],
+      "final_scope": "Retain the conditional source constraint: when the first-use content exceeds available height, this path has no scroll/short-height escape to preserve complete reachability. Make reachability robust and then execute the constrained-height/200% matrix. Actual current-device clipping, overlap, hidden CTA, every-page failure, 48dp violation and TalkBack failure remain unverified. This source finding cannot itself accept or fail the entire visual matrix.",
+      "read_ranges": ["产品需求细则.md:105-118", "页面与交互验收规格.md:15-27", "02-android-client.md:1-9,42-65", "06-accessibility.md:1-57", "02-visual-system.md:43-65", "HallApp.kt:167-199,418-435"]
+    },
+    {
+      "id": "APP06-F02",
+      "verdict": "uphold",
+      "classification": "low_impact_frozen_design_configuration_difference",
+      "normative_basis": [
+        {"file": "docs/product/产品需求细则.md", "lines": [113, 116], "fact": "The finalized tokens constrain APP-06.01 and responsive layout constrains .04."},
+        {"file": "docs/design/obsidian-portrait/02-visual-system.md", "lines": [62, 62], "quote": "平板内容 | 24dp 边距，正文/卡片主体最大 520dp 并居中"},
+        {"file": "docs/design/obsidian-portrait/data/tokens.json", "lines": [88, 90], "fact": "phoneGutter=16, tabletGutter=24, contentMaxWidth=520."},
+        {"file": "docs/engineering/decisions/0012-android-distribution-and-complete-development.md", "lines": [12, 12], "fact": "Restore the selected Obsidian proportions; no 640/16 waiver is stated."}
+      ],
+      "strongest_refutation": "The current frame is centered and finite, and 16dp is correct on phones. Outer maximum width and inner content width are different measurement boundaries, so 640 versus 520 is not a direct measured 120dp content error. A reviewed design change could legitimately choose another width, but no such ADR/exception was found in the searched decisions/current batch notes.",
+      "source_spot_check": ["HallApp.kt:177-178 centers an outer widthIn(max=640.dp) Column with constant 16dp horizontal padding."],
+      "final_scope": "Retain a low design-consistency difference in wide/tablet windows. Reconcile the outer/body/gutter interpretation with the frozen 520dp body and 24dp tablet gutter, or explicitly review/update the design. No actual clipping, unusable tablet page, limitless stretching, safety or data-integrity impact is established.",
+      "read_ranges": ["产品需求细则.md:105-118", "02-visual-system.md:43-65", "tokens.json:70-100", "06-accessibility.md:35-49", "ADR0012:1-24", "HallApp.kt:167-199"]
+    },
+    {
+      "id": "OPS10-F01",
+      "verdict": "uphold",
+      "classification": "explicit_production_signer_boundary_contradiction_not_KMS_HSM_requirement",
+      "normative_basis": [
+        {"file": "docs/product/产品需求细则.md", "lines": [1319, 1319], "quote": "签名私钥留在受控签名环境，发布 API 只能提交已审核摘要，不能取得私钥。"},
+        {"file": "docs/engineering/01-architecture.md", "lines": [73, 73], "quote": "backend 业务层不依赖签名私钥文件或公网任意 URL；签名器为受控独立边界。"},
+        {"file": "docs/engineering/07-build-release-operations.md", "lines": [61, 61], "quote": "signer 校验已批准摘要"},
+        {"file": "docs/engineering/07-build-release-operations.md", "lines": [96, 96], "quote": "私钥在独立 signer/受控密钥保管；用途不可混用"},
+        {"file": "docs/engineering/06-services-api.md", "lines": [11, 23], "fact": "Microservices/Kubernetes are not required, but worker/signer have independent minimal service identities."}
+      ],
+      "strongest_refutation": "A private file with correct OS controls can be an acceptable controlled key store; lack of KMS/HSM is not a defect. The current implementation has purpose/schema/size checks, roles and audits, and deployment guidance explicitly describes NSA_SIGNING_KEY. However, the API's possession of a loaded private key directly conflicts with the separate, explicit no-API-private-key boundary. An implementation handbook describing the current file provider is not an accepted ADR that waives the baseline.",
+      "source_spot_check": ["config.py:69-89 requires an absolute production signing-key path; Platform app.py:72 unconditionally constructs Signer.", "crypto.py:26 loads PEM into self.key and :31-39 signs directly; worker/main.py:252 constructs the same Platform and :101 signs during verification.", "No alternative production signer/provider setting is present in the read Settings/constructor chain."],
+      "final_scope": "Retain the mandatory source architecture mismatch: the production API and worker obtain private signing material rather than submit approved inputs through the declared independent controlled boundary. Separate a production provider and approved-purpose/digest authorization, or make an explicit reviewed baseline change. No particular cloud vendor, HSM, KMS, Kubernetes or network transport is prescribed. Existing causal business audits do not remove the key-possession conflict; this review does not additionally establish that every read needs a new standalone signer-log row.",
+      "not_claimed": ["An actual key leaked", "An unprivileged arbitrary-signing endpoint exists", "Production infrastructure or key-file ACLs were inspected", "No signing/business audit facts exist"],
+      "read_ranges": ["产品需求细则.md:1310-1323", "01-architecture.md:57-85", "06-services-api.md:1-26,75-95", "07-build-release-operations.md:1-121", "ADR0012:1-24", "ADR0013:1-21", "docs/deployment.zh-CN.md:1-62", "app.py:59-85", "config.py:1-89", "crypto.py:1-56", "worker/main.py:92-115,246-260"]
+    },
+    {
+      "id": "OPS10-F02",
+      "verdict": "uphold",
+      "classification": "mandatory_Android_S23_offline_licence_experience_gap_only",
+      "normative_basis": [
+        {"file": "docs/product/产品需求细则.md", "lines": [1320, 1320], "quote": "APK/内容/工具组件维护来源与许可资料，发行生成第三方清单和必要源码提供方式。"},
+        {"file": "docs/product/页面与交互验收规格.md", "lines": [344, 347], "quote": "离线可看随包许可文本"},
+        {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "lines": [804, 812], "fact": "S23 requires a third-party list, scroll/copy/read-screen text; missing materials are a release omission and offline reading must not depend on a web page."},
+        {"file": "docs/engineering/02-android-client.md", "lines": [56, 56], "quote": "关于页提供随包许可"}
+      ],
+      "strongest_refutation": "The repository/public game license inventories and desktop license tree/SBOM can provide real license materials. Automatically packaged dependency metadata may also exist in an APK not freshly inspected here. None of that supplies the actual S23 offline reader shown in source. An online repository link preserves attribution but fails the explicit offline reading flow.",
+      "source_spot_check": ["HallApp.kt:349-354 provides general attribution/version and an external GitHub button, no local license-list/text renderer.", "build.gradle.kts:45-50 clears main assets and selects isolated release assets; hall_distribution.py:56-78 accepts registry/trust assets plus reviewed libraries/distribution metadata, with no license assets in this explicit input chain.", "public_games.py:19-21 hashes original source/LICENSE inventory with MIT identifiers; this is counterevidence to global absence."],
+      "final_scope": "Retain the Android S23 local-readable license experience gap. Generate/review a release-specific component index and necessary texts/source references, bundle and expose them offline, and adjust explicit public-input/APK checks compatibly. Do not generalize to no licenses anywhere, no desktop notices, a particular license breach or any legal-compliance conclusion. Actual final APK/transitive coverage was not checked.",
+      "read_ranges": ["产品需求细则.md:1310-1323", "页面与交互验收规格.md:337-349", "02-android-client.md:50-62", "03-screen-specs.md:790-817", "ADR0013:1-21", "HallApp.kt:346-357", "android/app/build.gradle.kts:43-55", "hall_distribution.py:1-23,56-85", "public_games.py:1-21"]
+    },
+    {
+      "id": "OPS10-F03",
+      "verdict": "uphold",
+      "classification": "required_wire_timestamp_mismatch_not_lost_audit_facts",
+      "normative_basis": [
+        {"file": "docs/engineering/06-services-api.md", "lines": [5, 5], "fact": "OpenAPI request/response schemas are the wire contract."},
+        {"file": "docs/engineering/contracts/openapi.json", "lines": [2085, 2101], "fact": "GET /admin/v1/audit returns domain.schema.json#/$defs/AuditPage."},
+        {"file": "docs/engineering/contracts/domain.schema.json", "lines": [1343, 1357], "fact": "AuditPage defines created_at and requires it for each nonempty item; additionalProperties=true does not make this required field optional."}
+      ],
+      "strongest_refutation": "The database already durably stores occurred time and the generic staff JSON renderer can display occurred_at. An empty items array is valid; a permissive consumer may work. These facts lower consequence but do not satisfy created_at for visible nonempty rows. No timestamp alias is added by the direct JSONResponse path, and the normal audit payload contains only reason/expected_revision.",
+      "source_spot_check": ["app.py:98-101 creates durable Audit.occurred and reason/revision; db.py:42-50 defines the stored fields.", "app.py:419-425 serializes occurred_at with bounded SQL pagination and scope filtering; :629-640 returns the result directly.", "contracts.py:9-13 merges paths only; directed extension search found no audit-path override."],
+      "existing_probe_read": {"file": "output/hall/post-v0.6.1-review/audit-contract-synthetic/result.json", "lines": [1, 32], "provenance": "Parent's retained bounded artificial-row probe; not rerun by this reviewer", "http_status": 200, "result": "One visible row had occurred_at and no created_at; production schema validation failed required at items/0.", "limits": "Synthetic authentication/row, not a real publication/signing flow or production audit acceptance."},
+      "final_scope": "Retain a concrete nonempty response-contract mismatch. Reconcile serializer and machine contract compatibly with clear timestamp semantics; verify actual nonempty scoped responses after the complete batch. This is a P2 interoperability issue in the checked chain, not proof of missing audit records, unauthorized reading or full-table memory allocation. Empty reason is an adjacent schema edge, not independently confirmed by the supplied timestamp probe.",
+      "read_ranges": ["06-services-api.md:1-26", "openapi.json:2080-2105", "domain.schema.json:1307-1377", "contracts.py:1-44", "app.py:97-105,406-429,629-646", "db.py:42-57", "admin/app.js:24-38", "audit-contract-synthetic/result.json:1-32"]
+    }
+  ],
+  "report_inputs": {"markdown_full": ["OPS-08.md", "UPD-05.md", "APP-06.md", "OPS-10.md"], "json_directed_sections": ["Each candidate/findings or optimization record and relevant rule/specification sections; not a claim to have reread every initial author's source-chain range."]},
+  "additional_read_ranges": [
+    {"file": "AGENTS.md", "ranges": [[1, 26]]},
+    {"file": "CLAUDE.md", "section": "full file"},
+    {"file": "C:/Users/carzy/.codex/skills/spec-to-code-compliance/SKILL.md", "section": "full file; independent non-author refutation and mandatory-vs-roadmap distinction"},
+    {"file": "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/DIVERGENCE_RUBRIC.md", "section": "full file"},
+    {"file": "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/DOMAIN_NOTES.md", "section": "full file"},
+    {"file": "docs/product/README.md", "ranges": [[1, 36]]},
+    {"file": "docs/engineering/README.md", "ranges": [[1, 54]]},
+    {"file": "docs/design/obsidian-portrait/README.md", "ranges": [[1, 45]]}
+  ],
+  "searched": [
+    {"roots": ["docs/engineering/decisions", "docs/engineering", "docs/product", "docs/design/obsidian-portrait/03-screen-specs.md"], "patterns": ["signer", "NSA_SIGNER_ENDPOINT", "NSA_SIGNING_KEY", "私钥", "签名器", "UPD-05", "未安装", "签名谱系", "证书轮换"], "result": "Explicit independent signer baseline and narrower installed-release revocation exception; no explicit pending-App-update trust reevaluation transition or accepted signer-boundary waiver found."},
+    {"roots": ["docs/engineering/decisions", "docs/hall/development-round-2026-12-01.zh-CN.md", "docs/hall/optimization-round-2026-12-02.zh-CN.md"], "patterns": ["640", "520", "tabletGutter", "contentMaxWidth", "平板.*24", "宽.*16"], "result": "No applicable 640/16 design exception found. Incidental build-ID match is not a design decision."},
+    {"roots": ["services/catalog", "services/admin", "services/worker", "devtools/hall_ops.py"], "patterns": ["catalogue_observations", "catalogue_samples", "renewal", "renew_count", "telemetry", "metric", "histogram", "alert", "counter", "client_events", "group_by", "GROUP BY"], "result": "Catalogue observations and operation-state grouping found; no alternative client-result six-category/version/device aggregator found in these repository paths. This does not inspect external monitoring."},
+    {"roots": ["android/app/src/main/java"], "patterns": ["updates", "app-update-attempt", "signingCertificateHistory", "license", "licence", "许可", "notice"], "result": "Update storage references are confined to AppUpdater/UI; About exposes an external link. No local license reader or signer-history policy found; ordinary notice variable hits were not treated as license evidence."},
+    {"roots": ["docs/engineering/contracts/extensions-v1.1.json", "services/catalog/app.py", "services/catalog/contracts.py", "services/catalog/db.py"], "patterns": ["audit", "AuditPage", "created_at", "occurred_at", "def audit"], "result": "No audit-path schema override; durable occurred and DTO occurred_at differ from required created_at."},
+    {"note": "An initial guess at design/source filenames and one PowerShell single-range loop did not return source text. Correct discovered paths were then read directly; no absence or coverage claim relies on the failed attempts. Oversized combined output was re-read in directed smaller ranges where used above."}
+  ],
+  "not_checked": [
+    "No re-audit of the remaining 360 rules or formal acceptance changes.",
+    "No actual device layout, pixel bounds, IME, TalkBack, package upgrade/cancellation or certificate-rotation execution.",
+    "No live CDN, S3, OIDC, signer service, production infrastructure, named on-call route or monthly SLO measurement.",
+    "No fresh APK/desktop bundle or complete transitive license/legal review; no private key, filled environment, commercial game or player-save contents.",
+    "The parent's synthetic audit probe was read, not executed again."
+  ]
+}

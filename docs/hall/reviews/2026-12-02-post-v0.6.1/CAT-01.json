@@ -1,0 +1,208 @@
+{
+  "requirement_id": "CAT-01",
+  "review_kind": "specification-to-source review; no execution by this reviewer",
+  "review_date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "snapshot": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "snapshot_verified": true,
+  "reviewer": "/root/review_cat01",
+  "scope": "CAT-01.01 through CAT-01.04 only; service visibility, candidate manifest access, frozen pages and Android card/image consumers",
+  "verdict": "partial",
+  "confidence": "high for source control flow; no device or production acceptance conclusion",
+  "specification": [
+    {"file": "docs/product/data/requirements.json", "lines": "325-360", "requirement": "服务端维护有发布状态的游戏目录；用户只获得其发行区域、内容范围和测试资格允许看到的条目。原始 profile 目录不能直接等同公开目录。"},
+    {"file": "docs/product/产品需求细则.md", "lines": "155-169", "purpose": "same four normative rules"},
+    {"file": "docs/product/页面与交互验收规格.md", "lines": "29-69", "purpose": "S01 list/current capability and S03 detail behavior"},
+    {"file": "docs/engineering/06-services-api.md", "lines": "7-72", "purpose": "range/qualification, snapshot/context binding, unknown capabilities and release visibility"},
+    {"file": "docs/engineering/02-android-client.md", "lines": "3-41", "purpose": "GameCard projection and action boundaries"},
+    {"file": "docs/product/data/acceptance.json", "lines": "58-67", "purpose": "AC-C01 scoped catalogue/dependency scenarios; remains not_run"}
+  ],
+  "rules": [
+    {
+      "id": "CAT-01.01",
+      "text": "目录服务按渠道、区域、资格和发布状态生成可见集合；生产客户端不暴露草稿。",
+      "verdict": "partial",
+      "confidence": "high",
+      "demands": "All player-facing catalogue/metadata paths must enforce the effective publication and distribution scope. A configured regional restriction must affect eligibility; an unpublished candidate must not become publicly readable merely because its release ID is known.",
+      "enforcement": [
+        {"file": "services/catalog/app.py", "lines": "112-123", "behavior": "visible rejects internal without scope, non-published releases and unapproved/not-yet-valid/expired rights; it never reads regions."},
+        {"file": "services/catalog/catalogue_query.py", "lines": "10-30", "behavior": "materialize joins approved/time-valid rights, published releases and manifest; internal scope is filtered; there is no regional predicate."},
+        {"file": "services/catalog/app.py", "lines": "175-194", "behavior": "internal scope requires a server-side live single-use access_grant, not a client channel declaration alone; credentials retain scopes."},
+        {"file": "services/catalog/auth.py", "lines": "12-20,50-59", "behavior": "player Actor contains installation/scopes and no region/country; installation credential lookup supplies no regional context."},
+        {"file": "services/catalog/app.py", "lines": "245-249", "behavior": "getReleaseManifest rejects internal without scope and blocked releases; it does not require published or approved/time-valid rights and does not check an existing content grant."},
+        {"file": "services/catalog/app.py", "lines": "432-451,525-559", "behavior": "rights records are retained, independently reviewed and checked at publish; internal_test cannot become official. Neither acceptance of a nonempty regions value nor its downstream consumption is restricted by these branches."}
+      ],
+      "paths_walked": [
+        "GET /v1/catalogue -> common endpoint -> Auth.actor -> dispatch(listCatalogue) -> materialize -> page_entries/frozen_summary -> visible per returned item: published/approved/time/channel checks hold; regions unused.",
+        "GET /v1/games/{game_id} -> dispatch(getGameDetail) -> visible per target release -> summary: same regional omission.",
+        "POST /v1/compatibility/evaluate -> visible per release -> compatibility: same regional omission; declaration is not authorization.",
+        "POST /v1/download-sessions -> visible -> manifest binding -> owner/expiry/App/registry/release capability binding -> compatibility -> exact object -> download grant; ordinary hidden candidates still cannot obtain this content grant.",
+        "POST /v1/download-sessions/{id}/renew -> session owner/expiry/object/manifest binding -> visible -> grant: same regional omission, but ownership and all existing eligibility checks retained.",
+        "POST /admin/v1/releases/{id}/verify -> operation -> worker.verify -> complete archive/index/build binding -> stored manifest + release=verified -> GET /v1/releases/{id}/manifest -> Signer.envelope(release): known official candidate metadata is returned before the separate independent review/publish steps.",
+        "Normal Android enqueue -> detail -> getReleaseManifest -> trust.verify/slot -> grant before persisting task: the UI's normal path and content grant remain protective, but they do not add authorization to the independently callable manifest GET."
+      ],
+      "finding_ids": ["CAT01-F01", "CAT01-F02"],
+      "why_partial": "Published/channel/internal qualifications and rights dates are enforced on normal catalogue and download paths. The gap is not an entirely public raw-profile listing: configured regions are not enforced, and a narrower direct manifest route omits publication/rights visibility checks.",
+      "not_acceptance": "No phone, real country, actual publication or content download was tested by this reviewer."
+    },
+    {
+      "id": "CAT-01.02",
+      "text": "列表固定快照和游标分页；同一快照内 game_id 唯一，新增发布通过刷新进入。",
+      "verdict": "implemented",
+      "confidence": "high for source semantics",
+      "demands": "A query first page creates a fixed collection; later pages read the same frozen rows in stable order, one target release per game. New publications enter only a fresh snapshot; subsequent withdrawal still removes exposure.",
+      "enforcement": [
+        {"file": "services/catalog/catalogue_query.py", "lines": "15-30", "behavior": "row_number partition_by release.game_key selects one eligible release per game; payloads and order are copied into CatalogueEntry with snapshot_id/ordinal."},
+        {"file": "services/catalog/catalogue_query.py", "lines": "33-49", "behavior": "next pages select only matching snapshot rows at ordinal>=offset with limit; frozen summaries read copied payloads, not updated game payloads."},
+        {"file": "services/catalog/app.py", "lines": "195-225", "behavior": "cursor is HMAC-sealed and bound to owner/q/genre; validates expiry, reads same snapshot, checks non-negative integer offset, applies 1..50 limit and rechecks latest visible state per returned release."},
+        {"file": "services/catalog/crypto.py", "lines": "45-56", "behavior": "unseal checks HMAC and exp; clients cannot forge a new cursor/snapshot binding."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "lines": "150-198", "behavior": "more=true requires same endpoint/query/genre and cached cursor; request revisions prevent old responses replacing new intent; accumulated results deduplicate by game_id before persistence."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/CatalogueBinding.kt", "lines": "1-18", "behavior": "restored cursor/results belong to the submitted endpoint/query/genre, rather than an edited draft."}
+      ],
+      "paths_walked": [
+        "HallRepository.refresh(more=false) -> GET catalogue without cursor -> materialize -> CatalogueEntry rows + snapshot record -> sealed next cursor.",
+        "HallRepository.refresh(more=true) -> prior cursor -> unseal -> same snapshot_id -> page_entries ordinal range -> live visible filter -> merge/distinctBy game_id.",
+        "Refresh/new publication -> no cursor -> a new snapshot; existing snapshot rows remain immutable copies.",
+        "Live unlist/block/rights expiry after first page -> visible recheck removes the cached row on a subsequent page; a short page is a deliberate access safeguard, not proof the original snapshot was mutable."
+      ],
+      "why_implemented": "The narrowly requested freeze/unique-game/new-publication properties have enforcement in both service and client. This verdict does not accept all contextual filtering, default sort or performance rules from other requirements.",
+      "limits": ["A separate capacity opportunity remains: each new first-page request copies all matches into a new snapshot, even if its binding matches a still-live one. Existing TTL and request rate limits narrow this; no production saturation was measured."]
+    },
+    {
+      "id": "CAT-01.03",
+      "text": "卡片最少包含稳定 ID、名称、封面、类型、可见发行、本机支持摘要及主状态。",
+      "verdict": "partial",
+      "confidence": "high for UI rendering; display interpretation is explicit",
+      "demands": "The card projection must carry stable game/release identity and the required display facts. The card should make genre and this-device support distinguishable without forcing an extra detail navigation.",
+      "enforcement": [
+        {"file": "services/catalog/catalogue_query.py", "lines": "38-49", "behavior": "summary includes game_id/name/genre/optional cover_url/release_id/compatibility/download_bytes; cover omission is allowed and handled locally."},
+        {"file": "docs/engineering/contracts/domain.schema.json", "lines": "289-340", "behavior": "the required summary fields exist in the DTO; cover_url is optional for fallback."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "lines": "171-188,200-216", "behavior": "refresh evaluates actual BuildConfig.VERSION_CODE + local registry digest + capability and overwrites item compatibility before committing results; detail repeats evaluation and detects a missing compiled runtime slot."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "lines": "124-130,197-208,241-248", "behavior": "discovery/search filter the fetched summaries; experimental means every status other than verified. Cards receive the summary and stable ID."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "lines": "459-499", "behavior": "Featured/CompactGame/GameRow render cover/name and installed/check-details/size/main action states, but none renders genre or individual compatibility status."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "lines": "254-267,500-505", "behavior": "genreLabel and Compatibility chips are rendered in detail. Their existence is not equivalent to card-level display."}
+      ],
+      "paths_walked": [
+        "Production frozen_summary -> HTTP JSON -> HallRepository.refresh -> actual-device compatibility/evaluate -> updated summary -> discovered Featured/GameRow.",
+        "Summary compatibility.status -> visibleCatalogue filter: verified separate; all nonverified, including unsupported and app_update_required, share experimental list -> each GameRow shows name/size or installed only.",
+        "Card openGame -> detail -> repository.detail -> explicit genre/current compatibility UI: the facts are available after navigation, not missing system-wide."
+      ],
+      "finding_ids": ["CAT01-F03"],
+      "why_partial": "Stable IDs, image fallback, release and compatibility data and main state exist. The card rendering does not expose type or a per-card support summary; this is a presentation gap, not evidence of lost metadata or a download-authorization bypass.",
+      "refutation_boundary": "If product explicitly intends only a hidden projection and permits support/genre to appear exclusively on detail, this would require a documentation clarification rather than this display finding. Current rule says card minimum, and the existing experimental filter combines distinct limiting statuses."
+    },
+    {
+      "id": "CAT-01.04",
+      "text": "封面缺失采用同尺寸占位并保留名称；素材失败不阻塞整页及已安装入口。",
+      "verdict": "implemented",
+      "confidence": "high for source; not visual acceptance",
+      "demands": "The image box retains fixed dimensions if absent/failed; title survives independently; image loading is not a precondition for list completion or installed entry access.",
+      "enforcement": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "lines": "436-456", "behavior": "Cover always owns fillMaxWidth + fixed height Box; https images use AsyncImage placeholder and error painter fillMaxSize; absent/unusable URL has generated 2048 art or same-size placeholder."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "lines": "459-499", "behavior": "card name text is outside the image and clickable Surface/Card path does not wait for an image result."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "lines": "197-230", "behavior": "discovery items are metadata-driven; installed library comes from local GameRecords and activeRelease independently of cover network completion."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "lines": "150-198", "behavior": "catalogue persistence does not fetch or await covers; individual Coil requests are only initiated by UI consumers."}
+      ],
+      "paths_walked": [
+        "Summary without cover_url -> Cover empty-url branch -> placeholder/generated art in fixed Box -> separate name text remains.",
+        "Summary with https URL -> AsyncImage -> per-image error painter on failure -> Surface navigation remains available.",
+        "Offline cover/network -> local library GameRecord activeRelease -> Featured/CompactGame -> start/open, independent of image load."
+      ],
+      "why_implemented": "The image component handles absence and image failure separately from metadata/list state and local install navigation. No source path makes cover success a prerequisite.",
+      "limits": ["No real phone screenshots, slow/broken image server, accessibility or rendered-size inspection was executed."]
+    }
+  ],
+  "findings": [
+    {
+      "id": "CAT01-F01",
+      "rule": "CAT-01.01",
+      "title": "已配置的区域限制没有参与目录或下载授权",
+      "priority": "P1 before admitting region-limited content",
+      "status": "source_confirmed_awaiting_independent_refutation",
+      "trigger": "A legitimately created/approved rights record uses a nonempty regional restriction, and a release referencing it is published. Its other channel/date/evidence conditions pass. A player actor has no trusted country/region context.",
+      "behavior": "The same rows remain eligible in catalogue/detail/evaluation/download-session/renew paths because regions is stored but never read in the production authorization predicates.",
+      "existing_protections": "Internal single-use grants, published state, rights approval/date, manifest/object identity, matching capability-context ownership and explicit internal experimental consent remain enforced.",
+      "impact": "The product cannot enforce a configured regional catalogue/distribution policy. This is a conditional deployment/content-scope defect, not evidence a real out-of-region user received a game.",
+      "recommendation": "Freeze trusted region semantics and unknown-region behavior; use one visibility/authorization decision for list/detail/manifest/evaluation/create/renew and bind any snapshot/grant to that scope. Until that exists, fail closed for a configured restricted region or reject such publication. App locale must not be substituted for a trusted region.",
+      "limits": "Current public original games use unrestricted records and actual deployment is deferred. Parent probe used synthetic published rows and en-US locale, which is not a known location. No real location or full publication workflow was exercised by this reviewer."
+    },
+    {
+      "id": "CAT01-F02",
+      "rule": "CAT-01.01",
+      "title": "按已知ID读取清单的入口未沿用候选可见性限制",
+      "priority": "P1 before exposing the public service",
+      "status": "source_confirmed_awaiting_independent_refutation",
+      "trigger": "An official candidate passes artifact verification and has a stored valid manifest while release.state=verified, approved, rejected or another non-blocked unpublished state. An ordinary installation credential requests its known release_id directly.",
+      "behavior": "The common player endpoint authenticates the installation, then getReleaseManifest checks only internal channel and blocked state before signing and returning the manifest. Independent reviewer/publisher steps have not made this official candidate visible, but the narrower route does not enforce that requirement. The same omission applies to expired/unapproved rights on this read path.",
+      "evidence": ["services/catalog/app.py:245-249", "services/catalog/app.py:525-559", "services/catalog/app.py:590-640", "services/worker/main.py:142-155", "services/catalog/crypto.py:31-39"],
+      "impact": "Exposure is candidate manifest metadata, including stable content/object identities and runtime/save/build descriptors. It is not a bypass to download the archive, fetch private rights material, change data or acquire a private key.",
+      "existing_protections": "Normal catalogue/detail do enforce visibility; createDownloadSession still calls visible and checks compatibility/identity. Internal candidates remain scope-protected; blocked manifests are denied; absent manifests fail lookup.",
+      "recommendation": "Apply player visibility to new manifest reads. If an existing installation/download must retain access after ordinary unlisting, require a separately owned, valid prior grant and recheck severe blocking/rights policy instead of allowing every installation by release_id. Add negative cases between worker verification and independent publication, for expired rights and for an unrelated actor after unlisting.",
+      "limits": "Static control-flow conclusion only; no live service, end-to-end publication or metadata response was executed by this reviewer."
+    },
+    {
+      "id": "CAT01-F03",
+      "rule": "CAT-01.03",
+      "title": "列表卡片未展示类型与逐卡本机支持状态",
+      "priority": "P2 presentation/completeness",
+      "status": "source_confirmed_display_gap_awaiting_independent_refutation",
+      "trigger": "View discovery/search with items in the nonverified/experimental bucket, where experimental, unsupported and app_update_required can coexist.",
+      "behavior": "The card displays cover/name and installed/size/check-details main state. Type and Compatibility label are only rendered on detail; the list's global filter does not distinguish these individual support statuses.",
+      "impact": "Users need extra navigation to tell which title needs an App update, is unsupported or merely lacks evidence, and cannot read each card's type as required. This does not imply no compatibility evaluation or no authorization guard exists.",
+      "recommendation": "Reuse localized genre/support labels in Featured/GameRow/CompactGame where required by the finalized card spec; preserve current identity/action behavior and test multiple long names/statuses at large font sizes. Do not print raw release IDs as player-facing technical details merely to satisfy a hidden identity field.",
+      "limits": "Based on source rendering, not a newly observed screenshot. Requirement wording could be clarified if hidden projection-only fields were intended."
+    }
+  ],
+  "searched": [
+    {"scope": "services/catalog, services/admin, Android hall production sources and machine schemas", "patterns": ["regions", "country", "region", "geo"], "result": "regions definitions in domain.schema.json and admin rights draft field; zero production Python regional eligibility consumers. package_rules geometry is unrelated. Actor/Settings do not provide a regional context."},
+    {"scope": "services/catalog/app.py and catalogue_query.py", "patterns": ["visible", "materialize", "getReleaseManifest", "createDownloadSession", "renewDownloadSession", "createRightsRecord", "reviewRightsRecord", "publishRelease"], "result": "Walked all listed dispatch branches plus common endpoint and worker manifest creation; no alternate manifest visibility helper or country predicate found."},
+    {"scope": "production catalogue path, domain/openapi contracts", "patterns": ["game_rank", "snapshot", "cursor", "capability_context_id", "page_size", "app_version_code"], "result": "Freeze and uniqueness are implemented. Catalogue GET advertises contextual parameters, but its producer uses default app version 1 and no context; Android's separate evaluate call corrects committed summaries. Do not report all Android card summaries as hardcoded version 1."},
+    {"scope": "HallApp.kt and HallRepository.kt", "patterns": ["cover_url", "AsyncImage", "Featured", "CompactGame", "GameRow", "Compatibility(", "genreLabel", "refresh", "detail"], "result": "Fixed-size placeholder/error handling present; names outside images; Compatibility/genreLabel rendered on detail, not individual list cards. Current capability is evaluated before catalogue commit."},
+    {"scope": "services production environment example; tracked deployment inputs and public runtime sources", "patterns": ["regions", "country", "GeoIP", "CF-IPCountry", "X-Country"], "result": "No configured trusted region or edge header integration in reviewed repository inputs. This does not assert a repository-external operator gateway cannot exist."}
+  ],
+  "read_ranges": [
+    {"file": "AGENTS.md", "lines": "entire file"},
+    {"file": "CLAUDE.md", "lines": "entire file"},
+    {"file": "docs/product/README.md", "lines": "entire file"},
+    {"file": "docs/engineering/README.md", "lines": "entire file"},
+    {"file": "docs/engineering/06-services-api.md", "lines": "1-155"},
+    {"file": "docs/engineering/02-android-client.md", "lines": "entire file"},
+    {"file": "docs/product/data/requirements.json", "lines": "325-360"},
+    {"file": "docs/product/产品需求细则.md", "lines": "155-169"},
+    {"file": "docs/product/页面与交互验收规格.md", "lines": "29-69"},
+    {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "lines": "75-100,144-166"},
+    {"file": "docs/engineering/contracts/domain.schema.json", "lines": "289-340,1591-1640"},
+    {"file": "docs/engineering/contracts/openapi.json", "lines": "122-245"},
+    {"file": "services/catalog/app.py", "lines": "64-294,432-465,525-563,565-659"},
+    {"file": "services/catalog/auth.py", "lines": "entire file"},
+    {"file": "services/catalog/catalogue_query.py", "lines": "entire file"},
+    {"file": "services/catalog/contracts.py", "lines": "entire file"},
+    {"file": "services/catalog/crypto.py", "lines": "14-56"},
+    {"file": "services/catalog/db.py", "lines": "96-115"},
+    {"file": "services/catalog/capability.py", "lines": "entire file"},
+    {"file": "services/worker/main.py", "lines": "53-102,122-155"},
+    {"file": "services/production.env.example", "lines": "entire file"},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "lines": "150-244"},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/CatalogueBinding.kt", "lines": "entire file"},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt", "lines": "entire file"},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/Api.kt", "lines": "50-112"},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "lines": "101-187,195-275,433-505"},
+    {"file": "services/tests/test_distribution.py", "lines": "1-130; read only, not run"},
+    {"file": "services/tests/test_bounded_delivery_round.py", "lines": "168-200; read only, not run"},
+    {"file": "output/hall/post-v0.6.1-review/catalogue-synthetic-complete/result.json", "lines": "1-36; parent observation, not executed by this reviewer"}
+  ],
+  "not_checked": [
+    "All requirements outside CAT-01 and dependent rules not explicitly walked above.",
+    "Full production deployment or possible gateway policy outside this repository.",
+    "Real region determination, VPN behavior, geolocation services or any legal interpretation of rights records.",
+    "Executed HTTP candidate-manifest exposure, full end-to-end publication with restricted rights or real archive download.",
+    "No tests/builds/browser/phone/USB/virtualization were invoked by this reviewer.",
+    "Visual/a11y/200% font/device image-failure acceptance.",
+    "Production catalogue concurrency, latency percentiles, disk/RSS limits or saturation."
+  ],
+  "unverified": [
+    "All three findings await independent refutation by another author.",
+    "The parent's synthetic query result is bounded evidence only; en-US is a language/locale and never proof a player is outside JP.",
+    "No original acceptance or requirement state was changed. CAT-01 remains unverified_current_candidate / AC-C01 not_run."
+  ]
+}

@@ -1,0 +1,924 @@
+{
+  "review_schema": 1,
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "kind": "source_review_independent_challenges_and_bounded_synthetic_http_observations",
+  "reviewed_application_source_revision": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "scope": {
+    "reviewed_requirements": [
+      "APP-06",
+      "CAT-01",
+      "DL-06",
+      "PKG-06",
+      "RUN-08",
+      "UPD-05",
+      "OPS-08",
+      "OPS-10",
+      "NFR-05"
+    ],
+    "reviewed_rule_count": 36,
+    "not_checked_requirements": [
+      "APP-01",
+      "APP-02",
+      "APP-03",
+      "APP-04",
+      "APP-05",
+      "APP-07",
+      "APP-08",
+      "CAT-02",
+      "CAT-03",
+      "CAT-04",
+      "CAT-05",
+      "CAT-06",
+      "CAT-07",
+      "CAT-08",
+      "CAT-09",
+      "CAT-10",
+      "DL-01",
+      "DL-02",
+      "DL-03",
+      "DL-04",
+      "DL-05",
+      "DL-07",
+      "DL-08",
+      "DL-09",
+      "DL-10",
+      "DL-11",
+      "DL-12",
+      "DL-13",
+      "DL-14",
+      "DL-15",
+      "PKG-01",
+      "PKG-02",
+      "PKG-03",
+      "PKG-04",
+      "PKG-05",
+      "PKG-07",
+      "PKG-08",
+      "PKG-09",
+      "RUN-01",
+      "RUN-02",
+      "RUN-03",
+      "RUN-04",
+      "RUN-05",
+      "RUN-06",
+      "RUN-07",
+      "RUN-09",
+      "RUN-10",
+      "RUN-11",
+      "RUN-12",
+      "SAVE-01",
+      "SAVE-02",
+      "SAVE-03",
+      "SAVE-04",
+      "SAVE-05",
+      "SAVE-06",
+      "SAVE-07",
+      "SAVE-08",
+      "UPD-01",
+      "UPD-02",
+      "UPD-03",
+      "UPD-04",
+      "UPD-06",
+      "UPD-07",
+      "UPD-08",
+      "OPS-01",
+      "OPS-02",
+      "OPS-03",
+      "OPS-04",
+      "OPS-05",
+      "OPS-06",
+      "OPS-07",
+      "OPS-09",
+      "NFR-01",
+      "NFR-02",
+      "NFR-03",
+      "NFR-04",
+      "NFR-06",
+      "NFR-07",
+      "NFR-08",
+      "NFR-09",
+      "NFR-10"
+    ],
+    "not_checked_rule_count": 324,
+    "not_checked_note": "No same-depth individual audit of these rules at this snapshot. Historical reviews are not current acceptance."
+  },
+  "coverage": [
+    {
+      "requirement_id": "APP-06",
+      "rules": [
+        {
+          "id": "APP-06.01",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "APP-06.02",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "APP-06.03",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "APP-06.04",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        }
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/APP-06.json"
+    },
+    {
+      "requirement_id": "CAT-01",
+      "rules": [
+        {
+          "id": "CAT-01.01",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "CAT-01.02",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "CAT-01.03",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "CAT-01.04",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        }
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/CAT-01.json"
+    },
+    {
+      "requirement_id": "DL-06",
+      "rules": [
+        {
+          "id": "DL-06.01",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "DL-06.02",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "DL-06.03",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "DL-06.04",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        }
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/DL-06.json"
+    },
+    {
+      "requirement_id": "PKG-06",
+      "rules": [
+        {
+          "id": "PKG-06.01",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "PKG-06.02",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "PKG-06.03",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "PKG-06.04",
+          "initial_source_verdict": "stronger-than-spec",
+          "acceptance_status": "unverified_current_candidate"
+        }
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/PKG-06.json"
+    },
+    {
+      "requirement_id": "RUN-08",
+      "rules": [
+        {
+          "id": "RUN-08.01",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "RUN-08.02",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "RUN-08.03",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "RUN-08.04",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        }
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/RUN-08.json"
+    },
+    {
+      "requirement_id": "UPD-05",
+      "rules": [
+        {
+          "id": "UPD-05.01",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "UPD-05.02",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "UPD-05.03",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "UPD-05.04",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        }
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/UPD-05.json"
+    },
+    {
+      "requirement_id": "OPS-08",
+      "rules": [
+        {
+          "id": "OPS-08.01",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "OPS-08.02",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "OPS-08.03",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "OPS-08.04",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        }
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/OPS-08.json"
+    },
+    {
+      "requirement_id": "OPS-10",
+      "rules": [
+        {
+          "id": "OPS-10.01",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "OPS-10.02",
+          "initial_source_verdict": "contradicted",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "OPS-10.03",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "OPS-10.04",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        }
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/OPS-10.json"
+    },
+    {
+      "requirement_id": "NFR-05",
+      "rules": [
+        {
+          "id": "NFR-05.01",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "NFR-05.02",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "NFR-05.03",
+          "initial_source_verdict": "implemented",
+          "acceptance_status": "unverified_current_candidate"
+        },
+        {
+          "id": "NFR-05.04",
+          "initial_source_verdict": "partial",
+          "acceptance_status": "unverified_current_candidate"
+        }
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/NFR-05.json"
+    }
+  ],
+  "coverage_note": "Initial analyst source verdicts are retained as provenance. Consolidated classifications and independent challenges take precedence. Performance automation is optional; actual complete human evidence was not examined.",
+  "proposals": [
+    {
+      "id": "OPT-14",
+      "priority": "P1",
+      "title": "Version health, usable rollback and safe retention",
+      "classification": "source_lifecycle_gap",
+      "source_requirement": "PKG-06",
+      "initial_candidate_ids": [
+        "PKG06-O01"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/PKG-06.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-A-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-A-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-15",
+      "priority": "P1",
+      "title": "Exact App/registry compatibility evidence applicability",
+      "classification": "source_admission_gap",
+      "source_requirement": "NFR-05",
+      "initial_candidate_ids": [
+        "NFR05-F01"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/NFR-05.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-16",
+      "priority": "P1",
+      "title": "Region-limited visibility and grants",
+      "classification": "source_policy_gap_conditional_on_restricted_content",
+      "source_requirement": "CAT-01",
+      "initial_candidate_ids": [
+        "CAT01-F01"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/CAT-01.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-17",
+      "priority": "P1",
+      "title": "Unpublished official manifest visibility",
+      "classification": "source_metadata_visibility_gap",
+      "source_requirement": "CAT-01",
+      "initial_candidate_ids": [
+        "CAT01-F02"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/CAT-01.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-18",
+      "priority": "P1",
+      "title": "Independent production signing boundary",
+      "classification": "source_architecture_gap",
+      "source_requirement": "OPS-10",
+      "initial_candidate_ids": [
+        "OPS10-F01"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/OPS-10.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-19",
+      "priority": "P2",
+      "title": "Internal BotW driver fallback identity",
+      "classification": "source_runtime_identity_gap_internal_only",
+      "source_requirement": "RUN-08",
+      "initial_candidate_ids": [
+        "RUN08-F01"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/RUN-08.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-A-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-A-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-20",
+      "priority": "P2",
+      "title": "Previous-only retry journal discovery",
+      "classification": "source_recovery_discovery_gap_no_data_loss_observed",
+      "source_requirement": "PKG-06",
+      "initial_candidate_ids": [
+        "PKG06-O02"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/PKG-06.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-A-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-A-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-21",
+      "priority": "P1",
+      "title": "Valid Android recovery positive fixtures",
+      "classification": "source_invalid_test_fixture_not_executed",
+      "source_requirement": "PKG-06",
+      "initial_candidate_ids": [
+        "PKG06-O03"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/PKG-06.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-A-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-A-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-22",
+      "priority": "P2",
+      "title": "Audit HTTP response timestamp contract",
+      "classification": "http_contract_mismatch_observed_with_synthetic_fact",
+      "source_requirement": "OPS-10",
+      "initial_candidate_ids": [
+        "OPS10-F03"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/OPS-10.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-23",
+      "priority": "P1",
+      "title": "Offline Android component notices",
+      "classification": "source_product_delivery_gap_no_legal_conclusion",
+      "source_requirement": "OPS-10",
+      "initial_candidate_ids": [
+        "OPS10-F02"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/OPS-10.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-24",
+      "priority": "P2",
+      "title": "Visible per-card genre and compatibility summaries",
+      "classification": "source_presentation_gap_existing_default_filter_retained",
+      "source_requirement": "CAT-01",
+      "initial_candidate_ids": [
+        "CAT01-F03"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/CAT-01.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-25",
+      "priority": "P2",
+      "title": "Reachable constrained-height Welcome",
+      "classification": "conditional_layout_escape_gap_no_pixel_failure_measured",
+      "source_requirement": "APP-06",
+      "initial_candidate_ids": [
+        "APP06-F01"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/APP-06.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-26",
+      "priority": "P3",
+      "title": "Wide-window frozen token consistency",
+      "classification": "source_design_configuration_difference",
+      "source_requirement": "APP-06",
+      "initial_candidate_ids": [
+        "APP06-F02"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/APP-06.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-27",
+      "priority": "P2",
+      "title": "Pending update envelope/revocation policy",
+      "classification": "conditional_hardening_recommendation_not_arbitrary_apk_install",
+      "source_requirement": "UPD-05",
+      "initial_candidate_ids": [
+        "UPD05-F01"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/UPD-05.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-28",
+      "priority": "P2",
+      "title": "Reference-aware update APK/partial collection",
+      "classification": "conditional_storage_improvement",
+      "source_requirement": "UPD-05",
+      "initial_candidate_ids": [
+        "UPD05-O01"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/UPD-05.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-29",
+      "priority": "P1",
+      "title": "Classified operational outcomes, dimensions, signals and coverage",
+      "classification": "source_operations_gap_and_conditional_observation_improvement",
+      "source_requirement": "OPS-08",
+      "initial_candidate_ids": [
+        "OPS08-D01",
+        "OPS08-D02",
+        "OPS08-D03",
+        "OPS08-C01"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/OPS-08.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-30",
+      "priority": "P2",
+      "title": "Catalogue snapshot reuse, storage budgets and retention",
+      "classification": "conditional_capacity_improvement_not_snapshot_consistency_failure",
+      "source_requirement": "CAT-01",
+      "initial_candidate_ids": [],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/CAT-01.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    },
+    {
+      "id": "OPT-31",
+      "priority": "P2",
+      "title": "Reproducible performance evidence packages",
+      "classification": "workflow_tooling_recommendation_human_evidence_can_comply",
+      "source_requirement": "NFR-05",
+      "initial_candidate_ids": [
+        "NFR05-C01"
+      ],
+      "analysis": "docs/hall/reviews/2026-12-02-post-v0.6.1/NFR-05.json",
+      "independent_challenges": [
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-code.json",
+        "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-spec.json"
+      ],
+      "application_fix_this_round": false,
+      "acceptance_changed": false
+    }
+  ],
+  "proposal_note": "18 follow-up tasks include source gaps, conditional capacity/hardening and workflow improvements; not 18 reproduced application failures.",
+  "application_source_changed": false,
+  "review_utility_scripts_added": 2,
+  "new_apk_built": false,
+  "new_release_published": false,
+  "acceptance_changed": false,
+  "constraints": {
+    "physical_acceptance": "deferred_by_user",
+    "actual_deployment": "deferred_by_user",
+    "browser": "not_used",
+    "local_virtualization": "not_used",
+    "private_game_or_player_save_read": false
+  },
+  "unchanged_acceptance_snapshot": {
+    "delivery_items": 75,
+    "delivery_statuses": {
+      "pending": 12,
+      "deferred_by_user": 61,
+      "accepted": 2
+    },
+    "requirement_ledgers": {
+      "requirement-acceptance.json": {
+        "unverified_current_candidate": 360
+      },
+      "requirement-acceptance.public-originals.json": {
+        "unverified_current_candidate": 360
+      },
+      "requirement-acceptance.internal-botw.json": {
+        "unverified_current_candidate": 360
+      }
+    },
+    "note": "The two accepted delivery items cover their actual companion-tool/publication scope, not Android G0."
+  },
+  "probes": [
+    {
+      "kind": "catalogue_capacity_and_unknown_region_context",
+      "script": "docs/hall/reviews/2026-12-02-post-v0.6.1/catalogue_probe.py",
+      "result": "docs/hall/reviews/2026-12-02-post-v0.6.1/catalogue-synthetic-complete/result.json",
+      "synthetic_games": 100,
+      "first_page_requests": 10,
+      "page_limit": 24,
+      "snapshot_rows": 1000,
+      "final_sqlite_logical_bytes": 696320,
+      "scope": "Sequential TestClient/SQLite HTTP; direct synthetic published rows; no real publication/location/load proof."
+    },
+    {
+      "kind": "nonempty_audit_response_contract",
+      "script": "docs/hall/reviews/2026-12-02-post-v0.6.1/audit_contract_probe.py",
+      "result": "docs/hall/reviews/2026-12-02-post-v0.6.1/audit-contract-synthetic/result.json",
+      "http_status": 200,
+      "synthetic_facts": 1,
+      "schema_valid": false,
+      "missing_required_property": "created_at",
+      "scope": "Timestamp exists as occurred_at; no production audit loss or publication run established."
+    }
+  ],
+  "recording_attempts": [
+    {
+      "probe": "catalogue",
+      "attempt": 1,
+      "state": "receipt_write_failed_after_http_observations",
+      "reason": "Child git metadata lookup failed on inherited GIT_CONFIG_VALUE_0 configuration. No final receipt was produced; observations not used."
+    },
+    {
+      "probe": "catalogue",
+      "attempt": 2,
+      "state": "completed",
+      "change": "Supply the externally read source revision explicitly; use a new isolated output directory."
+    },
+    {
+      "probe": "audit_contract",
+      "attempt": 1,
+      "state": "completed_observed_schema_mismatch"
+    }
+  ],
+  "presentation_corrections": [
+    "Removed a local :1 line suffix from the C specification challenge Markdown link so it resolves in repository documentation; analytical content unchanged.",
+    "Normalized UTF-8 review evidence and updated navigation to LF before fingerprinting, so Git text normalization does not invalidate byte hashes. Observations and analytical content are unchanged."
+  ],
+  "checks": {
+    "baseline": "docs/hall/verification/post-release-review-2026-12-02-baseline.json",
+    "records_and_local_links": "docs/hall/verification/post-release-review-2026-12-02-checks.json",
+    "full_application_suites": "not_rerun_review_only",
+    "device_and_deployment": "not_executed"
+  },
+  "artifacts": [
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/APP-06.json",
+      "bytes": 23867,
+      "sha256": "0782426b770431b54d72a6403d810f830c96c68a7da62555bd2c0f4b7dd875b8"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/APP-06.md",
+      "bytes": 6343,
+      "sha256": "0158667c13f671cda0960d29d7a8f24e90d835c47a80b699bce55d6c2065ed1f"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/audit-contract-synthetic/result.json",
+      "bytes": 1017,
+      "sha256": "26aca6b91d955708f502ce28b9c20569916c9db4e94d35deee87c3b62b9adfb8"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/audit_contract_probe.py",
+      "bytes": 3973,
+      "sha256": "b044ce7a0c45f20532a33b39173f06ff34b11f3ec1ee8de23bf677ae493eee9b"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/CAT-01.json",
+      "bytes": 25221,
+      "sha256": "4faa42e305b9c7f4112aafa9a3c29973b19eda7a9b0f22434722541f7ab68c8f"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/CAT-01.md",
+      "bytes": 8393,
+      "sha256": "b6619a255f7e61d4b82a7ee71a5bc3ba93f3e097393801263e7cf51a484482ee"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/catalogue-synthetic-complete/result.json",
+      "bytes": 3310,
+      "sha256": "a3cc08083dc606f7b59f90724d8e78275e507d643d09eb25e6822144d293e189"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/catalogue_probe.py",
+      "bytes": 5691,
+      "sha256": "ae1a06d4105edc2b2ba7f40fd6ed7f6449fe15f1853f1469d4dbf2481731ea1c"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/DL-06.json",
+      "bytes": 18867,
+      "sha256": "f42395e1883014ed4a3cea862aa70ae6b647b36d9500c1fca1cf7119ed54c1ca"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/DL-06.md",
+      "bytes": 6737,
+      "sha256": "2208147e205a390b0c38c04c959dd4a3065d168b5c097aa3f0113da4e796282e"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/NFR-05.json",
+      "bytes": 27586,
+      "sha256": "cc4c9a20be8bd2048c141faf0e7ce224d288989bb7c08034f337dd78617720b6"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/NFR-05.md",
+      "bytes": 5621,
+      "sha256": "f3451121eba85fae3a3d4bdb0d2013eac1dc49a0b64b2617c86db0c101b418ab"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/OPS-08.json",
+      "bytes": 25951,
+      "sha256": "8cae3110d159f9c2648774ab46a4b076ad712a6fafb3a0d9e8a4f64c35ee9f3b"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/OPS-08.md",
+      "bytes": 6890,
+      "sha256": "ef5924e6257e4dcf2254af0d8613fbc970d457ecfc7a85fa2f5c9ac8a4eb5cc6"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/OPS-10.json",
+      "bytes": 27313,
+      "sha256": "24e3d05e549ea44e2019a23b30f2869313054c63e0e7e3deac995296cd4142a4"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/OPS-10.md",
+      "bytes": 8221,
+      "sha256": "30acf91a42d98bae463b085a8e0d3a932bbe8bb36c5d2b5a17b874732a6f3fa8"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/PKG-06.json",
+      "bytes": 28957,
+      "sha256": "0d7fe1174c140d549aaa4c4b138236da87cebc917b24aaba86fff2a7223161be"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/PKG-06.md",
+      "bytes": 8034,
+      "sha256": "4bc65a64c59c9a6d73e6db81b33cd279c449a9887f41057d2c90db1ea7979ea8"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/README.md",
+      "bytes": 6063,
+      "sha256": "0b8d783bd18d7ebcdbde5d0361b92c00e5774c7359925790e6ae9b6f95706224"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-A-code.json",
+      "bytes": 14554,
+      "sha256": "0c698ea0ef7328fcda7c7c47ed8f3145d4ff563704e572aa5a0e63537f1aba54"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-A-code.md",
+      "bytes": 5226,
+      "sha256": "bcdb0b8aac23fd98cc943aaf7e0f926e7ab3f6d246cf61002291123539bc0529"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-A-spec.json",
+      "bytes": 17052,
+      "sha256": "017ba8549043091d7d55786e2cb642531f30a7cf30af05fca156515a7ffe042a"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-A-spec.md",
+      "bytes": 6020,
+      "sha256": "031c2507441dde2b32e1c75e5f7dd02a597095c1c3248358fe9a9db7b77ec2db"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-code.json",
+      "bytes": 23886,
+      "sha256": "8e976143724835f4a5f6f3bf43675af0c6b7012e8d0f7b762467293eedadeecf"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-code.md",
+      "bytes": 6338,
+      "sha256": "f8701a4125c0d291d9ef93e008d47de28abc4b8ac26a0b97be6a99d456b3e977"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-spec.json",
+      "bytes": 29030,
+      "sha256": "9de3c413663c230c0f746093f5377460d2be1d3896bc09aaa6b4c3066469d5be"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-B-spec.md",
+      "bytes": 7426,
+      "sha256": "9cff5ca4cb4167053e978e8f29f743a40b89f7e8c5f753d55868302e39c9fea2"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-code.json",
+      "bytes": 30884,
+      "sha256": "7de87a6eeb743f55670c084c9f18bd10de91fe77e3c6fa38468595ce88477df4"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-code.md",
+      "bytes": 5982,
+      "sha256": "c6dfe1da93f8b12e3d7d5f9e5fbbf759d53f4628f2d02692ba8b02d47944afcd"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-spec.json",
+      "bytes": 36066,
+      "sha256": "2d8d48f5b0c3bd6b344a68db7f06ea1d57995d7d502d07e609494faac97dd0e2"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/refute-C-spec.md",
+      "bytes": 5869,
+      "sha256": "b204e7bf5d4ca7cf2f546492e69d1d52ef5463657ad0b8d089f55c99671888f2"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/RUN-08.json",
+      "bytes": 22409,
+      "sha256": "ec0932a9845daaf1091b2ad0e172c62b11f0da9d2fac17b5671d5850d88aa3b1"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/RUN-08.md",
+      "bytes": 7801,
+      "sha256": "9a7885da78772b3fd7746fd209f838fb7ef06d9eff6f8de845dd31e3adb71941"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/UPD-05.json",
+      "bytes": 21902,
+      "sha256": "9c25f245900a6f8d27e1e71e3c88cc23f4a5e5d1f4638fee4164d691a1759fcb"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02-post-v0.6.1/UPD-05.md",
+      "bytes": 5849,
+      "sha256": "743b4eb71eebee2fd99b0094eccd7cc5129ab74b991109e6d1b7f0e1cd01fec0"
+    },
+    {
+      "path": "docs/hall/post-release-review-2026-12-02.md",
+      "bytes": 19268,
+      "sha256": "32c6a065206fe70d982c22ce2b8abf0f2cb39dc81434c277ec634f71df998744"
+    },
+    {
+      "path": "docs/hall/post-release-review-2026-12-02.zh-CN.md",
+      "bytes": 19499,
+      "sha256": "6a78dd7cf84a2bbdd12ae4cd8ac82cb9548e5a31df6814e28253c293ae580837"
+    }
+  ]
+}

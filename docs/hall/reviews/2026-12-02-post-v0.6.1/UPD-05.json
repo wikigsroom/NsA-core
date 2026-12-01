@@ -1,0 +1,194 @@
+{
+  "requirement_id": "UPD-05",
+  "review_kind": "per-requirement source-to-spec review; initial findings await independent refutation",
+  "review_date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "snapshot": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "snapshot_verified": true,
+  "reviewer": "/root/review_upd05",
+  "scope": "Only UPD-05.01 through UPD-05.04, their update metadata/service/client/system-install callers, and directly related retention/trust lifecycle observations.",
+  "verdict": "partial",
+  "confidence": "high for visible source control flow; no device or service execution",
+  "specification": [
+    {"file": "docs/product/data/requirements.json", "lines": [2615, 2657], "fact": "UPD-05 and its four mandatory rules, S22, AC-U01, CON-18; implementation remains not_accepted"},
+    {"file": "docs/product/产品需求细则.md", "lines": [1099, 1110], "fact": "Signed same-identity forward application updates, notes/size, system confirmation, old app retained on rejection/failure"},
+    {"file": "docs/product/页面与交互验收规格.md", "lines": [324, 335], "fact": "S22 obtains trusted metadata, validates the APK, and reads actual installed state after return"},
+    {"file": "docs/engineering/07-build-release-operations.md", "lines": [35, 49, 68, 76], "fact": "Envelope verification, current key revocations, APK-signing continuity and system-mediated updates; application rollback is not content rollback"},
+    {"file": "docs/product/data/acceptance.json", "lines": [445, 455, 841, 852], "fact": "AC-U01 and CON-18 are not_run and require actual system upgrade/refusal/module compatibility evidence"}
+  ],
+  "rules": [
+    {
+      "id": "UPD-05.01",
+      "text": "官网更新包通过可信更新元数据给出版本、大小、摘要、签名谱系与下载来源。",
+      "verdict": "partial",
+      "confidence": "high for the initial path and persisted-retry bypass; normative treatment of previously trusted pending metadata awaits independent document challenge",
+      "implemented": "The service validates app-update.schema, authorizes a publisher/admin and a verified app_apk object, enforces monotonic version within application/channel, and signs a purpose-separated envelope. Initial UI requests app-update, verifies app_update purpose against bundled keys and current revokedKeys, then displays version/size/notes. The authenticated download endpoint selects exactly that version and returns a short grant; client binds object_id and SHA-256 back to signed metadata and checks bytes/hash.",
+      "limitation": "After prepare, the persisted attempt holds only the decoded metadata, not its signed envelope/key_id. Retry reads that object and, if the cached APK still matches size/hash, obtains no fresh grant and invokes no Trust.verify. A now-known revoked metadata-signing key therefore cannot be checked on that pending-install path. See UPD05-F01; the APK certificate checks still apply.",
+      "call_chain": [
+        "HallApp.UpdatePage (641) -> Api.request(/v1/app-update + AppUpdater.query) -> service getAppUpdate/app_update (278-280,312-327) -> Signer.envelope(app_update) (crypto.py31-39) -> Trust.verify(app_update) (75-88)",
+        "UpdatePage (643) -> HallViewModel.perform (MainActivity.kt57) -> AppUpdater.prepare (24-60) -> Api.request(/v1/app-update/download + exact version) -> getAppUpdateArtifact (168-174) -> AppUpdater object/hash/length checks (34-42)",
+        "AppUpdater.prepare (59) stores raw metadata -> permission refusal/return -> UpdatePage pending attempt (638-639) -> AppUpdater.retry (96-99) -> prepare raw metadata (24-60), without envelope verification"
+      ],
+      "evidence": ["SC1", "SC2", "SC3", "SC4"],
+      "finding_ids": ["UPD05-F01"],
+      "limits": [
+        "Download source is a separately authenticated HTTPS grant bound to the signed object/hash, rather than a permanent URL inside metadata; this still establishes a trusted source.",
+        "The app-update schema has published_at but no expires_at/valid_until. No failure to enforce an undefined metadata expiry is alleged; the 900-second grant expiry is a different identity.",
+        "Only a current certificate digest is represented, and fixed same-certificate continuity is enforced. Future certificate rotation/lineage support is recorded as a conditional capability consideration, not a demonstrated signature bypass."
+      ]
+    },
+    {
+      "id": "UPD-05.02",
+      "text": "下载后校验 APK 包名、签名和递增 versionCode，交系统安装确认。",
+      "verdict": "implemented",
+      "confidence": "high for source checks; platform outcomes unexecuted",
+      "call_chain": [
+        "AppUpdater.prepare (25-31) requires matching application_id, target version_code > current BuildConfig and supported API; object bytes are bounded to at most 2 GiB",
+        "prepare (32-50) verifies cached/downloaded SHA and exact size; PackageManager.getPackageArchiveInfo parses the downloaded package; both installed/current and next signingInfo.apkContentsSigners must include the approved digest; actual APK packageName and longVersionCode must equal metadata",
+        "prepare (51-58) holds operationLock, requires no game session and recovers/backups applicable saves before returning ready; install (62-78) rehashes before exposing a read-granted FileProvider URI",
+        "install (66-74) opens system unknown-source permission settings or ACTION_VIEW application/vnd.android.package-archive; no silent installer or APK downgrade command exists in this path"
+      ],
+      "evidence": ["SC2", "SC5"],
+      "counterexample_search_result": "No update caller was found that hands an unprepared APK to install, skips the package/version/certificate checks in retry, or installs through a silent/downgrade path. The trust-lifecycle issue in .01 remains separate from these APK checks.",
+      "limits": ["No real APK parse/refusal/system confirmation was executed in this review.", "The current implementation intentionally requires a common current signer; legitimate future rotated certificates or multi-signer set changes need an explicit compatibility policy before they are promised."]
+    },
+    {
+      "id": "UPD-05.03",
+      "text": "用户拒绝、安装失败或系统限制时保留旧 App 可用，不伪称更新已完成。",
+      "verdict": "implemented",
+      "confidence": "high for visible source result handling; actual system lifecycle acceptance remains open",
+      "call_chain": [
+        "prepare/validation/download exceptions -> HallViewModel.perform (57) retains the current app and publishes an error notice; no uninstall or current application replacement is performed by that path",
+        "install (67-77) writes permission_requested/installer_opened before dispatch and not_installed on dispatch exception",
+        "MainActivity.onResume (109-117) -> AppUpdater.reconcile (80-94) reads PackageManager's actually installed version/certificate; only >= target and approved certificate becomes installed",
+        "Permission granted/denied and installer cancellation/uncompleted install become ready/permission_denied/not_installed; Fact app-update-result persists the result; UpdatePage (633-643) shows the return result and a retry action"
+      ],
+      "evidence": ["SC2", "SC3", "SC5"],
+      "counterexample_search_result": "Opening the installer is not directly labeled installed. Reconcile exception is swallowed by MainActivity rather than setting success. Neither update validation failure nor rejected installer removes current app, content or saves.",
+      "limits": ["System return order, process death during installer UI, denied source permission and actual installed package transitions were not exercised.", "Completed or failed update downloads can occupy retained storage; UPD05-O01 is a retention optimization and does not establish loss of the current app."]
+    },
+    {
+      "id": "UPD-05.04",
+      "text": "App 恢复方案使用签名一致更高 versionCode 修复版，不执行静默 APK 降级。",
+      "verdict": "implemented",
+      "confidence": "high for forward-only update enforcement; repair-build/production recovery exercise not run",
+      "call_chain": [
+        "publishAppUpdate (380-395) refuses version_code <= any previously recorded version for the same application/channel",
+        "app_update (312-327) offers only published versions newer than the request's installed version and binds an exact selected version for artifact access",
+        "AppUpdater.prepare (25,49-50) requires a newer target than current build, actual package identity/version, and approved current/next APK signer; system installer remains the final confirmation point"
+      ],
+      "evidence": ["SC1", "SC2", "SC5"],
+      "counterexample_search_result": "Searches of updater/callers found no command invoking install -d, root installation, silent PackageInstaller commit or uninstall/reinstall as an app rollback. A higher signed repair build uses the same accepted update path.",
+      "limits": ["This verifies the available mechanism, not that a production repair APK exists or that all supported old database versions migrate successfully.", "Content rollback is a different HallRepository operation and was not used as evidence of APK recovery."]
+    }
+  ],
+  "source_chains": [
+    {
+      "id": "SC1",
+      "files": ["services/catalog/app.py:168-174,278-280,312-327,380-395,593-662", "services/catalog/contracts.py:9-13,23-32", "services/catalog/crypto.py:31-43", "docs/engineering/contracts/app-update.schema.json", "docs/engineering/contracts/extensions-v1.1.json:8-175", "docs/engineering/contracts/operations-extension.schema.json:5-23"],
+      "fact": "Service route table is merged and registered; request schema, role check, idempotency/transaction boundary, monotonic metadata publication, verified artifact binding and purpose-separated signing are present. The update artifact endpoint is not an unauthenticated raw URL."
+    },
+    {
+      "id": "SC2",
+      "files": ["android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt:18-101", "android/app/src/main/java/org/nsa/hall/MainActivity.kt:57,69-71"],
+      "fact": "Queries fix package/channel/API/ABI and optionally exact version; prepare is bounded and validates actual APK identity/certificate/version; actionLock serializes update UI commands. Retried cached bytes are rehashed and reparsed but their decoded metadata's original signing key is not available."
+    },
+    {
+      "id": "SC3",
+      "files": ["android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:631-645", "android/app/src/main/java/org/nsa/hall/security/Trust.kt:70-88", "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:127-133,280-302", "android/app/src/main/java/org/nsa/hall/data/Database.kt:24-25"],
+      "fact": "Initial metadata is verified; the envelope is then discarded in favor of a JSONObject. Current known revoked key IDs are restored and accumulated in Trust, but update prepare/retry/installer code does not consult them or retain a key reference."
+    },
+    {
+      "id": "SC4",
+      "files": ["android/app/src/main/java/org/nsa/hall/data/Api.kt:49-78,106-169", "services/catalog/app.py:168-174,312-327"],
+      "fact": "Update requests use credential refresh and bounded JSON; HTTP requires HTTPS with redirects off and no object bearer forwarding. Grants are for a published exact-version verified object and expire separately from metadata."
+    },
+    {
+      "id": "SC5",
+      "files": ["android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt:51-101", "android/app/src/main/java/org/nsa/hall/MainActivity.kt:109-118", "android/app/src/main/AndroidManifest.xml:8,25-27", "android/app/src/main/res/xml/file_paths.xml:1"],
+      "fact": "The current app is not uninstalled; saves are recovered/backed up; update files are exposed through a non-exported read-grant provider; actual version/certificate decides completion on resume."
+    }
+  ],
+  "findings": [
+    {
+      "id": "UPD05-F01",
+      "rule_ids": ["UPD-05.01"],
+      "title": "待安装更新只保留裸元数据，重试不再核对其原签名密钥的已知撤销状态",
+      "severity": "medium",
+      "suggested_priority": "P2",
+      "status": "source_confirmed_awaiting_independent_refutation",
+      "trigger": "用户先验证并准备一份更新但未完成安装，例如拒绝来源权限。此后通过受信任策略得知当初 metadata key 已撤销，再点击待安装更新的继续安装。已缓存 APK 仍与 metadata 的长度、SHA 和现有 APK 证书匹配。",
+      "source_behavior": "UpdatePage(641)验签后只保留payload；prepare(59)仅持久化metadata/stage。retry(97-99)读此metadata后走prepare；缓存APK有效时(32)跳过服务请求，整个prepare/install没有Trust.verify或key_id，故当前Trust.revokedKeys无法约束该待安装路径。",
+      "consequence": "新检查会拒绝的已知撤销metadata key，不能用于重新评估旧待安装记录。其影响是更新元数据信任生命周期不一致；未证明可安装不同签名、低版本、任意包或恶意代码。",
+      "existing_guards": ["Cached/downloaded bytes retain SHA/length checks", "PackageManager package and approved current/next APK certificate checks remain mandatory", "versionCode must increase and system installation still requires user confirmation", "Initial metadata checks do reject known revoked keys"],
+      "recommendation": "保留原始签名envelope及其摘要/key引用；prepare和retry在使用它前按当前已知revocations重新验签与绑定payload、目标包、版本和对象。若要增加metadata到期或更新撤回语义，先扩展明确契约；不要将短URL过期等同payload过期，也不宣称离线可获知未同步的新撤销。",
+      "refutation_targets": ["是否有prepare/retry之前必经的Trust.verify或全局metadata撤销拦截？已读实际UI、ViewModel、初始化、prepare、install、retry，未找到。", "是否有规范允许未安装APK更新像已安装release一样忽略已知key撤销？Trust.installedPayload例外只允许purpose=release且expected非空；更新没有相应声明。应由独立文档反证确认其适用范围。", "APK签名连续性独立保护是否降低后果？是，所以未将此归类为任意代码安装或高严重度安全漏洞。"]
+    }
+  ],
+  "optimization_candidates": [
+    {
+      "id": "UPD05-O01",
+      "title": "更新APK与失败partial缺少保留/回收闭环",
+      "category": "capacity and recovery optimization; not a proven UPD-05 old-app-loss defect",
+      "suggested_priority": "P2",
+      "status": "source_observation_awaiting_independent_refutation",
+      "trigger": "下载失败或退出后留下某一SHA的partial，后来改选另一版本；或成功下载/安装多个不同SHA的更新。",
+      "source_behavior": "AppUpdater(28-42)以SHA命名APK/partial；同版本重取会覆盖自己的partial，成功rename会消除该partial，但不清理其他SHA文件。reconcile(80-94)仅更新Fact阶段。全生产搜索updates与app-update-attempt仅找到该类与UI；MaintenanceWorker(13-30)处理安装/会话日志，S14清临时(HallApp289)只删cache exports/save-import，均不扫files/updates。",
+      "consequence": "不同版本的完整APK和失败partial可累积占用设备空间；每次下载最多2GiB且先查可用空间，所以本报告不声称无界单次写入、实际写满或当前App被删除。",
+      "recommendation": "登记当前下载/待安装引用，安装确认、取消及冷启动后安全回收无引用旧APK/partial；设置明确数量/字节/时限预算并展示真实可回收量。保留正在被系统安装器读取或用户尚待确认的文件。"
+    },
+    {
+      "id": "UPD05-O02",
+      "title": "固定当前证书之外的合法轮换需单独定义",
+      "category": "conditional future capability, not a current bypass or an asserted mandatory rotation defect",
+      "suggested_priority": "P3",
+      "status": "source_observation",
+      "source_behavior": "app-update schema只存signing_certificate_sha256；AppUpdater(49)检查current和next的apkContentsSigners对同一digest均有命中，不读取signingCertificateHistory或声明多签名集合策略。",
+      "trigger": "未来采用系统可接受的签名证书轮换，使当前与next的当前签名证书不再相同，或引入多签名集合变化。",
+      "consequence": "本应用预检查可能拒绝计划中的合法更新。当前冻结同证书发行并不触发该限制；没有证明可绕过系统签名验证。",
+      "recommendation": "在实际需要轮换之前先冻结允许的谱系/平台/证书策略与恢复窗口，再补对应机器契约和真机升级矩阵；无需为了报告而放宽当前检查。"
+    }
+  ],
+  "searched": [
+    {"scope": "android/app/src/main/java/org/nsa/hall", "patterns": ["AppUpdater", "app-update-attempt", "app-update-result", "updates", "retry", "reconcile"], "result": "UpdatePage, MainActivity.onResume and AppUpdater are the actual production callers; only AppUpdater creates/uses files/updates, no update-file deletion/retention consumer found."},
+    {"scope": "android/app/src/main/java/org/nsa/hall", "patterns": ["revokedKeys", "trust.verify", "app_update", "installedPayload"], "result": "Initial UpdatePage verification and global policy restore/merge found; no verification in persisted updater retry; installedPayload exemption is release-only."},
+    {"scope": "services/catalog and docs/engineering/contracts", "patterns": ["app_update", "AppUpdate", "app-update", "signing_certificate"], "result": "Enumerated getAppUpdate, getAppUpdateArtifact, publishAppUpdate, listAppUpdates and merged route registration. No metadata expiry field or app-update withdraw/block operation in these definitions."},
+    {"scope": "android/app/src/main/java/org/nsa/hall", "patterns": ["deleteRecursively", "deletePrivateTree", "delete", "MaintenanceWorker", "updates"], "result": "Content/save/session/diagnostic cleanup exists, and S14 clears exports/save-import; no cleanup of files/updates in the current production tree."},
+    {"scope": "AppUpdater and MainActivity plus update UI", "patterns": ["install -d", "PackageInstaller", "uninstall", "ACTION_VIEW", "ACTION_MANAGE_UNKNOWN_APP_SOURCES", "version_code", "longVersionCode"], "result": "Only system-confirmed ACTION_VIEW/permission settings and forward-version checks found; no silent/downgrade/update uninstall path."},
+    {"scope": "services/tests, android test source, devtools", "patterns": ["AppUpdate", "app_update", "app-update", "signing_certificate"], "result": "Existing service protocol fixture checks monotonic/filter/exact grant behavior, and APK verification tools exist. Tests were read only, not run; synthetic APK-byte service fixture is not actual Android installer evidence."}
+  ],
+  "read_ranges": [
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt", "lines": [1, 101]},
+    {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "lines": [1, 118]},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/Api.kt", "lines": [1, 169]},
+    {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "lines": [1, 114]},
+    {"file": "android/app/src/main/java/org/nsa/hall/security/PolicyState.kt", "lines": [1, 35]},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "lines": [65, 154, 271, 304, 360, 393]},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/Database.kt", "lines": [1, 60]},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "lines": [277, 301, 631, 645]},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt", "lines": [1, 30]},
+    {"file": "android/app/src/main/AndroidManifest.xml", "lines": [8, 27], "note": "targeted manifest/provider declarations searched; the full application manifest was not audited"},
+    {"file": "android/app/src/main/res/xml/file_paths.xml", "lines": [1, 1]},
+    {"file": "services/catalog/app.py", "lines": [156, 177, 276, 293, 312, 399, 571, 675]},
+    {"file": "services/catalog/crypto.py", "lines": [1, 65]},
+    {"file": "services/catalog/contracts.py", "lines": [1, 47]},
+    {"file": "services/tests/test_security_distribution_round.py", "lines": [109, 143], "note": "read-only test-source review; not executed"},
+    {"file": "docs/engineering/contracts/app-update.schema.json", "lines": "entire file"},
+    {"file": "docs/engineering/contracts/extensions-v1.1.json", "lines": [1, 175]},
+    {"file": "docs/engineering/contracts/operations-extension.schema.json", "lines": [1, 47]},
+    {"file": "docs/engineering/07-build-release-operations.md", "lines": [1, 121]},
+    {"file": "docs/engineering/02-android-client.md", "lines": [1, 75]}
+  ],
+  "not_checked": [
+    "No test, build, network service, device, browser, emulator, Docker, WSL or virtual environment was started.",
+    "Android framework/PackageManager internals and exact installer lifecycle behavior were not reimplemented or experimentally inspected.",
+    "Production app-signing key custody, actual update binaries, supported database migration matrix and installer rollout were not accepted.",
+    "APK signing-lineage rotation is a future conditional compatibility policy, not presumed part of an already executed launch.",
+    "Other 89 requirements were not individually audited by this agent."
+  ],
+  "unverified": [
+    "UPD05-F01 needs independent code and specification refutation before being presented as a final confirmed divergence.",
+    "No actual known-key-revocation/pending-installer scenario or repeated-update storage accumulation was run.",
+    "AC-U01, CON-18 and all current-candidate device/deployment statuses remain unchanged."
+  ]
+}

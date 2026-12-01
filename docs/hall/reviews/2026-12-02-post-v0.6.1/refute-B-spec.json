@@ -1,0 +1,229 @@
+{
+  "review_schema": 1,
+  "reviewer": "/root/refute_b_spec",
+  "review_kind": "independent specification refutation; candidate author not involved",
+  "review_date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "source_revision": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "head_verified": true,
+  "examined_production_sources_have_no_diff_against_head": true,
+  "concurrent_workspace_note": "Final diff inspection found independent navigation/status-link edits in docs/product/README.md and docs/engineering/README.md after their initial read. This reviewer did not edit them; they do not change the normative clauses used here. References/read ranges refer to the pinned HEAD content read earlier. Examined production code still has no diff.",
+  "scope": "CAT01-F01/F02/F03, NFR05-F01/C01 and repeated-first-page snapshot observation only; not a new review of 360 rules",
+  "method": "Read authoritative product rules, engineering chapters and relevant ADRs first; try contrary interpretations and existing authorization/evidence paths; spot-check the source necessary to resolve them. Read the existing probe and its result without executing them.",
+  "execution": {
+    "tests_or_builds_run": false,
+    "device_usb_browser_deployment_virtualization_used": false,
+    "private_games_keys_saves_read": false,
+    "subagents_dispatched": false,
+    "production_code_or_acceptance_records_modified": false,
+    "only_writes": ["output/hall/post-v0.6.1-review/refute-B-spec.json", "output/hall/post-v0.6.1-review/refute-B-spec.md"]
+  },
+  "authority": [
+    {"file": "docs/engineering/README.md", "lines": "39-46", "meaning": "Product/page rules, machine contracts, engineering constraints and design complement one another; a conflict is not permission to select an older draft."},
+    {"file": "docs/engineering/08-quality-governance.md", "lines": "7-19,25,70,95", "meaning": "Mandatory v2.0 rules remain mandatory; ADR/CR can change defaults explicitly. Missing device/deployment evidence is unaccepted, not automatically a program defect. Evidence records may be JSON/Markdown."},
+    {"file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "lines": "3-7,17,21", "meaning": "The two MIT games remain subject to their own artifact/device/performance gates; visibility, rights, immutable pagination and withdrawal remain authoritative. No acceptance is promoted."}
+  ],
+  "results": [
+    {
+      "candidate_id": "CAT01-F01",
+      "verdict": "uphold",
+      "normative_force": "mandatory, with the concrete defect conditional on admitting content whose approved distribution scope is geographically restricted",
+      "specification": [
+        {"file": "docs/product/产品需求细则.md", "lines": "158-164", "quote": "用户只获得其发行区域、内容范围和测试资格允许看到的条目。", "rule_id": "CAT-01.01"},
+        {"file": "docs/engineering/06-services-api.md", "lines": "11,39,61-63", "quote": "搜索投影和缓存失败不能绕过范围核验。"},
+        {"file": "docs/product/游戏大厅二次开发需求说明书.md", "lines": "388-398", "meaning": "DEC-06/09 defer final territory/deployment choices; they do not waive a configured distribution restriction."}
+      ],
+      "strongest_counterargument": "The current public reference consists of original MIT games; launch territory is still a deployment decision. A trusted external single-territory gateway could enforce eligibility before this service. Neither an en-US locale nor a nonempty string array establishes a player's location or a completed regional publication violation.",
+      "counterargument_result": "These points defeat an actual out-of-region-delivery claim, but not the source omission for future approved restricted content. The schema accepts regions; the rights-creation branch retains it. The examined service visibility and materialization paths never consume it. No checked-in territory gateway/policy was identified by the recorded searches; external enforcement remains unverified.",
+      "source_spot_checks": [
+        "docs/engineering/contracts/domain.schema.json:1589-1639 accepts and requires regions without defining a trusted-country resolver or empty/unknown semantics",
+        "services/catalog/app.py:112-123,432-462,525-559 retains published/channel/approval/time checks and nonempty regions, but no region predicate",
+        "services/catalog/catalogue_query.py:10-30 checks rights dates/state and internal scope, without region eligibility",
+        "services/catalog/auth.py:12-20,50-59 provides installation/scopes without territory context"
+      ],
+      "final_claim": "For an approved, otherwise eligible geographically restricted release, the examined source does not make its configured regions affect catalogue/detail/evaluation/new-download/renewal visibility. Keep this as a conditional implementation gap before admitting such content.",
+      "rejected_inferences": [
+        "en-US proves the user is outside JP",
+        "the synthetic direct-DB rows prove the full rights-review/publication/download workflow",
+        "current public MIT games have already violated territory rights",
+        "the spec mandates a particular GeoIP service or treating language/model as authorization"
+      ],
+      "unverified": ["Repository-external gateways", "final empty/unknown/territory semantics", "real restricted publication and known-location delivery"]
+    },
+    {
+      "candidate_id": "CAT01-F02",
+      "verdict": "narrow",
+      "normative_force": "mandatory access scope for the manifest route; an unpublished-state check alone is not a complete authorization policy",
+      "specification": [
+        {"file": "docs/product/产品需求细则.md", "lines": "158-164", "quote": "生产客户端不暴露草稿。", "rule_id": "CAT-01.01"},
+        {"file": "docs/engineering/06-services-api.md", "lines": "20-21,39,49,63", "quote": "目录/详情/清单/策略支持 ETag；304 前仍核验访问范围和最新阻断；缓存键隔离身份范围。"},
+        {"file": "docs/engineering/06-services-api.md", "lines": "63", "quote": "已安装、已获授权的允许离线内容与未结束下载可按有效授予继续。"},
+        {"file": "docs/engineering/decisions/0007-policy-runtime-save-recovery.md", "lines": "15", "meaning": "Previously installed signed bytes retain their identity and do not become invalid merely because their signing key was revoked; precise blocking still applies."}
+      ],
+      "strongest_counterargument": "A release can be unlisted after valid issuance. Installed users or an unfinished authorized download may legitimately keep using its manifest, and a draft with no manifest cannot be read. Therefore applying visible(), which always requires published, to every manifest read would also block legitimate retained grants.",
+      "counterargument_result": "The broad 'every unpublished manifest is forbidden' interpretation fails. The narrower candidate survives: successful artifact verification normally stores a manifest and puts an official release into verified before independent review/publication. The ordinary authenticated manifest route checks internal scope and blocked only, with no existing-grant ownership check. An unrelated installation knowing that never-published candidate ID is not an authorized retained holder.",
+      "source_spot_checks": [
+        "services/worker/main.py:142-155 persists manifest and verified candidate in the normal verification completion transaction",
+        "services/catalog/app.py:525-559 requires later independent review/approval before publish",
+        "services/catalog/app.py:245-249 signs back the known candidate manifest without published/rights/existing-grant checks",
+        "services/catalog/app.py:590-640 authenticates and rate-limits the GET but adds no candidate scope authorization",
+        "services/catalog/app.py:250-268 still prevents that candidate from obtaining an ordinary content grant"
+      ],
+      "final_claim": "An ordinary installation with no prior grant can read metadata in the signed manifest of a known official candidate that has passed artifact verification but has never been published. This is a static, reachable control-flow discrepancy; the independent rights/review/publish chain was not executed by this reviewer.",
+      "required_boundary_for_remediation": "Authorize new exposure and valid retained holders separately. Preserve permitted installed/offline/unfinished-download grants; recheck severe blocks and rights expiry/revocation. Do not fix this by indiscriminately denying all unlisted manifests.",
+      "rejected_inferences": ["all raw drafts already have a manifest", "the game archive is downloadable through this GET", "private signing keys are disclosed", "all reads after ordinary unlisting must fail"],
+      "unverified": ["Dynamic API reproduction", "real public exposure or metadata access"]
+    },
+    {
+      "candidate_id": "CAT01-F03",
+      "verdict": "uphold",
+      "normative_force": "mandatory presentation facts, with freedom in compact visual treatment; no demand to expose internal IDs",
+      "specification": [
+        {"file": "docs/product/产品需求细则.md", "lines": "162-166", "quote": "卡片最少包含稳定 ID、名称、封面、类型、可见发行、本机支持摘要及主状态。", "rule_id": "CAT-01.03"},
+        {"file": "docs/product/游戏大厅二次开发需求说明书.md", "lines": "119", "quote": "封面、名称、类型、本机状态、下载大小"},
+        {"file": "docs/engineering/02-android-client.md", "lines": "13-23", "meaning": "GameCard includes compatibility as a projection; the projection table does not waive product display rules."},
+        {"file": "docs/design/obsidian-portrait/data/components.json", "lines": "45-49", "quote": "游戏 ID、封面、名称、支持/安装状态"}
+      ],
+      "strongest_counterargument": "Stable IDs and release identity are data bindings rather than labels; the engineering table describes a projection. Default cards are already filtered to verified and installed state is shown. Type/support details exist after opening a card, and a dense two-column design does not prescribe a separate badge for every field.",
+      "counterargument_result": "Those defenses correctly preserve hidden identity fields and design freedom, but do not remove the explicit discovery-page type/current-device facts. Data exists and Android reevaluates it before storing the page. Rendering omits genre and per-item compatibility; especially the experimental filter mixes unsupported/app_update_required/experimental, so its shared heading cannot identify each card's limitation.",
+      "source_spot_checks": [
+        "services/catalog/catalogue_query.py:38-49 supplies genre/release/compatibility",
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:171-188,200-221 reevaluates with actual BuildConfig.VERSION_CODE, registryHash and capability",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:124-130,197-208,241-248 supplies filtered summaries to the cards",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:459-499 omits genre/current compatibility; 254-267,500-505 displays them on detail"
+      ],
+      "final_claim": "Keep a P2 display-completeness finding for type and an understandable per-card support summary in discovery/search, particularly mixed experimental results. The facts and actual-capability evaluation exist; this is not lost metadata, a wrong default-App-1 result on the final Android page, or a content-authorization bypass.",
+      "rejected_inferences": ["internal game/release IDs must be printed to players", "a specific badge/component layout is mandatory", "compatibility/evaluation is absent system-wide"],
+      "unverified": ["Actual layouts, font scaling and accessibility on a device"]
+    },
+    {
+      "candidate_id": "NFR05-F01",
+      "verdict": "narrow",
+      "normative_force": "mandatory exact evidence scope; an arbitrary registry hash change is not by itself proof of changed gameplay-relevant identity",
+      "specification": [
+        {"file": "docs/product/游戏大厅二次开发需求说明书.md", "lines": "318-325", "quote": "兼容性判断以 `(游戏 release, App 构建, 运行模块, 驱动, 设备/GPU, 系统版本)` 为最小证据组合。"},
+        {"file": "docs/product/产品需求细则.md", "lines": "1395-1404", "quote": "未通过性能门槛不能标成该机型“已验证可玩”。", "rule_ids": ["NFR-05.01", "NFR-05.03"]},
+        {"file": "docs/engineering/06-services-api.md", "lines": "55-61", "meaning": "Evidence maps to exact version combinations; context is current-installation/App/registry-specific. Client declarations are recommendation inputs, not content authorization."},
+        {"file": "docs/engineering/07-build-release-operations.md", "lines": "24-27", "quote": "更换 profile、core 或驱动后重新验证相关内容组合，不能继承旧证据。"},
+        {"file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "lines": "5-7", "meaning": "A separate experimental artifact never supplies another APK's device evidence; public per-artifact evidence remains required."}
+      ],
+      "strongest_counterargument": "The signed content release, actual compiled library/profile/module/driver guards and minimum App version already constrain running code. A newer APK may reuse identical runtime bytes, and a registry digest may change only because an unrelated game was added. Also the public APK acceptance gate requires same-artifact evidence, so this matcher cannot alone prove a bad APK was publicly released.",
+      "counterargument_result": "These are real guards and block the claimed public-misrelease inference. They do not bind the service's verified label to evidence.app_build_id. The matcher checks only release and five device fields, while the request context only compares the current request's App/registry declarations against its own earlier evaluation. No reviewed equivalence/applicability mapping was found. Bare registry-hash inequality is therefore removed as an independent sufficient trigger.",
+      "source_spot_checks": [
+        "docs/engineering/contracts/domain.schema.json:1132-1253 requires app_build_id/runtime_slot_id/driver_digest and verified thresholds/duration/input/reload fields",
+        "services/catalog/app.py:125-142 ignores app_build_id/runtime_slot_id/driver_digest in evidence selection; app_version is a minimum-version comparison",
+        "services/catalog/app.py:235-261 saves current App/registry context and checks ownership/expiry/self-consistency without matching evidence App identity",
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:175-177,204-221 actually calls this evaluator, so Android's reevaluation does not replace the matcher",
+        "android/app/src/main/java/org/nsa/hall/security/Trust.kt:90-103 retains compiled slot/library/profile/module/driver checks",
+        "devtools/hall_acceptance.py:18-86 retains exact-APK, physical/deployment and P0 gates"
+      ],
+      "final_claim": "Given valid verified evidence scoped to App build A and no reviewed applicability record for a distinct App build B or changed evidence-relevant runtime combination, B can still obtain that evidence's verified service result when release/minimum capability/five device fields match. Keep this as a conditional evidence-scope and labeling defect. A registry-only change unrelated to the tested combination does not independently establish it.",
+      "rejected_inferences": ["any registry byte change proves performance is invalid", "all newer APKs necessarily run badly", "QA or its attachments are fraudulent", "public release gates are bypassed", "Android never reevaluates actual capability"],
+      "unverified": ["Dynamic cross-build reproduction", "real mismatched production evidence", "actual performance of A or B", "repository-external reviewed equivalence procedures"]
+    },
+    {
+      "candidate_id": "NFR05-C01",
+      "verdict": "narrow",
+      "normative_force": "measurement content and process are mandatory; automatic evidence packaging/parsing is an optional implementation/tooling choice",
+      "specification": [
+        {"file": "docs/product/产品需求细则.md", "lines": "1401-1404", "meaning": "Freeze the scene/loading exclusions/method first, retain original frame data, measure speed and front/back thermal behavior."},
+        {"file": "docs/engineering/08-quality-governance.md", "lines": "78-85,95", "quote": "记录可用 JSON/Markdown，不能只写“测试通过”一句。"},
+        {"file": "docs/product/游戏大厅二次开发需求说明书.md", "lines": "331-337", "meaning": "30/60 defaults can change only through an evidenced CR declared before publication; real input, reload, logic speed and sustained thermal behavior remain required."},
+        {"file": "docs/hall/device-validation.md", "lines": "85-96", "meaning": "Manual records already require raw distribution/provenance, scenario exclusions and actual candidate/device identity."}
+      ],
+      "strongest_counterargument": "An authorized QA can freeze a plan before collection, attach complete original timing/logic/thermal records plus a manual summary, and obtain independent review. The schema's generic evidence objects and free scene_plan_id can carry this without a server-side plan registry, automatic video interpretation or an evidence-package generator.",
+      "counterargument_result": "This defeats treating missing automatic parsing/packaging or absent structural thermal fields as proof that NFR-05.02/.04 is violated. Actual attachment/process compliance is unverified here. The automation suggestion is useful only as a way to reduce omissions and transcription; it is not a mandatory new requirement.",
+      "preserved_existing_implementation": [
+        "domain.schema.json:1231-1248 and app.py:452-460 require verified duration>=1800, input/reload true, FPS/p95/low1/speed fields and enforce 27/50/20 or 54/25/40 plus speed 0.95-1.05",
+        "nxnative/dm/gfx/nvn/hle_nvn.c:1483-1517,1637-1640,1988-1996 provides DM_NVN_TSV, per-frame timing rows, @presented_ms and @pres_at_ms",
+        "nxnative/dm/android/gfx_vk_present.c:812-821,1010-1012 uses actual display timing when available, with hand-over fallback that must be identified when measuring",
+        "devtools/hall_acceptance.py:18-86 preserves same-artifact release gates"
+      ],
+      "final_claim": "Retain C01 only as an advisory workflow/tooling improvement. Manual frozen plans and complete reviewed attachments can comply. Do not present source-level 'partial' for NFR-05.02/.04 as an established process violation solely because automation/structured fields are absent; the actual process/attachment evidence is undecidable in this review.",
+      "rejected_inferences": ["all verified summaries are accepted without thresholds", "there is no per-frame sampling path", "a 300/600-frame rolling summary proves a 30-minute complete distribution", "automatic parsing or video analysis is mandatory", "deferred device work is a software failure"],
+      "unverified": ["Completeness and prior freezing of actual QA attachments", "actual source/timestamp quality used on each device", "actual sustained play/thermal/speed acceptance"]
+    },
+    {
+      "candidate_id": "CATALOGUE-SNAPSHOT-OBS",
+      "candidate_id_note": "Observation label for this refutation only, not a new requirement ID.",
+      "verdict": "narrow",
+      "normative_force": "optional capacity optimization; no snapshot-reuse mandate found in the searched product/engineering sources",
+      "specification": [
+        {"file": "docs/product/产品需求细则.md", "lines": "165", "quote": "列表固定快照和游标分页；同一快照内 game_id 唯一，新增发布通过刷新进入。", "rule_id": "CAT-01.02"},
+        {"file": "docs/engineering/06-services-api.md", "lines": "38-39,63", "meaning": "Cursor expiry is 15 minutes; condition/scope binding and current withdrawal checks apply. It does not require physical deletion at cursor expiry."},
+        {"file": "docs/engineering/08-quality-governance.md", "lines": "74-76", "meaning": "First-screen p95 requires reference-network/cold-hot-cache separation and at least 20 samples, not this 10-request synthetic record."},
+        {"file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "lines": "17", "quote": "Visibility, rights, immutable pagination, later withdrawal and compare-and-swap semantics remain authoritative."}
+      ],
+      "strongest_counterargument": "A new first page deliberately creates a fresh immutable snapshot, which allows a refresh to see a new publication. Blindly reusing a still-live same-binding snapshot could violate that freshness rule. Database duplication has a retention policy and is not evidence of Python retaining the whole catalogue or a permanent leak.",
+      "counterargument_result": "Keep only the observed database write/storage amplification and a capacity-budget opportunity. The result's 100 synthetic rows x 10 sequential first pages produced 10 snapshots/1000 entries; the reviewer did not rerun it. The data prove neither production p95 nor concurrent saturation/OOM. The cleanup period needs a concrete correction: 15-minute cursor expiry is not the retention window.",
+      "source_spot_checks": [
+        "services/catalog/app.py:195-225 creates a new snapshot on each cursorless request and expires it after 900 seconds; app.py:610-615 has authenticated 120/minute actor+operation rate limiting",
+        "services/catalog/catalogue_query.py:15-35 materializes matching rows in the DB and reads only one page into Python",
+        "services/worker/main.py:161-164,195-204 selects catalogue_snapshot records whose expires is older than now-86400, then removes their entries; yield_per=100 is a streaming batch size, not a total deletion cap",
+        "services/worker/main.py:234-245 runs retention separately on a nominal 30-second interval when the worker is running",
+        "output/hall/post-v0.6.1-review/catalogue_probe.py:43-52 directly inserts synthetic rows; 61-74 measures sequential requests and SQLite page_count*page_size; 82-87 states no maintenance/concurrency/production measurement"
+      ],
+      "final_claim": "Repeated first pages duplicate all matching DB snapshot entries. Budget for cursor validity plus roughly 24 hours after expiry before the next successful cleanup, rather than assuming 15-minute data reclamation. Evaluate reuse/invalidation or another bounded-storage approach only while preserving fresh refresh, owner/scope isolation, immutable cursors and later withdrawal. This observation is not a confirmed CAT-01.02/NFR-01 defect.",
+      "rejected_inferences": ["15-minute expiry immediately deletes entries", "cleanup was observed by this probe", "permanent unbounded leak/OOM was demonstrated", "SQLite logical bytes are process RSS", "10 local sequential latencies establish production p95", "every identical-binding first page must reuse the old snapshot"],
+      "unverified": ["Concurrent requests", "production PostgreSQL/storage overhead", "service-level p95", "maintenance behavior under real load", "production memory/RSS/OOM"]
+    }
+  ],
+  "read_ranges": {
+    "AGENTS.md": "complete",
+    "CLAUDE.md": "complete",
+    "nxnative/AGENTS.md": "instructions read; long per-game background output partially truncated; no native changes or game bring-up performed",
+    "C:/Users/carzy/.codex/skills/spec-to-code-compliance/SKILL.md": "complete",
+    "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/DIVERGENCE_RUBRIC.md": "complete",
+    "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/DOMAIN_NOTES.md": "complete",
+    "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/ANALYSIS_FORMAT.md": "complete",
+    "docs/product/README.md": [[1,36]],
+    "docs/engineering/README.md": [[1,52]],
+    "docs/product/产品需求细则.md": [[155,169],[1386,1408]],
+    "docs/product/游戏大厅二次开发需求说明书.md": [[119,119],[285,348],[385,399]],
+    "docs/product/页面与交互验收规格.md": [[29,69]],
+    "docs/engineering/02-android-client.md": [[1,55]],
+    "docs/engineering/06-services-api.md": [[1,115],[119,162]],
+    "docs/engineering/07-build-release-operations.md": [[15,35]],
+    "docs/engineering/08-quality-governance.md": [[1,99]],
+    "docs/engineering/decisions/0002-implementation-api-additions.md": [[1,11]],
+    "docs/engineering/decisions/0003-windows-build-and-device-capabilities.md": [[1,37]],
+    "docs/engineering/decisions/0005-client-guardrails-and-cache.md": [[1,9],[13,13],[21,21]],
+    "docs/engineering/decisions/0007-policy-runtime-save-recovery.md": [[3,18],[45,45],[51,51],[53,53]],
+    "docs/engineering/decisions/0012-android-distribution-and-complete-development.md": [[9,24]],
+    "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md": [[1,21]],
+    "docs/engineering/contracts/domain.schema.json": [[1132,1255],[1580,1640]],
+    "docs/design/obsidian-portrait/03-screen-specs.md": [[74,102]],
+    "docs/design/obsidian-portrait/data/components.json": [[38,73]],
+    "docs/hall/device-validation.md": [[78,96]],
+    "services/catalog/app.py": [[99,142],[195,275],[432,462],[525,561],[590,643]],
+    "services/catalog/auth.py": [[10,23],[48,63]],
+    "services/catalog/catalogue_query.py": [[1,49]],
+    "services/worker/main.py": [[140,156],[161,207],[231,250]],
+    "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt": [[169,188],[200,221]],
+    "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt": [[124,130],[197,208],[241,267],[459,505]],
+    "android/app/src/main/java/org/nsa/hall/security/Trust.kt": [[85,106]],
+    "nxnative/dm/gfx/nvn/hle_nvn.c": [[1480,1517],[1633,1646],[1986,1998]],
+    "nxnative/dm/android/gfx_vk_present.c": [[789,821],[999,1012]],
+    "devtools/hall_acceptance.py": [[18,90]],
+    "output/hall/post-v0.6.1-review/CAT-01.md": [[1,56]],
+    "output/hall/post-v0.6.1-review/CAT-01.json": "metadata/rules and finding title/priority records; initial long output partially truncated; full candidate assertions read in CAT-01.md",
+    "output/hall/post-v0.6.1-review/NFR-05.md": [[1,43]],
+    "output/hall/post-v0.6.1-review/NFR-05.json": "findings and searched sections fully read; initial full-file output partially truncated",
+    "output/hall/post-v0.6.1-review/catalogue_probe.py": [[1,95]],
+    "output/hall/post-v0.6.1-review/catalogue-synthetic-complete/result.json": [[1,111]]
+  },
+  "searches": [
+    {"scope": "docs/product and docs/engineering (*.md, *.json)", "patterns": ["CAT-01", "NFR-05", "manifest", "regions", "区域", "App/registry evidence", "snapshot reuse/retention/purge"], "result": "Found the mandatory rules/precise-evidence requirements and retained-grant exception cited above. Snapshot reuse/deletion search found only unrelated storage/save/policy-snapshot text and regions schemas; no catalogue-reuse or immediate-cleanup mandate."},
+    {"scope": "services/catalog, services/worker, services/catalog/config.py, docs/engineering/decisions, docs/product/data/defaults.json", "patterns": ["regions", "region", "country", "geoip", "geofence"], "result": "No territory enforcement consumer in the searched service code; only defaults.data_region=DEC-09 unresolved in these paths. An initial services/deploy path did not exist; replaced with file discovery and the actual deployment files below."},
+    {"scope": "docs/deployment.md, docs/deployment.zh-CN.md, services/production.env.example", "patterns": ["region", "country", "geoip", "geofence", "区域", "地区", "snapshot", "快照"], "result": "0 matching lines; no secret/deployment input values read. This cannot exclude repository-external gateways."},
+    {"scope": "services/catalog (*.py)", "patterns": ["app_build_id", "runtime_registry_sha256", "scene_plan_id"], "result": "Only app.py:257 matched, comparing current request App/registry with its own saved context. No app_build_id or scene_plan_id consumer was found by this search."},
+    {"scope": "services/catalog/app.py and services/worker/main.py", "patterns": ["snapshot", "expires", "maintenance", "retention", "purge"], "result": "Followed snapshot creation/validation, authenticated rate limit and actual expires+86400 cleanup into the separate maintenance loop; no runtime experiment performed."}
+  ],
+  "not_checked": [
+    "Other requirement groups/candidates or all 360 rules",
+    "Production, gateway, concurrency and load behavior",
+    "Phone/device acceptance, actual QA attachments or private media",
+    "Any tests, builds, USB, browser, container, WSL, VM, deployment or network operation"
+  ],
+  "acceptance_effect": "none; keep existing G0/device/performance/deployment gates and historical evidence unchanged"
+}

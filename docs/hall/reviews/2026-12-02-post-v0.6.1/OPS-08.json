@@ -1,0 +1,666 @@
+{
+  "review_schema": 1,
+  "requirement_id": "OPS-08",
+  "title": "运营观察、失败分类、版本设备聚合与观察窗口",
+  "reviewed_revision": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "review_date": "2026-12-02",
+  "reviewer": "independent OPS-08 source reviewer; refutation pending",
+  "mode": "read_only_source_compliance",
+  "scope": {
+    "rules": [
+      "OPS-08.01",
+      "OPS-08.02",
+      "OPS-08.03",
+      "OPS-08.04"
+    ],
+    "source_modified": false,
+    "tests_run": false,
+    "device_used": false,
+    "browser_used": false,
+    "virtualization_used": false,
+    "deployment_performed": false,
+    "acceptance_status_modified": false,
+    "limits": "只检查固定 HEAD 的生产源码与规范，不以历史测试或截图代替当前源码核对，不作正式上线或月度 SLO 验收。仅写本报告。"
+  },
+  "normative_sources": [
+    {
+      "file": "docs/product/data/requirements.json",
+      "lines": [
+        3055,
+        3094
+      ],
+      "note": "OPS-08 的四条规范；implementation_status 仍为 not_accepted。"
+    },
+    {
+      "file": "docs/engineering/06-services-api.md",
+      "lines": [
+        97,
+        111
+      ],
+      "note": "逐次同意诊断；健康可观察边界；后台作业、告警责任与错误分类。"
+    },
+    {
+      "file": "docs/engineering/07-build-release-operations.md",
+      "lines": [
+        111,
+        121
+      ],
+      "note": "分阶段、取消/系统暂停单列、低基数指标；值班手册应定义指标/负责人/恢复验证。"
+    },
+    {
+      "file": "docs/engineering/08-quality-governance.md",
+      "lines": [
+        72,
+        79
+      ],
+      "note": "月度目录 99.5% 是目标，非现有测量结论。"
+    },
+    {
+      "file": "docs/engineering/contracts/openapi.json",
+      "lines": [
+        2142,
+        2184
+      ],
+      "note": "health-summary 绑定 OPS-08/NFR-03 且要求 oncall/admin。"
+    },
+    {
+      "file": "docs/engineering/contracts/domain.schema.json",
+      "lines": [
+        1378,
+        1483
+      ],
+      "note": "当前 HealthSummary 的字段契约与 10000 个样本上限。"
+    }
+  ],
+  "source_chains": [
+    {
+      "id": "SC1",
+      "name": "staff 健康摘要",
+      "steps": [
+        {
+          "file": "services/admin/app.js",
+          "lines": [
+            4,
+            8
+          ],
+          "observed": "仅 oncall/admin 导航可见 health-summary。"
+        },
+        {
+          "file": "services/admin/app.js",
+          "lines": [
+            17,
+            38
+          ],
+          "observed": "load 请求 /admin/v1/health-summary，再把完整对象作为 JSON pre 展示；无细分失败统计图或聚合查询参数。"
+        },
+        {
+          "file": "services/catalog/contracts.py",
+          "lines": [
+            9,
+            13
+          ],
+          "observed": "合并规范 OpenAPI 与扩展路由。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            590,
+            608
+          ],
+          "observed": "解析请求，识别管理路由，执行身份及契约角色限制。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            629,
+            641
+          ],
+          "observed": "dispatch 在线程池内执行。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            406,
+            418
+          ],
+          "observed": "管理摘要只计算目录错误率/耗时样本、作业状态总数、心跳、保留清理、签名文件存在与对象存储 available。"
+        }
+      ]
+    },
+    {
+      "id": "SC2",
+      "name": "目录样本采集",
+      "steps": [
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            77,
+            79
+          ],
+          "observed": "每个 Platform 对象有内存 deque(maxlen=10000)。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            570,
+            588
+          ],
+          "observed": "middleware 仅在 request.url.path == /v1/catalogue 时记录 monotonic 时间、HTTP 状态、耗时；移除超过 300 秒的数据。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            408,
+            418
+          ],
+          "observed": ">=500 算错误，分母是该 deque 的长度；空集错误率/p95 均为 0；输出 observed_at、window_seconds=300 与 catalogue_samples。无游戏/版本/设备维度。"
+        }
+      ]
+    },
+    {
+      "id": "SC3",
+      "name": "客户端细分诊断到 staff 附件",
+      "steps": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "lines": [
+            38,
+            59
+          ],
+          "observed": "异常由 TransferFailure.from(error, phase) 分类并写入 transferFailure。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferFailure.kt",
+          "lines": [
+            8,
+            29
+          ],
+          "observed": "结构化 code/phase/requestId；包括网络、Range、hash、安装与运行等错误枚举。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "lines": [
+            43,
+            54
+          ],
+          "observed": "失败保存 code/phase；用户取消、系统暂停有独立 intent/state；重试会重置 failures=0。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "lines": [
+            259,
+            265
+          ],
+          "observed": "运行事件持久化并调用 recordSessionDiagnostic；fatal_error 结束会话。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "lines": [
+            315,
+            320
+          ],
+          "observed": "终态区分 return_to_hall/cancelled/crashed/launch_failed。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt",
+          "lines": [
+            14,
+            38
+          ],
+          "observed": "诊断白名单保留精确 release/slot/profile/manifest/core/module 等身份与阶段。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt",
+          "lines": [
+            41,
+            77
+          ],
+          "observed": "追加阶段、明确错误码、有界保存，并非生产统计分母。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/DiagnosticFields.kt",
+          "lines": [
+            8,
+            27
+          ],
+          "observed": "传输诊断含 state、failures、error_code、error_phase、release 与清单/运行身份；不导出 blockers 或事件历史。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "lines": [
+            579,
+            604
+          ],
+          "observed": "本次诊断默认未勾选，用户预览并确认后才上传。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "lines": [
+            608,
+            627
+          ],
+          "observed": "报告含 App、当前 capability、最近至多 100 transfers、catalogue_timing 与最近 10 sessions，上传 /v1/diagnostic-uploads 并 complete。"
+        },
+        {
+          "file": "services/catalog/diagnostics.py",
+          "lines": [
+            9,
+            25
+          ],
+          "observed": "verify_diagnostic 校验并返回解析后的报告。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            281,
+            305
+          ],
+          "observed": "complete 调用 verify_diagnostic，但不消费返回值作统计；只把诊断对象元信息变为 verified，并可与 feedback 关联。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            341,
+            351
+          ],
+          "observed": "范围授权/保留期检查后，staff 可取得诊断下载授权。"
+        },
+        {
+          "file": "services/admin/app.js",
+          "lines": [
+            33,
+            50
+          ],
+          "observed": "反馈卡片提供下载诊断按钮，下载校验大小/hash；不解析报告生成统计。"
+        }
+      ]
+    },
+    {
+      "id": "SC4",
+      "name": "续签与对象可用性",
+      "steps": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "lines": [
+            114,
+            140
+          ],
+          "observed": "空间不足写 waiting/storage blocker；链接到期后发起 renew 并重试同对象。此处分支无 renew/space 事件计数。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            250,
+            275
+          ],
+          "observed": "创建 download 行保存不可变对象身份，renew 校验同对象/归属/可见性后直接返回 grant；不增续签次数或按结果统计。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            308,
+            310
+          ],
+          "observed": "下载授权包含短期 url 与 expires_at。"
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            89,
+            96
+          ],
+          "observed": "生产 URL 是 S3 get_object presign；本地使用 /objects 临时授权。"
+        },
+        {
+          "file": "services/catalog/storage.py",
+          "lines": [
+            12,
+            31
+          ],
+          "observed": "available 在生产只做 head_bucket，本地只检查对象目录存在；不验证具体内容 GET/Range/边缘分发路径。"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "OPS-08.01",
+      "text": "面板分开统计传输失败、校验失败、安装失败、启动失败、运行崩溃和用户取消。",
+      "verdict": "partial",
+      "confidence": "high",
+      "implemented": "客户端持久化并白名单导出传输阶段/错误码、会话 launch_failed/crashed/cancelled。用户取消与系统暂停有独立状态。staff 能在有工单附件时逐案下载诊断。",
+      "missing": "staff 健康页面及服务查询未把这些状态做独立统计；failed_jobs 是服务端发布校验 operation 总数，不能解释成客户端下载/安装/启动/崩溃/取消数量。",
+      "evidence_chains": [
+        "SC1",
+        "SC3"
+      ],
+      "finding_ids": [
+        "OPS08-D01"
+      ],
+      "trigger_condition": "同一运行期内发生不同阶段的用户失败或取消后，查看 staff 服务状态；响应仍只有 catalogue/job 等摘要。是否有人另行提交诊断只改变能否逐案阅读附件。",
+      "not_verified": "没有产生实际失败，也未登录 staff 页面或观察部署后的外部监控。"
+    },
+    {
+      "rule_id": "OPS-08.02",
+      "text": "观察链接续签率、Range 异常、CDN 可用性、任务重试与安装空间失败，定义告警负责人。",
+      "verdict": "partial",
+      "confidence": "high",
+      "implemented": "已有对象存储 available、目录错误率、worker/jobs、清理积压/最近失败；本地已有 Range 错误码、重试 failures 字段与 storage blocker；值班角色和负责人义务在规范/手册中明确。后台校验作业有 attempts。",
+      "missing": "没有贯通续签率、Range 异常、下载重试与安装空间阻塞的可查询聚合；head_bucket/目录存在只验证存储控制路径，不能当内容读取/Range/CDN 可用率。源仓库没有这些信号对应的阈值、告警路由与负责人配置。外部监控供应商、真实负责人及通知实发属于暂缓的部署输入，不能据此断言某个已部署告警失效。",
+      "evidence_chains": [
+        "SC1",
+        "SC3",
+        "SC4"
+      ],
+      "additional_evidence": [
+        {
+          "file": "services/worker/main.py",
+          "lines": [
+            104,
+            115
+          ],
+          "note": "服务端校验 attempts 每次 claim 增加，这是已存在的局部作业记录。"
+        },
+        {
+          "file": "services/catalog/maintenance_health.py",
+          "lines": [
+            14,
+            51
+          ],
+          "note": "清理尝试结果、连续失败、积压、逾期均已持久化并可查，不应重复报为缺失。"
+        }
+      ],
+      "finding_ids": [
+        "OPS08-D02"
+      ],
+      "trigger_condition": "客户端续签或 Range 异常、自动重试、空间等待发生时；或生产存储 bucket HEAD 成功而具体内容 GET/Range 不可用时；staff 无相应阶段计数/阈值可判断这些现象。",
+      "not_verified": "没有公网、S3/CDN、OIDC 或通知系统联调，没有制造失败，没有实际验证告警责任人及到达率。"
+    },
+    {
+      "rule_id": "OPS-08.03",
+      "text": "聚合按精确版本和支持设备分组，不能把全站均值覆盖某款游戏持续失败。",
+      "verdict": "partial",
+      "confidence": "high",
+      "implemented": "诊断报告和会话记录含 release/manifest/App/slot/profile/core/module 身份及能力摘要，已具备逐案关联基础；兼容性评估和精确发布记录也存在。",
+      "missing": "生产聚合没有按 game/release/App/runtime/support-device capability 分组。现有 catalogue deque 每条只有 time/status/duration，health 的 operation SQL 只 group_by state，staff 无维度筛选。诊断附件不能等价为覆盖全部真实尝试的统计分母。",
+      "evidence_chains": [
+        "SC1",
+        "SC2",
+        "SC3"
+      ],
+      "finding_ids": [
+        "OPS08-D03"
+      ],
+      "trigger_condition": "A 游戏某一 release 与支持设备组合持续失败，同时其他请求正常；当前全局目录错误率和 job 状态不包含该组合的客户端结果，不能单独显示或告警。",
+      "not_verified": "未测量任何真实游戏组合失败率；“可能被全站均值遮蔽”是由聚合模型推导的条件结果。"
+    },
+    {
+      "rule_id": "OPS-08.04",
+      "text": "真实周期不足只显示样本与观察窗口，不提前宣称月可用率达标。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "scope_of_verdict": "仅指当前源码显示内容及文档措辞；不提升 OPS-08 正式验收状态。",
+      "implemented": "health 输出 observed_at/window_seconds=300/catalogue_samples，staff 展示原始 JSON；没有月可用率通过标识。文档将 99.5% 写为月度目标，并明确尚无生产月度数据。",
+      "evidence_chains": [
+        "SC1",
+        "SC2"
+      ],
+      "additional_evidence": [
+        {
+          "file": "docs/hall/requirement-coverage.md",
+          "lines": [
+            96,
+            101
+          ],
+          "note": "明确 OPS-08 本地查询与部署监控边界、尚无生产月度可用率数据。"
+        }
+      ],
+      "capacity_note_ids": [
+        "OPS08-C01"
+      ],
+      "not_verified": "未采集真实月度数据。当前 300 是最大配置窗口而非进程实际已运行 300 秒的证明；容量建议单列，未把它扩大为“已错误宣称月达标”。"
+    }
+  ],
+  "findings": [
+    {
+      "id": "OPS08-D01",
+      "rule_ids": [
+        "OPS-08.01"
+      ],
+      "priority": "P1",
+      "classification": "missing_production_statistics",
+      "title": "细分诊断已存在，但未成为运营面板的六类结果统计",
+      "source_evidence": [
+        {
+          "file": "services/admin/app.js",
+          "lines": [
+            24,
+            38
+          ]
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            406,
+            418
+          ]
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            286,
+            305
+          ]
+        }
+      ],
+      "counterevidence_considered": "TransferFailure、SessionDiagnostics、取消/暂停状态与 staff 授权诊断下载都真实存在，因此不判“全部缺失”；它们尚不能满足面板统计。",
+      "impact": "无法直接判断下载、完整性、安装、启动、运行和用户取消各自的尝试/失败数量与比例；将 failed_jobs 当这些计数会混淆制作端和玩家端。",
+      "recommendation": "先冻结受同意边界约束的最小统计事件与真实尝试分母、阶段/终态、去重与保留规则，再接服务聚合和 staff 独立列展示；支持逐案诊断追溯，避免反复上传同一附件造成重复计数。",
+      "dynamic_reproduction": "not_run; source-reachable condition only"
+    },
+    {
+      "id": "OPS08-D02",
+      "rule_ids": [
+        "OPS-08.02"
+      ],
+      "priority": "P1",
+      "classification": "incomplete_operational_signals",
+      "title": "续签、Range、空间等待与交付读取缺少可供运营判定的完整信号",
+      "source_evidence": [
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            269,
+            275
+          ]
+        },
+        {
+          "file": "services/catalog/storage.py",
+          "lines": [
+            24,
+            31
+          ]
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "lines": [
+            114,
+            140
+          ]
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/DiagnosticFields.kt",
+          "lines": [
+            8,
+            27
+          ]
+        }
+      ],
+      "counterevidence_considered": "本地 Range code 与 failures、服务端校验 attempts、对象 HEAD、目录短窗、独立清理健康均存在；规范明确 oncall 职责与告警义务。",
+      "impact": "续签率/Range 异常/重试率无法从面板得出；空间等待只存 blocker，不在诊断传输白名单内；存储 HEAD 成功不能证明下载内容读取和 Range 可用。",
+      "recommendation": "补充服务端签发/续签分母与结果、同意范围内的客户端 Range/重试/空间事件、绑定发行对象的安全 GET/Range 探针；定义阈值/观察窗口/值班角色升级规则。真正渠道、负责人和告警到达演练待部署环境确定。",
+      "deployment_boundary": "未将用户暂缓部署和未指定通知渠道本身认定为已发生的程序故障；本项主要是源仓库缺少相应统计信号。",
+      "dynamic_reproduction": "not_run; source-reachable condition only"
+    },
+    {
+      "id": "OPS08-D03",
+      "rule_ids": [
+        "OPS-08.03"
+      ],
+      "priority": "P1",
+      "classification": "missing_version_device_aggregation",
+      "title": "聚合仍是全局目录/作业状态，精确版本与设备组合只留在原始诊断",
+      "source_evidence": [
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            406,
+            418
+          ]
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            581,
+            586
+          ]
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt",
+          "lines": [
+            20,
+            38
+          ]
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "lines": [
+            608,
+            613
+          ]
+        }
+      ],
+      "counterevidence_considered": "原始 trace 有精确身份与能力，且兼容性证据按组合登记；这提供关联基础，但没有建立生产结果分组。",
+      "impact": "某个游戏/发布/设备组合的持续玩家失败不会从当前目录均值显现；有工单时仍可人工查看诊断。",
+      "recommendation": "在低基数统计设计中显式保留 game/release/App/runtime/支持设备能力桶，分别报样本、尝试、成功/失败、取消、观察窗口；少样本组合明确提示不足，必要时支持受限 trace 下钻。",
+      "dynamic_reproduction": "not_run; source-reachable condition only"
+    }
+  ],
+  "capacity_optimizations": [
+    {
+      "id": "OPS08-C01",
+      "rule_ids": [
+        "OPS-08.04"
+      ],
+      "priority": "P2",
+      "classification": "conditional_capacity_and_window_semantics",
+      "title": "说明当前窗口是单进程内存有界样本，补充实际覆盖范围",
+      "source_evidence": [
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            77,
+            79
+          ]
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            408,
+            418
+          ]
+        },
+        {
+          "file": "services/catalog/app.py",
+          "lines": [
+            581,
+            586
+          ]
+        }
+      ],
+      "conditions": [
+        "一个 Platform 在 300 秒内收到超过 10000 个目录请求时，deque 丢弃仍在时间窗口内的旧样本；均匀流量阈值约 33.3 次/秒。",
+        "服务启动不足 300 秒、刚重启、或多进程/多副本时，各 Platform 只拥有本进程自启动后的样本。"
+      ],
+      "consequence": "响应仍写 window_seconds=300，只有样本数没有 first/last/instance/truncated 元信息；人工可能把最大窗口误读为实际完整采集的 300 秒或全服务统计。当前并未宣称月度达标。",
+      "recommendation": "区分 configured_window 与实际 observed_since/coverage_seconds，显示截断和实例范围；如生产需要全服务短窗，用有界时间桶或独立聚合存储，预估写入量/保留期。",
+      "not_claimed": "未部署多 worker、未测得此流量、未制造样本截断，未断言真实月度数据已错误。",
+      "existing_protection": "deque(maxlen=10000) 与 300 秒淘汰已限制内存/样本增长，HealthSummary schema 也明确最多 10000 个样本；本项不声称无限增长。缺口是达到上限或进程运行不足窗口时，未公开有效覆盖/截断/实例范围。"
+    }
+  ],
+  "search_evidence": [
+    {
+      "scope": [
+        "docs/engineering/contracts/openapi.json",
+        "docs/engineering/contracts/extensions-v1.1.json",
+        "services/catalog/contracts.py",
+        "services/catalog/app.py"
+      ],
+      "method": "完整解析两个 paths operationId 列表，核对合并与路由注册 app.py:659-662；再追踪 dispatch/admin 的 health 与 diagnostic 分支。",
+      "result": "客户端结果入口是 feedback 关联的自愿诊断上传；没有独立 transfer/session metrics ingest 或按版本设备统计查询路由。路由列表本身不能单独证明外部基础设施不存在。"
+    },
+    {
+      "scope": [
+        "services/admin/app.js",
+        "services/catalog",
+        "services/worker",
+        "devtools/hall_ops.py",
+        "services/production.env.example"
+      ],
+      "patterns": [
+        "health|render|load|request|group|diagnostic",
+        "metric|counter|histogram|telemetry|renewal|Range|STORAGE_INSUFFICIENT",
+        "logger.|logging."
+      ],
+      "result": "staff health 通用 JSON；没有上述结果分类聚合消费者；服务日志有契约拒绝与清理失败，不能替代缺少的玩家阶段统计。"
+    },
+    {
+      "scope": [
+        "services",
+        "devtools",
+        "docs/deployment.md",
+        "docs/deployment.zh-CN.md",
+        "docs/engineering/06-services-api.md",
+        "docs/engineering/07-build-release-operations.md"
+      ],
+      "patterns": [
+        "alert|oncall|负责人|告警|threshold|prometheus|metrics|telemetry|health-summary"
+      ],
+      "result": "有值班职责、维护要求和现有健康字段；未发现与续签/Range/空间这些指标对应的可执行告警策略/阈值/路由。未搜索或访问未配置的外部云监控。"
+    },
+    {
+      "scope": [
+        "services/admin",
+        "services/catalog",
+        "docs/media/operations.json",
+        "docs/hall/implementation-status.md",
+        "docs/hall/requirement-coverage.md",
+        "docs/engineering/08-quality-governance.md"
+      ],
+      "patterns": [
+        "99.5|99.9|monthly|月可用|月.*达标|slo|uptime|availability"
+      ],
+      "result": "服务与 staff 未匹配提前月度达标声明；规范是月度目标，requirement-coverage.md:101 明确无生产月度测量。"
+    }
+  ],
+  "unexecuted_boundaries": [
+    "实际生产部署、OIDC 登录/角色、PostgreSQL/S3/CDN、网络边缘访问、真实告警目标与通知到达。",
+    "真机下载安装、启动/崩溃/取消、Range、续签、重试及低空间场景；本轮没有测试或手机使用。",
+    "月度 SLO、跨进程聚合一致性与生产容量；报告中的样本截断与多副本风险为条件推导。",
+    "合规的统计同意策略、正式支持设备桶与现场值班排班仍需产品/部署决定，不由本审查臆造。",
+    "其他 89 项需求及本次三项发现的独立反证；均由父任务另行处理。"
+  ],
+  "conclusion": {
+    "counts": {
+      "implemented": 1,
+      "partial": 3,
+      "contradicted": 0,
+      "absent": 0,
+      "stronger-than-spec": 0,
+      "undecidable": 0
+    },
+    "source_gaps": 3,
+    "conditional_capacity_notes": 1,
+    "summary": "主要优化空间是把现有逐案诊断接成真实、可分组、可告警的运营统计；当前已有源码基础，不应把用户暂缓的部署当作所有缺口，也不能称 OPS-08 已完成正式验收。"
+  }
+}

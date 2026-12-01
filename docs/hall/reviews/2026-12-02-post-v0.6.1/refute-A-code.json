@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "reviewer": "/root/refute_a_code",
+  "role": "independent_code_refutation",
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "source_revision": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "source_revision_verified": true,
+  "scope": "Four candidate findings only; not a new whole-requirement audit or acceptance run.",
+  "constraints": {
+    "production_code_modified": false,
+    "tests_or_builds_run": false,
+    "device_or_usb_used": false,
+    "browser_used": false,
+    "virtualization_used": false,
+    "delegated": false
+  },
+  "findings": [
+    {
+      "id": "PKG06-O01",
+      "verdict": "uphold",
+      "retained_fact": "Fresh InstallRecord rows default healthy=false. Every production putInstall writer either preserves the value or writes false; successful runtime events and normal exit do not promote it. Therefore fresh installations cannot satisfy rollback's healthy predicate even after actual use.",
+      "strongest_counterevidence": [
+        "An existing healthy=true row is preserved by same-release activation and repair; migrations leave the installs table intact. The migration test explicitly seeds a legacy true value. The finding must not say every conceivable existing database has no usable rollback.",
+        "The old release is retained, and explicit deleteResources can remove installed resources. Missing automatic old-version GC is a capacity/lifecycle opportunity, not evidence that the old-copy safety invariant is violated.",
+        "Rollback additionally requires no active task/journal, ready/valid resources and compatible save groups. Removing the healthy check would weaken these protections rather than implement health promotion."
+      ],
+      "independent_chain": [
+        "Installation.activate:187-195 creates a default InstallRecord or copies an existing one without setting health true.",
+        "SessionController runtime events:248-265 update session/save facts and lastPlayed; finish:295-326 closes sessions/diagnostics without updating install health.",
+        "HallApp:281 exposes rollback; HallRepository.rollback:391-400 selects only a different ready/valid healthy install before checking save compatibility.",
+        "Production healthy/putInstall/SQL searches find no promotion writer."
+      ],
+      "read_ranges": [
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Database.kt","lines":[16,24,58,64,84,110]},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","lines":[304,359,391,400]},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","lines":[187,195,286,299]},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt","lines":[18,58]},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","lines":[248,265,295,326]},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","lines":[279,283]},
+        {"file":"android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt","lines":[100,127]}
+      ],
+      "consequence_limit": "A source lifecycle gap for freshly installed versions; no actual failed update, storage exhaustion, lost save or physical-device rollback was observed."
+    },
+    {
+      "id": "PKG06-O02",
+      "verdict": "narrow",
+      "retained_fact": "After retry durably renames the current journal to .previous and before atomicJson writes the replacement current journal, process exit leaves only .previous. recover, hasPending, cancel and terminal journal discovery do not recover that file.",
+      "strongest_counterevidence": [
+        "InstallCommit.recover throws for a failed VERIFIED/DIRECTORY_PUBLISHED candidate, but the production caller is Installation.finish, whose ordinary Exception handler records a warning and returns false. Thus rotation is not limited to CREATED/EXTRACTED; the wrapper refutes that narrower hypothesis.",
+        "CancellationException is rethrown, and failures while writing the warning can also propagate; these are not paths on which rotation is guaranteed.",
+        "A completed finish returns early, and an in-memory DB_ACTIVATED/CLEANED phase returns before rotation. The current transfer row and verified download can still be retried. Valid target/staging/replaced checks and ownership/operation locks remain effective."
+      ],
+      "independent_chain": [
+        "TransferRunner:229-238 enters Installation.install under the operation lock after whole-archive verification.",
+        "Installation.install:121-128 calls finish(oldJournal,true,false); ordinary recovery errors are converted to false by finish:93-109, then the current file is renamed and its directory synced.",
+        "Installation.install:130-137 constructs and persists replacement CREATED after the rotation. A process exit between 128 and 137 is the exact observation gap.",
+        "Installation.recover:197-219 scans .json only and terminal cleanup counts .json/.invalid; cancel:253-281 opens only the current .json; hasPending:283-285 also scans .json only. The only other .previous reference deletes history during later successful completion."
+      ],
+      "read_ranges": [
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","lines":[17,109,113,139,187,220,239,285]},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt","lines":[1,60]},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","lines":[25,43,223,241]},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","lines":[128,146,341,350]},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt","lines":[1,30]}
+      ],
+      "consequence_limit": "Retain as recovery discovery/visibility and safe cleanup optimization. This chain does not establish half-package activation, deletion of the unique valid old release or unrecoverable data loss. Actual crash-window execution was not performed."
+    },
+    {
+      "id": "PKG06-O03",
+      "verdict": "narrow",
+      "retained_fact": "Both recovery positive-control tests use an incomplete seedCandidate fixture. The index lacks each file's role and the top-level index_schema, and the manifest lacks release_id. The tests cannot demonstrate the intended successful candidate with the current strict production reader.",
+      "root_cause_correction": "The initial report's manifest.release_id explanation is not the first failing production check. The canonical JSON does not add fields. The file-entry keys check in IndexStore.open:168 fails first because role is absent; with role fixed, root-field completeness at 184 still rejects missing index_schema; only after both index fixes can checkFiles:80 reach the missing manifest.release_id.",
+      "per_test_entry": [
+        {
+          "test": "damagedSameReleaseAndIndependentBadJournalDoNotBlockOtherRecovery",
+          "lines": [179,187],
+          "chain": "recover -> finish -> InstallCommit.recover -> valid(target), which intentionally fails because the damaged target has no READY/index -> valid(staging) -> StorageReconciliation.installationProblem -> IndexStore.open -> missing role rejected at line 168. installationProblem returns a problem; no valid candidate is found; finish records failure. The first expected 'abc' target assertion cannot be satisfied by this path.",
+          "note": "This is a static prediction with normal test prerequisites satisfied, not a recorded instrumentation failure."
+        },
+        {
+          "test": "fullCandidateVerificationRejectsSameLengthCorruptionAndUnexpectedFiles",
+          "lines": [190,204],
+          "chain": "The initial direct installationProblem(record,stage,true) call reaches the same missing-role parser check. Its catch returns a non-null problem, so the initial assertNull fails before the later extra-file or same-length corruption injections.",
+          "note": "The existing positive-control assertion is valuable; preserve it and make the fixture conform to the actual current contract."
+        }
+      ],
+      "strongest_counterevidence": [
+        "IndexStore.open validates raw bytes/hash or legacy canonical identity, but legacyCanonical changes only identity matching. It does not make absent schema/role fields optional.",
+        "Both fixture index and journal release_id values exist, but that does not populate the separate manifest JSONObject's release_id.",
+        "StorageReconciliation catches normal parse/validation errors and rejects the candidate; this is a test-fixture fault rather than a production acceptance bypass."
+      ],
+      "read_ranges": [
+        {"file":"android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt","lines":[1,214]},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt","lines":[18,50]},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt","lines":[1,55,57,103,118,198]},
+        {"file":"android/app/src/main/java/org/nsa/hall/security/Trust.kt","lines":[24,54]},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","lines":[39,56,93,109,197,219]},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt","lines":[27,57]}
+      ],
+      "consequence_limit": "Fix the full current index/manifest fixture contract, not only manifest.release_id. No tests were run; production verification should remain strict."
+    },
+    {
+      "id": "RUN08-F01",
+      "verdict": "uphold",
+      "retained_fact": "The internal BotW hall profile approves only Turnip and compiles its DM_VK_DRIVER choice into the module, yet that module's included Vulkan backend falls back to the system loader after custom driver initialization failure without an approved-driver decision.",
+      "strongest_counterevidence": [
+        "Manifest/registry profile, module, shader and library SHA checks are real. They verify the nominal compiled slot and do not stop the fallback that is already inside that approved binary.",
+        "The backend logs attempted fallback and later GPU/driver properties. It is not silent at the raw log level; what is missing is permission to change the selected combination and a corresponding fixed/actual driver identity decision.",
+        "System Vulkan may subsequently fail its own initialization, especially on a device without required features. No successful fallback, rendering regression or save damage was observed in this review.",
+        "Public 2048 and Fifteen are built from their own software-rendering game.c files and use system; they do not compile or call this BotW Vulkan backend."
+      ],
+      "independent_chain": [
+        "devtools/hall_local.py:73-109 sets the public original profiles separately and sets the BotW Turnip-only approved list plus compiled DM_VK_DRIVER.",
+        "hall_local.py:113-126 invokes native original builds separately and invokes dm/android/build.py --hall-identity for BotW without overriding default --gfx=vk.",
+        "build.py:23,38-50,69-82,113-129 embeds runtime_env, defines DM_HALL_BINDING, includes android/gfx_vk*.c in PORT, compiles and links that backend.",
+        "hall_adapter.c:107-132 sets compiled runtime_env before invoking the hall frontend; frontend starts the real host thread. NVN submit_now calls mtl_sub_begin, whose backend calls vk_init.",
+        "gfx_vk_core.c:139-157 leaves lib null on missing adrenotools entry/custom-load failure/no suitable GPU and then loads system libvulkan.so. No DM_HALL_BINDING/approved-driver guard surrounds this branch.",
+        "SessionController:185-208 fixes nominal manifest/slot/library/profile/module context; Trust.slot:90-103 and GameActivity:59-65 validate that nominal library. These checks do not consume a lower-level actual-driver selection result."
+      ],
+      "read_ranges": [
+        {"file":"devtools/hall_local.py","lines":[63,153]},
+        {"file":"nxnative/dm/android/build.py","lines":[1,153]},
+        {"file":"nxnative/dm/android/hall_adapter.c","lines":[98,144]},
+        {"file":"nxnative/dm/android/gfx_vk_core.c","lines":[1,20,115,194,967,987]},
+        {"file":"nxnative/dm/gfx/nvn/hle_nvn.c","lines":[1306,1325]},
+        {"file":"nxnative/dm/android/front_android.c","lines":[1110,1125,1225,1235]},
+        {"file":"android/app/src/main/java/org/nsa/hall/security/Trust.kt","lines":[90,105]},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","lines":[185,208]},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt","lines":[57,67]}
+      ],
+      "consequence_limit": "An internal BotW identity/policy path discrepancy under custom-driver failure, with continued rendering conditional on the system driver's later success. It is not a measured current-phone failure and is not a public-original-game regression."
+    }
+  ],
+  "searches": [
+    {
+      "scope": "android/app/src/main and src/test; then devtools/services production sources",
+      "patterns": ["healthy", "putInstall", "deleteInstall", "healthy\\s*=\\s*true", "healthy\\s*=\\s*1", "SET healthy", "UPDATE installs", "INSERT INTO installs"],
+      "result": "Only defaults, preserving/downgrading writers and rollback reads in production; no promotion or production raw SQL writer. Test fixtures can deliberately insert legacy healthy=1."
+    },
+    {
+      "scope": "android/app/src/main production",
+      "patterns": [".previous", "recover", "hasPending", "cancel"],
+      "result": "History is rotated and deleted at later completion; no previous-only recovery reader. Current journal readers select .json (plus .invalid for terminal cleanup protection)."
+    },
+    {
+      "scope": "nxnative/dm/android/gfx_vk_core.c, hall_adapter.c; Android runtime and Trust",
+      "patterns": ["DM_HALL_BINDING", "DM_VK_DRIVER", "approved_driver", "driver_id"],
+      "result": "Hall adapter condition exists; no hall-specific or approved-driver fallback guard in gfx_vk_core. Approved-driver intersection is only the higher-level registry/manifest check."
+    }
+  ],
+  "unverified": [
+    "Actual execution of the two Android instrumentation tests, corrected fixture reruns and full fault injection.",
+    "Physical process-exit/power-loss durability, fallback success on a particular phone, actual failed rollback and capacity exhaustion.",
+    "The other requirements and all formal current-candidate device/deployment acceptance remain outside this refutation."
+  ]
+}

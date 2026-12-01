@@ -1,0 +1,616 @@
+{
+  "schema": 1,
+  "requirement_id": "APP-06",
+  "review_kind": "source_only_per_requirement",
+  "review_date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "snapshot": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "snapshot_verified": true,
+  "reviewer": "/root/review_app06",
+  "scope": "Four APP-06 rules and their necessary production callers; source verdicts only, not Android acceptance.",
+  "verdict": "partial",
+  "confidence": "high for explicit source constraints; actual clipping, IME and TalkBack behavior not executed",
+  "specification": [
+    {
+      "file": "docs/product/data/requirements.json",
+      "lines": [
+        206,
+        229
+      ],
+      "purpose": "APP-06 statement and all four rules"
+    },
+    {
+      "file": "docs/engineering/02-android-client.md",
+      "lines": [
+        1,
+        7,
+        42,
+        62
+      ],
+      "purpose": "Chosen design, navigation/orientation, text scaling, semantics and device acceptance"
+    },
+    {
+      "file": "docs/design/obsidian-portrait/02-visual-system.md",
+      "lines": [
+        13,
+        32,
+        48,
+        62,
+        73,
+        89
+      ],
+      "purpose": "Palette, size tokens, wide-window limits, scrolling, bottom bar and real text"
+    },
+    {
+      "file": "docs/design/obsidian-portrait/06-accessibility.md",
+      "lines": [
+        5,
+        15,
+        21,
+        33,
+        37,
+        49
+      ],
+      "purpose": "48dp, 200% growth/scroll, title and navigation semantics, short/wide windows"
+    },
+    {
+      "file": "docs/design/obsidian-portrait/data/tokens.json",
+      "lines": [
+        1,
+        22,
+        77,
+        90,
+        99,
+        113
+      ],
+      "purpose": "Machine-readable palette, sizes, 520/24 wide-window tokens and orientation"
+    },
+    {
+      "file": "docs/product/页面与交互验收规格.md",
+      "lines": [
+        9,
+        15,
+        17,
+        75
+      ],
+      "purpose": "Global portrait flow and root/detail behavior"
+    }
+  ],
+  "rules": [
+    {
+      "id": "APP-06.01",
+      "text": "按定稿令牌实现简体中文暗色界面，四个根入口顺序固定为发现、我的游戏、下载、设置。",
+      "verdict": "partial",
+      "confidence": "high",
+      "implemented": "HallApp uses an explicit darkColorScheme with the chosen background/surfaces/accent/text/outline colors. Static player UI and mapped API errors are Chinese. Root navigation is discover/library/downloads/settings and is absent on secondary routes.",
+      "missing_or_different": "The wide-window size token configuration is 640dp outer maximum and a fixed 16dp gutter, whereas the frozen design specifies 520dp content maximum and 24dp tablet gutter. This is a bounded design/configuration difference, not a claim that the chosen palette or all layouts are missing.",
+      "call_chains": [
+        "SC1"
+      ],
+      "evidence": [
+        "HallApp.kt:64-72,167-178",
+        "styles.xml:1-10",
+        "Api.kt:145-150",
+        "tokens.json:88-90"
+      ],
+      "finding_ids": [
+        "APP06-F02"
+      ],
+      "acceptance_limit": "No new visual comparison, screenshots, color measurement or actual phone/tablet acceptance."
+    },
+    {
+      "id": "APP-06.02",
+      "text": "S00–S08、S12–S31 为竖屏；仅 S09–S11 表达游戏横屏边界，启动准备不提前旋转。",
+      "verdict": "implemented",
+      "confidence": "high_for_source_boundary",
+      "implemented": "Only MainActivity owns non-game routes and has portrait orientation. Preflight, resource checks and cancellation UI stay in that Activity. After an authenticated PREPARED game process, the controller starts GameActivity, whose separate runtime window is sensorLandscape. Pause/exit dialogs belong to the game Activity. Failure or finish leaves/returns to the portrait MainActivity.",
+      "call_chains": [
+        "SC2"
+      ],
+      "evidence": [
+        "AndroidManifest.xml:13-20",
+        "HallApp.kt:136-139,162-165,377-384",
+        "SessionController.kt:152-175,209-231",
+        "GameActivity.kt:46-70,103-135"
+      ],
+      "counterevidence": "There is no HallApp/MainActivity requestedOrientation write or extra landscape non-game Activity. The explicit runtime Activity is the landscape boundary; the first-frame event is not being asserted as a new orientation requirement.",
+      "acceptance_limit": "Source boundary only. No phone rotation, natural failure/cancellation timing, Android large-window override or same-candidate return was executed."
+    },
+    {
+      "id": "APP-06.03",
+      "text": "主要触控区域至少 48dp，关键文本/进度/错误同时具备文字语义；覆盖 200% 系统字号。",
+      "verdict": "partial",
+      "confidence": "high_for_constraints_medium_for_visual_consequence",
+      "implemented": "Primary/secondary/search controls have explicit minimum 56/48/56dp; setting rows are minimum 64dp; checkbox rows and catalogue filters minimum 48dp. Text uses sp without replacing or clamping fontScale. Library cards reduce to one column above 1.6x and Featured actions stack beyond 1.3x. Download stages, bytes/percent, errors and blockers are real Text, not color alone; icon-only Back/Search have action names.",
+      "missing_or_different": "The navigation label is forced to maxLines=1; the shared player header is fixed height 64dp; Welcome has no scrolling or short-height branch; Feedback submit uses fixed height 56dp rather than heightIn. These do not supply the frozen design's complete text-growth/scroll path. The exact clipped text/target bounds on a specific device were not measured.",
+      "call_chains": [
+        "SC1",
+        "SC3",
+        "SC4"
+      ],
+      "evidence": [
+        "HallApp.kt:171-179,213-225,420-435,459-499,533-571,581-593"
+      ],
+      "finding_ids": [
+        "APP06-F01"
+      ],
+      "acceptance_limit": "Do not infer all Material3 TextButton/IconButton controls are smaller than 48dp. Defaults were not disabled, but every measured touch target and TalkBack sequence still requires AC-A05/CON-19 execution."
+    },
+    {
+      "id": "APP-06.04",
+      "text": "安全区、输入法、平板和系统强制宽窗口使用响应布局；不能通过缩小字或关闭缩放完成验收。",
+      "verdict": "partial",
+      "confidence": "high_for_source_constraints",
+      "implemented": "MainActivity enables edge-to-edge and declares adjustResize. HallApp uses Scaffold-provided content padding, a centered bounded-width Column, scrollable normal pages, lazy root lists, horizontal scrolling catalogue chips, weighted wrapping information rows and large-font card/action branches. No hard-coded bitmap UI or fontScale override was found.",
+      "missing_or_different": "The first-use Welcome bypasses ScrollPage and has no overflow/short-height handling. Global tablet sizing does not apply the frozen 520dp/24dp tokens. There is no explicit imePadding in this implementation; that fact alone is not proof that adjustResize/Scaffold fails on every OS.",
+      "call_chains": [
+        "SC1",
+        "SC3",
+        "SC4"
+      ],
+      "evidence": [
+        "AndroidManifest.xml:13",
+        "MainActivity.kt:89-107",
+        "HallApp.kt:170-179,194,197-225,420-429,434-435,473-484,581-593"
+      ],
+      "finding_ids": [
+        "APP06-F01",
+        "APP06-F02"
+      ],
+      "acceptance_limit": "No IME, cutout, 600dp+/split window, forced wide window, 200% screenshots or native focus testing. Existing fixed portrait declaration is not treated as a substitute for large-window layout acceptance."
+    }
+  ],
+  "call_chains": [
+    {
+      "id": "SC1",
+      "path": [
+        "MainActivity.onCreate:89-107 -> setContent { HallApp }",
+        "HallApp:167-178 -> dark MaterialTheme -> Scaffold root-only NavigationBar -> centered outer Column",
+        "HallApp:195-372 -> root/secondary page routing -> real text and shared components"
+      ],
+      "fact": "All non-game player routes share the chosen native Compose palette and frame; there is no image-only screen rendering."
+    },
+    {
+      "id": "SC2",
+      "path": [
+        "HallApp.startGame:136-139 -> HallViewModel.launch:69-71",
+        "SessionController.launch/beginLaunch:152-210 -> preflight and session preparation in MainActivity context",
+        "GameProcess PREPARED -> SessionController.prepared/startPreparedActivity:213-231 -> GameActivity",
+        "GameActivity:46-70 authenticates context before native onCreate; Manifest:16-20 sets landscape",
+        "GameActivity.pauseMenu/exitConfirmation/onDestroy:103-135 -> game finish; MainActivity remains declared portrait"
+      ],
+      "fact": "Preparation and cancellation UI do not request landscape; only the runtime Activity has a landscape declaration."
+    },
+    {
+      "id": "SC3",
+      "path": [
+        "HallApp:194 -> Welcome:422 when preferences.welcomed=false",
+        "Welcome -> fillMaxSize/padding40dp/SpaceBetween two non-scrollable Columns -> PrimaryButton",
+        "HallApp:171-179 -> fixed single-line NavigationBar labels and fixed-height player header",
+        "Settings -> FeedbackForm:327-334,578-594 -> ScrollPage with fixed-row categories and fixed-height submit"
+      ],
+      "fact": "Ordinary ScrollPage/LazyColumn protection does not wrap Welcome, and text growth is constrained in several shared pieces."
+    },
+    {
+      "id": "SC4",
+      "path": [
+        "HallApp.library:211-230 -> fontScale-aware columns -> CompactGame",
+        "Featured:459-487 -> maxWidth/fontScale condition -> horizontal or stacked actions",
+        "TransferCard:533-571 -> stage Text, trusted byte progress Text, error and blocker Text -> named actions",
+        "SettingRow/SwitchRow/CheckRow/SearchField:426-435 -> minimum sizes and labels"
+      ],
+      "fact": "Substantial responsive and semantic foundations exist; the finding is limited to paths that do not use them."
+    }
+  ],
+  "findings": [
+    {
+      "id": "APP06-F01",
+      "status": "source_constraint_confirmed_awaiting_independent_refutation",
+      "priority": "P2",
+      "severity": "medium",
+      "rules": [
+        "APP-06.03",
+        "APP-06.04"
+      ],
+      "title": "First-use Welcome has no scroll or short-height escape path",
+      "locations": [
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:194",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:422"
+      ],
+      "normative_basis": "Design accessibility lines13-15,37-45 requires content growth/scroll and bottom entries that may wrap/increase height. APP-06.03/.04 require 200% and forced-window handling.",
+      "trigger": "Fresh installation/first-use with welcomed=false while available content height is less than the total Welcome content height (large text, short-height/split/forced-wide window). No specific physical viewport was tested.",
+      "source_behavior": "Welcome is a fillMaxSize Column with SpaceBetween and two non-scrollable child groups. It never uses ScrollPage/LazyColumn nor branches on available height. The remaining navigation/header/submit constraints are separate measurement targets, not proof of actual clipping.",
+      "consequence": "There is no scroll/reflow escape path for the first-use content when it does not fit, so content/actions can be squeezed or extend outside the available region. Exact clipping, overlap and device-specific font metrics have not been observed. This is not a claim that all 200% pages or every touch target already fail.",
+      "existing_protection": [
+        "Normal secondary pages are scrollable.",
+        "Library and Featured already adapt font scale.",
+        "Primary/secondary and settings use minimum heights, not fixed heights.",
+        "Fonts remain system-scaled."
+      ],
+      "recommendation": "Make complete Welcome content and its CTA reachable in constrained height, using a scrollable body plus reachable CTA or one scrollable flow. Preserve text scaling and minimum touch targets. Separately verify one-line navigation and fixed-height header/feedback controls before claiming their actual visual failure.",
+      "validation_after_full_batch": [
+        "At 360/393/412dp and 100/130/200%, reach first-use CTA and every root label without clipping or hidden controls.",
+        "Include a constrained-height/forced-wide window and the longest allowed player label.",
+        "Check Feedback submission and IME visibility, plus actual hit bounds and TalkBack navigation on the exact candidate."
+      ]
+    },
+    {
+      "id": "APP06-F02",
+      "status": "source_config_difference_awaiting_independent_refutation",
+      "priority": "P3",
+      "severity": "low",
+      "rules": [
+        "APP-06.01",
+        "APP-06.04"
+      ],
+      "title": "Wide-window width and gutter settings differ from the frozen design tokens",
+      "locations": [
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:178",
+        "docs/design/obsidian-portrait/data/tokens.json:88",
+        "docs/design/obsidian-portrait/data/tokens.json:89",
+        "docs/design/obsidian-portrait/data/tokens.json:90"
+      ],
+      "trigger": "Window wide enough to use the global maximum width or the tablet-specific gutter policy.",
+      "source_behavior": "HallApp applies outer widthIn(max=640.dp) and horizontal padding16.dp in every window; the design specifies contentMaxWidth=520 and tabletGutter=24. No matching ADR/implementation exception was found.",
+      "consequence": "The tablet/wide-window content frame will not follow the chosen token configuration. The centered finite-width protection still exists; no data corruption, unusable tablet flow or actual visual clipping is established.",
+      "recommendation": "Route shared frame sizing through the frozen responsive tokens (or an explicitly reviewed design change), including the exact meaning of outer width versus padded content width; retain phone16dp and centered wide-window layout.",
+      "validation_after_full_batch": [
+        "Compare actual content bounds at 600dp+ and a larger forced-wide window against the final token interpretation.",
+        "Verify text growth, safety insets and last actions remain reachable; avoid changing the chosen design casually."
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "id": "APP06-C01",
+      "classification": "device_acceptance_focus_not_a_confirmed_inoperable_flow",
+      "title": "Complete title, checkbox and navigation semantics checks with actual TalkBack",
+      "source_facts": [
+        "PageHeading:421 uses Text but no explicit heading/pane/focus semantics; production searches for heading(), paneTitle, focusRequester, liveRegion and mergeDescendants found no explicit implementation.",
+        "CheckRow:428 is a clickable Row containing a separately actionable Checkbox and text; audit whether the label/checked state is presented as one understandable action.",
+        "Navigation:173 uses both icon contentDescription and visible label plus numeric badge. Verify duplicate labels and unfinished-count announcement.",
+        "Most controls use Material3 defaults; Back/Search action names, checkbox/switch states, form labels and visible error text already exist.",
+        "Navigation labels maxLines=1, fixed64dp player header and fixed56dp feedback submit are source constraints to measure at 200%/narrow width. No specific crop or hidden button was observed."
+      ],
+      "limitation": "No TalkBack tree/focus sequence, Switch Access, actual bounds or title-entry behavior was observed. Do not state that the basic flow is inaccessible solely from missing explicit app semantics.",
+      "recommendation": "Execute AC-A05/CON-19 and add explicit title/action/state grouping only where the actual semantics require it, preserving default component semantics."
+    }
+  ],
+  "searched": [
+    {
+      "patterns": [
+        "fontScale",
+        "LocalDensity",
+        "LocalConfiguration",
+        "Density(",
+        "CompositionLocalProvider"
+      ],
+      "scope": "android/app/src/main",
+      "result": "Only library column selection and Featured action branching read fontScale; no fontScale override/clamp found."
+    },
+    {
+      "patterns": [
+        "requestedOrientation",
+        "screenOrientation",
+        "startPreparedActivity",
+        "startActivity"
+      ],
+      "scope": "AndroidManifest/MainActivity/HallApp/SessionController/GameActivity",
+      "result": "MainActivity portrait; GameActivity sensorLandscape; no non-game requestedOrientation mutation. Runtime Activity starts after authenticated service prepare."
+    },
+    {
+      "patterns": [
+        "WindowInsets",
+        "imePadding",
+        "safeDrawing",
+        "systemBars",
+        "insets",
+        "adjustResize",
+        "enableEdgeToEdge"
+      ],
+      "scope": "android/app/src/main",
+      "result": "Manifest adjustResize, Main enableEdgeToEdge, HallApp Scaffold padding are present. No app explicit imePadding/WindowInsets branch found; no runtime IME failure inferred."
+    },
+    {
+      "patterns": [
+        "height(",
+        "heightIn(",
+        "maxLines",
+        "widthIn",
+        "verticalScroll",
+        "horizontalScroll",
+        "LazyColumn"
+      ],
+      "scope": "HallApp.kt:1-645",
+      "result": "Scrollable normal flows, lazy roots and horizontal catalogue chips exist; first-use Welcome has no scroll; labels/header/feedback have the specific constraints cited in F01."
+    },
+    {
+      "patterns": [
+        "heading(",
+        "paneTitle",
+        "focusRequester",
+        "liveRegion",
+        "clearAndSetSemantics",
+        "mergeDescendants",
+        "LocalMinimum",
+        "minimumInteractive"
+      ],
+      "scope": "android/app/src/main",
+      "result": "No explicit custom heading/focus/live-region/grouping or Material3 target-minimum disabling found; the sole explicit custom contentDescription is the SwitchRow title, besides Icon/Image arguments."
+    },
+    {
+      "patterns": [
+        "640",
+        "520",
+        "平板",
+        "大字号",
+        "字体",
+        "宽窗口",
+        "布局"
+      ],
+      "scope": "docs/engineering/decisions and current implementation reports",
+      "result": "Implementation report documents library column/action adaptation. No explicit 640dp/16dp exception to the frozen 520dp/24dp wide-window tokens found."
+    },
+    {
+      "patterns": [
+        "fontScale",
+        "200%",
+        "TalkBack",
+        "48dp",
+        "screenWidthDp",
+        "configuration.*orientation"
+      ],
+      "scope": "android/app/src/androidTest",
+      "result": "No current explicit 200%/wide-window/hit-bound/TalkBack test case found. NavigationRecoveryTest verifies settings persistence/recreation, not this layout matrix; absence of a test is not by itself a product failure."
+    }
+  ],
+  "read_ranges": [
+    {
+      "file": "AGENTS.md",
+      "ranges": [
+        [
+          1,
+          21
+        ]
+      ]
+    },
+    {
+      "file": "CLAUDE.md",
+      "ranges": [
+        [
+          1,
+          29
+        ]
+      ]
+    },
+    {
+      "file": "docs/product/README.md",
+      "ranges": [
+        [
+          1,
+          36
+        ]
+      ]
+    },
+    {
+      "file": "docs/engineering/README.md",
+      "ranges": [
+        [
+          1,
+          52
+        ]
+      ]
+    },
+    {
+      "file": "docs/product/data/requirements.json",
+      "ranges": [
+        [
+          206,
+          245
+        ]
+      ],
+      "note": "Selected APP-06 object read via JSON extraction."
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "ranges": [],
+      "note": "Targeted APP-06 and orientation/accessibility searches; authoritative exact rule text read from requirements.json."
+    },
+    {
+      "file": "docs/product/页面与交互验收规格.md",
+      "ranges": [
+        [
+          1,
+          75
+        ]
+      ],
+      "note": "Global execution and first/detail page behavior; targeted orientation/accessibility searches across document."
+    },
+    {
+      "file": "docs/engineering/02-android-client.md",
+      "ranges": [
+        [
+          1,
+          66
+        ]
+      ]
+    },
+    {
+      "file": "docs/design/obsidian-portrait/01-navigation.md",
+      "ranges": [
+        [
+          1,
+          90
+        ]
+      ]
+    },
+    {
+      "file": "docs/design/obsidian-portrait/02-visual-system.md",
+      "ranges": [
+        [
+          1,
+          93
+        ]
+      ]
+    },
+    {
+      "file": "docs/design/obsidian-portrait/06-accessibility.md",
+      "ranges": [
+        [
+          1,
+          57
+        ]
+      ]
+    },
+    {
+      "file": "docs/design/obsidian-portrait/data/tokens.json",
+      "ranges": [
+        [
+          1,
+          114
+        ]
+      ]
+    },
+    {
+      "file": "docs/product/data/acceptance.json",
+      "ranges": [
+        [
+          49,
+          56
+        ],
+        [
+          854,
+          865
+        ]
+      ]
+    },
+    {
+      "file": "android/app/src/main/AndroidManifest.xml",
+      "ranges": [
+        [
+          1,
+          29
+        ]
+      ]
+    },
+    {
+      "file": "android/app/src/main/res/values/styles.xml",
+      "ranges": [
+        [
+          1,
+          10
+        ]
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+      "ranges": [
+        [
+          1,
+          118
+        ]
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+      "ranges": [
+        [
+          1,
+          645
+        ]
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+      "ranges": [
+        [
+          151,
+          245
+        ]
+      ],
+      "note": "Additionally searched orientation, launch/cancel/finish entrypoints; did not claim the entire controller was read in this subreview."
+    },
+    {
+      "file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+      "ranges": [
+        [
+          1,
+          137
+        ]
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+      "ranges": [
+        [
+          1,
+          169
+        ]
+      ]
+    },
+    {
+      "file": "android/app/build.gradle.kts",
+      "ranges": [
+        [
+          1,
+          104
+        ]
+      ],
+      "note": "Source and dependency declarations; exact total count may be shorter than requested read."
+    },
+    {
+      "file": "android/gradle.properties",
+      "ranges": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "file": "android/app/gradle.lockfile",
+      "ranges": [
+        [
+          22,
+          26
+        ],
+        [
+          41,
+          41
+        ]
+      ],
+      "note": "Targeted locked Compose versions; not full dependency audit."
+    },
+    {
+      "file": "android/app/src/androidTest/java/org/nsa/hall/NavigationRecoveryTest.kt",
+      "ranges": [
+        [
+          1,
+          31
+        ]
+      ]
+    },
+    {
+      "file": "android/app/src/androidTest/java/org/nsa/hall/DeviceContractTest.kt",
+      "ranges": [
+        [
+          1,
+          28
+        ]
+      ]
+    }
+  ],
+  "not_checked": [
+    "Other 356 rules are outside this per-requirement review.",
+    "No test execution or build.",
+    "No physical phone, browser, emulator, Docker, WSL or deployment.",
+    "No new screenshots, touch measurements, 200% text rendering, IME or TalkBack tree.",
+    "Material3 1.4.0 implementation/default touch-bound code was not decompiled or fully audited; no blanket default-control failure is reported."
+  ],
+  "unverified": [
+    "F01 exact on-device viewport/clipping/focus consequences.",
+    "F02 visual comparison on a real large window.",
+    "AC-A05/CON-19 remain not_run; current candidate remains unverified.",
+    "All candidates require an author-independent challenge before consolidation."
+  ]
+}

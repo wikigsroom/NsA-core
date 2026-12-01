@@ -2,9 +2,9 @@
 
 [当前批次：双原创游戏、流式交付与恢复优化，包含完整迁移、预算和待验收边界](hall/optimization-round-2026-12-02.zh-CN.md).
 
-当前批次：[Android 完整实现与运维说明](hall/development-round-2026-12-01.zh-CN.md)、[交付账本](hall/delivery-ledger.md)。真机验收和实际部署按用户明确指示暂缓。
+当前实现：[2026-12-02 完整优化批次](hall/optimization-round-2026-12-02.zh-CN.md)、[交付账本](hall/delivery-ledger.md)。[12-01 执行记录](hall/development-round-2026-12-01.zh-CN.md)保留原身份。真机验收和实际部署按用户明确指示暂缓。
 
-最新复查：[2026-12-02 优化优先级与证据](hall/optimization-review-2026-12-02.zh-CN.md)，包含公开包与验收范围不匹配的问题。本次复查不代表当前候选已验收。
+最新复查：[v0.6.1 后续系统复查](hall/post-release-review-2026-12-02.zh-CN.md)，覆盖 9 项／36 条，列出 OPT-14～31 及独立反证。[原始优化复查](hall/optimization-review-2026-12-02.zh-CN.md)保留其旧源码范围；当前候选仍待验收。
 
 [English](README.md) · [项目首页](../README.zh-CN.md) · [版本说明](releases/v0.5.2.md)
 

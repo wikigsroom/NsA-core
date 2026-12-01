@@ -2,13 +2,15 @@
 
 [当前源码与待验收边界见完整优化批次；下列已有执行结果保留各自旧源码/APK 身份](optimization-round-2026-12-02.zh-CN.md).
 
-Current source batch: [2026-12-01 implementation](development-round-2026-12-01.md) and [delivery ledger](delivery-ledger.md). Source/host verification does not promote the historical phone observations below; new physical acceptance and actual deployment are user-deferred.
+Current source: **Android 0.3.0 / code 3**, two public original modules with a separate internal BotW target. See the [2026-12-02 implementation](optimization-round-2026-12-02.md), [host execution record](verification/optimization-2026-12-02/implementation.json) and [delivery ledger](delivery-ledger.md). New physical acceptance and actual deployment are user-deferred; historical phone evidence below retains its exact APK.
 
-Latest [2026-12-02 review](optimization-review-2026-12-02.md) / [中文详报](optimization-review-2026-12-02.zh-CN.md): five requirements/twenty rules plus public distribution gates, build paths and documentation were examined. Six bounded synthetic verifier probes exposed five accepted abnormal variants. Remaining scope, validation, recovery and observability work is documented; this round changes documentation, not application code or acceptance statuses.
+Latest [post-v0.6.1 review](post-release-review-2026-12-02.md) / [中文详报](post-release-review-2026-12-02.zh-CN.md): nine requirements / 36 rules, independent code/specification challenges and two bounded host probes; 18 follow-up items are recorded. This changes documentation, not application code or acceptance. The [original optimization review](optimization-review-2026-12-02.md) retains its earlier snapshot and five-requirement/twenty-rule scope.
 
-[v0.5.2 companion publication](https://github.com/wikigsroom/NsA-core/releases/tag/v0.5.2) and [four-asset / 396-file-per-archive public read-back](verification/release-v0.5.2.json) passed. Delivery items U-070/U-072 are accepted for their actual CI/desktop scope. Android inventory/publication/install gates remain open.
+[v0.6.1 companion publication](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.1) and [four-asset / 444-file-per-archive public read-back](verification/release-v0.6.1.json) passed in their recorded round. U-070/U-072 retain their actual CI/desktop scope; Android publication/install gates remain open. The [v0.5.2 receipt](verification/release-v0.5.2.json) remains historical.
 
-## Current host build / 当前电脑构建
+## Historical 2026-12-01 host build / 历史电脑构建
+
+The following code-2 build results belong to their original round. Current code-3 artifacts and checks are linked above. / 下列 code 2 产物和结果保留原身份，不作为当前 code 3 的执行记录。
 
 [Exact machine record / 完整机器记录](verification/development-2026-12-01.json) · [Scoped independent review / 定向独立复核](source-review-2026-12-01.md)
 

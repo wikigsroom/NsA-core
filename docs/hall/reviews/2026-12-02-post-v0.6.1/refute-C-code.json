@@ -1,0 +1,190 @@
+{
+  "refutation_schema": 1,
+  "reviewer": "author-independent C code refuter",
+  "review_date": "2026-12-02",
+  "source_revision": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "scope": {
+    "input_reports": ["OPS-08.json", "UPD-05.json", "APP-06.json", "OPS-10.json"],
+    "candidate_count": 12,
+    "method": "Independently read enforcement, callers, configuration, accepted ADRs and relevant packaging paths; challenge only the named candidates.",
+    "source_worktree_check": "HEAD matched the requested revision before/after reading; git diff --name-only for services/android/devtools/packaging/.github/ADRs was empty.",
+    "program_modified": false,
+    "tests_or_builds_run": false,
+    "device_or_usb_used": false,
+    "browser_used": false,
+    "virtualization_used": false,
+    "deployment_performed": false,
+    "private_keys_or_private_game_contents_read": false,
+    "acceptance_status_changed": false,
+    "subagents_dispatched": false,
+    "parent_probe": "Only read audit-contract-synthetic/result.json; did not run or extend the parent's TestClient probe."
+  },
+  "summary": {"uphold": 8, "narrow": 4, "reject": 0, "unverified": 0},
+  "candidates": [
+    {
+      "id": "OPS08-D01",
+      "decision": "uphold",
+      "confidence": "high, source only",
+      "independent_path": ["services/admin/app.js:24-38 load/render", "services/catalog/app.py:590-608,629-641 route/auth/dispatch", "services/catalog/app.py:406-418 health projection", "services/catalog/app.py:281-305 diagnostic completion/feedback"],
+      "strongest_counterevidence": "TransferFailure, transfer state/code/phase, cancelled/system_paused and session terminal phases already exist. Consent/preview and scoped staff diagnostic downloads are implemented; the server also counts operation states. See android TransferFailure.kt:8-29, Database.kt:43-54, SessionDiagnostics.kt:14-38, HallApp.kt:579-626 and app.py:341-351,413.",
+      "why_counterevidence_does_not_refute": "failed_jobs counts server-side verification operations. Diagnostic completion validates the report but does not consume its returned classifications; the generic staff renderer supplies no six-category result aggregation. Operation, evidence and feedback records do not become a panel count of player outcomes.",
+      "final_scope": "Retain a source capability gap for six separately counted player outcome classes under OPS-08.01. Any future count/rate must disclose its observed population and denominator; voluntary recent diagnostic snapshots are not an all-player denominator. This finding does not authorize silent telemetry or establish any measured failure rate.",
+      "searches": ["S-OPS", "S-DIAGNOSTIC"]
+    },
+    {
+      "id": "OPS08-D02",
+      "decision": "narrow",
+      "confidence": "high for repository signals; external monitoring unverified",
+      "independent_path": ["services/catalog/app.py:250-275 create/renew", "android TransferRunner.kt:114-140 space/renew", "services/catalog/storage.py:24-31 availability", "devtools/hall_ops.py:38-66,118-125,148-160 host checks/control"],
+      "strongest_counterevidence": "The repository already exposes bucket availability, catalogue error/latency samples, worker readiness/operation counts, operation attempts (worker/main.py:109-115), and durable retention attempts/failures/backlog (maintenance_health.py:14-51). Range codes, bounded retry counts and storage blockers exist locally. Operations duties are documented at docs/deployment.zh-CN.md:79-87 and 07-build-release-operations.md:113-121.",
+      "why_counterevidence_does_not_refute": "Renew returns a grant without a renewal-result counter; local failures/resettable retry snapshots are not consumed as historical statistics, and storage blocker is absent from diagnosticTransfer. head_bucket does not exercise a specific delivery GET/Range/CDN path. No relevant metric consumer or executable alert threshold/route was found in the searched production roots.",
+      "final_scope": "Retain incomplete repository-visible renewal/Range/retry/storage-delivery observation. Do not call existing health/maintenance monitoring absent. Do not infer deployed CDN failure, a missing real on-call person, or failed external alert delivery. The normative observation could be supplied by an external system; a particular monitoring vendor or GET-probe implementation is not mandatory.",
+      "searches": ["S-OPS", "S-DIAGNOSTIC", "S-DEPLOY"]
+    },
+    {
+      "id": "OPS08-D03",
+      "decision": "uphold",
+      "confidence": "high, source only",
+      "independent_path": ["services/catalog/app.py:406-418,581-587", "android DiagnosticFields.kt:8-27", "android SessionDiagnostics.kt:20-38", "android HallApp.kt:608-626"],
+      "strongest_counterevidence": "Diagnostic whitelists retain game/release/manifest/slot/profile/module/App identities and capability data, and compatibility evidence records identify exact combinations. Staff can retrieve authorized individual attachments.",
+      "why_counterevidence_does_not_refute": "The only result group_by found in the searched production paths is operation.state. Catalogue observations contain only monotonic time/status/duration. No producer/consumer creates player-result grouping by exact version and supported device; evidence registration and raw attachment inspection do not implement that aggregation.",
+      "final_scope": "Retain the absent operational result grouping required by OPS-08.03. Do not claim identities are unrecorded, all combinations fail, or current global catalogue errors are measured game-failure rates. Manual diagnostic samples retain their consent and coverage limits.",
+      "searches": ["S-OPS", "S-DIAGNOSTIC"]
+    },
+    {
+      "id": "OPS08-C01",
+      "decision": "narrow",
+      "confidence": "high for bounded-sample semantics",
+      "independent_path": ["services/catalog/app.py:77-79,408-418,581-587", "docs/engineering/contracts/domain.schema.json:1380-1417", "services/admin/app.js:24-33", "devtools/hall_ops.py:104-114,148-160"],
+      "strongest_counterevidence": "deque(maxlen=10000), 300-second eviction and schema maximum 10000 explicitly bound memory/samples. The API returns samples, observed_at and a window; the panel only renders that JSON and does not assert a monthly pass. The documented managed API launcher starts one local Uvicorn service, not a demonstrated multi-replica deployment.",
+      "why_counterevidence_does_not_refute": "A startup/restart or more than 10000 requests within 300 seconds can yield less actual coverage than the configured window; the response does not identify observed-since/truncation/instance scope. This is a conditional interpretation issue, not proof that window_seconds promises continuous complete sampling.",
+      "final_scope": "Keep as an optional capacity/display clarification. It is not a failed OPS-08.04 finding, unbounded-growth defect, measured overload, demonstrated multi-worker deployment or false monthly SLO claim. Preserve the existing 10000/300s bounds.",
+      "searches": ["S-OPS", "S-DEPLOY"]
+    },
+    {
+      "id": "UPD05-F01",
+      "decision": "uphold",
+      "confidence": "high for the conditional cached path; scenario not executed",
+      "independent_path": ["android HallApp.kt:631-643 initial verify and pending retry", "android MainActivity.kt:33-57,109-116 action serialization/reconcile", "android AppUpdater.kt:24-99", "android Trust.kt:70-88", "android HallRepository.kt:130-134,282-301 policy revocations"],
+      "strongest_counterevidence": "All UI update actions run through ViewModel actionLock. prepare checks applicability, API, <=2GiB size, space, immutable object/hash, cached/downloaded SHA and length, current/next APK certificate, package and version; backups precede hand-off. install still checks hash and invokes system permission/confirmation. reconcile reads actual OS installation facts. No arbitrary-code, downgrade or concurrent-update bypass is established.",
+      "why_counterevidence_does_not_refute": "Trust.verify returns the parsed payload, the pending Fact stores only metadata/stage, and retry reads that payload then calls prepare. A valid cached APK bypasses the update-download request. Neither prepare nor install invokes Trust.verify or retains key_id, so a subsequently known revoked metadata key cannot be rechecked on that path. Policy load/update genuinely persists known revocations. ADR 0007:15 and Trust.kt:79 limit the installed-payload exception to installed release manifests.",
+      "final_scope": "Retain the pending, not-yet-installed update metadata trust-lifecycle gap when the device has already learned the signing-key revocation. app-update schema has published_at but no metadata expiry/retraction field; URL expiry is a separate grant. Do not invent metadata expiry, offline knowledge of unsynced revocations, APK certificate bypass or a concrete malicious installation.",
+      "searches": ["S-UPD", "S-ADR"]
+    },
+    {
+      "id": "UPD05-O01",
+      "decision": "uphold",
+      "confidence": "high for retention paths; accumulation not measured",
+      "independent_path": ["android AppUpdater.kt:28-43,80-99", "android MaintenanceWorker.kt:13-30", "android HallRepository.kt:48-49,130-138", "android Installation.kt:37-57,197-218", "android HallApp.kt:289"],
+      "strongest_counterevidence": "Each attempt is size-capped and prechecks space. Repeating the same SHA overwrites its own partial; a successful rename removes that partial. actionLock serializes UI attempts. Resource-install recovery does reclaim completed/cancelled transfer workspaces, and temporary exports/imports and session logs have separate cleanup.",
+      "why_counterevidence_does_not_refute": "Those cleanup paths operate on transfers, journals, cache exports/imports, index caches or logs; files/updates is a separate root. AppUpdater has no cleanup of earlier SHA-named APK/partial files, and reconcile changes Facts only. Production-source search found no alternate updates-root consumer or reaper.",
+      "final_scope": "Retain as repeated-version storage retention optimization. Different SHA files can remain across attempts/upgrades; no actual full disk, single unlimited write or deletion/loss of the old App is proved. Any cleanup must protect pending/system-installer references.",
+      "searches": ["S-UPD", "S-CLEANUP"]
+    },
+    {
+      "id": "UPD05-O02",
+      "decision": "narrow",
+      "confidence": "high for source policy; future platform scenario unverified",
+      "independent_path": ["android AppUpdater.kt:46-50,85-86", "docs/engineering/contracts/app-update.schema.json properties/required", "devtools/hall_verify_apk.py:101-106", "docs/engineering/decisions/0002-implementation-api-additions.md:7"],
+      "strongest_counterevidence": "The accepted implementation decision explicitly checks the currently installed certificate; the public verifier currently requires one verified APK signer. Fixed same-certificate delivery is supported, and the Android system retains its own final signing validation. No approved requirement to execute a particular future certificate rotation was found.",
+      "why_counterevidence_does_not_refute": "The metadata holds one certificate digest and prepare requires that digest among both current signer sets; it does not read signingCertificateHistory. A planned rotation whose current signer sets no longer share the digest would be rejected by this precheck.",
+      "final_scope": "Keep solely as a conditional future capability/design note, not a current UPD-05 violation or bypass. Define an actual rotation/multiple-signer/platform policy before changing the intentionally strict check; no system-acceptable rotation was exercised here.",
+      "searches": ["S-UPD", "S-ADR"]
+    },
+    {
+      "id": "APP06-F01",
+      "decision": "uphold",
+      "confidence": "high for missing scroll/height adaptation; visual consequence unverified",
+      "independent_path": ["android Preferences.kt:13", "android HallApp.kt:168-195,420-424", "android MainActivity.kt:107", "docs/design/obsidian-portrait/06-accessibility.md:13-15,37-45"],
+      "strongest_counterevidence": "Scaffold supplies insets, the content has a finite centered width, system font scaling remains enabled, primary/secondary controls use minimum heights, and most secondary pages use ScrollPage. Library/Featured have font-scale adaptations. These existing protections must remain.",
+      "why_counterevidence_does_not_refute": "The first-use branch directly invokes Welcome under a non-scrollable outer Column. Welcome is a fillMaxSize Column with vertical padding, SpaceBetween and two ordinary child Columns, without verticalScroll/LazyColumn or an available-height branch. The generic ScrollPage helper is not its caller.",
+      "final_scope": "Retain only the structural lack of a short-height/large-text escape path for first-use content/CTA under APP-06.03/.04. Exact clipping, overlap, touch bounds and concrete viewport thresholds remain unverified. Do not infer failure on every 200% screen or unrelated header/navigation/feedback controls.",
+      "searches": ["S-UI", "S-ADR"]
+    },
+    {
+      "id": "APP06-F02",
+      "decision": "uphold",
+      "confidence": "high for configuration difference; real layout not observed",
+      "independent_path": ["android HallApp.kt:176-178", "docs/design/obsidian-portrait/data/tokens.json:88-90", "docs/design/obsidian-portrait/02-visual-system.md:48-62", "docs/engineering/decisions/0012-android-distribution-and-complete-development.md:12"],
+      "strongest_counterevidence": "The implementation already centers content, caps width, and correctly uses the 16dp phone gutter. Padding is inside the capped outer Column, so comparing 640 directly with a body-width token without saying which bounds are measured would overstate the evidence.",
+      "why_counterevidence_does_not_refute": "The implementation uses 640dp outer maximum and 16dp gutters for all windows; the frozen tokens and explanatory table require 520dp body/card maximum and 24dp tablet gutter. No tablet branch/token consumer or accepted 640/16 exception was found in the read frame/callers and searched ADRs.",
+      "final_scope": "Retain a low-severity wide-window design/configuration divergence. Resolve outer/body/gutter measurement semantics when implementing; no actual clipping or unusable tablet flow is established.",
+      "searches": ["S-UI", "S-ADR"]
+    },
+    {
+      "id": "OPS10-F01",
+      "decision": "narrow",
+      "confidence": "high for production private-key ownership",
+      "independent_path": ["services/catalog/config.py:68-89", "services/catalog/app.py:64-76,245-280,380-395,565-567", "services/catalog/crypto.py:20-43", "services/worker/main.py:53-102,248-258", "devtools/hall_ops.py:148-160"],
+      "strongest_counterevidence": "File paths/key IDs and key type are validated; signatures bind purpose/canonical bytes/schema and limits; active-key revocation is fenced; public export contains only public keys. Existing role/project authorization, independent publication review, business audits and operation state are real (app.py:98-101,380-395,526-562). Production uses controlled operator-provided inputs, and no unprivileged key-export/arbitrary-signing endpoint is demonstrated.",
+      "why_counterevidence_does_not_refute": "Both create_app and the worker construct Platform, whose unconditional Signer reads and retains the PEM private key. Settings/launcher have no independent signer provider branch. Workers sign a schema-valid candidate before independent release approval, while read APIs can sign stored payloads. A local ACL or separate signing host does not remove the private key from the API/worker process. The baseline explicitly separates that boundary at OPS-10.02 and architecture.md:73; no accepted ADR waiver was found.",
+      "final_scope": "Retain OPS-10.02's independent signing-boundary/approved-digest ownership discrepancy. Narrow the combined OPS-10.01 claim: do not call all signing/business audit context absent. No compromise, key disclosure, unauthorized publication or mandatory KMS/HSM/vendor choice is established. This is a production-source gap, not evidence that a service is deployed.",
+      "searches": ["S-SIGNER", "S-ADR", "S-DEPLOY"]
+    },
+    {
+      "id": "OPS10-F02",
+      "decision": "uphold",
+      "confidence": "high for Android S23 flow; archive-wide licence coverage unverified",
+      "independent_path": ["android HallApp.kt:238,349-354", "android/app/build.gradle.kts:45-51,65-75", "devtools/hall_distribution.py:25-78,82-100", "devtools/hall_verify_apk.py:47-52,75-83", "docs/product/页面与交互验收规格.md:338-349,476"],
+      "strongest_counterevidence": "Original 2048/Fifteen source/licence provenance is verified; android/native-dependencies.json records reviewed framework native origins/hashes/licence IDs. Desktop build_bundle.py:46-65 copies tracked engine/docs/licences and generates actual locked dependency inventory/SBOM; release_assets.py:41-98 enforces those inputs. The project therefore does maintain substantial licence/source material.",
+      "why_counterevidence_does_not_refute": "Android About only offers generic attribution and an online GitHub ACTION_VIEW. No local licence reader/list/text resource path was found. Main assets are cleared, release assets come from isolated inputs, and the exact public-input allowlist has only registry/trust assets plus native/provenance files; there is no local S23 licence data generation in that chain. Desktop records do not make the Android S23 offline UI available.",
+      "final_scope": "Retain the missing Android offline licence list/text experience required by S23/INT-08 and associated OPS-10.03. Do not generalize to desktop, total absence of notices, legal noncompliance or every transitive component. Automatic META-INF notices and exact released-archive coverage were not inspected.",
+      "searches": ["S-LICENCE", "S-PACKAGING", "S-ADR"]
+    },
+    {
+      "id": "OPS10-F03",
+      "decision": "uphold",
+      "confidence": "high; independent source read plus attributed parent synthetic observation",
+      "independent_path": ["services/catalog/db.py:42-50", "services/catalog/app.py:98-101,419-425,629-641", "services/catalog/record_access.py:41-44", "services/catalog/contracts.py:9-13", "docs/engineering/contracts/openapi.json:2085-2101", "docs/engineering/contracts/domain.schema.json:1343-1359"],
+      "strongest_counterevidence": "Audit occurrence time is durable. The read query uses SQL LIMIT/OFFSET and scope filtering, and the staff JSON viewer renders occurred_at without requiring created_at. Empty items pages satisfy per-item requirements vacuously. Existing business audits are committed with their mutations and retain reason/revision/request identifiers.",
+      "why_counterevidence_does_not_refute": "For a visible normal helper-created row, serializer supplies occurred_at; helper payload contains only reason/expected_revision. The OpenAPI-required AuditPage field is created_at, extensions do not override the audit route, and JSONResponse returns the dispatch dictionary without an alias/response model. The parent result.json records HTTP 200 with one artificial row and the production validator rejecting missing created_at; I only read that record.",
+      "final_scope": "Retain a nonempty audit-page response-contract timestamp mismatch. It does not prove lost audit facts, a production audit/export failure, a permission bypass, unbounded full-table allocation or a reproduced real publication workflow. Keep the parent's synthetic probe identity and limits explicit.",
+      "searches": ["S-AUDIT"]
+    }
+  ],
+  "independent_searches": [
+    {"id": "S-OPS", "roots": ["services/catalog", "services/worker", "services/admin", "devtools/hall_ops.py"], "patterns": ["group_by|groupby|aggregate|statistic|histogram|telemetry|prometheus|opentelemetry|metric|counter|alert", "health|renew|Range|catalogue_observations"], "result": "One meaningful grouping: app.py:413 operation.state. The other first-pattern hit was the asymmetric cryptography import, not a metric. Found health/preflight/maintenance/renewal/local Range implementation, but no six-class player-result, version/device or renewal/Range/retry/storage aggregation consumer."},
+    {"id": "S-DIAGNOSTIC", "roots": ["android/app/src/main/java", "services/catalog/diagnostics.py", "services/catalog/app.py", "services/admin/app.js"], "patterns": ["diagnosticTransfer|diagnosticSession|prepareDiagnostic|verify_diagnostic", "failures|blockers|errorCode|cancelled|system_paused", "completeDiagnosticUpload|getDiagnosticAccess"], "result": "Followed whitelisted local fields -> explicit preview/consent -> validated attachment -> scoped manual download. No classification aggregation consumes verify_diagnostic's return. Retry count resets on resume and is capped at five; storage blocker is not exported."},
+    {"id": "S-UPD", "roots": ["android/app/src/main/java", "android/app/src/main/res", "docs/engineering/contracts/app-update.schema.json", "docs/engineering/decisions"], "patterns": ["AppUpdater|app-update-attempt|app-update-result|updates", "trust\\.verify|revokedKeys|signingCertificateHistory|apkContentsSigners"], "result": "All production AppUpdater callers are UpdatePage/OS reconcile. UI actions use actionLock. Retry stores/reads bare metadata and no envelope/key ID. No policy-change clearing/revalidation hook or signingCertificateHistory consumer found. Parsed app-update properties/required confirm published_at but no metadata expiry."},
+    {"id": "S-CLEANUP", "roots": ["android/app/src/main/java"], "patterns": ["updates|app-update-attempt|deleteRecursively|listFiles|reap", "filesDir|cleanup|recover"], "result": "Read maintenance, repository startup, Installation recovery and StorageReconciliation. Their roots are distinct from files/updates; same-SHA rename/overwrite exists, no old-update APK/partial reaper found."},
+    {"id": "S-UI", "roots": ["android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "android/app/src/main/AndroidManifest.xml", "docs/design/obsidian-portrait"], "patterns": ["Welcome|ScrollPage|verticalScroll|widthIn|fontScale|LocalDensity|CompositionLocalProvider", "520|640|contentMaxWidth|tabletGutter|宽窗口|平板"], "result": "Welcome is reached directly under the capped non-scrollable frame; only other pages/preview use scroll helpers. Frame is 640/16, frozen design says 520/24. System font scale remains in use; no caller supplies Welcome scrolling/height-specific reflow."},
+    {"id": "S-SIGNER", "roots": ["services/catalog", "services/worker", "devtools/hall_ops.py", "services/production.env.example", "docs/deployment.zh-CN.md"], "patterns": ["Signer\\(|signer\\.|NSA_SIGNER|NSA_SIGNING_KEY|signing_key|approve|approval"], "result": "Settings and both API/worker constructors select direct PEM Signer. Traced all discovered envelope call sites including policy and update publication/read paths; no independent production signer-provider selection found. Existing business audit/review gates remain distinct protections."},
+    {"id": "S-DEPLOY", "roots": ["devtools/hall_ops.py", "services/production.env.example", "docs/deployment.zh-CN.md", "docs/engineering/06-services-api.md", "docs/engineering/07-build-release-operations.md"], "patterns": ["监控|告警|续签|Range|CDN|阈值|负责人|值班|worker|uvicorn|签名"], "result": "Found native host preflight/status/cooperative API-worker launch, monitor/on-call duties and operator-provided infrastructure settings. No repository-defined renewal/Range/client-outcome alert threshold/route. No external deployment or real environment was inspected."},
+    {"id": "S-ADR", "roots": ["docs/engineering/decisions"], "patterns": ["signer|signing|私钥|签名环境|已审核|640|520|gutter|licen[sc]e|许可", "app-update|app_update|签名谱系|签名证书|rotation"], "result": "ADR 0002 explicitly retains current APK certificate checks; ADR 0007 preserves known key revocations and only exempts installed release manifests. ADR 0012 retains selected design and isolates public APK inputs. No independent-signer waiver, 640/16 design exception, Android offline-licence waiver or mandatory future rotation plan found."},
+    {"id": "S-LICENCE", "roots": ["android/app/src/main", "android/app/build.gradle.kts", "android/native-dependencies.json", "devtools/hall_distribution.py", "devtools/hall_verify_apk.py", "services/catalog/public_games.py"], "patterns": ["licen[sc]e|third.party|许可|openRawResource|assets\\.open", "*licen*|*LICEN*|*notice*|*NOTICE* filename inventory"], "result": "Found online attribution/link and source/native licence metadata; no main-source licence/notice file or local licence renderer. Asset readers are runtime trust/registry and debug provisioning, not S23 licence reading."},
+    {"id": "S-PACKAGING", "roots": ["android/app/build.gradle.kts", "devtools/hall_distribution.py", "devtools/hall_verify_apk.py", "packaging/build_bundle.py", "packaging/dependencies/record.py", "packaging/release_assets.py"], "patterns": ["assets|source_inventory|license|licence|inventory|SBOM"], "result": "Read exact Android isolated-input and asset-inventory checks separately from desktop tracked-source/licence copying and actual installed-version inventory/SBOM. No newly built APK or desktop archive was inspected."},
+    {"id": "S-AUDIT", "roots": ["services/catalog/app.py", "services/catalog/db.py", "services/catalog/contracts.py", "services/catalog/record_access.py", "services/admin/app.js", "docs/engineering/contracts/openapi.json", "docs/engineering/contracts/extensions-v1.1.json", "docs/engineering/contracts/domain.schema.json"], "patterns": ["listAuditLog|AuditPage|/admin/v1/audit|occurred_at|created_at", "Audit\\(|audit\\("], "result": "Read serializer, helper payload, durable Audit schema, scoped read, contract merge and direct JSONResponse. Extension route enumeration contains no audit override/alias. Only required created_at differs from the returned occurred_at; parent's bounded synthetic result confirms that exact mismatch."}
+  ],
+  "independent_read_ranges": [
+    {"file": "AGENTS.md; CLAUDE.md; docs/product/README.md; docs/engineering/README.md", "read": "full files"},
+    {"file": "C:/Users/carzy/.codex/skills/spec-to-code-compliance/SKILL.md", "read": "full, plus DOMAIN_NOTES.md / ANALYSIS_FORMAT.md / DIVERGENCE_RUBRIC.md"},
+    {"file": "docs/product/产品需求细则.md", "read": "directed rule hits APP-06:113-116; UPD-05:1107-1110; OPS-08:1286-1289; OPS-10:1318-1321"},
+    {"file": "docs/product/页面与交互验收规格.md", "read": "338-350,473-477; directed related-rule hits"},
+    {"file": "docs/design/obsidian-portrait/06-accessibility.md; 02-visual-system.md; data/tokens.json", "read": "full accessibility; visual-system 46-64; tokens 70-99"},
+    {"file": "docs/engineering/decisions", "read": "all ADRs searched; 0002 full; 0005 full; 0007:1-17; 0012 full"},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "read": "35-77,165-217,342-358,410-445,579-627,631-645; directed settings/storage/scale hits"},
+    {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "read": "33-78,105-117; directed setContent/edge-to-edge hits"},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/Preferences.kt; Api.kt; HallRepository.kt; Database.kt", "read": "Preferences full; Api 106-160; Repository 46-51,108-139,280-305 and directed root/cleanup hits; Database 43-55"},
+    {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "read": "60-141; initial whole-file output was truncated and does not establish reading 1-59"},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt; MaintenanceWorker.kt; DiagnosticFields.kt; TransferFailure.kt", "read": "full files"},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt; Installation.kt; StorageReconciliation.kt", "read": "Runner 38-60,109-142; Installation 35-59,197-218; StorageReconciliation 52-80 and directed root hits"},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt", "read": "8-38,41-79"},
+    {"file": "services/catalog/app.py", "read": "48-102,243-310,341-364,380-395,400-428,526-563,565-665,734-741; directed callers"},
+    {"file": "services/catalog/config.py; crypto.py; contracts.py; storage.py; maintenance_health.py; diagnostics.py; record_access.py; public_games.py", "read": "full files"},
+    {"file": "services/catalog/policy.py; db.py; services/worker/main.py; services/admin/app.js", "read": "policy 35-58; db 16-101; worker 34-116,142-164,241-261; admin 1-38 and directed hits"},
+    {"file": "docs/engineering/contracts/openapi.json; extensions-v1.1.json; app-update.schema.json; domain.schema.json", "read": "parsed both route maps and update properties/required; openapi 2085-2106; domain 1318-1375,1380-1425"},
+    {"file": "services/production.env.example; docs/deployment.zh-CN.md; devtools/hall_ops.py", "read": "template full; deployment 77-96 plus directed setting/monitor hits; hall_ops 33-67,95-125,128-165,169-196"},
+    {"file": "docs/engineering/01-architecture.md; 06-services-api.md; 07-build-release-operations.md", "read": "architecture 65-76; directed services/operations normative hits; operations 111-128"},
+    {"file": "android/app/build.gradle.kts; android/native-dependencies.json; devtools/hall_distribution.py", "read": "full files"},
+    {"file": "devtools/hall_verify_apk.py; packaging/build_bundle.py; packaging/dependencies/record.py; packaging/release_assets.py", "read": "APK verifier 22-115; bundle 40-67; dependency record 15-37; release assets 41-107"},
+    {"file": "output/hall/post-v0.6.1-review/audit-contract-synthetic/result.json", "read": "full result only; not keys, database or a newly run probe"}
+  ],
+  "search_quality": "Early wildcard-path and guessed design-path searches failed, one PowerShell singleton range expression failed, and oversized batches truncated output. Corrected to actual directories/files and targeted returned ranges before making absence claims. No absence conclusion rests on a failed or truncated search alone.",
+  "remaining_unverified": [
+    "Physical Welcome/layout/touch/accessibility behavior and exact wide-window bounds.",
+    "A real pending-APK/known-metadata-key-revocation transition, storage accumulation and future certificate rotation.",
+    "External production monitors, real on-call/alert delivery, actual load or multiple replicas, and monthly SLOs.",
+    "An actual deployed signer/key ACL boundary, released APK/desktop archive transitive licence coverage, and real production audit workflows.",
+    "No source finding changes current device/deployment/formal acceptance."
+  ]
+}

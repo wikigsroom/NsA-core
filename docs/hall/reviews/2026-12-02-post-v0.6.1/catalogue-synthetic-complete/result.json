@@ -1,0 +1,111 @@
+{
+  "source_revision": "5bb2020aa1c1ba0b5bb11d0df237b0f524ea11f7",
+  "environment": "Native Windows; test-mode ASGI TestClient; SQLite; no external network or device",
+  "synthetic_record_count": 100,
+  "first_page_requests": 10,
+  "page_limit": 24,
+  "configured_rights_regions": [
+    "JP"
+  ],
+  "bootstrap_locale": "en-US",
+  "region_note": "The locale is not a verified location. This demonstrates that no country context was required; it does not demonstrate delivery to a known out-of-region user.",
+  "observations": [
+    {
+      "first_page_request": 1,
+      "http_status": 200,
+      "returned_items": 24,
+      "snapshots": 1,
+      "snapshot_entries": 100,
+      "sqlite_logical_bytes": 294912,
+      "elapsed_ms": 53.941
+    },
+    {
+      "first_page_request": 2,
+      "http_status": 200,
+      "returned_items": 24,
+      "snapshots": 2,
+      "snapshot_entries": 200,
+      "sqlite_logical_bytes": 335872,
+      "elapsed_ms": 87.209
+    },
+    {
+      "first_page_request": 3,
+      "http_status": 200,
+      "returned_items": 24,
+      "snapshots": 3,
+      "snapshot_entries": 300,
+      "sqlite_logical_bytes": 376832,
+      "elapsed_ms": 225.519
+    },
+    {
+      "first_page_request": 4,
+      "http_status": 200,
+      "returned_items": 24,
+      "snapshots": 4,
+      "snapshot_entries": 400,
+      "sqlite_logical_bytes": 421888,
+      "elapsed_ms": 142.53
+    },
+    {
+      "first_page_request": 5,
+      "http_status": 200,
+      "returned_items": 24,
+      "snapshots": 5,
+      "snapshot_entries": 500,
+      "sqlite_logical_bytes": 466944,
+      "elapsed_ms": 148.662
+    },
+    {
+      "first_page_request": 6,
+      "http_status": 200,
+      "returned_items": 24,
+      "snapshots": 6,
+      "snapshot_entries": 600,
+      "sqlite_logical_bytes": 512000,
+      "elapsed_ms": 87.86
+    },
+    {
+      "first_page_request": 7,
+      "http_status": 200,
+      "returned_items": 24,
+      "snapshots": 7,
+      "snapshot_entries": 700,
+      "sqlite_logical_bytes": 561152,
+      "elapsed_ms": 131.987
+    },
+    {
+      "first_page_request": 8,
+      "http_status": 200,
+      "returned_items": 24,
+      "snapshots": 8,
+      "snapshot_entries": 800,
+      "sqlite_logical_bytes": 606208,
+      "elapsed_ms": 136.544
+    },
+    {
+      "first_page_request": 9,
+      "http_status": 200,
+      "returned_items": 24,
+      "snapshots": 9,
+      "snapshot_entries": 900,
+      "sqlite_logical_bytes": 651264,
+      "elapsed_ms": 204.932
+    },
+    {
+      "first_page_request": 10,
+      "http_status": 200,
+      "returned_items": 24,
+      "snapshots": 10,
+      "snapshot_entries": 1000,
+      "sqlite_logical_bytes": 696320,
+      "elapsed_ms": 103.502
+    }
+  ],
+  "limits": [
+    "Synthetic published rows were inserted directly; this is not proof of the full rights review / publication / download workflow.",
+    "Ten sequential requests are below the existing authenticated limit of 120 requests per minute.",
+    "No concurrency, production PostgreSQL, load test, process RSS, OOM or service-level p95 was measured.",
+    "The maintenance worker was not started. Source review, not this probe, establishes the 15-minute snapshot expiry and bounded purge.",
+    "This is an optimization observation and does not change any device or deployment acceptance status."
+  ]
+}

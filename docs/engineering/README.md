@@ -2,6 +2,8 @@
 
 [2026-12-02 当前实施约束：双原创公开范围、按工件验收、流式索引/哈希、存档归属、Room 4 与投影 schema 2；不变更原需求编号，不提升验收](decisions/0013-scoped-public-delivery-and-bounded-io.md).
 
+[v0.6.1 后续系统复查](../hall/post-release-review-2026-12-02.zh-CN.md)追查 9 项需求／36 条规则，列出 OPT-14～31 和独立反证；本次仅文档与人工数据探针，不改程序或验收状态。
+
 2026-12-01 开发约束补充：[ADR 0012](decisions/0012-android-distribution-and-complete-development.md)、[完整实现说明](../hall/development-round-2026-12-01.zh-CN.md)和[验收账本](../hall/delivery-ledger.md)。新包真机与实际部署按用户指示暂缓。
 
 大厅被系统回收后的无主会话处理见 [ADR 0010](decisions/0010-stopped-session-reconciliation.md) 与[完整修正批次](../hall/session-recovery-round-2026-11-07.md)：拿到实际内核排他锁后才关闭遗留会话；仍有占用或无法确认时继续保护。Android `5c1bff0` / APK `3bd6c8…3451d` 已通过集中构建、26 项 JVM 与 22 项真机仪器测试，含九项新增 Room/内核锁用例。实拍中自然低内存回收后直接启动并重读成功；受控存活游戏重连和完整 G0 仍未验收。
