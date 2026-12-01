@@ -6,6 +6,8 @@
 #include <aaudio/AAudio.h>
 #include <fcntl.h>
 #include <errno.h>
+#include <ctype.h>
+#include <limits.h>
 #include <math.h>
 #include <pthread.h>
 #include <stdatomic.h>
@@ -24,6 +26,7 @@ NSA_RUNTIME_EXPORT const char nsa_runtime_identity_json_v1[] __attribute__((sect
 
 typedef struct { uint32_t magic, version, cells[16], previous[16], score, previous_score, best, moves, random, checksum; } State;
 static State state;
+static uint32_t spawn_four_percent = 10;
 static NsaRuntimeContextV1 context;
 static NsaRuntimeHostV1 host;
 static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
@@ -81,7 +84,7 @@ static int save(void) {
     error = fsync(directory); close(directory); if (error) return -1;
     event("save_committed", ++commit_sequence); return 0;
 }
-static void spawn(void) { int available[16], n = 0; for (int i = 0; i < 16; i++) if (!state.cells[i]) available[n++] = i; if (n) state.cells[available[random_next() % n]] = random_next() % 10 ? 2 : 4; }
+static void spawn(void) { int available[16], n = 0; for (int i = 0; i < 16; i++) if (!state.cells[i]) available[n++] = i; if (n) state.cells[available[random_next() % n]] = random_next() % 100 < spawn_four_percent ? 4 : 2; }
 static void new_game(void) { uint32_t best = state.best; memset(&state, 0, sizeof state); state.best = best; state.random = (uint32_t)millis() | 1; spawn(); spawn(); undo_available = 0; dirty = 1; save(); }
 static int can_move(void) { for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) { int i = y * 4 + x; if (!state.cells[i] || (x < 3 && state.cells[i] == state.cells[i + 1]) || (y < 3 && state.cells[i] == state.cells[i + 4])) return 1; } return 0; }
 static void move(int direction) {
@@ -226,10 +229,28 @@ static void on_pause(ANativeActivity *a) { (void)a; playback_pause(1); }
 static void on_resume(ANativeActivity *a) { (void)a; playback_pause(0); dirty = 1; }
 static void on_destroy(ANativeActivity *a) { (void)a; atomic_store(&stopped, 1); }
 NSA_RUNTIME_EXPORT int32_t nsa_runtime_get_info_v1(NsaRuntimeInfoV1 *info) { if (!info || info->struct_size < sizeof *info) return -1; *info = (NsaRuntimeInfoV1){sizeof *info,1,NSA_SLOT_ID,NSA_CORE_REVISION,NSA_PROFILE_SHA256,NSA_MODULE_IDS,NSA_SHADER_CHAIN,1,0}; return 0; }
+static int load_rules(void) {
+    char path[4096], text[513]; if (!context.romfs_root || snprintf(path, sizeof path, "%s/rules.tsv", context.romfs_root) >= sizeof path) return -1;
+    FILE *file = fopen(path, "rb"); if (!file) return -1;
+    size_t bytes = fread(text, 1, sizeof text - 1, file); int extra = fgetc(file), error = ferror(file); fclose(file);
+    if (!bytes || extra != EOF || error) return -1; text[bytes] = 0;
+    unsigned seen = 0; char *cursor = NULL;
+    for (char *line = strtok_r(text, "\r\n", &cursor); line; line = strtok_r(NULL, "\r\n", &cursor)) {
+        char key[64], value[32], junk, *end; if (sscanf(line, "%63s %31s %c", key, value, &junk) != 2 || !isdigit((unsigned char)value[0])) return -1;
+        errno = 0; unsigned long number = strtoul(value, &end, 10); if (errno || *end || number > UINT_MAX) return -1;
+        unsigned bit = 0;
+        if (!strcmp(key, "board") && number == 4) bit = 1;
+        else if (!strcmp(key, "target") && number == 2048) bit = 2;
+        else if (!strcmp(key, "spawn_four_percent") && number <= 100) { bit = 4; spawn_four_percent = (uint32_t)number; }
+        if (!bit || (seen & bit)) return -1; seen |= bit;
+    }
+    return seen == 7 ? 0 : -1;
+}
 NSA_RUNTIME_EXPORT int32_t nsa_runtime_start_v1(const NsaRuntimeContextV1 *value) {
     if (!value || value->runtime_api_version != 1 || strcmp(value->runtime_slot_id, NSA_SLOT_ID)) return -1;
     if (started++) return -4;
     context = *value; host = *value->host; began = millis(); event("validating", 0);
+    if (load_rules()) { host.log_message(host.host_user, 3, "[RED] Required downloaded 2048 rules are invalid"); return -2; }
     char path[4096]; snprintf(path, sizeof path, "%s/state.dat", context.save_root); FILE *file = fopen(path, "rb");
     if (file) { State loaded; size_t count = fread(&loaded, 1, sizeof loaded, file); fclose(file); if (count == sizeof loaded && loaded.magic == 0x4e534132 && loaded.version == 1 && loaded.checksum == checksum(&loaded)) state = loaded; }
     if (!state.magic) new_game();

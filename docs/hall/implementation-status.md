@@ -1,5 +1,7 @@
 # Implementation and verification record
 
+[当前源码与待验收边界见完整优化批次；下列已有执行结果保留各自旧源码/APK 身份](optimization-round-2026-12-02.zh-CN.md).
+
 Current source batch: [2026-12-01 implementation](development-round-2026-12-01.md) and [delivery ledger](delivery-ledger.md). Source/host verification does not promote the historical phone observations below; new physical acceptance and actual deployment are user-deferred.
 
 Latest [2026-12-02 review](optimization-review-2026-12-02.md) / [中文详报](optimization-review-2026-12-02.zh-CN.md): five requirements/twenty rules plus public distribution gates, build paths and documentation were examined. Six bounded synthetic verifier probes exposed five accepted abnormal variants. Remaining scope, validation, recovery and observability work is documented; this round changes documentation, not application code or acceptance statuses.

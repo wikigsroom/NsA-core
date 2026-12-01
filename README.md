@@ -8,13 +8,11 @@ The interface follows the finalized **Obsidian** design: dark surfaces, restrain
 
 ## Current development batch
 
-Android code 2 / 0.2.0 separates debug, candidate and production inputs. The batch covers transfer scheduling/recovery, pause/input boundaries, staff roles/artifact scope, diagnostic preview, update round trips, signing isolation, native deployment/backup tools and Android build/accepted-artifact publication workflows. Read the [complete implementation guide](docs/hall/development-round-2026-12-01.md) and [75-item delivery ledger](docs/hall/delivery-ledger.md).
+Current source targets **Android 0.3.0 / code 3**, with original MIT **2048 + Fifteen** in the public reference build. This batch covers two-game publication scope, streamed indexes/fixed-buffer validation, save staging ownership, failed-install cleanup, structured diagnostics, catalogue queries, retention health, three platform dependency locks and a single publisher. See the [complete implementation, migrations, budgets and OPT-01–13 matrix](docs/hall/optimization-round-2026-12-02.md).
 
-The real phone media below belongs to the 2026-11-07 historical APK. It does not accept this new candidate.
+Phone acceptance and actual deployment remain deferred by the user. Both public games need their own G0 in the same exact APK; BotW retains a separate experimental target. The [75-item ledger](docs/hall/delivery-ledger.md) and 90 requirements / 360 rules do not become accepted through source or host checks. Media below belongs to the historical 2026-11-07 APK and cannot accept this candidate.
 
-Executed host checks, exact internal APK hashes and retained failures are in the [machine record](docs/hall/verification/development-2026-12-01.json); [scoped source review](docs/hall/source-review-2026-12-01.md) describes the corrected boundary paths. Device and deployment acceptance remains deferred.
-
-The [2026-12-02 review](docs/hall/optimization-review-2026-12-02.md) identifies remaining distribution-scope, package validation, save-recovery, performance and operations work. Its bounded host probes do not accept a new APK.
+The [original review](docs/hall/optimization-review-2026-12-02.md), [previous execution record](docs/hall/verification/development-2026-12-01.json) and historical media identities remain intact. New screenshots/GIF/video require actual new-candidate testing.
 
 ## Actual gameplay on a physical phone
 
@@ -49,7 +47,7 @@ These are real USB captures from a Motorola edge plus, Android 12, Snapdragon 86
 | Reviewed media | See the actual hall and phone gameplay | Any image/video viewer |
 | Internal two-game APK | Retained locally for USB integration tests | Local credentials and private game modules; **not a public release attachment** |
 
-The user deferred physical acceptance and will provide deployment details later. No hosted public catalogue or public hall APK is currently delivered. The documented local setup builds the open-source 2048 profile without commercial game inputs. An operator must deploy a real service, configure signing/trust and prepare approved content before offering the target player flow to general users. Source publication does not include game programs, keys, personal saves or the internal APK.
+The user deferred physical acceptance and will provide deployment details later. No hosted public catalogue or public hall APK is currently delivered. The documented local setup builds both original open-source profiles without commercial game inputs. An operator must deploy a real service, configure signing/trust and prepare approved content before offering the target player flow to general users. Source publication does not include game programs, keys, personal saves or the internal APK.
 
 ## Player experience
 
@@ -129,11 +127,12 @@ Run the catalogue and verification worker in separate terminals:
 ./devtools/hall.ps1 worker
 ```
 
-Then prepare, publish and install the original open-source 2048 demo:
+Then prepare, publish and install both original open-source demos:
 
 ```powershell
 ./devtools/hall.ps1 content
 ./devtools/hall.ps1 publish-2048
+./devtools/hall.ps1 publish-fifteen
 ./devtools/hall.ps1 install
 ```
 
@@ -145,8 +144,8 @@ Do not regenerate runtime identities for an already published immutable release.
 
 | Item | Measured or required scope |
 |---|---|
-| Open-source 2048 | Tiny separate content package; no Switch files or keys required |
-| Internal two-game APK | About 78.4 MiB; contains private compiled game code, so retained locally |
+| Original 2048 + Fifteen | Separate small content packages; no Switch files or keys required |
+| Historical internal two-game APK | About 78.4 MiB; contains private compiled game code, so retained locally |
 | BotW archive | 14.300 GiB, with 14.292 GiB indexed expanded content |
 | Initial BotW phone preparation | About **30.592 GiB additional free space**, including a 2 GiB reserve; installed resources about 14.39 GiB |
 | Development material | Source inputs, extracted data, compiled output, service copies and toolchains consume separate space |

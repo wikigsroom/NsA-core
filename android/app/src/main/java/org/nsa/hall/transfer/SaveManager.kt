@@ -17,13 +17,19 @@ import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 class SaveManager(private val repository: HallRepository) {
-    val exchangeRoot = File(repository.context.filesDir, "save-exchange").apply { mkdirs() }
+    val exchangeRoot = File(repository.context.filesDir, "save-exchange").also { durableMkdirs(it, ::syncDirectory) }
+    private fun draft(game: String) = SaveImportDraft(repository.saveRoot(game).parentFile!!, ::syncDirectory, ::atomicJson)
     private fun swap(game: String) = SaveSwap(repository.saveRoot(game).parentFile!!, ::syncDirectory,
         { from, to -> Os.rename(from.absolutePath, to.absolutePath) }, ::atomicJson,
         { repository.dao.fact("save-index:$game")?.value?.let(::JSONObject) },
         { value -> if (value == null) repository.dao.deleteFact("save-index:$game") else repository.dao.putFact(Fact("save-index:$game", value.toString())) })
 
-    internal suspend fun recoverUnderOperationLock(game: String): String? = swap(safeId(game)).recover()
+    internal suspend fun recoverUnderOperationLock(game: String): String? {
+        val result = swap(safeId(game)).recover()
+        draft(game).recover()
+        return result
+    }
+    suspend fun discardImport(game: String) = repository.operationLock.withLock { repository.requireIdle(game); recoverUnderOperationLock(game) }
     internal suspend fun recoverAllUnderOperationLock() {
         File(repository.context.filesDir, "players/local/saves").listFiles().orEmpty().filter { it.isDirectory }.forEach { recoverUnderOperationLock(safeId(it.name)) }
     }
@@ -42,7 +48,7 @@ class SaveManager(private val repository: HallRepository) {
         all.forEach { require(!Files.isSymbolicLink(it.toPath())); safeChild(root, it.relativeTo(root).invariantSeparatorsPath) }
         // The compiled demo owns state.dat. Its historical state.new was a
         // private staging file, never an authoritative committed save.
-        return if (manifest.getJSONObject("runtime").getString("runtime_slot_id") == "nsa-2048-v1") all.filter { it.relativeTo(root).invariantSeparatorsPath == "state.dat" } else all
+        return if (manifest.getJSONObject("runtime").getString("runtime_slot_id") in listOf("nsa-2048-v1", "nsa-fifteen-v1")) all.filter { it.relativeTo(root).invariantSeparatorsPath == "state.dat" } else all
     }
     suspend fun createExport(game: String, draftId: String? = null): File = repository.operationLock.withLock { createExportUnderOperationLock(game, draftId) }
     private suspend fun createExportUnderOperationLock(game: String, draftId: String? = null): File {
@@ -92,14 +98,14 @@ class SaveManager(private val repository: HallRepository) {
     suspend fun backupToLocal(game: String, reason: String): File = repository.operationLock.withLock { backupUnderOperationLock(game, reason) }
     internal suspend fun backupUnderOperationLock(game: String, reason: String): File {
         val archive = createExportUnderOperationLock(game)
-        val directory = File(repository.context.filesDir, "players/local/backups/${safeId(game)}").apply { mkdirs() }
+        val directory = File(repository.context.filesDir, "players/local/backups/${safeId(game)}").also { durableMkdirs(it, ::syncDirectory); syncAncestors(it, repository.context.filesDir, ::syncDirectory) }
         val target = File(directory, "${System.currentTimeMillis()}-${safeId(reason)}-${UUID.randomUUID()}.nsa-save.zip")
-        val temporary = File(directory, target.name + ".partial")
         try {
-            archive.inputStream().use { input -> temporary.outputStream().use { output -> input.copyTo(output, 65536); output.fd.sync() } }
-            Os.rename(temporary.absolutePath, target.absolutePath); syncDirectory(directory)
+            // Both roots are under filesDir: preserve the already-fsynced ZIP
+            // by rename rather than allocating a second full temporary copy.
+            Os.rename(archive.absolutePath, target.absolutePath); syncDirectory(directory); syncDirectory(exchangeRoot)
             return target
-        } finally { temporary.delete(); archive.delete() }
+        } finally { archive.delete() }
     }
     suspend fun copyImport(uri: Uri, target: File) {
         require(target.parentFile == exchangeRoot)
@@ -129,7 +135,7 @@ class SaveManager(private val repository: HallRepository) {
         require(metadata.getString("game_id") == game && metadata.getString("local_player_id") == "local") { "备份属于其他游戏或玩家" }
         val manifest = installed(game).second
         require(metadata.getString("compatibility_group") == manifest.getJSONObject("save").getString("compatibility_group")) { "存档格式与当前游戏不兼容" }
-        if (manifest.getJSONObject("runtime").getString("runtime_slot_id") == "nsa-2048-v1") require(entries.map { it.path } == listOf("state.dat")) { "此游戏仅接受已提交的 state.dat" }
+        if (manifest.getJSONObject("runtime").getString("runtime_slot_id") in listOf("nsa-2048-v1", "nsa-fifteen-v1")) require(entries.map { it.path } == listOf("state.dat")) { "此游戏仅接受已提交的 state.dat" }
         ZipFile(archive).use { zip ->
             val expected = entries.associateBy { "files/" + it.path }
             require(zip.size() == expected.size + 1)
@@ -146,12 +152,12 @@ class SaveManager(private val repository: HallRepository) {
         repository.requireIdle(game); recoverUnderOperationLock(game)
         if (repository.dao.fact("save-index:$game")?.value?.let(::JSONObject)?.optString("import_id") == operationId) return@withLock
         val metadata = inspect(game, archive); val entries = SaveFormat.validate(metadata)
-        val parent = repository.saveRoot(game).parentFile!!.apply { mkdirs() }
-        val staging = File(parent, "import-${safeId(operationId)}")
+        val parent = repository.saveRoot(game).parentFile!!.also { durableMkdirs(it, ::syncDirectory); syncAncestors(it, repository.context.filesDir, ::syncDirectory) }
         val oldBytes = repository.saveRoot(game).walkTopDown().filter { it.isFile }.fold(0L) { sum, file -> Math.addExact(sum, file.length()) }
         val required = Math.addExact(checkedBytes(metadata.getString("total_bytes")), Math.addExact(oldBytes, 128L * 1024 * 1024))
         require(repository.availableBytes() >= required) { "导入空间不足：需要展开存档、原存档备份和安全预留空间" }
-        require(!staging.exists() || staging.deleteRecursively()); require(staging.mkdirs())
+        if (repository.saveRoot(game).walkTopDown().any { it.isFile }) backupUnderOperationLock(game, "before-import")
+        val staging = draft(game).begin(operationId)
         try {
             val budget = SaveExpansionBudget(checkedBytes(metadata.getString("total_bytes")))
             ZipFile(archive).use { zip -> entries.forEach { expected ->
@@ -165,7 +171,6 @@ class SaveManager(private val repository: HallRepository) {
             } }
             require(budget.remaining == 0L)
             staging.walkBottomUp().filter { it.isDirectory }.forEach(::syncDirectory)
-            if (repository.saveRoot(game).walkTopDown().any { it.isFile }) backupUnderOperationLock(game, "before-import")
             val previous = repository.dao.fact("save-index:$game")?.value?.let(::JSONObject)
             val index = JSONObject().put("kind", "import").put("import_id", safeId(operationId)).put("revision", Math.addExact(previous?.optLong("revision") ?: 0, 1))
                 .put("source_release_id", metadata.getString("source_release_id")).put("compatibility_group", metadata.getString("compatibility_group"))
@@ -176,7 +181,7 @@ class SaveManager(private val repository: HallRepository) {
             val completed = swap(game).recover() ?: repository.dao.fact("save-index:$game")?.value?.let(::JSONObject)?.optString("import_id")
             if (completed != operationId) throw error
         } finally {
-            if (!File(parent, "import-journal.json").exists()) staging.deleteRecursively()
+            if (!File(parent, "import-journal.json").exists()) draft(game).recover()
         }
     }
 }

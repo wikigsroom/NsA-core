@@ -32,8 +32,8 @@ def check_gh(w):
     if repo != REPO:
         return f'gh release {sub} needs --repo {REPO}: gh in this checkout defaults to seedds/nxnative, which is not this project.'
     if sub in ('create', 'upload') and any(a.lower().endswith('.zip') or '.zip#' in a.lower() for a in w):
-        return ('Do not attach the bundle zips by hand: on publish, .github/workflows/release-windows.yml and release-macos.yml build them on '
-                "GitHub's runners and attach them with --clobber (CLAUDE.md, Releases). Create the release without a zip.")
+        return ('Do not attach bundle zips by hand: the annotated-tag release.yml workflow calls Windows/macOS builds, verifies both artifacts '
+                'and uploads/read-backs them before publishing. Follow CLAUDE.md and ADR 0011; never replace published assets.')
     if sub == 'create':
         tag = next((a for a in w[3:] if not a.startswith('-')), None)
         v = version()

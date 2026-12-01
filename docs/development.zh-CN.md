@@ -1,5 +1,7 @@
 # 开发与本地复现手册
 
+[最新开发约束：两原创模块、Room 4、服务端投影迁移、流式索引及依赖锁](hall/optimization-round-2026-12-02.zh-CN.md).
+
 当前 Android 构建变体、原生身份、依赖锁和验证约束见[2026-12-01 完整批次](hall/development-round-2026-12-01.zh-CN.md)。
 
 [English](development.md) · [项目首页](../README.zh-CN.md) · [部署](deployment.zh-CN.md) · [技术基线](engineering/README.md)
@@ -9,7 +11,7 @@
 | 路径 | 职责 |
 |---|---|
 | `android/app/` | Compose、Room、网络、下载、安装、存档与游戏会话协调 |
-| `android/native-games/2048/` | 原创 MIT 原生演示游戏与声音输出 |
+| `android/native-games/{2048,fifteen}/` | 两款原创 MIT 原生游戏与声音输出 |
 | `nxnative/dm/android/` | 原生宿主、Vulkan 适配、大厅 ABI 与运行身份检查 |
 | `porter/`、`gui/` | 独立桌面移植流程与 GUI |
 | `content_tools/` | 带完整索引的 ZIP64 打包、真实 API 可恢复发布 |
@@ -54,6 +56,7 @@ Set-Location NsA-core
 ```powershell
 ./devtools/hall.ps1 content
 ./devtools/hall.ps1 publish-2048
+./devtools/hall.ps1 publish-fifteen
 ./devtools/hall.ps1 install
 ```
 

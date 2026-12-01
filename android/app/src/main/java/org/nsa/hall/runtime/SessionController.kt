@@ -165,7 +165,9 @@ class SessionController(private val repository: HallRepository, private val scop
     }
     private suspend fun beginLaunch(id: String, gameId: String) {
         try {
+            repository.recordSessionDiagnostic(id, gameId, phase = "launch_requested")
             val (selection, pendingSession) = withContext(Dispatchers.IO) { repository.operationLock.withLock {
+                repository.recordSessionDiagnostic(id, gameId, phase = "checking_resources")
                 val selection = repository.preflightUnderOperationLock(gameId)
                 if (cancelled || launchToken != id) throw CancellationException("Launch cancelled")
                 SaveManager(repository).recoverUnderOperationLock(gameId)
@@ -176,9 +178,9 @@ class SessionController(private val repository: HallRepository, private val scop
             if (cancelled || launchToken != id || finishing) return
             session = pendingSession
             val (record, install) = selection
-            // Retain at most 10 MiB of old logs before the native writer uses
-            // its bounded 40 MiB active-session rotation budget.
-            withContext(Dispatchers.IO) { repository.trimSessionLogs(10L * 1024 * 1024) }
+            // Retain 8 MiB of old logs plus the native writer's 40 MiB active
+            // budget, leaving 2 MiB for bounded structured session histories.
+            withContext(Dispatchers.IO) { repository.trimSessionLogs(8L * 1024 * 1024) }
             if (cancelled || launchToken != id || finishing) return
             withContext(Dispatchers.IO) {
             val manifest = JSONObject(install.manifest); val slot = repository.trust.slot(manifest)
@@ -200,6 +202,7 @@ class SessionController(private val repository: HallRepository, private val scop
                 .put("save_root", repository.saveRoot(gameId).absolutePath).put("settings_root", repository.settingRoot(gameId).absolutePath)
                 .put("cache_root", repository.cacheRoot(gameId, manifest).absolutePath).put("temp_root", directory("temp")).put("log_root", directory("logs")).put("settings_json", record.settings)
             repository.dao.putFact(Fact("runtime-context:$id", pendingContext.toString()))
+            repository.recordSessionDiagnostic(id, gameId, install.releaseId, "runtime_prepared", pendingContext!!)
             }
             if (cancelled || launchToken != id || finishing) return
             connect(pendingContext!!, false)
@@ -255,6 +258,7 @@ class SessionController(private val repository: HallRepository, private val scop
             }
         } else session = active.copy(seq = event.getLong("seq"), state = type, error = event.optString("error_code"), updated = System.currentTimeMillis())
         repository.dao.putSession(session!!)
+        repository.recordSessionDiagnostic(active.id, active.gameId, active.releaseId, type, event = event)
         if (type == "interactive") repository.dao.gamePlayed(active.gameId, System.currentTimeMillis())
         }
         if (event.optString("event_type") == "fatal_error") finish("failed", "游戏运行中断 · ${event.optString("error_code")}", event.optString("session_id"))
@@ -293,6 +297,7 @@ class SessionController(private val repository: HallRepository, private val scop
         finishing = true; cancelled = true
         ++connectionEpoch; connectingExisting.value = false
         val current = session
+        val diagnosticContext = pendingContext ?: JSONObject()
         timeout?.cancel(); timeout = null
         connection?.let { runCatching { repository.context.unbindService(it) } }; connection = null
         repository.context.stopService(Intent(repository.context, GameProcessService::class.java))
@@ -311,6 +316,8 @@ class SessionController(private val repository: HallRepository, private val scop
             withContext(Dispatchers.IO) { repository.operationLock.withLock {
                 val saved = repository.dao.session(expectedId) ?: current
                 if (saved != null) repository.dao.putSession(saved.copy(state = state, error = error, updated = System.currentTimeMillis()))
+                val phase = when (state) { "ended" -> "return_to_hall"; "cancelled" -> "cancelled"; "crashed" -> "crashed"; else -> if (saved?.state == "fatal_error") "crashed" else "launch_failed" }
+                repository.recordSessionDiagnostic(expectedId, saved?.gameId.orEmpty(), saved?.releaseId.orEmpty(), phase, diagnosticContext)
                 repository.dao.deleteFact("runtime-context:$expectedId")
                 repository.trimSessionLogs()
             } }

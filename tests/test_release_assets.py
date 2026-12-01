@@ -1,5 +1,6 @@
 """Public bundle exclusions and byte-integrity checks, using disposable fixtures."""
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -61,6 +62,27 @@ class ReleaseAssetsTest(unittest.TestCase):
             extra.unlink()
             windows.write_bytes(windows.read_bytes() + b'changed')
             with self.assertRaises(ValueError): release.verify_download(root)
+
+    def test_modern_bundle_binds_actual_dependencies_sbom_lock_and_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary); lock_path = 'packaging/dependencies/requirements-windows-py314.lock'; lock = b'example==1.0\n'
+            sha = hashlib.sha256(lock).hexdigest()
+            inventory = {'schema': 1, 'platform': 'windows-py314', 'lock_path': lock_path, 'lock_sha256': sha, 'source_revision': 'a' * 40,
+                         'packages': [{'name': 'example', 'version': '1.0'}]}
+            sbom = {'bomFormat': 'CycloneDX', 'specVersion': '1.6', 'components': [{'name': 'example', 'version': '1.0'}],
+                    'metadata': {'properties': [{'name': 'nsa:source-revision', 'value': 'a' * 40}, {'name': 'nsa:dependency-lock-sha256', 'value': sha}]}}
+            for mutation in [None, 'lock', 'actual-version', 'sbom', 'source']:
+                current = json.loads(json.dumps(inventory)); current_sbom = json.loads(json.dumps(sbom))
+                if mutation == 'actual-version': current['packages'][0]['version'] = '2.0'
+                if mutation == 'sbom': current_sbom['components'][0]['version'] = '2.0'
+                if mutation == 'source': current['source_revision'] = 'b' * 40
+                extra = {'docs/releases/v0.6.0.md': 'fixture', 'DEPENDENCIES.json': json.dumps(current), 'DEPENDENCIES.txt': 'example==1.0\n',
+                         'SBOM.cdx.json': json.dumps(current_sbom), lock_path: 'example==2.0\n' if mutation == 'lock' else lock.decode(), 'requirements.txt': 'example==1.0\n'}
+                path = self.bundle(root, extra=extra, version='v0.6.0').rename(root / 'nx2android-v0.6.0-windows-x64.zip')
+                if mutation is None: release.inspect_bundle(path, 'v0.6.0', 'a' * 40)
+                else:
+                    with self.assertRaises(ValueError): release.inspect_bundle(path, 'v0.6.0', 'a' * 40)
+                path.unlink()
 
 
 if __name__ == '__main__': unittest.main()

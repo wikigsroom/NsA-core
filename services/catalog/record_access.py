@@ -2,6 +2,7 @@
 from __future__ import annotations
 from .auth import canonical_roles
 from .db import Record, rows
+from sqlalchemy import select
 
 
 def record_games(db, row):
@@ -9,7 +10,7 @@ def record_games(db, row):
     result = {row.identity} if row.kind == 'game' else set()
     if data.get('game_id'): result.add(data['game_id'])
     if row.kind == 'build':
-        result.update(r.data()['game_id'] for r in rows(db, 'release') if r.data().get('build_id') == row.identity)
+        result.update(db.scalars(select(Record.game_key).where(Record.kind == 'release', Record.build_key == row.identity)))
     if row.kind == 'evidence':
         release = db.get(Record, ('release', data.get('release_id', '')))
         if release: result.add(release.data()['game_id'])

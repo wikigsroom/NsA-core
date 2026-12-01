@@ -217,9 +217,9 @@ def test_retention_cannot_delete_a_receipt_replaced_after_its_expired_snapshot(s
     now = int(time.time())
     with platform.sessions.begin() as db:
         create(db, 'idempotency', 'reused-key', {'expires': now - 1, 'response': platform.receipts.seal('reused-key', {'synthetic': 'old'})})
-    original_rows = worker.rows
-    def replace_after_snapshot(db, kind):
-        snapshot = original_rows(db, kind)
+    original_rows = worker.maintenance_rows
+    def replace_after_snapshot(db, kind, cutoff):
+        snapshot = list(original_rows(db, kind, cutoff))
         if kind == 'idempotency':
             with platform.sessions.begin() as concurrent:
                 old = concurrent.get(Record, ('idempotency', 'reused-key'))
@@ -229,7 +229,7 @@ def test_retention_cannot_delete_a_receipt_replaced_after_its_expired_snapshot(s
                     concurrent.delete(old); concurrent.flush()
                     create(concurrent, 'idempotency', 'reused-key', replacement)
         return snapshot
-    monkeypatch.setattr(worker, 'rows', replace_after_snapshot)
+    monkeypatch.setattr(worker, 'maintenance_rows', replace_after_snapshot)
     worker.maintenance(platform)
     with platform.sessions() as db:
         row = db.get(Record, ('idempotency', 'reused-key'))

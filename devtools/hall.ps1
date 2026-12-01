@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidateSet('setup','serve','worker','identities','native','content','publish-2048','publish-botw','build','rebuild','verify','install','capture')][string]$Action, [switch]$WithBotw)
+param([Parameter(Mandatory=$true)][ValidateSet('setup','serve','worker','identities','native','content','publish-2048','publish-fifteen','publish-botw','build','rebuild','verify','install','capture')][string]$Action, [switch]$WithBotw)
 $ErrorActionPreference = 'Stop'
 $HallRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $HallPython = Join-Path $HallRoot 'services\.venv\Scripts\python.exe'
@@ -25,6 +25,7 @@ try {
         'native' { & $HallPython devtools\hall_local.py native-build }
         'content' { & $HallPython devtools\hall_local.py content }
         'publish-2048' { & $HallPython -m content_tools.publish --game nsa-2048 }
+        'publish-fifteen' { & $HallPython -m content_tools.publish --game nsa-fifteen }
         'publish-botw' { & $HallPython -m content_tools.publish --game botw }
         'build' { & tools\hall\gradle-8.13\bin\gradle.bat -p android --no-daemon --console=plain assembleDebug; if ($LASTEXITCODE -eq 0) { & $HallPython devtools\hall_verify_apk.py } }
         'rebuild' { & tools\hall\gradle-8.13\bin\gradle.bat -p android --no-daemon --console=plain clean assembleDebug; if ($LASTEXITCODE -eq 0) { & $HallPython devtools\hall_verify_apk.py } }

@@ -1,5 +1,7 @@
 # NsA 完整文档索引
 
+[当前批次：双原创游戏、流式交付与恢复优化，包含完整迁移、预算和待验收边界](hall/optimization-round-2026-12-02.zh-CN.md).
+
 当前批次：[Android 完整实现与运维说明](hall/development-round-2026-12-01.zh-CN.md)、[交付账本](hall/delivery-ledger.md)。真机验收和实际部署按用户明确指示暂缓。
 
 最新复查：[2026-12-02 优化优先级与证据](hall/optimization-review-2026-12-02.zh-CN.md)，包含公开包与验收范围不匹配的问题。本次复查不代表当前候选已验收。

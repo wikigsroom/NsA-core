@@ -1,10 +1,10 @@
 # python -m pip install -r requirements.txt   (Python 3.11 or later)
-lz4
-capstone
-pillow
-fonttools
-pyyaml
-backports.zstd; python_version < "3.14"
-pycryptodome   # NSZ / XCZ dumps (porter.dumps: AES-CTR, with zstd)
+lz4==4.4.5
+capstone==5.0.9
+pillow==13.0.0
+fonttools==4.69.1
+pyyaml==6.0.4
+backports.zstd==1.8.1; python_version < "3.14"
+pycryptodome==4.7.0   # NSZ / XCZ dumps (porter.dumps: AES-CTR, with zstd)
 # the GUI (python -m gui); the CLI (python -m porter) runs without it
-PySide6
+PySide6==6.12.1

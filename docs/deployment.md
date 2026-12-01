@@ -1,5 +1,7 @@
 # Deployment and content operations
 
+[Before deployment: projection schema 2 migration, retention policy/health, restore budgets and public two-game acceptance; actual location remains user-deferred](hall/optimization-round-2026-12-02.md).
+
 Native process control, preflight, encrypted backup, isolated extraction and protected Android CI are now implemented; see the [2026-12-01 operating guide](hall/development-round-2026-12-01.md). Actual deployment remains user-deferred.
 
 [简体中文](deployment.zh-CN.md) · [Development](development.md) · [Release procedure](releases/README.md)
@@ -50,7 +52,7 @@ The API is bound to localhost above; an operator-managed HTTPS proxy supplies th
 
 ## Configure the Android distribution
 
-Freeze package/display identity, version progression, distribution signing custody and the intended catalogue. App signing and content signing are separate keys. The new candidate version is `0.2.0` / code `2` in `android/version.properties`; historical installed `0.1.0-dev` evidence retains its original APK identity. Repository/tool versions do not relabel Android binaries.
+Freeze package/display identity, version progression, distribution signing custody and the intended catalogue. App signing and content signing are separate keys. The new candidate version is `0.3.0` / code `3` in `android/version.properties`; historical installed `0.1.0-dev` evidence retains its original APK identity. Repository/tool versions do not relabel Android binaries.
 
 Set `-Pnsa.catalogUrl=https://YOUR_REAL_CATALOGUE` when assembling the operator's release build; supply the intended `trusted-keys.json` public trust document and only approved compiled native slots. Configure Android signing for the operator's protected key and verify the completed APK/certificate before distribution. The release variant fails when production inputs or signing are absent. Build it through the protected production workflow and retain the exact reviewed APK; the internal candidate is not a production asset.
 

@@ -2,7 +2,8 @@
 from __future__ import annotations
 import json
 import time
-from sqlalchemy import BigInteger, Integer, String, Text, create_engine, event, select, update
+from datetime import datetime, timezone
+from sqlalchemy import BigInteger, Integer, String, Text, Index, create_engine, event, select, update, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 class Base(DeclarativeBase):
@@ -18,6 +19,22 @@ class Record(Base):
     payload: Mapped[str] = mapped_column(Text, default='{}')
     created: Mapped[int] = mapped_column(BigInteger, default=lambda: int(time.time()))
     updated: Mapped[int] = mapped_column(BigInteger, default=lambda: int(time.time()))
+    game_key: Mapped[str] = mapped_column(String(160), default='', server_default='')
+    related_key: Mapped[str] = mapped_column(String(160), default='', server_default='')
+    build_key: Mapped[str] = mapped_column(String(160), default='', server_default='')
+    visibility: Mapped[str] = mapped_column(String(40), default='', server_default='')
+    search_text: Mapped[str] = mapped_column(Text, default='', server_default='')
+    genre: Mapped[str] = mapped_column(String(40), default='', server_default='')
+    valid_from: Mapped[str] = mapped_column(String(40), default='', server_default='')
+    valid_until: Mapped[str] = mapped_column(String(40), default='9999', server_default='9999')
+    expires_at: Mapped[int] = mapped_column(BigInteger, default=0, server_default='0')
+    __table_args__ = (
+        Index('ix_records_kind_game_state', 'kind', 'game_key', 'state', 'created', 'identity'),
+        Index('ix_records_kind_related', 'kind', 'related_key'),
+        Index('ix_records_kind_build', 'kind', 'build_key'),
+        Index('ix_records_kind_created', 'kind', 'created', 'identity'),
+        Index('ix_records_kind_expiry', 'kind', 'expires_at'),
+    )
 
     def data(self) -> dict:
         return json.loads(self.payload)
@@ -31,6 +48,17 @@ class Audit(Base):
     request_id: Mapped[str] = mapped_column(String(50))
     occurred: Mapped[int] = mapped_column(BigInteger, index=True)
     payload: Mapped[str] = mapped_column(Text)
+
+class CatalogueEntry(Base):
+    __tablename__ = 'catalogue_entries'
+    snapshot_id: Mapped[str] = mapped_column(String(160), primary_key=True)
+    ordinal: Mapped[int] = mapped_column(Integer, primary_key=True)
+    release_id: Mapped[str] = mapped_column(String(160))
+    game_payload: Mapped[str] = mapped_column(Text)
+    release_payload: Mapped[str] = mapped_column(Text)
+    manifest_payload: Mapped[str] = mapped_column(Text)
+    release_updated: Mapped[int] = mapped_column(BigInteger)
+    evidence_id: Mapped[str | None] = mapped_column(String(160), nullable=True)
 
 class Conflict(Exception):
     pass
@@ -48,7 +76,7 @@ def connect(url: str):
 def create(db, kind: str, identity: str, payload: dict, owner='', state='draft') -> Record:
     if db.get(Record, (kind, identity)):
         raise Conflict('Identity already exists')
-    row = Record(kind=kind, identity=identity, payload=json.dumps(payload, separators=(',', ':')), owner=owner, state=state, revision=1)
+    row = Record(kind=kind, identity=identity, payload=json.dumps(payload, separators=(',', ':')), owner=owner, state=state, revision=1, **projection(kind, identity, payload))
     db.add(row)
     db.flush()
     return row
@@ -56,7 +84,8 @@ def create(db, kind: str, identity: str, payload: dict, owner='', state='draft')
 def change(db, row: Record, expected: int, data: dict, state: str | None = None) -> Record:
     now = int(time.time())
     result = db.execute(update(Record).where(Record.kind == row.kind, Record.identity == row.identity, Record.revision == expected).values(
-        payload=json.dumps(data, separators=(',', ':')), revision=expected + 1, state=state or row.state, updated=now), execution_options={'synchronize_session': False})
+        payload=json.dumps(data, separators=(',', ':')), revision=expected + 1, state=state or row.state, updated=now,
+        **projection(row.kind, row.identity, data)), execution_options={'synchronize_session': False})
     if result.rowcount != 1:
         raise Conflict('Revision changed; reload before retrying')
     db.expire(row)
@@ -65,3 +94,45 @@ def change(db, row: Record, expected: int, data: dict, state: str | None = None)
 
 def rows(db, kind: str):
     return list(db.scalars(select(Record).where(Record.kind == kind).order_by(Record.created.desc(), Record.identity)))
+
+def related_rows(db, kind, key):
+    return list(db.scalars(select(Record).where(Record.kind == kind, Record.related_key == key).order_by(Record.created.desc(), Record.identity)))
+
+def utc_bound(value, default):
+    if value is None: return default
+    return datetime.fromisoformat(value.replace('Z', '+00:00')).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ')
+
+def projection(kind, identity, data):
+    expires = data.get('retention_until', data.get('expires', 0))
+    if kind == 'worker_heartbeat': expires = data.get('observed_at', 0) + 90
+    if kind == 'operation': expires = data.get('lease_until', 0)
+    if not isinstance(expires, (int, float)) or not -(2**63) < expires < 2**63: raise ValueError('Invalid expiry timestamp')
+    return {'game_key': identity if kind == 'game' else data.get('game_id', ''),
+            'related_key': data.get('rights_record_id', '') if kind == 'release' else data.get('release_id', '') if kind == 'evidence' else data.get('target_id', '') if kind == 'operation' else data.get('diagnostic_upload_id', '') if kind == 'feedback' else '',
+            'build_key': data.get('build_id', '') if kind == 'release' else '',
+            'visibility': data.get('result', '') if kind == 'evidence' else data.get('channel', ''), 'genre': data.get('genre', '') if kind == 'game' else '',
+            'search_text': ' '.join([data.get('name', ''), *data.get('aliases', [])]).casefold() if kind == 'game' else '',
+            'valid_from': utc_bound(data.get('valid_from'), ''), 'valid_until': utc_bound(data.get('valid_until'), '9999'), 'expires_at': int(expires)}
+
+def migrate_schema(engine):
+    """Additive projection migration; immutable payloads and revisions are preserved."""
+    Base.metadata.create_all(engine)
+    fields = {'game_key': "VARCHAR(160) NOT NULL DEFAULT ''", 'related_key': "VARCHAR(160) NOT NULL DEFAULT ''",
+              'build_key': "VARCHAR(160) NOT NULL DEFAULT ''",
+              'visibility': "VARCHAR(40) NOT NULL DEFAULT ''", 'search_text': "TEXT NOT NULL DEFAULT ''", 'genre': "VARCHAR(40) NOT NULL DEFAULT ''",
+              'valid_from': "VARCHAR(40) NOT NULL DEFAULT ''", 'valid_until': "VARCHAR(40) NOT NULL DEFAULT '9999'", 'expires_at': 'BIGINT NOT NULL DEFAULT 0'}
+    with engine.begin() as connection:
+        if engine.dialect.name == 'postgresql': connection.execute(text('SELECT pg_advisory_xact_lock(793115831)'))
+        existing = {c['name'] for c in inspect(connection).get_columns('records')}
+        changed = any(name not in existing for name in fields)
+        for name, definition in fields.items():
+            if name not in existing: connection.execute(text('ALTER TABLE records ADD COLUMN ' + name + ' ' + definition))
+        if changed:
+            records = connection.execute(select(Record.kind, Record.identity, Record.payload)).yield_per(100)
+            for kind, identity, payload in records:
+                connection.execute(update(Record).where(Record.kind == kind, Record.identity == identity).values(**projection(kind, identity, json.loads(payload))))
+        for index in Record.__table__.indexes: index.create(connection, checkfirst=True)
+
+def require_schema(engine):
+    if not {'game_key', 'related_key', 'build_key', 'visibility', 'search_text', 'genre', 'valid_from', 'valid_until', 'expires_at'}.issubset({c['name'] for c in inspect(engine).get_columns('records')}) or not inspect(engine).has_table('catalogue_entries'):
+        raise RuntimeError('Run the additive catalogue migration before starting this service version')

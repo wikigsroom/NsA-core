@@ -23,6 +23,8 @@ internal suspend fun HallRepository.reconcileStoppedSessionsUnderOperationLock()
             val now = System.currentTimeMillis()
             stopped.forEach { session ->
                 dao.putSession(session.copy(state = "crashed", error = "上次游戏进程已结束；存档状态以上次真实写入为准", updated = now))
+                val config = dao.fact("runtime-context:${session.id}")?.value?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: org.json.JSONObject()
+                recordSessionDiagnostic(session.id, session.gameId, session.releaseId, "orphan_reconciled", config)
                 dao.deleteFact("runtime-context:${session.id}")
                 dao.putFact(Fact("session-interruption", session.id))
             }

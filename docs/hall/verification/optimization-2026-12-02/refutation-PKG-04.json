@@ -1,0 +1,91 @@
+{
+  "review_schema": 1,
+  "kind": "independent_source_refutation",
+  "reviewer": "review_save04_optimization",
+  "refutes_author": "review_pkg04_optimization",
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "input_report": "output/hall/optimization-2026-12-02/review-PKG-04.json",
+  "input_report_sha256": "2dfa0acea9bc578a6ce2617f20a08c17739c3b04903c08d219e2e9e40a73e997",
+  "initial_findings_preserved": [
+    {
+      "id": "PKG-R01",
+      "classification": "partial",
+      "priority": "P2",
+      "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+      "lines": [
+        305,
+        330
+      ],
+      "trigger": "A trusted/signed legacy archive with a valid bounded file index and very large central metadata reaches Android installation. New worker preflight prevents newly verified releases with this shape, but the client independently accepts old signed content.",
+      "observation": "Android preflight only bounds entry count/offset. It does not bound central bytes/name/extra/comment lengths or verify the exact central range before java.util.zip.ZipFile allocation.",
+      "specification": "ADR0013 paragraph on ZIP64 budgets; optimization-round doc budgets; PKG-04.03 capacity guard extension",
+      "status": "reported_to_parent; fix planned; not independently refuted or rechecked yet"
+    },
+    {
+      "id": "PKG-R02",
+      "classification": "contradicted",
+      "priority": "P2",
+      "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+      "lines": [
+        312,
+        319
+      ],
+      "trigger": "A classic valid archive contains exactly 65535 entries without a ZIP64 end locator; Python ZipFile producer may produce this boundary and new Python preflight accepts it.",
+      "observation": "entries==65535 unconditionally enters ZIP64 locator parsing, so client refuses the valid package.",
+      "specification": "Current implementation docs claim classic 65535 compatibility; producer/consumer parity in ADR0013",
+      "status": "reported_to_parent; fix planned; not executed"
+    },
+    {
+      "id": "PKG-D01",
+      "classification": "contradicted",
+      "priority": "P3",
+      "file": "docs/engineering/contracts/local-records.schema.json",
+      "trigger": "reclaimDraft succeeds and writes draft_reclaimed:true at Installation.kt:231",
+      "observation": "AndroidInstallJournalV2 remains additionalProperties:false without draft_reclaimed, so the newly emitted private journal is outside the checked-in persistence contract.",
+      "status": "reported_to_parent; fix pending; no runtime data-loss claim"
+    }
+  ],
+  "resolutions": [
+    {
+      "finding": "PKG-R01",
+      "verdict": "original capacity gap is source-fixed",
+      "evidence": [
+        "ZipMetadata.kt:13-33 bounded EOCD/ZIP64 records, <=64 MiB central metadata, entries<=250000, exact central interval with checked offset+size.",
+        "ZipMetadata.kt:34-45 scans fixed 46-byte headers and bounds filename<=1024, extra<=4096, comment<=1024, disk/mode/encryption and exact consumed count.",
+        "Installation.kt:141 executes preflight before ZipFile:144; SaveManager.kt:126 executes the same preflight before ZipFile:127."
+      ],
+      "counterexample_attempt": "Legacy signed content does not bypass the client preflight. A bounded index cannot force unbounded central allocation because the client now checks metadata independently before Java ZipFile."
+    },
+    {
+      "finding": "PKG-R02",
+      "verdict": "classic 65535 contradiction is source-fixed",
+      "evidence": [
+        "ZipMetadata.kt:20-31 enters ZIP64 only for a real locator or 32-bit size/offset sentinel; count==65535 alone does not force ZIP64.",
+        "A classic 65535-entry archive with no locator follows count-consistency, central-size/range and entry scanning checks."
+      ],
+      "counterexample_attempt": "The old unconditional entries==65535 branch is absent. This is a source-path conclusion; the reviewer did not execute the supplied boundary test."
+    },
+    {
+      "finding": "PKG-D01",
+      "verdict": "journal contract contradiction is source-fixed",
+      "evidence": [
+        "Installation.kt:229 still writes draft_reclaimed:true only for CREATED/EXTRACTED owned drafts.",
+        "local-records.schema.json:359-360 now allows optional boolean draft_reclaimed in AndroidInstallJournalV2 while preserving additionalProperties:false at :372."
+      ],
+      "counterexample_attempt": "The new field is in the same journal schema branch emitted by the writer, not in an unrelated public DTO."
+    }
+  ],
+  "source_hashes": {
+    "android/app/src/main/java/org/nsa/hall/transfer/ZipMetadata.kt": "fa41b8eee62b59cfd0072931283b0ab60cb801d22513130d80b4f0951e4c2739",
+    "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt": "0f23f9a92dbbe3ef25c18285415a29c51c40a40156077195c88c5ba8616ec0fb",
+    "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt": "3d40e7ed2577e9c72c5d9a962082739988549c7cfc2dd18a09df693a7ff07f41",
+    "docs/engineering/contracts/local-records.schema.json": "81df40938faaf57a6bedc05e9e41084ed3ee856b0998a8a5be331186c0e92a3b"
+  },
+  "new_confirmed_open_divergences": [],
+  "limits": [
+    "Only the three supplied findings were independently refuted; no whole-codebase or all-360-rule audit claim.",
+    "No test, build, actual large-memory/OOM, phone, USB, browser, virtualization or deployment execution.",
+    "No source or acceptance data changed. Physical ZIP64/install/low-space/durability acceptance remains deferred."
+  ]
+}

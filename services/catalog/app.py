@@ -19,7 +19,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from jsonschema import ValidationError
-from sqlalchemy import select
+from sqlalchemy import select, func, update
 from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 from .auth import Actor, Auth, CredentialExpired, require, require_contract_roles, canonical_roles
@@ -27,7 +27,9 @@ from .capability import meets_minimum
 from .config import Settings
 from .contracts import OPENAPI, strict_json, validate
 from .crypto import Signer, canonical, digest, seal, token_hash, unseal
-from .db import Audit, Base, Conflict, Record, change, connect, create, rows
+from .db import Audit, Base, Conflict, Record, change, connect, create, rows, related_rows, migrate_schema, require_schema
+from .catalogue_query import materialize, page_entries, frozen_summary, admin_scope
+from .maintenance_health import summary as retention_summary
 from .storage import Objects
 from .policy import initialize_policy_sequence, policy_snapshot, write_fence
 from .receipts import ReceiptCipher
@@ -64,8 +66,9 @@ class Platform:
         self.settings = settings
         self.engine, self.sessions = connect(settings.database_url)
         if settings.mode != 'production':
-            Base.metadata.create_all(self.engine)
+            migrate_schema(self.engine)
             initialize_policy_sequence(self.sessions)
+        else: require_schema(self.engine)
         self.signer, self.objects, self.auth = Signer(settings), Objects(settings), Auth(settings)
         self.receipts = ReceiptCipher(settings.secret)
         with self.sessions() as db:
@@ -73,7 +76,7 @@ class Platform:
                 raise RuntimeError('The configured signing key has been permanently revoked')
         self.limits = defaultdict(deque)
         self.rate_lock = Lock()
-        self.catalogue_observations = deque()
+        self.catalogue_observations = deque(maxlen=10000)
 
     def credentials(self, db, installation_id, scopes):
         access, refresh = secrets.token_urlsafe(48), secrets.token_urlsafe(64)
@@ -114,7 +117,8 @@ class Platform:
         rights = needed(db, 'rights', release.data()['rights_record_id'])
         data = rights.data()
         now = utc()
-        if rights.state != 'approved' or data['valid_from'] > now or data.get('valid_until', '9999') < now:
+        from .db import utc_bound
+        if rights.state != 'approved' or rights.valid_from > utc_bound(now, '') or rights.valid_until < utc_bound(now, ''):
             return False
         return True
 
@@ -127,7 +131,7 @@ class Platform:
         elif release.state == 'blocked':
             status, reason = 'unsupported', 'release_blocked'
         else:
-            evidence = [r for r in rows(db, 'evidence') if r.data()['release_id'] == release.identity]
+            evidence = related_rows(db, 'evidence', release.identity)
             matched = [r for r in evidence if not capability or all(r.data()['capability'].get(k) == capability.get(k) for k in ('api_level', 'abi', 'gpu_family', 'gpu_driver_digest', 'page_size_bytes'))]
             verified = next((r for r in matched if r.data()['result'] == 'verified'), None)
             status, reason = ('verified', 'device_evidence') if verified else ('experimental', 'device_not_verified')
@@ -145,7 +149,7 @@ class Platform:
                 'release_id': release.identity, 'published_at': release.data().get('published_at', utc(release.updated)),
                 'compatibility': self.compatibility(db, release), 'download_bytes': manifest['archive']['bytes']}
 
-    def page(self, db, kind, query, transform=view, predicate=lambda row: True):
+    def page(self, db, kind, query, transform=view, predicate=lambda row: True, actor=None):
         limit = min(max(int(query.get('limit', 24)), 1), 50)
         offset = 0
         if query.get('cursor'):
@@ -153,9 +157,12 @@ class Platform:
             if cursor.get('kind') != kind:
                 raise ValueError('Cursor belongs to another collection')
             offset = cursor['offset']
-        items = [r for r in rows(db, kind) if predicate(r)]
-        next_cursor = seal(self.settings.secret, {'kind': kind, 'offset': offset + limit, 'exp': int(time.time()) + 900}) if len(items) > offset + limit else None
-        return {'items': [transform(r) for r in items[offset:offset + limit]], 'next_cursor': next_cursor}
+        if type(offset) is not int or offset < 0: raise ValueError('Invalid page offset')
+        statement = select(Record).where(Record.kind == kind)
+        if actor is not None: statement = statement.where(admin_scope(db, actor))
+        items = list(db.scalars(statement.order_by(Record.created.desc(), Record.identity).offset(offset).limit(limit + 1)))
+        next_cursor = seal(self.settings.secret, {'kind': kind, 'offset': offset + limit, 'exp': int(time.time()) + 900}) if len(items) > limit else None
+        return {'items': [transform(r) for r in items[:limit] if predicate(r)], 'next_cursor': next_cursor}
 
     def dispatch(self, db, op, body, path, query, actor, request_id):
         if op == 'getAppUpdateArtifact':
@@ -189,10 +196,6 @@ class Platform:
             q = query.get('q', '').strip().casefold()
             if len(q) > 64:
                 raise ValueError('Search is limited to 64 characters')
-            def include(r):
-                if not self.visible(db, r, actor): return False
-                game = needed(db, 'game', r.data()['game_id']).data()
-                return (not q or q in ' '.join([game['name'], *game.get('aliases', [])]).casefold()) and (not query.get('genre') or game['genre'] == query['genre'])
             binding = digest(canonical({'owner': actor.identity, 'q': q, 'genre': query.get('genre', '')}))
             offset = 0
             if query.get('cursor'):
@@ -205,24 +208,23 @@ class Platform:
                 except (ValueError, KeyError):
                     raise ApiError('CURSOR_EXPIRED', 'Start a new catalogue search', 409)
             else:
-                selected, seen = [], set()
-                for release in rows(db, 'release'):
-                    if not include(release): continue
-                    game_id = release.data()['game_id']
-                    if game_id not in seen:
-                        selected.append(self.summary(db, release)); seen.add(game_id)
                 snapshot = {'snapshot_id': identity('snapshot-'), 'binding': binding, 'expires': int(time.time()) + 900,
-                            'updated_at': utc(), 'items': selected}
+                            'updated_at': utc(), 'storage': 'database-v1'}
+                snapshot['count'] = materialize(db, snapshot['snapshot_id'], actor, q, query.get('genre', ''), snapshot['updated_at'])
                 create(db, 'catalogue_snapshot', snapshot['snapshot_id'], snapshot, actor.identity, 'active')
             limit = min(max(int(query.get('limit', 24)), 1), 50)
-            page = snapshot['items'][offset:offset + limit]
+            if type(offset) is not int or offset < 0: raise ApiError('CURSOR_EXPIRED', 'Start a new catalogue search', 409)
+            if snapshot.get('storage') == 'database-v1':
+                page = [frozen_summary(entry, snapshot['updated_at'], utc) for entry in page_entries(db, snapshot['snapshot_id'], offset, limit)]
+                total = snapshot['count']
+            else: page, total = snapshot['items'][offset:offset + limit], len(snapshot['items'])
             # A cached snapshot must never bypass a later block or withdrawal.
             page = [item for item in page if self.visible(db, needed(db, 'release', item['release_id']), actor)]
             next_cursor = seal(self.settings.secret, {'snapshot': snapshot['snapshot_id'], 'binding': binding, 'offset': offset + limit,
-                                                     'exp': snapshot['expires']}) if len(snapshot['items']) > offset + limit else None
+                                                     'exp': snapshot['expires']}) if total > offset + limit else None
             return {'items': page, 'next_cursor': next_cursor, 'snapshot_id': snapshot['snapshot_id'], 'updated_at': snapshot['updated_at']}
         if op == 'getGameDetail':
-            releases = [r for r in rows(db, 'release') if r.data()['game_id'] == path['game_id'] and self.visible(db, r, actor)]
+            releases = [r for r in db.scalars(select(Record).where(Record.kind == 'release', Record.game_key == path['game_id']).order_by(Record.created.desc(), Record.identity)) if self.visible(db, r, actor)]
             if not releases: raise ApiError('NOT_FOUND', 'Game is not available in this catalogue', 404)
             release, game = releases[0], needed(db, 'game', path['game_id']).data()
             manifest = self.manifest(db, release)
@@ -291,7 +293,7 @@ class Platform:
             size, sha = self.objects.size_hash(row.identity)
             if sha != body['sha256'] or sha != row.data()['sha256'] or size != int(row.data()['bytes']): raise ValueError('Diagnostic read-back verification failed')
             verify_diagnostic(self.objects.read(row.identity, 10 * 1024 * 1024), row.data()['content_type'])
-            change(db, row, row.revision, {**row.data(), 'retention_until': int(time.time()) + 30 * 86400}, 'verified')
+            change(db, row, row.revision, {**row.data(), 'retention_until': int(time.time()) + self.settings.diagnostic_retention_days * 86400}, 'verified')
             return {'upload_id': row.identity, 'verified': True, 'retention_until': utc(row.data()['retention_until'])}
         if op == 'submitFeedback':
             if body.get('diagnostic_upload_id'):
@@ -395,7 +397,7 @@ class Platform:
         singles = {'getAdminGame': ('game', 'game_id'), 'getAdminRelease': ('release', 'release_id'), 'getRightsRecord': ('rights', 'rights_record_id'), 'getBuildRecord': ('build', 'build_id'), 'getAdminOperation': ('operation', 'operation_id')}
         if op in reads:
             require(actor, 'feedback' if op == 'listFeedbackTickets' else 'read')
-            return self.page(db, reads[op], query, predicate=lambda row: can_read_record(db, actor, row))
+            return self.page(db, reads[op], query, predicate=lambda row: can_read_record(db, actor, row), actor=actor)
         if op in singles:
             require(actor, 'read')
             kind, key = singles[op]
@@ -405,11 +407,14 @@ class Platform:
             require(actor, 'read')
             while self.catalogue_observations and time.monotonic() - self.catalogue_observations[0][0] > 300:
                 self.catalogue_observations.popleft()
-            failures = sum(status >= 500 for _, status in self.catalogue_observations)
+            failures = sum(status >= 500 for _, status, _ in self.catalogue_observations)
             rate = failures / len(self.catalogue_observations) if self.catalogue_observations else 0.0
-            return {'observed_at': utc(), 'window_seconds': 300, 'catalogue_error_rate': rate, 'failed_jobs': len([r for r in rows(db, 'operation') if r.state == 'failed']),
-                    'worker_ready': any(r.data().get('observed_at', 0) > time.time() - 90 for r in rows(db, 'worker_heartbeat')) or any(r.state == 'running' and r.data().get('lease_until', 0) > time.time() for r in rows(db, 'operation')),
-                    'queued_jobs': len([r for r in rows(db, 'operation') if r.state in ('pending', 'queued')]),
+            durations = sorted(item[2] for item in self.catalogue_observations)
+            jobs = dict(db.execute(select(Record.state, func.count()).where(Record.kind == 'operation').group_by(Record.state)).all())
+            return {'observed_at': utc(), 'window_seconds': 300, 'catalogue_error_rate': rate, 'failed_jobs': jobs.get('failed', 0),
+                    'worker_ready': bool(db.scalar(select(Record.identity).where(((Record.kind == 'worker_heartbeat') | ((Record.kind == 'operation') & (Record.state == 'running'))), Record.expires_at > time.time()).limit(1))),
+                    'queued_jobs': jobs.get('pending', 0) + jobs.get('queued', 0), 'retention': retention_summary(db),
+                    'catalogue_samples': len(durations), 'catalogue_server_p95_ms': durations[max(0, math.ceil(len(durations) * .95) - 1)] if durations else 0,
                     'signer_available': self.settings.signing_key.is_file(), 'object_store_available': self.objects.available()}
         if op == 'listAuditLog':
             require(actor, 'read')
@@ -565,6 +570,7 @@ def create_app(settings=None):
     @app.middleware('http')
     async def boundary(request, call_next):
         request.state.request_id = identity('request-')
+        began = time.monotonic()
         try:
             response = await call_next(request)
         except Exception:
@@ -576,7 +582,9 @@ def create_app(settings=None):
             observed = time.monotonic()
             while platform.catalogue_observations and observed - platform.catalogue_observations[0][0] > 300:
                 platform.catalogue_observations.popleft()
-            platform.catalogue_observations.append((observed, response.status_code))
+            elapsed = (observed - began) * 1000
+            platform.catalogue_observations.append((observed, response.status_code, elapsed))
+            response.headers['Server-Timing'] = 'app;dur=' + format(elapsed, '.3f')
         return response
 
     def endpoint(operation, path):
@@ -673,6 +681,7 @@ def create_app(settings=None):
                     target = platform.objects.path(object_id + ('.part-' + str(part_number) if part_number else ''))
                     temporary = platform.objects.path(identity('incoming-'))
                     count, sha = 0, hashlib.sha256()
+                    upload_kind, upload_revision, upload_state = row.kind, row.revision, row.state
                     try:
                         with temporary.open('xb') as stream:
                             async for chunk in request.stream():
@@ -683,7 +692,17 @@ def create_app(settings=None):
                             await run_in_threadpool(stream.flush)
                             await run_in_threadpool(os.fsync, stream.fileno())
                         if count != maximum: raise ValueError('Upload is incomplete')
-                        temporary.replace(target)
+                        # Refresh after streaming, then serialize publication with
+                        # retention's row lock. An expired upload cannot recreate bytes.
+                        db.rollback()
+                        def publish_upload():
+                            with platform.sessions.begin() as commit_db:
+                                locked = commit_db.execute(update(Record).where(Record.kind == upload_kind, Record.identity == object_id,
+                                    Record.revision == upload_revision, Record.state == upload_state, Record.expires_at > time.time()).values(updated=Record.updated),
+                                    execution_options={'synchronize_session': False})
+                                if locked.rowcount != 1: raise PermissionError('Upload expired or changed before publication')
+                                temporary.replace(target)
+                        await run_in_threadpool(publish_upload)
                     finally: temporary.unlink(missing_ok=True)
                     return Response(status_code=200, headers={'ETag': '"' + sha.hexdigest() + '"'})
                 if row.state != 'verified': raise PermissionError('Object has not passed verification')

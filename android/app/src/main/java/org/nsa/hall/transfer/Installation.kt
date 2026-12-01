@@ -8,10 +8,9 @@ import org.nsa.hall.data.*
 import org.nsa.hall.security.*
 import java.io.File
 import java.io.RandomAccessFile
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import java.nio.file.Files
 import java.util.zip.ZipFile
+import java.security.MessageDigest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.withLock
 
@@ -53,7 +52,7 @@ class Installation(private val repository: HallRepository) {
         val oldName = if (journal.optInt("journal_schema") == 2) ".$release.replaced-$suffix" else ".$release.replaced"
         return Triple(target, File(target.parentFile, stageName), File(target.parentFile, oldName))
     }
-    private fun valid(root: File, journal: JSONObject) = StorageReconciliation(repository).installationProblem(
+    private suspend fun valid(root: File, journal: JSONObject) = StorageReconciliation(repository).installationProblem(
         InstallRecord(journal.getString("game_id"), journal.getString("release_id"), journal.getJSONObject("manifest").toString()), root, true) == null
     private fun cleanupDownload(id: String) = removeOwnedTree(File(repository.transferRoot, safeId(id)))
     private suspend fun warning(id: String, error: String) {
@@ -111,7 +110,7 @@ class Installation(private val repository: HallRepository) {
     }
 
     /** Extraction and publication are called under operationLock and TransferLease. */
-    suspend fun install(record: TransferRecord, archive: File, index: JSONObject, checkpoint: suspend () -> Unit) {
+    suspend fun install(record: TransferRecord, archive: File, index: IndexStore, checkpoint: suspend () -> Unit) {
         checkpoint()
         val manifest = JSONObject(record.manifest)
         repository.dao.install(record.gameId, record.releaseId)?.let { old ->
@@ -140,25 +139,18 @@ class Installation(private val repository: HallRepository) {
         durableMkdirs(staging, ::syncDirectory)
         require(repository.dao.transferProgress(record.id, "installing", record.total, generation = record.commandGeneration) == 1) { "下载意图已改变" }
         rejectLinksAndSpecialEntries(archive)
-        val entries = index.getJSONArray("files").objects()
-        require(entries.size == manifest.getInt("file_count") && index.getInt("file_count") == entries.size && entries.size in 1..250000)
-        val files = entries.associateBy { it.getString("path") }
-        require(files.size == entries.size && files.keys.map { it.lowercase(java.util.Locale.ROOT) }.distinct().size == files.size)
-        files.keys.forEach { name ->
-            safeChild(staging, name)
-            require(name !in listOf(".ready.json", ".file-index.json") && !name.endsWith(".so", true) && !name.endsWith(".apk", true)) { "资源包不可携带运行组件或覆盖安装记录" }
-        }
+        index.checkFiles(manifest)
         var total = 0L
         ZipFile(archive).use { zip ->
-            val seen = mutableSetOf<String>(); val iterator = zip.entries()
+            require(zip.size() == index.count); val iterator = zip.entries()
             while (iterator.hasMoreElements()) {
                 checkpoint()
-                val entry = iterator.nextElement(); val expected = files[entry.name] ?: error("发现未登记的文件")
-                require(seen.add(entry.name) && !entry.isDirectory && entry.method in listOf(0, 8))
-                val bytes = checkedBytes(expected.getString("bytes")); require(bytes == entry.size)
+                val entry = iterator.nextElement(); val expected = index.find(entry.name) ?: error("发现未登记的文件")
+                index.markSeen(entry.name); require(!entry.isDirectory && entry.method in listOf(0, 8))
+                val bytes = expected.bytes; require(bytes == entry.size)
                 require(repository.availableBytes() >= repository.additionalBytes(manifest, record.total, total, checkedBytes(manifest.getJSONObject("file_index").getString("bytes")), checkedBytes(manifest.getJSONObject("chunk_index").getString("bytes")))) { "安装空间不足" }
                 val outputFile = safeChild(staging, entry.name); outputFile.parentFile!!.mkdirs()
-                var count = 0L
+                var count = 0L; val digest = MessageDigest.getInstance("SHA-256")
                 zip.getInputStream(entry).use { input -> outputFile.outputStream().use { output ->
                     val buffer = ByteArray(1024 * 1024)
                     while (true) {
@@ -166,22 +158,22 @@ class Installation(private val repository: HallRepository) {
                         val n = input.read(buffer); if (n < 0) break
                         count = Math.addExact(count, n.toLong()); require(count <= bytes)
                         require(Math.addExact(total, count) <= checkedBytes(manifest.getString("unpacked_bytes")))
-                        output.write(buffer, 0, n)
+                        digest.update(buffer, 0, n); output.write(buffer, 0, n)
                     }
                     output.fd.sync()
                 } }
-                require(count == bytes && sha256(outputFile) == expected.getString("sha256")) { "展开文件校验失败" }
+                require(count == bytes && digest.digest().joinToString("") { "%02x".format(it) } == expected.sha256) { "展开文件校验失败" }
                 total = Math.addExact(total, count)
             }
-            require(seen == files.keys)
+            require(index.completeSeen())
         }
-        require(total == checkedBytes(manifest.getString("unpacked_bytes")) && total == checkedBytes(index.getString("unpacked_bytes")))
+        require(total == checkedBytes(manifest.getString("unpacked_bytes")) && total == index.total)
         atomicJson(file, journal.put("phase", "EXTRACTED"))
         val rawIndex = File(File(repository.transferRoot, safeId(record.id)), "file_index.json")
         val expectedIndex = manifest.getJSONObject("file_index")
-        require(rawIndex.length() == checkedBytes(expectedIndex.getString("bytes")) && sha256(rawIndex) == expectedIndex.getString("sha256"))
+        require(rawIndex.length() == checkedBytes(expectedIndex.getString("bytes")) && sha256Checked(rawIndex, checkpoint) == expectedIndex.getString("sha256"))
         rawIndex.inputStream().use { input -> File(staging, ".file-index.json").outputStream().use { output -> input.copyTo(output); output.fd.sync() } }
-        atomicJson(File(staging, ".ready.json"), JSONObject().put("release_id", record.releaseId).put("manifest_sha256", manifest.getString("_verified_sha256")).put("file_count", entries.size))
+        atomicJson(File(staging, ".ready.json"), JSONObject().put("release_id", record.releaseId).put("manifest_sha256", manifest.getString("_verified_sha256")).put("file_count", index.count))
         syncDirectoryTree(staging, ::syncDirectory)
         syncAncestors(staging.parentFile!!, repository.context.filesDir, ::syncDirectory)
         prepareActivation(file, journal)
@@ -212,7 +204,7 @@ class Installation(private val repository: HallRepository) {
                 if (journal.optBoolean("abandoned")) { abandon(file, journal); return@forEach }
                 if (row?.intent == "cancel") { cancel(id); return@forEach }
                 if (row?.intent == "pause" && journal.getString("phase") in listOf("CREATED", "EXTRACTED", "VERIFIED")) return@forEach
-                if (row?.state == "failed" && journal.getString("phase") !in listOf("DB_ACTIVATED", "CLEANED")) return@forEach
+                if (row?.state == "failed" && journal.getString("phase") !in listOf("DB_ACTIVATED", "CLEANED")) { reclaimDraft(file, journal); return@forEach }
                 val allowed = row?.ownerGameId == row?.gameId && row != null || repository.dao.game(journal.getString("game_id"))?.activeRelease == journal.getString("release_id")
                 finish(file, journal, allowed)
             } catch (error: CancellationException) { throw error }
@@ -225,6 +217,25 @@ class Installation(private val repository: HallRepository) {
             catch (_: Exception) { warning(row.id, "临时文件待清理，请重试") }
         }
         refreshWarning()
+    }
+    private suspend fun reclaimDraft(file: File, journal: JSONObject): Long {
+        if (journal.getString("phase") !in listOf("CREATED", "EXTRACTED")) return 0
+        val (_, staging, _) = paths(journal)
+        var bytes = 0L
+        if (staging.exists()) {
+            staging.walkTopDown().onEnter { require(!Files.isSymbolicLink(it.toPath())); true }.filter { it.isFile }.forEach { bytes = Math.addExact(bytes, it.length()) }
+            removeOwnedTree(staging)
+        }
+        atomicJson(file, journal.put("draft_reclaimed", true))
+        repository.dao.putFact(Fact("install-cleanup:${journal.getString("transfer_id")}", JSONObject().put("reclaimed_bytes", bytes.toString()).put("at", System.currentTimeMillis()).toString()))
+        return bytes
+    }
+    suspend fun reclaimFailed(id: String): Long = repository.operationLock.withLock {
+        repository.requireIdle()
+        val file = journalFile(id)
+        if (!file.isFile) return@withLock 0L
+        val journal = strictObject(file.readBytes()); validateJournal(journal, id)
+        reclaimDraft(file, journal)
     }
     private suspend fun abandon(file: File, journal: JSONObject) {
         val (target, staging, replaced) = paths(journal)
@@ -279,39 +290,11 @@ class Installation(private val repository: HallRepository) {
         val root = repository.releaseRoot(gameId, game.activeRelease)
         val problem = StorageReconciliation(repository).installationProblem(install)
         if (problem != null) { repository.dao.putInstall(install.copy(state = "repair_required", healthy = false)); return@withLock listOf(problem) }
-        val index = strictObject(File(root, ".file-index.json").readBytes())
-        val bad = index.getJSONArray("files").objects().mapNotNull { expected -> val path = safeChild(root, expected.getString("path")); if (!path.isFile || path.length() != checkedBytes(expected.getString("bytes")) || sha256(path) != expected.getString("sha256")) expected.getString("path") else null }
+        val bad = mutableListOf<String>()
+        IndexStore.open(File(root, ".file-index.json"), "files", File(repository.context.cacheDir, "indexes"), JSONObject(install.manifest).getJSONObject("file_index"), legacyCanonical = true).use { index ->
+            index.forEach { entry -> val path = safeChild(root, entry.path); if (!path.isFile || path.length() != entry.bytes || sha256Checked(path) != entry.sha256) bad += entry.path }
+        }
         repository.dao.putInstall(install.copy(state = if (bad.isEmpty()) "ready" else "repair_required", healthy = install.healthy && bad.isEmpty()))
         bad
-    }
-}
-
-/** Java ZipFile omits UNIX mode flags; inspect the central directory before extraction. */
-fun rejectLinksAndSpecialEntries(archive: File) {
-    RandomAccessFile(archive, "r").use { file ->
-        val tailSize = minOf(file.length(), 65557L).toInt(); val tail = ByteArray(tailSize); file.seek(file.length() - tailSize); file.readFully(tail)
-        val bytes = ByteBuffer.wrap(tail).order(ByteOrder.LITTLE_ENDIAN)
-        val eocd = (tailSize - 22 downTo 0).firstOrNull { bytes.getInt(it) == 0x06054b50 && it + 22 + (bytes.getShort(it + 20).toInt() and 65535) == tailSize } ?: error("ZIP 目录缺失")
-        require(bytes.getShort(eocd + 4).toInt() == 0 && bytes.getShort(eocd + 6).toInt() == 0)
-        var offset = bytes.getInt(eocd + 16).toLong() and 0xffffffffL
-        var entries = bytes.getShort(eocd + 10).toLong() and 65535L
-        if (offset == 0xffffffffL || entries == 65535L) {
-            val locator = ByteArray(20); file.seek(file.length() - tailSize + eocd - 20); file.readFully(locator)
-            val l = ByteBuffer.wrap(locator).order(ByteOrder.LITTLE_ENDIAN); require(l.int == 0x07064b50 && l.int == 0)
-            val position = l.long; require(l.int == 1)
-            val record = ByteArray(56); file.seek(position); file.readFully(record); val z = ByteBuffer.wrap(record).order(ByteOrder.LITTLE_ENDIAN)
-            require(z.getInt(0) == 0x06064b50 && z.getInt(16) == 0 && z.getInt(20) == 0)
-            entries = z.getLong(32); offset = z.getLong(48)
-        }
-        require(entries in 1..250000 && offset in 0 until file.length())
-        file.seek(offset)
-        repeat(entries.toInt()) {
-            val header = ByteArray(46); file.readFully(header); val h = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN)
-            require(h.int == 0x02014b50 && h.getShort(8).toInt() and 1 == 0)
-            val mode = (h.getInt(38) ushr 16) and 0xf000
-            require(mode == 0 || mode == 0x8000) { "ZIP 包含链接或特殊文件" }
-            val skip = (h.getShort(28).toInt() and 65535) + (h.getShort(30).toInt() and 65535) + (h.getShort(32).toInt() and 65535)
-            file.seek(Math.addExact(file.filePointer, skip.toLong()))
-        }
     }
 }

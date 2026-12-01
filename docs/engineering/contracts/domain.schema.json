@@ -13,7 +13,8 @@
     "ByteCount": {
       "type": "string",
       "pattern": "^(0|[1-9][0-9]{0,18})$",
-      "description": "Unsigned decimal text; semantic maximum 9223372036854775807; convert with checked 64-bit arithmetic."
+      "description": "Unsigned decimal text; semantic maximum 9223372036854775807; convert with checked 64-bit arithmetic.",
+      "format": "signed-int64"
     },
     "UtcTime": {
       "type": "string",
@@ -1405,6 +1406,70 @@
         "queued_jobs": {
           "type": "integer",
           "minimum": 0
+        },
+        "catalogue_samples": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "catalogue_server_p95_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "retention": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "last_attempt_epoch",
+            "last_success_epoch",
+            "last_error_code",
+            "consecutive_failures",
+            "pending_expired_objects",
+            "oldest_overdue_seconds",
+            "last_duration_ms"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "never_run",
+                "healthy",
+                "degraded",
+                "stale"
+              ]
+            },
+            "last_error_code": {
+              "enum": [
+                "",
+                "RETENTION_CONFLICT",
+                "RETENTION_OBJECT_OR_DATABASE_FAILURE"
+              ]
+            },
+            "last_attempt_epoch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "last_success_epoch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "consecutive_failures": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pending_expired_objects": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "oldest_overdue_seconds": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "last_duration_ms": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
         }
       },
       "required": [

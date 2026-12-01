@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "source_revision": "de5830614d45fb9fbde4cfba82bbbb057d963ee9",
+  "scope": "Synthetic native-host primitives; excludes Android memory, HTTP/network latency, PostgreSQL deployment and >10 GiB real packages. Peak process working set covers the whole child process, including index production. Heap timing samples cover index consumption or SQL primitives; ZIP central-directory allocation and complete extraction are not measured.",
+  "results": [
+    {
+      "kind": "file_index",
+      "entries": 1000,
+      "index_bytes": 143101,
+      "elapsed_ms": 1178.34,
+      "python_heap_peak_bytes": 96928,
+      "process_peak_working_set_bytes": 60227584,
+      "cancellation_checkpoint_entries_max": 128,
+      "cancel_after_256_entries_elapsed_ms": 67.78,
+      "abandoned_cache_directories": 0
+    },
+    {
+      "kind": "file_index",
+      "entries": 40000,
+      "index_bytes": 5720103,
+      "elapsed_ms": 53099.54,
+      "python_heap_peak_bytes": 99994,
+      "process_peak_working_set_bytes": 62414848,
+      "cancellation_checkpoint_entries_max": 128,
+      "cancel_after_256_entries_elapsed_ms": 71.74,
+      "abandoned_cache_directories": 0
+    },
+    {
+      "kind": "catalogue_sqlite_primitives",
+      "games": 100,
+      "snapshot_elapsed_ms": 84.01,
+      "snapshot_queries": 2,
+      "page_elapsed_ms": 9.29,
+      "page_queries": 1,
+      "page_items": 24,
+      "python_heap_peak_bytes": 937819,
+      "process_peak_working_set_bytes": 62984192
+    },
+    {
+      "kind": "catalogue_sqlite_primitives",
+      "games": 5000,
+      "snapshot_elapsed_ms": 118.81,
+      "snapshot_queries": 2,
+      "page_elapsed_ms": 9.26,
+      "page_queries": 1,
+      "page_items": 24,
+      "python_heap_peak_bytes": 932338,
+      "process_peak_working_set_bytes": 68157440
+    }
+  ],
+  "working_tree_dirty": true,
+  "measurement_environment": {
+    "python": "3.13.1",
+    "platform": "win32",
+    "timing_includes_tracemalloc": true,
+    "concurrent_host_checks": true
+  }
+}

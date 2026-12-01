@@ -1,0 +1,787 @@
+{
+  "review_schema": 1,
+  "requirement_id": "NFR-10",
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "review_kind": "independent_per_requirement_source_compliance",
+  "source_base_revision": "de5830614d45fb9fbde4cfba82bbbb057d963ee9",
+  "source_scope": "Current uncommitted optimization batch; source-only observations, subject to independent refutation and subsequent fixes.",
+  "source_hashes": {
+    "android/app/src/main/cpp/bootstrap.c": "873ff5e457b21cfcceaf0c2dd5505e18fd4db02dea1bada7fabbcdc7f74ffa9e",
+    "android/app/src/main/java/org/nsa/hall/data/Api.kt": "9d4914b6cf9dd0d7535e53854e63e44912d4ba717b3e2ac900cd57e53424c698",
+    "android/app/src/main/java/org/nsa/hall/data/Database.kt": "cebbbacc283f94d988bb385990ddaacfb9c3d1b27fb5a28687fa1ae850ed0d95",
+    "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt": "9125ff01d49878baa5231457719b9eb2e8aeca7dde76a70481f9989ad4623596",
+    "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt": "b2322961903e66c3040fd9a1e5b45843297e45ac249f10df7ee279d5f885f21a",
+    "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt": "3df402092fa4e7c5fc7ce185c7718e288ac43189fa5ece40799f9de489be0a58",
+    "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt": "1fa66b07518c5df0f7be82003124e0ce14134ae479c1cd530363b3fe71a04c1f",
+    "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt": "19a740c40aba3258e149c686d81c9bbafb06f3d6145176d16526bfd0facd9ae2",
+    "android/app/src/main/java/org/nsa/hall/transfer/DiagnosticFields.kt": "d40dcdb82169272219762bc2b413dae356954f4ab8ebf39044ff770079ee0323",
+    "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt": "1ecf93a7a551427ed76689db8784ba2e87899a2d60b02eebefd0a60038583a1f",
+    "android/app/src/main/java/org/nsa/hall/transfer/TransferFailure.kt": "60ad6118a3429a2609ab4dc26aecab2e8aac99005709228f77b6d69b39e5b04f",
+    "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt": "1d181d42c2089459fe5b6360a8675327ae37756ad0e08b84c9823b4f053b6e43",
+    "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt": "8ab4b5903e54be586ea08f9b9100ca0022a34946f25f9a5cf9811cb5a510bea1",
+    "devtools/hall_ops.py": "a622d06167f36de7c601212ad1ec8f5933b60b80fd6a0d93986a1a07fad71e3d",
+    "docs/engineering/07-build-release-operations.md": "ef53a2e2f035bd5e19fa9c3417e63ade91c63c1d5176dd25fbd3835dea7e1fcc",
+    "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md": "aa5c7e5d055a4fe9417ca98cdc8cbcb713fae019c4d346f110d0a8debb6a570e",
+    "docs/product/data/defaults.json": "e7ee0fcc2ffb012704ce920ebae696da238ccc3f9955083f823f5fd76aaa049f",
+    "docs/product/产品需求细则.md": "5536e7695c8fc7e79a8e284b29a166a425c2abde40d5aab99586c0494ede7d04",
+    "nxnative/dm/android/hall_adapter.c": "da1cc13000d2019a179e8e3b2301d13b21f5a20f1392f118cf5e385149813c20",
+    "nxnative/dm/android/log_privacy.h": "bfb450a57e1e6c3542ceb04bcb9327acca452006fedc7e7bc736fe416ee31967",
+    "services/catalog/app.py": "7d65fd9a8afabe1b2a947c1b2984eaf25daff44e69f32506f0cd061b177e51ba",
+    "services/catalog/config.py": "f3b3e80945756ffac1a420ec080874a711865c3409dc325d9cd6de7d295d21f7",
+    "services/catalog/contracts.py": "e9733115a7da232fd7a7c19c2241b6214a0d520aab2660944085a1e95ee2952f",
+    "services/catalog/db.py": "6eaa0448e82407f981f3ee1157c77f22d58308ae9f6e305fbb94f18e752253ff",
+    "services/catalog/diagnostics.py": "9a24d19f646ecfdb9158d8865ec6f2842f267e433396ee7aa28f87f50e2ce4e0",
+    "services/catalog/maintenance_health.py": "dba0b287edf6a7c8dd71b6d2b1ab8fd26e617858c55ba5f853361f6171a5803a",
+    "services/catalog/storage.py": "a4b279879a9f2490873b95c91e1d9d630065a6245bfee3726188d25f74a6112a",
+    "services/tests/test_diagnostic_boundary.py": "6d33da31fbde582fe4003a52b66eafa901b54da74c72fe649d394f120f6ba586",
+    "services/worker/main.py": "03508ed15c31efe6d1fcb7e21765110d916377224819ea8f2a143aa069a8f93c"
+  },
+  "specification": {
+    "path": "docs/product/data/requirements.json",
+    "id": "NFR-10",
+    "priority": "P0",
+    "statement": "有下载、准备、启动、运行和返回大厅各阶段的日志与指标；记录错误码和精确版本组合。设备本地日志默认滚动上限 50 MiB / 7 天，诊断服务默认保留 30 天；数据地区与最终保留由 DEC-09 冻结，实际删除需有记录。"
+  },
+  "verdict": "partial",
+  "rules": [
+    {
+      "id": "NFR-10.01",
+      "quoted_requirement": "关键日志带 request/task/install/session 与精确版本信息，错误码稳定且可分阶段统计。",
+      "verdict": "partial",
+      "confidence": "high",
+      "enforcement": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "lines": [
+            28,
+            57
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "lines": [
+            12,
+            22
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/DiagnosticFields.kt",
+          "lines": [
+            8,
+            27
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "lines": [
+            130,
+            150
+          ]
+        },
+        {
+          "path": "services/catalog/app.py",
+          "lines": [
+            570,
+            587
+          ]
+        }
+      ],
+      "paths_walked": [
+        "API failure -> ApiException(code/status/requestId) -> TransferFailure.from -> conditional transferFailure stores stable code/phase/requestId against the current task/generation.",
+        "Diagnostic preview -> diagnosticTransfer whitelists task/game/release and manifest/profile/module identities, then reports a bounded recent transfer list.",
+        "Native event -> bootstrap.emit -> GameActivity.onRuntimeEvent -> GameProcess.send caches only last phase/save -> SessionController.acceptEvent updates the latest SessionRecord state/seq/error.",
+        "SessionController.beginLaunch stores precise core/profile/module/manifest context; finish removes runtime-context and stores only terminal SessionRecord state/error."
+      ],
+      "gap_ids": [
+        "NFR10-F1"
+      ],
+      "limits": [
+        "Current-state rows do not by themselves establish retained phase histories or phase-based session failure statistics. No actual launch/return/device trace was executed."
+      ]
+    },
+    {
+      "id": "NFR-10.02",
+      "quoted_requirement": "默认本地滚动上限 50MiB/7天，上传诊断30天；到期清理可配置并审计，不能永久无限增长。",
+      "verdict": "partial",
+      "confidence": "high",
+      "enforcement": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "lines": [
+            179,
+            181
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "lines": [
+            365,
+            373
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt",
+          "lines": [
+            14,
+            28
+          ]
+        },
+        {
+          "path": "nxnative/dm/android/hall_adapter.c",
+          "lines": [
+            31,
+            64
+          ]
+        },
+        {
+          "path": "services/catalog/config.py",
+          "lines": [
+            83,
+            89
+          ]
+        },
+        {
+          "path": "services/catalog/app.py",
+          "lines": [
+            282,
+            297
+          ]
+        },
+        {
+          "path": "services/worker/main.py",
+          "lines": [
+            161,
+            217
+          ]
+        },
+        {
+          "path": "services/catalog/maintenance_health.py",
+          "lines": [
+            14,
+            51
+          ]
+        }
+      ],
+      "paths_walked": [
+        "Before a new runtime, trim old logs to 10 MiB; native hall writer rotates four 10 MiB files. Idle initialization, normal finish and scheduled maintenance apply the 50 MiB/7-day policy.",
+        "createDiagnosticUpload creates a 900-second pending lease; complete verifies actual size/hash/schema and persists a configured retention_until (30 days default). Replayed completion does not extend it.",
+        "Independent 30-second MaintenanceLoop -> _maintenance -> delete expired diagnostic object -> CAS expired state -> commit; old expired metadata is later pruned. record_outcome persists status and bounded audit attempt history.",
+        "Development local_object PUT validates state/expiry once, streams to incoming-* and replaces the final target after completion without a second metadata/expiry check."
+      ],
+      "gap_ids": [
+        "NFR10-F2"
+      ],
+      "limits": [
+        "Android scheduler opportunities and filesystem deletion outcomes were not measured. trimSessionLogs silently ignores delete()==false; it does not persist a local cleanup outcome.",
+        "Local time/size retention is hardcoded to defaults (maximum parameter is an internal call override); only server diagnostic/history days currently have operator configuration and a change event.",
+        "Production S3 versioned physical deletion and lifecycle policy were not checked; current docs correctly leave that to the future deployment."
+      ]
+    },
+    {
+      "id": "NFR-10.03",
+      "quoted_requirement": "诊断包默认≤10MiB，剔除敏感路径、签名查询、凭证、存档和原始程序。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "enforcement": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "lines": [
+            585,
+            627
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/DiagnosticFields.kt",
+          "lines": [
+            8,
+            27
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "lines": [
+            20,
+            32
+          ]
+        },
+        {
+          "path": "services/catalog/app.py",
+          "lines": [
+            282,
+            297
+          ]
+        },
+        {
+          "path": "services/catalog/diagnostics.py",
+          "lines": [
+            9,
+            25
+          ]
+        },
+        {
+          "path": "docs/engineering/contracts/operations-extension.schema.json",
+          "lines": [
+            37,
+            117
+          ]
+        },
+        {
+          "path": "docs/engineering/contracts/domain.schema.json",
+          "lines": [
+            426,
+            477
+          ]
+        }
+      ],
+      "paths_walked": [
+        "User opt-in -> prepareDiagnostic builds only bounded capability/transfer identity fields (no raw logs, runtime context, paths or file contents), enforces a 1 MiB readable report limit and puts only diagnostic.json into ZIP.",
+        "Previewed digest -> uploadDiagnostic rehashes the same archive before uploading -> server grant rejects >10 MiB -> completion checks actual bytes/hash then strict schema with additionalProperties:false and exactly one bounded report.",
+        "Capability reader exports a hash of driver marker + Build.FINGERPRINT, not the raw fingerprint; no installation credential/vault or save/program reader is reachable from the attachment builder."
+      ],
+      "gap_ids": [],
+      "limits": [
+        "Source compliance only; no new-candidate phone attachment or live production object was captured. Legacy gzip parsing is bounded and uses the same whitelist."
+      ]
+    },
+    {
+      "id": "NFR-10.04",
+      "quoted_requirement": "日志策略及服务数据地区在部署前按 DEC-09 确定，运营默认值修改经变更记录。",
+      "verdict": "partial",
+      "confidence": "high",
+      "enforcement": [
+        {
+          "path": "docs/product/data/defaults.json",
+          "lines": [
+            68,
+            74
+          ]
+        },
+        {
+          "path": "docs/product/游戏大厅二次开发需求说明书.md",
+          "lines": [
+            389,
+            400
+          ]
+        },
+        {
+          "path": "docs/product/开发计划与验收矩阵.md",
+          "lines": [
+            206,
+            218
+          ]
+        },
+        {
+          "path": "services/catalog/config.py",
+          "lines": [
+            83,
+            89
+          ]
+        },
+        {
+          "path": "services/worker/main.py",
+          "lines": [
+            171,
+            180
+          ]
+        }
+      ],
+      "paths_walked": [
+        "Server settings load bounded retention defaults. A worker maintenance pass compares these defaults with maintenance_policy/retention, updates the current row and adds retention_policy_changed.",
+        "DEC-09 remains explicitly unresolved in checked-in defaults; user deferred deployment and has not supplied a service region. That external decision is not accepted by source checks."
+      ],
+      "gap_ids": [
+        "NFR10-F3"
+      ],
+      "limits": [
+        "Service region/log policy freeze and production operator approval remain deferred evidence, not an implementation pass.",
+        "Player-facing privacy/preview text still says 30 days while the new server setting permits 1–365 days; coordinated disclosure should be checked before changing the production value."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "NFR10-F1",
+      "rule_id": "NFR-10.01",
+      "severity": "medium",
+      "status": "source_finding_pending_independent_refutation",
+      "title": "Runtime phase observations are reduced to latest state instead of a retained exact-version trace",
+      "trigger": "Complete a normal session or fail during launch/return, then inspect retained app records/diagnostic attachment for per-stage timing and the exact runtime version combination.",
+      "source_evidence": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "lines": [
+            194,
+            202
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "lines": [
+            230,
+            261
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "lines": [
+            311,
+            315
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt",
+          "lines": [
+            16,
+            24
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "lines": [
+            19,
+            22
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "lines": [
+            608,
+            615
+          ]
+        }
+      ],
+      "consequence": "Event monotonic_elapsed_ms/history is not persisted by the controller, terminal failure overwrites the error field with display text, and finish deletes the only session context carrying core/profile/module identities. The new diagnostic report contains transfers but no launch/session/return trace. This supports download observability, not the whole multi-stage NFR-10.01 claim.",
+      "refutation_targets": [
+        "Find another durable session event/timing writer and its retention path.",
+        "Show a retained self-contained exact runtime version/error record after finish and after removal of the install row."
+      ],
+      "execution": "Not executed; source call chain only."
+    },
+    {
+      "id": "NFR10-F2",
+      "rule_id": "NFR-10.02",
+      "severity": "medium",
+      "status": "source_finding_pending_independent_refutation",
+      "title": "A late local diagnostic PUT can recreate an object after retention expires it",
+      "scope": "Development/test local object provider only; production /objects returns 404. S3 behavior not asserted.",
+      "preconditions": [
+        "A caller possesses its own valid diagnostic upload grant.",
+        "Its streaming PUT starts before the 900-second expiry and completes after one maintenance pass has expired the pending diagnostic."
+      ],
+      "trigger_sequence": [
+        "local_object validates pending and expires once at request start, then writes an independent incoming-* temporary file.",
+        "_maintenance observes the pending row as expired; the final target may not yet exist, so unlink(missing_ok=True) succeeds and the row becomes expired.",
+        "The already-started PUT completes and temporary.replace(target) publishes the final object without re-reading the row/expiry.",
+        "completeDiagnosticUpload refuses the expired row. All later diagnostic maintenance queries exclude expired records; metadata is eventually pruned, leaving no object cleanup candidate."
+      ],
+      "source_evidence": [
+        {
+          "path": "services/catalog/app.py",
+          "lines": [
+            282,
+            297
+          ]
+        },
+        {
+          "path": "services/catalog/app.py",
+          "lines": [
+            664,
+            696
+          ]
+        },
+        {
+          "path": "services/worker/main.py",
+          "lines": [
+            161,
+            187
+          ]
+        },
+        {
+          "path": "services/worker/main.py",
+          "lines": [
+            203,
+            204
+          ]
+        }
+      ],
+      "consequence": "An expired diagnostic payload can remain on local object storage indefinitely; repeating the schedule accumulates orphan files despite successful maintenance health.",
+      "refutation_targets": [
+        "Find a publication-time state/expiry recheck synchronized with _maintenance.",
+        "Find a separate sweep of expired metadata/object paths or unreferenced diagnostic objects."
+      ],
+      "recommendation": "Coordinate object publication with expiry and revalidate state/deadline at the final commit; retain a cleanup obligation for any late object. Add a bounded concurrent regression instead of a 15-minute wall-clock test.",
+      "execution": "Not executed; explicit interleaving derived from source. No storage exhaustion was attempted."
+    },
+    {
+      "id": "NFR10-F3",
+      "rule_id": "NFR-10.04",
+      "severity": "low",
+      "status": "source_finding_pending_independent_refutation",
+      "title": "Retention policy change events omit the previous and new configuration values",
+      "source_evidence": [
+        {
+          "path": "services/worker/main.py",
+          "lines": [
+            171,
+            180
+          ]
+        },
+        {
+          "path": "services/catalog/db.py",
+          "lines": [
+            88,
+            100
+          ]
+        }
+      ],
+      "trigger": "Change diagnostic_retention_days or maintenance_history_days more than once.",
+      "consequence": "The current maintenance_policy row is overwritten; audit payload records a fixed reason and expected_revision, but neither the old nor new day values. A later reader can see that a change happened but cannot reconstruct its actual policy values from these records alone.",
+      "refutation_targets": [
+        "Find immutable revision history for maintenance_policy.",
+        "Find the exact old/new values in another production audit or mandatory configuration change record."
+      ],
+      "recommendation": "Persist bounded previous/new policy values and the applying actor/config revision, or explicitly bind a durable reviewed configuration change record.",
+      "execution": "Not executed; audit payload inspected."
+    }
+  ],
+  "rejected_or_narrowed_claims": [
+    {
+      "claim": "Local game logs grow without any size bound.",
+      "reason": "Not supported: beginLaunch reserves only 10 MiB historical logs and the hall adapter rotates four bounded 10 MiB active files. Actual scheduler/filesystem failure timing remains unverified."
+    },
+    {
+      "claim": "Retention necessarily starves behind a long verification job.",
+      "reason": "Refuted by the independent MaintenanceLoop thread; failure outcome and freshness are separate from verification heartbeat."
+    },
+    {
+      "claim": "Diagnostics blindly upload local runtime logs/saves/context.",
+      "reason": "Refuted by the constructed whitelist, 1 MiB readable budget and server strict schema. New report uses transfers only."
+    },
+    {
+      "claim": "DEC-09 is complete because host configuration exists.",
+      "reason": "Not supported: data_region remains unresolved and the user deferred deployment."
+    }
+  ],
+  "searched": [
+    {
+      "pattern": "monotonic_elapsed_ms|event_history|session_trace|event_log|trace_id|install_id",
+      "scope": "android/app/src/main/java/**/*.kt",
+      "result": "0 hits; native events carry monotonic_elapsed_ms, but SessionController does not persist it."
+    },
+    {
+      "pattern": "errorCode|requestId|errorPhase",
+      "scope": "Android runtime, Database.kt and Installation.kt",
+      "result": "Structured persisted fields occur on transfers; SessionRecord remains state/seq/saveSeq/error with no phase history."
+    },
+    {
+      "pattern": "trimSessionLogs|MaintenanceWorker|enqueueUniquePeriodicWork",
+      "scope": "android/app/src/main/java/**/*.kt",
+      "result": "Initialization, beginLaunch, finish, 12-hour periodic worker and cancellation cleanup scheduling found and traced."
+    },
+    {
+      "pattern": "local_log_bytes|local_log_days|NSA_LOCAL_LOG|7L.*86400000|50L.*1024",
+      "scope": "Android Kotlin sources and server config",
+      "result": "Only HallRepository hardcoded local defaults found; separate server retention settings found in Settings.load."
+    },
+    {
+      "pattern": "retention_policy_changed|maintenance_policy",
+      "scope": "services/**/*.py excluding .venv",
+      "result": "Only worker policy recording and an event-count regression found; no immutable prior policy-value history."
+    },
+    {
+      "pattern": "incoming-|state.*expired|objects.*glob|objects.*unlink|path(...).unlink|objects.*delete_object",
+      "scope": "services/**/*.py excluding .venv",
+      "result": "Final local PUT publication, worker diagnostic delete/skip/prune and unrelated artifact part cleanup found; no late expired-object sweep found."
+    },
+    {
+      "pattern": "DEC-09|data_region",
+      "scope": "product defaults, product/deployment documents and release gates",
+      "result": "Unresolved deployment decision is explicit. No actual deployment or region evidence was reviewed."
+    }
+  ],
+  "reads": [
+    {
+      "path": "docs/product/产品需求细则.md",
+      "lines": [
+        1473,
+        1486
+      ]
+    },
+    {
+      "path": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+      "lines": [
+        1,
+        25
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+      "lines": [
+        9,
+        65
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+      "lines": [
+        130,
+        168
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+      "lines": [
+        1,
+        34
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+      "lines": [
+        96,
+        134
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+      "lines": [
+        303,
+        337
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+      "lines": [
+        365,
+        374
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+      "lines": [
+        23,
+        132
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+      "lines": [
+        145,
+        261
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+      "lines": [
+        287,
+        322
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt",
+      "lines": [
+        10,
+        25
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+      "lines": [
+        46,
+        137
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/DiagnosticFields.kt",
+      "lines": [
+        1,
+        28
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferFailure.kt",
+      "lines": [
+        1,
+        33
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+      "lines": [
+        22,
+        124
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt",
+      "lines": [
+        1,
+        30
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+      "lines": [
+        575,
+        627
+      ]
+    },
+    {
+      "path": "android/app/src/main/cpp/bootstrap.c",
+      "lines": [
+        1,
+        198
+      ]
+    },
+    {
+      "path": "nxnative/dm/android/hall_adapter.c",
+      "lines": [
+        1,
+        103
+      ]
+    },
+    {
+      "path": "nxnative/dm/android/log_privacy.h",
+      "lines": [
+        1,
+        49
+      ]
+    },
+    {
+      "path": "services/catalog/config.py",
+      "lines": [
+        1,
+        89
+      ]
+    },
+    {
+      "path": "services/catalog/app.py",
+      "lines": [
+        282,
+        300
+      ]
+    },
+    {
+      "path": "services/catalog/app.py",
+      "lines": [
+        340,
+        352
+      ]
+    },
+    {
+      "path": "services/catalog/app.py",
+      "lines": [
+        406,
+        418
+      ]
+    },
+    {
+      "path": "services/catalog/app.py",
+      "lines": [
+        570,
+        625
+      ]
+    },
+    {
+      "path": "services/catalog/app.py",
+      "lines": [
+        648,
+        699
+      ]
+    },
+    {
+      "path": "services/catalog/storage.py",
+      "lines": [
+        1,
+        57
+      ]
+    },
+    {
+      "path": "services/catalog/storage.py",
+      "lines": [
+        85,
+        86
+      ]
+    },
+    {
+      "path": "services/catalog/diagnostics.py",
+      "lines": [
+        1,
+        25
+      ]
+    },
+    {
+      "path": "services/catalog/contracts.py",
+      "lines": [
+        1,
+        47
+      ]
+    },
+    {
+      "path": "services/catalog/db.py",
+      "lines": [
+        101,
+        115
+      ]
+    },
+    {
+      "path": "services/worker/main.py",
+      "lines": [
+        161,
+        254
+      ]
+    },
+    {
+      "path": "services/catalog/maintenance_health.py",
+      "lines": [
+        1,
+        51
+      ]
+    },
+    {
+      "path": "devtools/hall_ops.py",
+      "lines": [
+        1,
+        70
+      ]
+    },
+    {
+      "path": "docs/product/data/defaults.json",
+      "lines": [
+        68,
+        74
+      ]
+    },
+    {
+      "path": "docs/engineering/07-build-release-operations.md",
+      "lines": [
+        89,
+        121
+      ]
+    },
+    {
+      "path": "services/tests/test_diagnostic_boundary.py",
+      "lines": [
+        1,
+        60
+      ]
+    }
+  ],
+  "not_checked": [
+    "Other 89 requirements and the other 356 rules were not individually reviewed.",
+    "Backup/restore RPO/RTO and package streaming belong to other requirements and were not audited in this NFR-10 pass.",
+    "Whole runtime rendering/audio/gameplay and native platform coverage were not executed."
+  ],
+  "unverified": [
+    "All three findings require refutation by a different author.",
+    "Physical-device behavior, background scheduling, process death, real log rotation, disk failures and actual S3 lifecycle/deletion.",
+    "DEC-09 operator approval, region and final retention policy."
+  ],
+  "tests_executed": false,
+  "source_modified": false,
+  "phone_accessed": false,
+  "browser_used": false,
+  "virtualization_used": false,
+  "acceptance_changed": false
+}

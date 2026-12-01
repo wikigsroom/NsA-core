@@ -5,13 +5,17 @@ import os
 import time
 import threading
 import uuid
-from sqlalchemy import delete, select
+from contextlib import ExitStack
+from sqlalchemy import delete, select, or_, update
 from catalog.app import Platform, needed, utc
 from catalog.config import Settings
 from catalog.contracts import strict_json, validate
 from catalog.crypto import canonical, digest
-from catalog.db import Audit, Conflict, Record, change, create, rows
+from catalog.db import Audit, CatalogueEntry, Conflict, Record, change, create, rows
+from catalog.maintenance_health import record_outcome
 from catalog.packages import verify_archive
+from catalog.index_store import IndexStore
+from catalog.package_rules import count, MAX_FILE_INDEX, MAX_CHUNK_INDEX
 
 LEASE_SECONDS = 600
 RENEW_SECONDS = 30
@@ -46,13 +50,14 @@ class Lease:
         if self.thread.is_alive(): self.lost.set()
 
 
-def verify(platform, db, release):
+def verify(platform, db, release, checkpoint=lambda: None):
     data = release.data()
     build = needed(db, 'build', data['build_id']).data()
     artifacts = [needed(db, 'artifact', key) for key in build['artifact_ids']]
     if any(row.state != 'verified' for row in artifacts):
         raise ValueError('Build contains an unverified artifact')
     for row in artifacts:
+        checkpoint()
         # The complete archive digest is checked alongside its chunks below.
         if row.data()['kind'] == 'content_archive': continue
         size, sha = platform.objects.size_hash(row.identity)
@@ -82,15 +87,16 @@ def verify(platform, db, release):
         row = by_id.get(reference['object_id'])
         if not row or any(row.data()[field] != reference[field] for field in ('bytes', 'sha256')):
             raise ValueError('Manifest object differs from registered artifacts')
-    file_index = strict_json(platform.objects.read(manifest['file_index']['object_id'], 64 * 1024 * 1024), 64 * 1024 * 1024)
-    chunk_index = strict_json(platform.objects.read(manifest['chunk_index']['object_id'], 16 * 1024 * 1024), 16 * 1024 * 1024)
-    if file_index['release_id'] != release.identity or chunk_index['object_id'] != manifest['archive']['object_id']:
-        raise ValueError('Index identity differs')
-    path, temporary = platform.objects.download_path(manifest['archive']['object_id'])
-    try:
-        result = verify_archive(path, manifest, file_index, chunk_index)
-    finally:
-        if temporary: path.unlink(missing_ok=True)
+    with ExitStack() as stack:
+        indexes = []
+        for key, kind, maximum in [('file_index', 'files', MAX_FILE_INDEX), ('chunk_index', 'chunks', MAX_CHUNK_INDEX)]:
+            if count(manifest[key]['bytes']) > maximum: raise ValueError('Index object exceeds its byte budget')
+            path, temporary = platform.objects.download_path(manifest[key]['object_id'])
+            if temporary: stack.callback(path.unlink, missing_ok=True)
+            indexes.append(stack.enter_context(IndexStore.from_path(path, kind, checkpoint)))
+        path, temporary = platform.objects.download_path(manifest['archive']['object_id'])
+        if temporary: stack.callback(path.unlink, missing_ok=True)
+        result = verify_archive(path, manifest, *indexes, checkpoint=checkpoint)
     # Signing validates the complete schema and is attempted before committing verified state.
     platform.signer.envelope('release', manifest)
     return result, manifest
@@ -100,7 +106,7 @@ def run_once(platform):
     owner = uuid.uuid4().hex
     with platform.sessions() as db:
         now = time.time()
-        candidates = [r for r in rows(db, 'operation') if r.state == 'pending' or (r.state == 'running' and r.data().get('lease_until', 0) < now)]
+        candidates = list(db.scalars(select(Record).where(Record.kind == 'operation', or_(Record.state == 'pending', (Record.state == 'running') & (Record.expires_at < now))).order_by(Record.created, Record.identity).limit(100)))
         for row in candidates:
             try:
                 data = row.data()
@@ -121,7 +127,9 @@ def run_once(platform):
             release = needed(db, 'release', operation.data()['target_id'])
             release_revision = release.revision
             if release.state != 'verifying': raise ValueError('Release no longer awaits verification')
-            result, manifest = verify(platform, db, release)
+            def checkpoint():
+                if lease.lost.is_set(): raise ValueError('Verification lease lost')
+            result, manifest = verify(platform, db, release, checkpoint)
     except Exception as error:
         failure = type(error).__name__
     finally:
@@ -150,30 +158,70 @@ def run_once(platform):
         return True
     return True
 
-def maintenance(platform):
+def maintenance_rows(db, kind, cutoff):
+    query = select(Record).where(Record.kind == kind, Record.expires_at < cutoff)
+    if kind == 'diagnostic': query = query.where(Record.state != 'expired')
+    return db.scalars(query.execution_options(yield_per=100))
+
+def _maintenance(platform):
     """Delete expired private uploads; preserve immutable release artifacts and audit."""
     now = int(time.time())
+    deleted = 0
     with platform.sessions() as db:
-        for row in rows(db, 'diagnostic'):
+        policy = {'diagnostic_retention_days': platform.settings.diagnostic_retention_days, 'maintenance_history_days': platform.settings.maintenance_history_days}
+        previous = db.get(Record, ('maintenance_policy', 'retention'))
+        if previous is None or previous.data() != policy:
+            expected = previous.revision if previous else None
+            old_policy = previous.data() if previous else None
+            if previous: change(db, previous, previous.revision, policy, 'active')
+            else: create(db, 'maintenance_policy', 'retention', policy, state='active')
+            event = uuid.uuid4().hex
+            db.add(Audit(identity=event, actor='retention-worker', action='retention_policy_changed', target='retention', request_id='policy-' + event,
+                         occurred=now, payload=json.dumps({'reason': 'Host retention configuration recorded; existing upload deadlines retained.', 'expected_revision': expected, 'previous_policy': old_policy, 'policy': policy})))
+            db.commit()
+        for row in maintenance_rows(db, 'diagnostic', now):
             expires = row.data().get('retention_until', row.data().get('expires', now))
             if expires < now and row.state != 'expired':
+                # Use the same row lock as local upload publication before touching
+                # bytes. Revision/payload guards also preserve a replaced upload.
+                claim = db.execute(update(Record).where(Record.kind == row.kind, Record.identity == row.identity,
+                    Record.revision == row.revision, Record.payload == row.payload, Record.state != 'expired', Record.expires_at < now)
+                    .values(updated=Record.updated), execution_options={'synchronize_session': False})
+                if claim.rowcount != 1: continue
                 if platform.objects.s3: platform.objects.s3.delete_object(Bucket=platform.settings.s3_bucket, Key=row.identity)
                 else: platform.objects.path(row.identity).unlink(missing_ok=True)
                 change(db, row, row.revision, row.data(), 'expired')
+                deleted += 1
         for kind in ('idempotency', 'capability', 'credential', 'refresh', 'catalogue_snapshot'):
-            for row in rows(db, kind):
+            for row in maintenance_rows(db, kind, now - (0 if kind == 'idempotency' else 86400)):
                 if row.data().get('expires', now) < now - (0 if kind == 'idempotency' else 86400):
                     # A key may have been reused after this expired snapshot.
                     # Never delete its newer, valid response receipt. Payload
                     # also prevents ABA if another cleaner deleted the old row
                     # before that same identity was recreated at revision one.
-                    db.execute(delete(Record).where(Record.kind == row.kind, Record.identity == row.identity,
+                    result = db.execute(delete(Record).where(Record.kind == row.kind, Record.identity == row.identity,
                                Record.revision == row.revision, Record.payload == row.payload), execution_options={'synchronize_session': False})
-        for row in rows(db, 'worker_heartbeat'):
+                    if result.rowcount == 1 and kind == 'catalogue_snapshot': db.execute(delete(CatalogueEntry).where(CatalogueEntry.snapshot_id == row.identity))
+        for row in maintenance_rows(db, 'worker_heartbeat', now - 86400 + 90):
             if row.data().get('observed_at', 0) < now - 86400:
                 db.execute(delete(Record).where(Record.kind == row.kind, Record.identity == row.identity,
                            Record.revision == row.revision, Record.payload == row.payload), execution_options={'synchronize_session': False})
         db.commit()
+        db.execute(delete(Record).where(Record.kind == 'diagnostic', Record.state == 'expired', Record.updated < now - platform.settings.maintenance_history_days * 86400))
+        db.commit()
+    return deleted
+
+def maintenance(platform):
+    attempted, began = int(time.time()), time.monotonic()
+    try: deleted = _maintenance(platform)
+    except Exception as error:
+        code = 'RETENTION_CONFLICT' if isinstance(error, Conflict) else 'RETENTION_OBJECT_OR_DATABASE_FAILURE'
+        record_outcome(platform, attempted, int((time.monotonic() - began) * 1000), code)
+        import logging
+        logging.getLogger('nsa.retention').warning('Retention attempt failed code=%s', code)
+        raise
+    record_outcome(platform, attempted, int((time.monotonic() - began) * 1000), deleted=deleted)
+    return deleted
 
 def record_heartbeat(platform, worker_id):
     with platform.sessions.begin() as db:
@@ -191,7 +239,7 @@ class MaintenanceLoop:
     def run(self):
         while not self.stop_event.is_set():
             try: maintenance(self.platform)
-            except Exception: pass  # retry; never put driver/credential text in logs
+            except Exception: pass  # maintenance recorded a safe failure outcome; retry independently
             self.stop_event.wait(30)
     def __enter__(self): self.thread.start(); return self
     def __exit__(self, *_): self.stop_event.set(); self.thread.join(timeout=35)

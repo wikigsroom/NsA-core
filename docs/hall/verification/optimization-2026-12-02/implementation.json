@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "source_base_revision": "de5830614d45fb9fbde4cfba82bbbb057d963ee9",
+  "source_status": "Complete optimization working tree; committed build identity will be recorded after source fixation.",
+  "scope": "OPT-01 through OPT-13 implementation and native host checks; not all 360 rules individually audited or accepted.",
+  "constraints": {
+    "physical_acceptance": "deferred_by_user",
+    "actual_deployment": "deferred_by_user",
+    "local_virtualization": "not_used",
+    "browser_tabs": "not_opened"
+  },
+  "checks": [
+    {
+      "name": "services-initial",
+      "passed": 133,
+      "failed": 5,
+      "duration_seconds": 91.86,
+      "retained_log": "output/hall/optimization-2026-12-02/services-initial.log"
+    },
+    {
+      "name": "services-second",
+      "passed": 141,
+      "failed": 0,
+      "duration_seconds": 52.28,
+      "retained_log": "output/hall/optimization-2026-12-02/services-second.log"
+    },
+    {
+      "name": "contracts",
+      "groups_passed": 8,
+      "groups_total": 8
+    },
+    {
+      "name": "core-initial",
+      "tests": 145,
+      "skipped": 5,
+      "failed": 0,
+      "duration_seconds": 115.443,
+      "compiler": "NDK Clang using the native Windows GNU host harness; not a claim of real GCC execution"
+    },
+    {
+      "name": "release-assets-additional",
+      "tests": 5,
+      "failed": 0,
+      "duration_seconds": 4.516
+    },
+    {
+      "name": "android-second",
+      "jvm_tests": 40,
+      "failed": 0,
+      "lint_errors": 0,
+      "lint_warnings": 22,
+      "instrumentation_apk": "compiled_only",
+      "duration_seconds": 304
+    },
+    {
+      "name": "core-final",
+      "tests": 146,
+      "skipped": 5,
+      "failed": 0,
+      "duration_seconds": 57.434,
+      "report": "core-final.json"
+    }
+  ],
+  "retained_initial_failures": [
+    "Content channel must be official, not public; corrected production content preparation and fixtures.",
+    "Legacy SQLite fixture had nine placeholders for eight columns; fixture corrected.",
+    "Snapshot fixture assumed all creation timestamps tied; stable frozen metadata checked independently of position.",
+    "Unclassified baseline rule kinds were accidentally frozen; public mandatory physical RUN/SAVE-02 kinds now have explicit policy while other rules require classification.",
+    "Synthetic gate fixture needed explicit evidence classification before exercising acceptance-kind tampering."
+  ],
+  "initial_source_review_corrections": [
+    "Android ZIP central-directory parity and classic 65535 boundary",
+    "draft_reclaimed machine contract",
+    "Durable bounded sanitized session phase/identity history",
+    "Local late upload publication serialized with retention",
+    "Retention old/new policy audit",
+    "Current deployment version wording"
+  ],
+  "acceptance_changed": false,
+  "formal_android_release_published": false,
+  "new_phone_media_created": false,
+  "source_review_coverage": {
+    "requirements": [
+      "PKG-04",
+      "SAVE-04",
+      "NFR-02",
+      "NFR-10"
+    ],
+    "rules": 16,
+    "other_rules_not_individually_audited": 344,
+    "kind": "source_only_with_independent_refutation",
+    "NFR-02_refutation": "pending"
+  }
+}

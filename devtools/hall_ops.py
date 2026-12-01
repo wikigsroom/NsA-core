@@ -183,15 +183,15 @@ if __name__ == '__main__':
         if args.command in ('plan', 'preflight'): result = preflight(settings, args.online)
         elif args.command == 'provision-admin': result = provision_admin(settings, args.subject, args.reason)
         elif args.command == 'migrate':
-            from catalog.db import Base, connect
+            from catalog.db import migrate_schema, connect
             from catalog.policy import initialize_policy_sequence
             from catalog.receipts import ReceiptCipher, migrate_receipts
             engine, sessions = connect(settings.database_url)
             try:
-                Base.metadata.create_all(engine); initialize_policy_sequence(sessions)
+                migrate_schema(engine); initialize_policy_sequence(sessions)
                 converted = migrate_receipts(sessions, ReceiptCipher(settings.secret))
             finally: engine.dispose()
-            result = {'schema': 1, 'legacy_receipts_encrypted': converted, 'existing_records_retained': True}
+            result = {'schema': 2, 'legacy_receipts_encrypted': converted, 'existing_records_retained': True}
         elif args.command == 'start':
             if not args.env_file: raise ValueError('Starting a managed process requires a private environment file')
             result = start(settings, args.kind, args.env_file)

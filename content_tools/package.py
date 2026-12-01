@@ -14,8 +14,9 @@ sys.path.insert(0, str(ROOT / 'services'))
 from catalog.contracts import validate
 from catalog.crypto import canonical
 from catalog.packages import safe_path
+from catalog.index_store import IndexStore
+from catalog.package_rules import CHUNK, count
 
-CHUNK = 8 * 1024 * 1024
 
 def source_files(root: Path):
     """Keep traversal memory bounded and reject Windows reparse links before descent."""
@@ -43,47 +44,42 @@ def package(source: Path, destination: Path, spec: dict):
     release = spec['release_id']
     archive_path = destination / (release + '-archive.zip')
     if archive_path.exists(): raise FileExistsError('Immutable package output already exists')
-    files, seen, total = [], set(), 0
-    with zipfile.ZipFile(archive_path, 'x', compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
-        for path in source_files(source):
-            if path.is_symlink(): raise ValueError('Symbolic links cannot be packaged')
-            if not path.is_file(): continue
-            name = safe_path(path.relative_to(source).as_posix())
-            if name.casefold() in seen: raise ValueError('Case-colliding path')
-            seen.add(name.casefold())
-            if len(seen) > 250000: raise ValueError('File count limit exceeded')
-            size = path.stat().st_size
-            role = 'program' if path.suffix in ('.nso', '.mod', '.elf') or name.startswith('modules/') else 'shader' if path.suffix in ('.dmsv', '.spv') else 'configuration' if path.suffix in ('.json', '.txt', '.tsv') and not name.startswith('RomFS/') else 'resource'
-            sha = hashlib.sha256()
-            info = zipfile.ZipInfo.from_file(path, name)
-            count = 0
-            with path.open('rb') as incoming, archive.open(info, 'w', force_zip64=True) as outgoing:
-                while data := incoming.read(1024 * 1024):
-                    count += len(data)
-                    if count > size: raise ValueError('Source changed while packaging')
-                    sha.update(data); outgoing.write(data)
-            if count != size: raise ValueError('Source changed while packaging')
-            files.append({'path': name, 'bytes': str(size), 'sha256': sha.hexdigest(), 'role': role})
-            total += size
-            if len(files) == 1 or len(files) % 1000 == 0:
-                print(f"Packaged {len(files)} files, {total} expanded bytes", flush=True)
-    if not files: raise ValueError('Cannot package an empty tree')
-    archive = {'object_id': release + '-archive', 'bytes': str(archive_path.stat().st_size)}
-    file_index = {'index_schema': 1, 'release_id': release, 'file_count': len(files), 'unpacked_bytes': str(total), 'files': files}
-    chunk_items = []
-    archive_sha = hashlib.sha256()
-    with archive_path.open('rb') as stream:
-        while data := stream.read(CHUNK):
-            archive_sha.update(data)
-            chunk_items.append({'index': len(chunk_items), 'offset_bytes': str(stream.tell() - len(data)), 'length_bytes': str(len(data)), 'sha256': hashlib.sha256(data).hexdigest()})
-    archive['sha256'] = archive_sha.hexdigest()
-    chunks = {'index_schema': 1, 'object_id': archive['object_id'], 'bytes': archive['bytes'], 'chunk_size_bytes': str(CHUNK), 'chunks': chunk_items}
-    validate(file_index, 'file-index.schema.json'); validate(chunks, 'chunk-index.schema.json')
-    file_artifact = write_json(destination / (release + '-files.json'), file_index)
-    chunk_artifact = write_json(destination / (release + '-chunks.json'), chunks)
+    with IndexStore('files', destination) as files, IndexStore('chunks', destination) as chunks:
+        with zipfile.ZipFile(archive_path, 'x', compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
+            for path in source_files(source):
+                if path.is_symlink(): raise ValueError('Symbolic links cannot be packaged')
+                if not path.is_file(): continue
+                name = safe_path(path.relative_to(source).as_posix()); size = path.stat().st_size
+                count(str(size))
+                role = 'program' if path.suffix in ('.nso', '.mod', '.elf') or name.startswith('modules/') else 'shader' if path.suffix in ('.dmsv', '.spv') else 'configuration' if path.suffix in ('.json', '.txt', '.tsv') and not name.startswith('RomFS/') else 'resource'
+                sha, written = hashlib.sha256(), 0
+                info = zipfile.ZipInfo.from_file(path, name)
+                with path.open('rb') as incoming, archive.open(info, 'w', force_zip64=True) as outgoing:
+                    while data := incoming.read(1024 * 1024):
+                        written += len(data)
+                        if written > size: raise ValueError('Source changed while packaging')
+                        sha.update(data); outgoing.write(data)
+                if written != size: raise ValueError('Source changed while packaging')
+                files.append({'path': name, 'bytes': str(size), 'sha256': sha.hexdigest(), 'role': role})
+                if files.rows == 1 or files.rows % 1000 == 0: print(f'Packaged {files.rows} files, {files.total} expanded bytes', flush=True)
+        total, number = files.total, files.rows
+        files.finish({'index_schema': 1, 'release_id': release, 'file_count': number, 'unpacked_bytes': str(total)})
+        files_path = destination / (release + '-files.json'); files.write(files_path)
+        archive = {'object_id': release + '-archive', 'bytes': str(archive_path.stat().st_size)}
+        count(archive['bytes'])
+        archive_sha = hashlib.sha256()
+        with archive_path.open('rb') as stream:
+            while data := stream.read(CHUNK):
+                archive_sha.update(data)
+                chunks.append({'index': chunks.rows, 'offset_bytes': str(stream.tell() - len(data)), 'length_bytes': str(len(data)), 'sha256': hashlib.sha256(data).hexdigest()})
+        archive['sha256'] = archive_sha.hexdigest()
+        chunks.finish({'index_schema': 1, 'object_id': archive['object_id'], 'bytes': archive['bytes'], 'chunk_size_bytes': str(CHUNK)})
+        chunks_path = destination / (release + '-chunks.json'); chunks.write(chunks_path)
+        file_artifact = {'object_id': files_path.stem, 'bytes': str(files_path.stat().st_size), 'sha256': hash_file(files_path)}
+        chunk_artifact = {'object_id': chunks_path.stem, 'bytes': str(chunks_path.stat().st_size), 'sha256': hash_file(chunks_path)}
     manifest = {**spec, 'manifest_schema': 1, 'created_at': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'), 'archive': archive,
                 'file_index': file_artifact, 'chunk_index': chunk_artifact, 'unpacked_bytes': str(total), 'working_bytes': spec.get('working_bytes', '0'),
-                'chunk_size_bytes': str(CHUNK), 'file_count': len(files)}
+                'chunk_size_bytes': str(CHUNK), 'file_count': number}
     validate(manifest, 'release-manifest.schema.json')
     write_json(destination / (release + '-manifest.json'), manifest)
     sbom = {'bomFormat': 'CycloneDX', 'specVersion': '1.6', 'version': 1, 'components': [],

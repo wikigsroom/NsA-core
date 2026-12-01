@@ -1,5 +1,7 @@
 # 部署与内容运营手册
 
+[部署前必须阅读：服务投影 schema 2 迁移、清理策略/健康、恢复预算和公开双游戏验收范围；实际部署待用户提供位置](hall/optimization-round-2026-12-02.zh-CN.md).
+
 已补入原生主机启停、预检、加密备份、隔离恢复和受保护 Android 流水线，见[本轮运维说明](hall/development-round-2026-12-01.zh-CN.md)。实际部署仍按用户指示暂缓。
 
 [English](deployment.md) · [开发](development.zh-CN.md) · [发行流程](releases/README.md)
@@ -48,7 +50,7 @@ services/.venv/Scripts/python.exe -m worker.main
 
 ## Android 分发配置
 
-冻结包名/显示身份、版本递增、正式签名保管方式和目录服务。App 签名与内容签名使用不同密钥。新候选为 `android/version.properties` 中的 `0.2.0`/code `2`；历史已安装 `0.1.0-dev` 保留原包身份，仓库/工具版本不改写 Android 二进制身份。
+冻结包名/显示身份、版本递增、正式签名保管方式和目录服务。App 签名与内容签名使用不同密钥。新候选为 `android/version.properties` 中的 `0.3.0`/code `3`；历史已安装 `0.1.0-dev` 保留原包身份，仓库/工具版本不改写 Android 二进制身份。
 
 运营方组装 release 时传入 `-Pnsa.catalogUrl=https://YOUR_REAL_CATALOGUE`，配置对应 `trusted-keys.json` 公钥信任，只选择获准的原生模块。通过受保护密钥配置 Android 签名，分发前核对完成的 APK 与证书。缺少正式输入或签名时 release 明确构建失败；通过受保护生产流水线保留实际审核的同一 APK，内部 candidate 不作为正式附件。
 
@@ -88,4 +90,4 @@ services/.venv/Scripts/python.exe -m worker.main
 
 [发行技术约束](engineering/07-build-release-operations.md) · [契约](engineering/contracts/README.md) · [当前验收状态](hall/implementation-status.md)
 
-首次管理员：迁移后在受信主机执行 `hall_ops.py --env-file 私有配置 provision-admin --subject 实际OIDC主体 --reason "首次生产管理员初始化说明"`。只创建管理权限和审计，不生成本地登录口令；已有任一管理员时拒绝重复初始化。主体必须属于已配置 OIDC issuer，后续授权改走已登录的权限管理。新候选版本为 `android/version.properties` 中的 0.2.0/code 2，历史 0.1.0-dev 实机记录保留原身份；正式构建缺少生产配置或签名会失败。
+首次管理员：迁移后在受信主机执行 `hall_ops.py --env-file 私有配置 provision-admin --subject 实际OIDC主体 --reason "首次生产管理员初始化说明"`。只创建管理权限和审计，不生成本地登录口令；已有任一管理员时拒绝重复初始化。主体必须属于已配置 OIDC issuer，后续授权改走已登录的权限管理。新候选版本为 `android/version.properties` 中的 0.3.0/code 3，历史 0.1.0-dev 实机记录保留原身份；正式构建缺少生产配置或签名会失败。

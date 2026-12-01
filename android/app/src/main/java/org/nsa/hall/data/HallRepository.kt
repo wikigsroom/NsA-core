@@ -128,6 +128,8 @@ class HallRepository(val context: Context) {
         }
         restoredCatalogue.value = hasCatalogueCache.value
         if (!RuntimeLease.held(context.filesDir)) trimSessionLogs()
+        org.nsa.hall.transfer.IndexStore.reap(File(context.cacheDir, "indexes"))
+        dao.expireSessionDiagnostics(System.currentTimeMillis() - 7L * 86400000); dao.trimSessionDiagnostics()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork("local-maintenance", ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<org.nsa.hall.transfer.MaintenanceWorker>(12, java.util.concurrent.TimeUnit.HOURS).build())
         currentPolicy()?.let { policy -> trust.revokedKeys = policy.getJSONArray("revoked_key_ids").strings().toSet() + (dao.fact("policy-revoked:${endpointKey()}")?.value?.let(::JSONArray)?.strings().orEmpty()) }
         when (reconcileStoppedSessionsUnderOperationLock()) {
@@ -361,7 +363,7 @@ class HallRepository(val context: Context) {
         val root = File(context.filesDir, "runtime-cache/${safeId(gameId)}")
         require(!root.exists() || root.deleteRecursively()) { "缓存未能完全清理，请重试" }
     }
-    fun trimSessionLogs(maximum: Long = 50L * 1024 * 1024) {
+    fun trimSessionLogs(maximum: Long = 48L * 1024 * 1024) {
         val root = File(context.filesDir, "sessions")
         val logs = root.listFiles().orEmpty().flatMap { File(it, "logs").listFiles().orEmpty().toList() }.filter { it.isFile && !java.nio.file.Files.isSymbolicLink(it.toPath()) }.sortedBy { it.lastModified() }
         var total = logs.sumOf { it.length() }

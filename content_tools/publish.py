@@ -101,12 +101,21 @@ class Publisher:
         rights_artifact = self.upload(material, 'rights_document')
         rights_id = prefix + '-rights'
         self.stage('create-rights', '/admin/v1/rights-records', {'rights_record_id': rights_id, 'game_id': metadata['game_id'], 'kind': metadata['rights_kind'], 'regions': [], 'valid_from': '2026-01-01T00:00:00Z', 'material_object_ids': [rights_artifact['object_id']]})
-        self.stage('review-rights', '/admin/v1/rights-records/' + rights_id + '/reviews', {'expected_revision': 1, 'reason': 'Independent local content-rights review for this explicitly internal development distribution.', 'verdict': 'approve', 'evidence_ids': []}, reviewer=True)
+        self.stage('review-rights', '/admin/v1/rights-records/' + rights_id + '/reviews', {'expected_revision': 1, 'reason': 'Independent review of the supplied content-rights material for channel ' + manifest['channel'] + '.', 'verdict': 'approve', 'evidence_ids': []}, reviewer=True)
         manifest['archive'] = self.upload(folder / (prefix + '-archive.zip'), 'content_archive', manifest['archive']['sha256'])
         manifest['file_index'] = self.upload(folder / (prefix + '-files.json'), 'file_index', manifest['file_index']['sha256'])
         chunks_path = folder / (prefix + '-chunks-upload.json')
-        chunks = json.loads((folder / (prefix + '-chunks.json')).read_text(encoding='utf-8')); chunks['object_id'] = manifest['archive']['object_id']
-        write_json(chunks_path, chunks); manifest['chunk_index'] = self.upload(chunks_path, 'chunk_index')
+        from catalog.index_store import IndexStore
+        temporary_chunks = folder / (prefix + '-chunks-upload.partial.json')
+        temporary_chunks.unlink(missing_ok=True)
+        with IndexStore.from_path(folder / (prefix + '-chunks.json'), 'chunks') as chunks:
+            chunks.write(temporary_chunks, object_id=manifest['archive']['object_id'])
+        if chunks_path.exists():
+            if hash_file(chunks_path) != hash_file(temporary_chunks):
+                temporary_chunks.unlink(); raise ValueError('Immutable uploaded index changed')
+            temporary_chunks.unlink()
+        else: temporary_chunks.replace(chunks_path)
+        manifest['chunk_index'] = self.upload(chunks_path, 'chunk_index')
         sbom_path = folder / (prefix + '-sbom-upload.json')
         write_json(sbom_path, {'bomFormat': 'CycloneDX', 'specVersion': '1.6', 'version': 1, 'components': [], 'properties': [{'name': 'nsa:release-manifest', 'value': json.dumps(manifest, separators=(',', ':'), ensure_ascii=False)}]})
         sbom = self.upload(sbom_path, 'sbom')
@@ -126,27 +135,29 @@ class Publisher:
         if release['state'] == 'verified':
             release = self.stage('review-release', '/admin/v1/releases/' + prefix + '/reviews', {'expected_revision': release['revision'], 'reason': 'Independent review of verified immutable artifacts; gameplay remains experimental, not verified.', 'verdict': 'approve', 'evidence_ids': []}, reviewer=True)
         if release['state'] != 'approved': raise ValueError('Release no longer permits publication')
-        return self.stage('publish-release', '/admin/v1/releases/' + prefix + '/publish', {'expected_revision': release['revision'], 'reason': 'Publish to the explicitly internal development catalogue for real-device testing.'})
+        return self.stage('publish-release', '/admin/v1/releases/' + prefix + '/publish', {'expected_revision': release['revision'], 'reason': 'Publish approved immutable content to channel ' + manifest['channel'] + '; gameplay verification remains separate.'})
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--endpoint', default='https://localhost:8443')
     parser.add_argument('--ca', type=Path, default=ROOT / 'services/local/local-ca.pem')
     parser.add_argument('--credentials', type=Path, default=ROOT / 'services/local/development-credentials.json')
-    parser.add_argument('--game', choices=['nsa-2048', 'botw'], required=True)
+    parser.add_argument('--game', choices=['nsa-2048', 'nsa-fifteen', 'botw'], required=True)
     parser.add_argument('--release-id', help='Immutable packaged release ID; defaults to GAME-local-v1')
     args = parser.parse_args()
     credentials = json.loads(args.credentials.read_text(encoding='utf-8'))
     publisher = Publisher(args.endpoint, args.ca, credentials['local-editor'], credentials['local-reviewer'])
     is_botw = args.game == 'botw'
+    is_fifteen = args.game == 'nsa-fifteen'
     selection = ROOT / 'services/local' / (args.game + '-content-selection.json')
     release_id = args.release_id or (json.loads(selection.read_text(encoding='utf-8'))['release_id'] if selection.exists() else args.game + '-local-v1')
-    metadata = {'game_id': args.game, 'release_id': release_id, 'name': '塞尔达传说 旷野之息' if is_botw else '2048 · 数字花园', 'genre': 'adventure' if is_botw else 'puzzle',
+    metadata = {'game_id': args.game, 'release_id': release_id, 'name': '塞尔达传说 旷野之息' if is_botw else '十五格 · 滑块拼图' if is_fifteen else '2048 · 数字花园', 'genre': 'adventure' if is_botw else 'puzzle',
                 'description': '本机已有游戏数据的内部实验适配。当前仍需在统一大厅中重新验证操作、声音、存档与重新读取，不能视为已验证可玩。' if is_botw else '滑动方块，合并相同的数字，挑战 2048。支持方向键与手柄；右侧 1 为撤回一步、0 为新的一局。每次有效移动后保存，退出后可继续。',
                 'languages': ['en-US'] if is_botw else ['zh-CN', 'en-US'], 'input_modes': ['touch', 'controller'], 'rights_kind': 'internal_test' if is_botw else 'open_license'}
+    if is_fifteen: metadata['description'] = '移动空位或轻点相邻方块，将 1–15 按顺序排列。下载的关卡种子生成可解棋盘；支持撤回、重开、手柄和每步保存。右侧 1 撤回、0 重开；手柄 X 撤回、Y 重开。'
     material = ROOT / '.gamedump/Hall/content' / args.game / 'rights.txt'
-    material.write_text('Internal local testing only. Existing user-provided game files; no public distribution permission is asserted.' if is_botw else (ROOT / 'android/native-games/2048/LICENSE').read_text(encoding='utf-8'), encoding='utf-8')
-    profile = json.loads((ROOT / 'services/local' / ('botw-identity.json' if is_botw else '2048-identity.json')).read_text(encoding='utf-8'))
+    material.write_text('Internal local testing only. Existing user-provided game files; no public distribution permission is asserted.' if is_botw else (ROOT / 'android/native-games' / ('fifteen' if is_fifteen else '2048') / 'LICENSE').read_text(encoding='utf-8'), encoding='utf-8')
+    profile = json.loads((ROOT / 'services/local' / ('botw-identity.json' if is_botw else 'fifteen-identity.json' if is_fifteen else '2048-identity.json')).read_text(encoding='utf-8'))
     try: print(json.dumps(publisher.publish(material.parent, metadata, profile, material), ensure_ascii=False))
     finally: publisher.client.close()
 

@@ -31,7 +31,7 @@ import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
 
-class ApiException(val code: String, message: String, val status: Int = 0, val retryAfter: Long = 0) : Exception(message)
+class ApiException(val code: String, message: String, val status: Int = 0, val retryAfter: Long = 0, val requestId: String = "") : Exception(message)
 data class PolicyResponse(val scope: String, val endpoint: String, val envelope: JSONObject)
 class Vault(context: Context) {
     private val preferences = context.getSharedPreferences("credentials", Context.MODE_PRIVATE)
@@ -47,6 +47,8 @@ class Vault(context: Context) {
 }
 
 class Api(private val context: Context, private val preferences: Preferences) {
+    @Volatile var catalogueTiming: JSONObject? = null
+        private set
     private val vault = Vault(context)
     private val credentialLock = Mutex()
     val client: OkHttpClient by lazy {
@@ -126,6 +128,7 @@ class Api(private val context: Context, private val preferences: Preferences) {
         }).build()
     }
     private suspend fun send(path: String, body: JSONObject?, token: String?, idempotencyKey: String? = null, baseEndpoint: String? = null, network: android.net.Network? = null): JSONObject = withContext(Dispatchers.IO) {
+        val began = android.os.SystemClock.elapsedRealtime()
         val url = (baseEndpoint ?: endpoint()) + path
         val request = Request.Builder().url(url).header("Accept", "application/json")
         if (token != null) request.header("Authorization", "Bearer $token")
@@ -133,12 +136,18 @@ class Api(private val context: Context, private val preferences: Preferences) {
         networkClient(url, network).newCall(request.build()).execute().use { response ->
             val data = response.body?.byteStream()?.use { it.readBounded(3 * 1024 * 1024 + 1) } ?: ByteArray(0)
             require(data.size <= 3 * 1024 * 1024) { "服务响应过大" }
+            if (path.startsWith("/v1/catalogue")) {
+                val timing = JSONObject().put("elapsed_ms", (android.os.SystemClock.elapsedRealtime() - began).coerceIn(0, 3600000))
+                response.header("Server-Timing")?.let { header -> Regex("(?:^|[,;]\\s*)app;dur=([0-9.]+)").find(header)?.groupValues?.get(1)?.toDoubleOrNull()?.takeIf { it.isFinite() && it in 0.0..3600000.0 }?.let { timing.put("server_ms", it.toLong()) } }
+                catalogueTiming = timing
+            }
             if (response.code == 204) return@withContext JSONObject()
             val json = strictObject(data)
             if (!response.isSuccessful) {
                 val code = json.optString("code", "NETWORK_ERROR")
                 val copy = mapOf("AUTH_EXPIRED" to "安装凭据需要更新，请重新连接目录后重试", "CAT_SCOPE_DENIED" to "当前内测资格已失效，请重新取得有效邀请；已有资源与存档保留", "PERMISSION_DENIED" to "当前操作暂未获得授权，请检查可用内容", "RATE_LIMITED" to "请求较多，请稍后重试", "RELEASE_BLOCKED" to "此游戏版本已暂停，资源与存档保留", "DEVICE_UNVERIFIED" to "此设备尚未验证，实验下载需要有效资格和明确确认")
-                throw ApiException(code, (copy[code] ?: json.optString("message", "连接失败")) + json.optString("request_id").let { if (it.isEmpty()) "" else " · $it" }, response.code, response.header("Retry-After")?.toLongOrNull()?.coerceIn(0, 3600) ?: 0)
+                val requestId = json.optString("request_id").takeIf { it.matches(Regex("[A-Za-z0-9._-]{1,160}")) }.orEmpty()
+                throw ApiException(code, (copy[code] ?: "连接失败，请稍后重试") + (if (requestId.isEmpty()) "" else " · $requestId"), response.code, response.header("Retry-After")?.toLongOrNull()?.coerceIn(0, 3600) ?: 0, requestId)
             }
             json
         }

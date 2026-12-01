@@ -43,6 +43,8 @@ class Settings:
     s3_bucket: str
     s3_endpoint: str | None
     secret: bytes
+    diagnostic_retention_days: int = 30
+    maintenance_history_days: int = 30
 
     @classmethod
     def load(cls) -> 'Settings':
@@ -78,7 +80,10 @@ class Settings:
             web_login = [os.environ.get(name, '') for name in ('NSA_OIDC_CLIENT_ID', 'NSA_OIDC_AUTHORIZATION_ENDPOINT', 'NSA_OIDC_TOKEN_ENDPOINT')]
             if any(web_login) and not all(web_login):
                 raise RuntimeError('Configure all three OIDC browser login settings together')
+        retention = int(os.environ.get('NSA_DIAGNOSTIC_RETENTION_DAYS', '30'))
+        history = int(os.environ.get('NSA_MAINTENANCE_HISTORY_DAYS', '30'))
+        if not 1 <= retention <= 365 or not 1 <= history <= 90: raise RuntimeError('Retention days are outside the documented bounds')
         return cls(mode, database, local, public_url,
                    Path(os.environ.get('NSA_SIGNING_KEY', str(local / 'signing-key.pem'))),
                    os.environ.get('NSA_KEY_ID', 'local-release-v1'), issuer, audience, jwks, bucket,
-                   os.environ.get('NSA_S3_ENDPOINT'), secret)
+                   os.environ.get('NSA_S3_ENDPOINT'), secret, retention, history)

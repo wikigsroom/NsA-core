@@ -1,0 +1,162 @@
+{
+  "review_schema": 1,
+  "reviewer": "review_save04_optimization",
+  "refutes_author": "NFR-10 reviewer",
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "kind": "independent_source_refutation",
+  "base_revision": "de5830614d45fb9fbde4cfba82bbbb057d963ee9",
+  "initial_worktree_sha256": {
+    "services/catalog/app.py": "7d65fd9a8afabe1b2a947c1b2984eaf25daff44e69f32506f0cd061b177e51ba",
+    "services/catalog/storage.py": "a4b279879a9f2490873b95c91e1d9d630065a6245bfee3726188d25f74a6112a",
+    "services/worker/main.py": "03508ed15c31efe6d1fcb7e21765110d916377224819ea8f2a143aa069a8f93c",
+    "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt": "19a740c40aba3258e149c686d81c9bbafb06f3d6145176d16526bfd0facd9ae2",
+    "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt": "1fa66b07518c5df0f7be82003124e0ce14134ae479c1cd530363b3fe71a04c1f",
+    "android/app/src/main/java/org/nsa/hall/transfer/DiagnosticFields.kt": "d40dcdb82169272219762bc2b413dae356954f4ab8ebf39044ff770079ee0323",
+    "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt": "8ab4b5903e54be586ea08f9b9100ca0022a34946f25f9a5cf9811cb5a510bea1",
+    "android/app/src/main/cpp/bootstrap.c": "873ff5e457b21cfcceaf0c2dd5505e18fd4db02dea1bada7fabbcdc7f74ffa9e"
+  },
+  "acceptance_changed": false,
+  "tests_executed": false,
+  "device_or_deployment_executed": false,
+  "normative_sources": [
+    "docs/product/产品需求细则.md:1473-1484",
+    "docs/engineering/06-services-api.md:100-112",
+    "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md"
+  ],
+  "candidates": [
+    {
+      "id": "NFR10-C1",
+      "original_claim": "SessionController only keeps latest state, finish deletes runtime-context, and diagnostics omit launch/run/return stage history plus exact runtime identity.",
+      "initial_verdict": "confirmed_with_narrowed_scope",
+      "requirement_rules": [
+        "NFR-10.01"
+      ],
+      "scope": "Post-session structured evidence and the user-previewed diagnostic report; not an assertion that all native logs or all version references disappear.",
+      "paths_walked": [
+        "Native runtime event -> bootstrap.c emit:48-64 -> GameActivity.onRuntimeEvent:72 -> GameProcess.send:18-24 (only lastPhase/lastSave in RAM) -> SessionController.acceptEvent:230-261 overwrites latest Room state/seq/error, without an event history.",
+        "finish:291-320 overwrites the terminal SessionRecord and deletes runtime-context. SessionRecord retains session/game/release/generation/current state, not the compiled core/library/profile/manifest identity bundle or prior phase timings.",
+        "HallApp.prepareDiagnostic:608-616 emits app version/capability, transfers and catalogue timing only; DiagnosticFields emits whitelisted transfer references. No session-stage or completed runtime identity is included."
+      ],
+      "refutation_attempts": [
+        {
+          "protection": "Room session and installed manifest still exist",
+          "result": "Narrows the claim: session/game/release references can remain, and current manifest may identify content. It does not preserve phase history or guarantee the exact old compiled core/library identity after an APK update."
+        },
+        {
+          "protection": "Bounded filtered native logs under sessions/<id>/logs",
+          "result": "Native stderr logging exists for the host, but bootstrap.emit only calls JNI, and the original game log callback uses Android logging. No inspected path persists the accepted runtime-event timeline into the allowed report. Do not claim native logging is absent."
+        },
+        {
+          "protection": "Fresh transfer diagnostics now have stable code/phase/request and manifest/runtime references",
+          "result": "This fixes transfer classification, not session history or a post-completion runtime identity bundle."
+        }
+      ],
+      "impact": "Cannot reconstruct structured launch/run/return timing/error history and precise compiled runtime combination from the current allowed diagnostic after normal completion. No gameplay/save corruption or phone failure was inferred.",
+      "remediation_status": "source_fixed_and_independently_rechecked",
+      "final_verdict": "original scoped history/identity divergence no longer holds in the final inspected source",
+      "final_evidence": [
+        "SessionDiagnostics.kt:20-38 rebuilds identities/known codes/phases from a whitelist; core/profile/library/manifest/module identities survive runtime-context deletion.",
+        "SessionDiagnostics.kt:41-66 retains one observation per named phase (up to 24 in the sanitizer); repeated saves replace only the save phase, preserving launch/return observations and bounded elapsed/seq values.",
+        "SessionDiagnostics.kt:44-45,65 preserves known original App version, records observer separately, omits invented original version for legacy orphan reconciliation, and retains known stable runtime event error codes.",
+        "SessionDiagnostics.kt:69-78 writes <=16 KiB payload transactionally to Room; Database.kt:25-26,68-72,104-105 defines/migrates the table, limits completed retained sessions to 100 and expires non-active records after 7 days.",
+        "SessionController.kt:168-170,205,261 records preflight/prepared/events; finish:300,319-321 retains terminal identity/return before deleting private context; SessionRecovery.kt:25-28 records orphan reconciliation before context deletion.",
+        "HallApp.kt:611-617 includes the most recent 10 whitelisted session records in the exact previewed <=1 MiB report; the strict SessionDiagnostic schema allows observer version and stable error-code enum, without paths/nonces/raw context.",
+        "HallRepository.kt:366 and SessionController.kt:181-183 use 48 MiB native-log allowance, 8 MiB retained before 40 MiB active writer, leaving a separate 2 MiB logical budget for bounded trace payloads."
+      ],
+      "final_boundaries": [
+        "This is a bounded phase summary, not an unlimited event transcript. Repeated same-phase observations retain the latest one.",
+        "Unavailable identity for a legacy trace is not synthesized; original and observer App versions are different fields.",
+        "Logical log/trace payload limits do not measure total SQLite file/WAL/process overhead or verify phone cleanup scheduling.",
+        "No host test or phone instrumentation was executed by this reviewer, and the review does not establish G0, runtime performance or production observability acceptance."
+      ]
+    },
+    {
+      "id": "NFR10-C2",
+      "original_claim": "A local PUT accepted while pending can finish after retention marks the diagnostic expired, recreating an untracked object that later maintenance skips.",
+      "initial_verdict": "confirmed_for_local_development_provider_only",
+      "requirement_rules": [
+        "NFR-10.02"
+      ],
+      "scope": "test/development /objects PUT, with a valid installation upload grant obtained before expiry. Production /objects returns 404 and uses S3 separately.",
+      "trigger_schedule": [
+        "t0: local_object app.py:668-676 validates signed grant and pending row once. It creates incoming-* and yields while receiving request.stream:685-692.",
+        "t1: time crosses the pending upload expiry. worker._maintenance:181-187 unlinks the final diagnostic target (which may not yet exist), changes state to expired, and commits.",
+        "t2: the original in-flight PUT resumes and executes temporary.replace(target):694 without a fresh row/grant/expiry/publication fence check, creating a final object after deletion.",
+        "t3: maintenance_rows:161-164 excludes expired diagnostics. After maintenance history retention, _maintenance:203 deletes the row without re-removing its final target. No inspected orphan-object sweep reclaims that file."
+      ],
+      "refutation_attempts": [
+        {
+          "protection": "HMAC grant expiry checked by unseal",
+          "result": "Checks only request start; it does not end an already accepted streaming upload when time changes."
+        },
+        {
+          "protection": "10 MiB diagnostic limit and completeDiagnosticUpload read-back",
+          "result": "Bounds one object and rejects late completion, but does not delete a late physical target. Completion rejection is not physical cleanup."
+        },
+        {
+          "protection": "Retention and SQL CAS",
+          "result": "Retention guards record updates and stores health/audit, but no lock spans local PUT publication with deletion. Excluding expired rows means a successfully marked row is never reconsidered for late bytes."
+        },
+        {
+          "protection": "Production S3 provider",
+          "result": "Valid counterexample to a broad production claim: local endpoint is disabled in production. S3 late-write/version/lifecycle behavior has not been proved here and remains actual deployment scope."
+        }
+      ],
+      "impact": "A bounded local diagnostic object can survive past its recorded deletion and later row removal. Repeated eligible uploads can accumulate orphan bytes; no dynamic race, production leakage or access-control bypass was tested.",
+      "remediation_status": "source_fixed_and_independently_rechecked_for_local_provider",
+      "final_verdict": "the original local late-publication race is fenced in the final inspected source",
+      "final_evidence": [
+        "app.py:684,694-706 captures original kind/revision/state, rolls back the old read after streaming, then uses a fresh transaction with a conditional no-change UPDATE to lock the same row. Publication requires unchanged revision/state and expires_at > current time; target replace happens inside that transaction; incoming file cleanup is in finally.",
+        "worker/main.py:185-193 acquires the corresponding conditional UPDATE lock before deleting diagnostic bytes and marking expired; revision/payload/state/expiry checks preserve a replaced row.",
+        "If retention wins the lock, upload publication finds changed/expired state and cannot recreate the final target. If publication wins before expiry, retention obtains the row afterward and removes the already-published target. SQLite serializes writes; the production SQL design also uses a real row-writing statement rather than an unlocked read.",
+        "app.py:666 still disables the local endpoint in production. No conclusion about S3 late requests, noncurrent versions or operator lifecycle policy was inferred."
+      ],
+      "final_boundaries": [
+        "The result closes the inspected local provider path, not a dynamically reproduced production S3 incident.",
+        "No inspection or cleanup of any preexisting physical orphan files was performed.",
+        "Transaction/filesystem failures and deployment store semantics still require their appropriate host/deployment verification."
+      ]
+    }
+  ],
+  "searched": [
+    {
+      "pattern": "runtime-context|acceptEvent|putSession|prepareDiagnostic|diagnosticTransfer|emit_event_json|log_root|trimSessionLogs",
+      "result": "Read main/game-process/NativeActivity/bootstrap/native log pipeline and current whitelisted report. No persistent structured session timeline found at the initial snapshot."
+    },
+    {
+      "pattern": "/objects|request.stream|pending|expires|temporary.replace|maintenance_rows|expired|unlink",
+      "result": "Read local PUT to publication, object provider selection, signed grant expiry and entire diagnostic retention path. No in-flight publication fence or orphan sweep found at the initial snapshot."
+    }
+  ],
+  "notChecked": [
+    "No test, build, phone/USB, browser, virtualization or deployment operations.",
+    "No production S3 upload timing or bucket lifecycle configuration was exercised.",
+    "No private diagnostics, game data, player saves or credentials were read."
+  ],
+  "final_recheck": {
+    "state": "complete_read_only_source_refutation_after_parent_fixes",
+    "conclusion": "Both original candidate paths are source-fixed in the inspected final batch; original scoped findings remain preserved above. No new confirmed open divergence from these two candidates.",
+    "source_hashes": {
+      "services/catalog/app.py": "3edda1c2f90d9a0c36d0d490d0ff1e5503179a00ded4ad0b4d1980bcde1fee3f",
+      "services/worker/main.py": "03508ed15c31efe6d1fcb7e21765110d916377224819ea8f2a143aa069a8f93c",
+      "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt": "01bc545be2b6d42678fd415cd37357d2ecbfc0af60e1456d82c9c51c31f894f5",
+      "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt": "ee9d56d0510eb8a79a92f8eb139b69404ecd7292fc8a0ad1b4c5f409106a8f7d",
+      "android/app/src/main/java/org/nsa/hall/runtime/SessionRecovery.kt": "03845b25ed17fd189238d6105218675cfc0b4a3c9d7644bf8521a91383d2f93f",
+      "android/app/src/main/java/org/nsa/hall/data/Database.kt": "cebbbacc283f94d988bb385990ddaacfb9c3d1b27fb5a28687fa1ae850ed0d95",
+      "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt": "b8d59515800f931c7064346677f5dc4395ee40a08db0b24b14a4b204f5cc2735",
+      "android/app/src/main/java/org/nsa/hall/transfer/TransferFailure.kt": "3bb91ebfe81ab0794489d02e97a18f141d21fc1c13d5fe81decdb63dc2c2ca27",
+      "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt": "e2aef3203511df6e930d2d60ee84253173b42c136b6b8526c645b13ab82f3b50",
+      "docs/engineering/contracts/operations-extension.schema.json": "da727d09ad73790de94b705638e367b6541290cbc1a1f2737aeb36b975e1de28"
+    },
+    "tests_executed": false,
+    "acceptance_changed": false,
+    "new_source_risks_checked": [
+      "Original app version vs observer version across orphan reconciliation",
+      "Known runtime error code vs generic fallback",
+      "Whitelist/report schema matching",
+      "Bounded phase history and logical retention payload budget",
+      "Fresh upload transaction vs retention row lock publication ordering"
+    ]
+  }
+}

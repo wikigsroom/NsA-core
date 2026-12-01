@@ -127,6 +127,32 @@ class TransferPersistenceTest {
         } finally { database.close(); root.deleteRecursively() }
     }
 
+    @Test fun versionThreeMigrationPreservesTaskOwnershipProgressAndFailureHistory() = runBlocking {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val root = File(base.cacheDir, "isolated-migration-v3-${UUID.randomUUID()}").apply { mkdirs() }
+        val context = IsolatedContext(base, root)
+        val schema = InstrumentationRegistry.getInstrumentation().context.assets.open("org.nsa.hall.data.HallDatabase/3.json").bufferedReader().use { JSONObject(it.readText()).getJSONObject("database") }
+        SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath("hall.db"), null).use { db ->
+            val entities = schema.getJSONArray("entities")
+            for (n in 0 until entities.length()) {
+                val entity = entities.getJSONObject(n); val table = entity.getString("tableName")
+                db.execSQL(entity.getString("createSql").replace("\${TABLE_NAME}", table))
+                val indexes = entity.getJSONArray("indices")
+                for (i in 0 until indexes.length()) db.execSQL(indexes.getJSONObject(i).getString("createSql").replace("\${TABLE_NAME}", table))
+            }
+            db.execSQL("INSERT INTO transfers VALUES ('v3-task','game','release','{}','downloading','run','[]',7,10,2,'retained failure',1,1,0,'game',200,5)")
+            db.version = 3
+        }
+        val database = HallDatabase.open(context)
+        try {
+            val task = database.dao().transfer("v3-task")!!
+            assertEquals(7L, task.bytes); assertEquals("game", task.ownerGameId); assertEquals(5L, task.commandGeneration)
+            assertEquals(2, task.failures); assertEquals("retained failure", task.error)
+            assertEquals("", task.errorCode); assertEquals("", task.errorPhase); assertEquals("", task.requestId)
+            assertTrue(database.dao().recentSessionDiagnostics().isEmpty())
+        } finally { database.close(); root.deleteRecursively() }
+    }
+
     private suspend fun seedCandidate(r: HallRepository): Pair<TransferRecord, JSONObject> {
         val index = JSONObject().put("release_id", "release-1").put("file_count", 1).put("unpacked_bytes", "3")
             .put("files", JSONArray().put(JSONObject().put("path", "RomFS/nested/data").put("bytes", "3").put("sha256", sha256("abc".toByteArray()))))

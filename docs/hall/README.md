@@ -1,5 +1,7 @@
 # NsA player and operating guide
 
+[Current source 0.3.0 / code 3: 2048 + Fifteen, streamed validation, recovery and separate release targets](optimization-round-2026-12-02.md).
+
 Current behavior changes and exact operating commands: [2026-12-01 batch](development-round-2026-12-01.md). The user deferred new-device acceptance and actual deployment. Existing media identifies its historical APK.
 
 [简体中文](README.zh-CN.md) · [Project README](../../README.md) · [All documentation](../README.md) · [Actual media](../media/README.md)

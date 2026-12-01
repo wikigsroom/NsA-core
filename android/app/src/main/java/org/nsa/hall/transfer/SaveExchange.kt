@@ -28,6 +28,7 @@ class SaveExchange(private val repository: HallRepository) {
         value.optString("uri").takeIf { it.isNotBlank() }?.let { raw -> runCatching { repository.context.contentResolver.releasePersistableUriPermission(Uri.parse(raw), Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
     }
     private suspend fun clear(value: JSONObject) {
+        if (value.getString("kind") == "import") saves.discardImport(value.getString("game_id"))
         releaseUri(value)
         if (value.has("file")) { val owned = file(value); require(!owned.exists() || owned.delete()) { "备份草稿尚未清理，请重试" } }
         repository.dao.deleteFact("pending-save")

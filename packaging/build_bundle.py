@@ -47,7 +47,8 @@ def main():
     for f in files:
         d = APP / f; d.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(ROOT / f, d)
     for src, dst in (('packaging/INSTALL.md', 'INSTALL.md'), ('packaging/INSTALL.zh-CN.md', 'INSTALL.zh-CN.md'),
-                     ('nxnative/LICENSE', 'LICENSE'), ('android/native-games/2048/LICENSE', 'android/native-games/2048/LICENSE')):
+                     ('nxnative/LICENSE', 'LICENSE'), ('android/native-games/2048/LICENSE', 'android/native-games/2048/LICENSE'),
+                     ('android/native-games/fifteen/LICENSE', 'android/native-games/fifteen/LICENSE')):
         (APP / dst).parent.mkdir(parents=True, exist_ok=True)
         if src.startswith('packaging/INSTALL'):
             (APP / dst).write_text((ROOT / src).read_text('utf-8').replace('(../', '('), encoding='utf-8')
@@ -57,6 +58,11 @@ def main():
     # reviewed media. Never copy a working directory containing private outputs.
     for f in tracked('README.md') + tracked('README.zh-CN.md') + tracked('docs') + tracked('packaging/INSTALL.md') + tracked('packaging/INSTALL.zh-CN.md'):
         d = APP / f; d.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(ROOT / f, d)
+    for f in tracked('packaging/dependencies') + tracked('requirements.txt'):
+        d = APP / f; d.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(ROOT / f, d)
+    sys.path.insert(0, str(ROOT / 'packaging/dependencies'))
+    from record import inventory
+    inventory(APP)
     ver = subprocess.run(['git', '-C', str(ROOT), 'describe', '--always', '--dirty'], capture_output=True, text=True).stdout.strip() or 'dev'
     (APP / 'VERSION').write_text(ver + '\n', encoding='utf-8')   # which commit the bundle was built from
     z = DIST / f'nx2android-{ver}-{PLATFORM}.zip'; z.unlink(missing_ok=True)

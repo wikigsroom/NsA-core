@@ -1,0 +1,231 @@
+{
+  "refutation_schema": 1,
+  "kind": "independent_source_refutation",
+  "reviewer": "review_pkg04_optimization",
+  "original_reviewer": "review_save04_optimization",
+  "requirement": "SAVE-04",
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "reviewed_report": "output/hall/optimization-2026-12-02/review-SAVE-04.json",
+  "reviewed_report_sha256": "b1419f4a2775edea5878b6958ca32dbb25bc4ed8d8131cb0721fdac9e6550c53",
+  "git_head": "de5830614d45fb9fbde4cfba82bbbb057d963ee9",
+  "scope": "Read-only independent attempts to refute four source-implemented conclusions; no acceptance promotion.",
+  "constraints": {
+    "tests_executed": false,
+    "source_modified": false,
+    "phone_access": false,
+    "browser_access": false,
+    "virtualization": false,
+    "acceptance_changed": false
+  },
+  "rule_results": [
+    {
+      "id": "SAVE-04.01",
+      "conclusion": "not_refuted_for_source_paths",
+      "counterexamples_attempted": [
+        {
+          "trigger": "A late picker result is delivered after another operation has begun.",
+          "blocked_by": "HallApp.kt:151-159 keys activity-result registration by original operation ID; SaveExchange.kt:55-59 rejects wrong ID/kind/stage before copying or success."
+        },
+        {
+          "trigger": "The user cancels export or native game continues writing while export is created.",
+          "blocked_by": "createExport holds operationLock, requireIdle checks Room and kernel lease, and export traverses only committed root; original state staging and native .work/.new roots are siblings. Null picker result only clears draft/fact. Export success requires unchanged private snapshot size/SHA before SAF write."
+        }
+      ],
+      "limits": [
+        "Cancellation can remove draft state and observation bookkeeping can update a save-index fact; the claim concerns committed game data. External provider partial files after a write failure are possible and already documented, not reported as successful export."
+      ]
+    },
+    {
+      "id": "SAVE-04.02",
+      "conclusion": "not_refuted_for_source_paths",
+      "counterexamples_attempted": [
+        {
+          "trigger": "Unsigned player backup contains traversal, duplicate/prefix conflict, symlink/device mode, extra files or compressed expansion beyond metadata.",
+          "blocked_by": "SaveFormat.kt:37-60 validates exact field sets/types/IDs/UTC/count/safe paths/case/prefix/sums; SaveManager.kt:123-149 checks exact ZIP inventory and size and calls ZipMetadata before ZipFile; confirmed import uses SaveExpansionBudget before each write, fd sync and all file SHA checks."
+        },
+        {
+          "trigger": "A private import archive changes between preview and final confirmation.",
+          "blocked_by": "SaveExchange.kt:88 rechecks archive bytes/SHA; SaveManager.importVerified reruns inspect/metadata validation and validates every expanded file and final tree before publication. No untrusted URI bytes are directly swapped into committed."
+        }
+      ],
+      "limits": [
+        "Current ZipMetadata.kt supersedes the original report reference to Installation.kt:305-330 and now enforces central metadata budgets; this citation drift does not remove the protection. No actual hostile ZIP was executed by this reviewer."
+      ]
+    },
+    {
+      "id": "SAVE-04.03",
+      "conclusion": "not_refuted_for_source_paths",
+      "counterexamples_attempted": [
+        {
+          "trigger": "Crash or mkdir/fsync failure after beginning import but before a swap journal exists; retry reuses same operation ID.",
+          "blocked_by": "SaveImportDraft.begin writes owner before mkdir. Cold/retry/cancel recovery derives exact owned staging name and removes only uncommitted drafts, while refusing pending swap journal/before-import. Same committed import ID is idempotent."
+        },
+        {
+          "trigger": "Automatic backup invokes nested recovery and accidentally sweeps an in-progress import staging directory.",
+          "blocked_by": "SaveManager.kt:159 creates/fsyncs/renames backup before draft.begin at 160. The nested export recovery therefore runs before the active new staging exists."
+        },
+        {
+          "trigger": "Rename, index write or cleanup fails at a swap boundary.",
+          "blocked_by": "SaveSwap.kt:72-85 records metadata/index/previous-index/had_old before renames. recover keeps a matching indexed new snapshot or restores before-import and previous index. A missing/ambiguous old copy blocks and preserves the journal. Backup rename and ancestor sync occur before authoritative mutation."
+        },
+        {
+          "trigger": "Cancel deletes the only old copy or drops ownership after failed cleanup.",
+          "blocked_by": "SaveExchange.clear invokes discardImport under operationLock/requireIdle before deleting the archive/fact. Draft recovery refuses before-import and active journal. Failed deletion/sync keeps the durable owner or journal for repeated recovery."
+        }
+      ],
+      "limits": [
+        "ADR0007 explicitly permits the old snapshot or a fully verified indexed new snapshot after interruption. Reclassifying post-commit cleanup failure as unconditional data loss would contradict that specification. Physical durability and ENOSPC ordering were not tested."
+      ]
+    },
+    {
+      "id": "SAVE-04.04",
+      "conclusion": "not_refuted_for_source_paths",
+      "counterexamples_attempted": [
+        {
+          "trigger": "Game starts while the user is selecting/previewing a backup, or import begins while a runtime is preparing.",
+          "blocked_by": "Final import holds the same operationLock as session creation and reruns requireIdle. A created session row blocks import even before :game acquires its kernel lease. A running game retains RuntimeLease across main-process loss; unknown lease state fails closed."
+        },
+        {
+          "trigger": "An old PREPARE or GameActivity intent bypasses the hall exclusion after main-process death.",
+          "blocked_by": "PREPARE requires a live host binder and acquires the kernel lease; authenticated PREPARED handling gates Activity launch by current session/generation/nonce. GameActivity requires process context, unconsumed state, matching nonce/session and held lease before native code. No reachable save-writer bypass was found in the inspected normal/late paths."
+        },
+        {
+          "trigger": "Confirming import launches a game or causes horizontal orientation.",
+          "blocked_by": "confirmSave only confirms/clears pending exchange and posts a manual-restart notice. MainActivity is portrait; game launch is an independent action to non-exported landscape GameActivity. Processing cancel/dismiss/repeat actions are disabled."
+        }
+      ],
+      "limits": [
+        "No actual Binder/lifecycle race, activity recreation or orientation behavior executed. Runtime exclusion conclusion is source-level only."
+      ]
+    }
+  ],
+  "confirmed_divergences": [],
+  "overall": "Four implemented source conclusions were not refuted on the inspected production paths. This is not physical-device acceptance.",
+  "read_files": [
+    {
+      "path": "docs/product/产品需求细则.md",
+      "sha256": "5536e7695c8fc7e79a8e284b29a166a425c2abde40d5aab99586c0494ede7d04"
+    },
+    {
+      "path": "docs/engineering/decisions/0007-policy-runtime-save-recovery.md",
+      "sha256": "fb199a8ca81057f7f6a011c1df6f8d7ee8bb63e71d858a3971546dfd96be0d6a"
+    },
+    {
+      "path": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+      "sha256": "aa5c7e5d055a4fe9417ca98cdc8cbcb713fae019c4d346f110d0a8debb6a570e"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+      "sha256": "70fa44299cc2033fb56ae8df1cc4f526a2473b419ffe0090b03d4f528856b148"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+      "sha256": "3d40e7ed2577e9c72c5d9a962082739988549c7cfc2dd18a09df693a7ff07f41"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveImportDraft.kt",
+      "sha256": "66e970b8ff7f903e41d0d3b8830167719e473e560b59eb2f6ad29ff8dae8421f"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveSwap.kt",
+      "sha256": "1591f89eee72dfd194ef5f4684d12531d28bdb66386c1b18e1c256144ca3e325"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveFormat.kt",
+      "sha256": "a81ba9266e505abce632b7deab5179f8bd66ed71e44e56ab8ec8bc4fca5dc1ab"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/ZipMetadata.kt",
+      "sha256": "fa41b8eee62b59cfd0072931283b0ab60cb801d22513130d80b4f0951e4c2739"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt",
+      "sha256": "13829857d122726ae646e5f42932b930c62257c62d07fda7ecc9636375641f79"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+      "sha256": "0f23f9a92dbbe3ef25c18285415a29c51c40a40156077195c88c5ba8616ec0fb"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+      "sha256": "d864b3525bb90f6f489150bca8f8d3c53e4c9a56f20f3bac78de7184c13078aa"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+      "sha256": "b8d59515800f931c7064346677f5dc4395ee40a08db0b24b14a4b204f5cc2735"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+      "sha256": "cebbbacc283f94d988bb385990ddaacfb9c3d1b27fb5a28687fa1ae850ed0d95"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/runtime/RuntimeLease.kt",
+      "sha256": "b5a6a643ca875556f82913cd75f25ce790cc2aca47da56b54d61e83850593a89"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionRecovery.kt",
+      "sha256": "03845b25ed17fd189238d6105218675cfc0b4a3c9d7644bf8521a91383d2f93f"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+      "sha256": "ee9d56d0510eb8a79a92f8eb139b69404ecd7292fc8a0ad1b4c5f409106a8f7d"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt",
+      "sha256": "1fa66b07518c5df0f7be82003124e0ce14134ae479c1cd530363b3fe71a04c1f"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+      "sha256": "3df402092fa4e7c5fc7ce185c7718e288ac43189fa5ece40799f9de489be0a58"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+      "sha256": "48449fd969160a9be985b820674e3d1dd8d5269e397d8a2e9304d48e930cd639"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+      "sha256": "e2aef3203511df6e930d2d60ee84253173b42c136b6b8526c645b13ab82f3b50"
+    },
+    {
+      "path": "android/app/src/main/AndroidManifest.xml",
+      "sha256": "f3b1ddce99d26cfab73c4619329522378ac5c247b92fb1f18a055e44ff984bb2"
+    },
+    {
+      "path": "android/native-games/2048/game.c",
+      "sha256": "2114ab1d2574e496321535f5eaa27087cb1be230d8ba4da6f4f978d98577bb3d"
+    },
+    {
+      "path": "android/native-games/fifteen/game.c",
+      "sha256": "c53dc1f8f5d7c9288086f34c362df904ebb3170d37aaed7cb0c148c0f3e0ca6d"
+    },
+    {
+      "path": "nxnative/dm/host/hle_fs.c",
+      "sha256": "637e3fb25bf8b1524402bb56038ccf22bb3ccaf30f33ac4e2f8d02e5f1fc41ae"
+    }
+  ],
+  "searched": [
+    {
+      "pattern": "beginSave|pending-save|claimPicker|confirmSave|CreateDocument|OpenDocument",
+      "result": "Traced callback identity and pending fact from HallApp/MainActivity into SaveExchange."
+    },
+    {
+      "pattern": "createExport|copyImport|importVerified|discardImport|recoverUnderOperationLock|backupUnderOperationLock",
+      "result": "Enumerated SaveExchange, installation/app-update backups, runtime preparation and destructive management callers."
+    },
+    {
+      "pattern": "RuntimeLease|createSessionUnderOperationLock|PREPARE|PREPARED|nonce|screenOrientation",
+      "result": "Read session claim, kernel lease, binder preparation, Activity gate and portrait/landscape declarations."
+    },
+    {
+      "pattern": "DM_SAVE|.work|.new|state.dat|state.tmp",
+      "result": "Inspected native committed/staging root relationships; no commercial game/player data read."
+    }
+  ],
+  "not_checked": [
+    "Tests/builds and real device fault injection",
+    "External document-provider persistence guarantees",
+    "Other 89 requirements or any formal acceptance ledger",
+    "All future games and separate committed_device save roots; current review does not expand supported-content scope"
+  ]
+}

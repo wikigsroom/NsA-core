@@ -1,5 +1,7 @@
 # NsA documentation
 
+[Current batch: two original games, bounded delivery/recovery, migrations, budgets and acceptance boundaries](hall/optimization-round-2026-12-02.md).
+
 Current batch: [Android implementation and operating changes](hall/development-round-2026-12-01.md), [delivery ledger](hall/delivery-ledger.md). Device acceptance and actual deployment are explicitly deferred by the user.
 
 Latest review: [2026-12-02 priorities and evidence](hall/optimization-review-2026-12-02.md), including the public-distribution/acceptance scope mismatch. This review does not accept the current candidate.

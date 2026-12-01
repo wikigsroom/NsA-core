@@ -51,10 +51,12 @@ fun canonicalIndexBytes(value: Any): ByteArray {
     return encode(value).toByteArray(Charsets.UTF_8)
 }
 fun safeId(value: String): String = value.also { require(it.matches(Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,159}"))) { "无效的内容标识" } }
+private val reservedPathNames = setOf("con", "prn", "aux", "nul") + (1..9).flatMap { listOf("com$it", "lpt$it") }
 fun safeRelativePath(relative: String): String {
-    require(relative.isNotEmpty() && relative.toByteArray().size <= 1024 && !relative.contains('\\') && !relative.contains(':') && !relative.startsWith('/') && relative.none { Character.isISOControl(it) }) { "文件路径不安全" }
+    require(relative.isNotEmpty() && relative.toByteArray().size <= 1024 && !relative.contains('\\') && !relative.contains(':') && !relative.startsWith('/') && relative.none { Character.isISOControl(it) } && relative.codePoints().noneMatch { it in 0xd800..0xdfff }) { "文件路径不安全" }
     val parts = relative.split('/')
     require(parts.size <= 32 && parts.all { it.isNotEmpty() && it != "." && it != ".." && !it.endsWith('.') && !it.endsWith(' ') }) { "文件路径不安全" }
+    require(parts.all { part -> part.none { it in "<>\"|?*" } && part.substringBefore('.').lowercase(java.util.Locale.ROOT) !in reservedPathNames }) { "文件路径无法安全使用" }
     require(java.text.Normalizer.normalize(relative, java.text.Normalizer.Form.NFC) == relative)
     return relative
 }

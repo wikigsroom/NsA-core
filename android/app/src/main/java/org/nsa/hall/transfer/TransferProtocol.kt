@@ -9,7 +9,7 @@ import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
-class TransferProtocolException(message: String, val permanent: Boolean = true, val retryAfter: Long = 0) : Exception(message)
+class TransferProtocolException(message: String, val permanent: Boolean = true, val retryAfter: Long = 0, val code: String = "OBJECT_CHANGED") : Exception(message)
 
 /** Persisted identity contains no bearer URL or download-session credential. */
 object TransferProtocol {
@@ -39,7 +39,7 @@ object TransferProtocol {
         identityEncoding(response)
         val end = Math.addExact(start, bytes - 1)
         if (response.code != 206 || response.header("Content-Range") != "bytes $start-$end/$total") {
-            throw TransferProtocolException("下载范围不匹配，已保留完整校验的分块")
+            throw TransferProtocolException("下载范围不匹配，已保留完整校验的分块", code = "HTTP_RANGE_MISMATCH")
         }
         if (response.header("ETag") != etag) throw TransferProtocolException("远程文件版本发生变化，已停止拼接")
     }
@@ -60,14 +60,20 @@ object TransferProtocol {
             ?: Instant.now()
         return runCatching { !Instant.parse(grant.getString("expires_at")).isAfter(now) }.getOrDefault(false)
     }
+    suspend fun completeAfter416Checked(response: Response, archive: File, signed: JSONObject, etag: String, checkpoint: suspend () -> Unit): Boolean {
+        identityEncoding(response)
+        val bytes = checkedBytes(signed.getString("bytes"))
+        if (response.code != 416 || response.header("Content-Range") != "bytes */$bytes" || response.header("ETag")?.let { it != etag } == true) return false
+        return archive.isFile && archive.length() == bytes && org.nsa.hall.security.sha256Checked(archive, checkpoint) == signed.getString("sha256")
+    }
 
     fun failure(response: Response): TransferProtocolException {
         val retry = response.header("Retry-After")?.toLongOrNull()?.coerceIn(0, 3600) ?: 0
         return when (response.code) {
-            401, 403 -> TransferProtocolException("资源授权未通过，请连接目录确认资格后重试")
-            404, 410 -> TransferProtocolException("此资源暂不可用，请刷新版本信息；已有进度保留")
-            429 -> TransferProtocolException("请求较多，稍后按原任务继续", false, retry)
-            in 500..599 -> TransferProtocolException("资源服务暂不可用，稍后继续", false, retry)
+            401, 403 -> TransferProtocolException("资源授权未通过，请连接目录确认资格后重试", code = "PERMISSION_DENIED")
+            404, 410 -> TransferProtocolException("此资源暂不可用，请刷新版本信息；已有进度保留", code = "RELEASE_UNAVAILABLE")
+            429 -> TransferProtocolException("请求较多，稍后按原任务继续", false, retry, "RATE_LIMITED")
+            in 500..599 -> TransferProtocolException("资源服务暂不可用，稍后继续", false, retry, "NETWORK_UNAVAILABLE")
             else -> TransferProtocolException("资源响应不符合下载协议，已保留可信进度")
         }
     }

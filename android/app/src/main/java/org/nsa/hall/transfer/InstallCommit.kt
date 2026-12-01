@@ -13,7 +13,7 @@ class InstallCommit(
     private val sync: (File) -> Unit,
     private val rename: (File, File) -> Unit,
     private val write: (File, JSONObject) -> Unit,
-    private val valid: (File) -> Boolean,
+    private val valid: suspend (File) -> Boolean,
     private val activate: suspend () -> Unit,
     private val complete: suspend () -> Unit,
     private val cleanupDownload: () -> Unit,

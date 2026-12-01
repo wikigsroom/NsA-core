@@ -41,7 +41,7 @@ jobs:
     with:
       ref: ${{ needs.validate.outputs.tag }}
     permissions:
-      contents: write
+      contents: read
 
   macos:
     needs: validate
@@ -49,7 +49,7 @@ jobs:
     with:
       ref: ${{ needs.validate.outputs.tag }}
     permissions:
-      contents: write
+      contents: read
 
   posix:
     needs: validate

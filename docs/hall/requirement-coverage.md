@@ -1,5 +1,7 @@
 # Requirement implementation map / 需求实现对照
 
+[后续 OPT-01～13 实现见本轮文档；此需求对照和历史源码检查不等同新 APK 验收](optimization-round-2026-12-02.zh-CN.md).
+
 Current source changes and open acceptance: [2026-12-01 batch](development-round-2026-12-01.md), [stable U ledger](delivery-ledger.md). Requirements and old tests retain their identities; device/deployment evidence is not inferred from this map.
 
 本轮[编译身份修正及限定真机结果](native-build-round-2026-11-07.md)已实际验证新候选的两款游戏存读档；低内存回收后的会话恢复仍有开放问题。它不会自动通过全部原需求或 G0。

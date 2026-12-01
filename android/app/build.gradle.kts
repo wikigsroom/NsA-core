@@ -43,6 +43,7 @@ android {
         release { signingConfig = signingConfigs.getByName("production"); isMinifyEnabled = false; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
     }
     sourceSets {
+        getByName("androidTest") { assets.srcDir("$projectDir/schemas") }
         getByName("main") { assets.setSrcDirs(emptyList<String>()); jniLibs.setSrcDirs(emptyList<String>()) }
         getByName("debug") { assets.setSrcDirs(listOf("src/debug/assets")); jniLibs.setSrcDirs(listOf("src/debug/jniLibs")) }
         getByName("candidate") { assets.setSrcDirs(listOf("src/debug/assets")); jniLibs.setSrcDirs(listOf("src/debug/jniLibs")) }

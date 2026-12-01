@@ -1,0 +1,639 @@
+{
+  "review_schema": 1,
+  "requirement_id": "NFR-02",
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "review_kind": "independent_per_requirement_source_compliance",
+  "source_base_revision": "de5830614d45fb9fbde4cfba82bbbb057d963ee9",
+  "source_scope": "Current uncommitted optimization batch; hashes identify the source read before the parent fixes its commit.",
+  "source_hashes": {
+    "android/app/src/androidTest/java/org/nsa/hall/BoundedIndexTest.kt": "201985b93c5d665e46b2bea897a862ecbc0f357225167714e88c5baaddba1c2d",
+    "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt": "b8d59515800f931c7064346677f5dc4395ee40a08db0b24b14a4b204f5cc2735",
+    "android/app/src/main/java/org/nsa/hall/security/StreamingHash.kt": "a188d08172a088811fc2ef685fd0a4eea3b777c4a972a20420b7191d8fad64b6",
+    "android/app/src/main/java/org/nsa/hall/security/Trust.kt": "d864b3525bb90f6f489150bca8f8d3c53e4c9a56f20f3bac78de7184c13078aa",
+    "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt": "13829857d122726ae646e5f42932b930c62257c62d07fda7ecc9636375641f79",
+    "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt": "f04aef1d9dc0aa06c98a44db707615691e953237b8dcc1630e718a2c2f751267",
+    "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt": "0f23f9a92dbbe3ef25c18285415a29c51c40a40156077195c88c5ba8616ec0fb",
+    "android/app/src/main/java/org/nsa/hall/transfer/StorageBudget.kt": "5532636b52ef197388e5623dc257abd40c9b6b5c67cc7fd12175f6df581f03ba",
+    "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt": "cdefa2c214f387a1f4ef35605d523608b60d2434d360e0fe0524d1d88eb2a8e8",
+    "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt": "0fe87938d8226df5359cd49db0e2da43966204525ec74f791aac047ff180622d",
+    "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt": "1d181d42c2089459fe5b6360a8675327ae37756ad0e08b84c9823b4f053b6e43",
+    "android/app/src/main/java/org/nsa/hall/transfer/ZipMetadata.kt": "fa41b8eee62b59cfd0072931283b0ab60cb801d22513130d80b4f0951e4c2739",
+    "android/app/src/test/java/org/nsa/hall/BoundedDeliveryTest.kt": "68ccbd04ddf9d1169f338c6955bd38212675491e669f9401b6ed9228de7f58b7",
+    "content_tools/package.py": "cd4499351ad0d7fe80ecde400da22c6c79f7bc53aff34991ed879f9f91c676e7",
+    "content_tools/publish.py": "ab7fc71370edf035915539c8cf0ff1043a462a1d4ddeb22697e4bb71d4021a93",
+    "devtools/hall_scale.py": "3fc3ddfed2ba8b2cbba3bad50d7e3b289a8d1ae0e177ff468d082a4ad1a04fa1",
+    "docs/engineering/04-transfer-install-save.md": "89a2f88483f9ef407ae85e28863ac1b4ac053e7b95716ed7bb330c09da89e510",
+    "docs/engineering/08-quality-governance.md": "816a676d1974df283e17a4993b2c8ecb69a6e4704e09432edcb1397acac48353",
+    "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md": "aa5c7e5d055a4fe9417ca98cdc8cbcb713fae019c4d346f110d0a8debb6a570e",
+    "docs/product/产品需求细则.md": "5536e7695c8fc7e79a8e284b29a166a425c2abde40d5aab99586c0494ede7d04",
+    "services/catalog/app.py": "3edda1c2f90d9a0c36d0d490d0ff1e5503179a00ded4ad0b4d1980bcde1fee3f",
+    "services/catalog/index_store.py": "e9ccc549709fe9dca1bf9cfd9703e3e71b86e72ac5f3acddab07a2bba672d1b8",
+    "services/catalog/package_rules.py": "59596860cd5f4dd0cccdc4cdf62010b460a9f9fa2c9ab97bde11f60525625cb9",
+    "services/catalog/packages.py": "29548ac1948ad44e2c17e88992fe386b3d5e34935e2e1bb79b6c3483763f7eb6",
+    "services/catalog/storage.py": "a4b279879a9f2490873b95c91e1d9d630065a6245bfee3726188d25f74a6112a",
+    "services/catalog/zip_budget.py": "f534a38eae5d3a1aade0a99d9869c825df990cdbc25fbbd28d5d0aa3809544a8",
+    "services/tests/test_bounded_delivery_round.py": "a715eda8fa360d0f2b6122393b815db3b0d38f882a8284cdf5609dc9592c2622",
+    "services/worker/main.py": "03508ed15c31efe6d1fcb7e21765110d916377224819ea8f2a143aa069a8f93c"
+  },
+  "specification": {
+    "path": "docs/product/data/requirements.json",
+    "id": "NFR-02",
+    "priority": "P0",
+    "statement": "大包下载和解包流式处理，内存不随包体大小线性增长；文件长度、进度和空间计算使用 64 位。必须覆盖超过 4 GiB、超过 10 GiB 和约四万个文件的真实规模。"
+  },
+  "verdict": "partial",
+  "summary": "Bounded streaming and safe byte arithmetic are implemented in the reviewed production paths. Required current-candidate real >4 GiB/>10 GiB package, >=40000 actual files, phone memory/cancellation/recovery acceptance remains unexecuted. No new concrete content-sized allocation or arbitrary chunk-read defect was confirmed.",
+  "rules": [
+    {
+      "id": "NFR-02.01",
+      "quoted_requirement": "传输、哈希、解包和索引处理流式执行，进度/长度/空间全部使用安全 64 位运算。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "qualification": "Source implementation only, not physical acceptance.",
+      "enforcement": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "lines": [
+            142,
+            239
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt",
+          "lines": [
+            118,
+            192
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/security/StreamingHash.kt",
+          "lines": [
+            9,
+            15
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "lines": [
+            141,
+            175
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/StorageBudget.kt",
+          "lines": [
+            4,
+            10
+          ]
+        },
+        {
+          "path": "services/catalog/index_store.py",
+          "lines": [
+            119,
+            205
+          ]
+        },
+        {
+          "path": "services/catalog/packages.py",
+          "lines": [
+            13,
+            54
+          ]
+        }
+      ],
+      "paths_walked": [
+        "Signed manifest -> HallRepository.enqueue parses decimal sizes with checkedBytes and checks remainingStorageBudget -> persisted TransferRecord.total is Long.",
+        "TransferRunner auxiliary writes bounded index streams to disk -> IndexStore.open streams strict JSON entries into disposable SQLite, verifies byte/digest identity and checks header summaries before archive download.",
+        "Chunks cursor -> exact <=8 MiB geometry -> <=64 KiB network reads into one temporary chunk -> hash -> bounded copy -> fsync -> conditional durable progress; archive verification uses <=1 MiB reads with checkpoints.",
+        "Installation -> ZIP metadata preflight -> ZipFile enumeration -> SQLite lookup -> <=1 MiB inflate/hash/write with Math.addExact and signed per-file/total budgets -> signed index copy and activation validation.",
+        "Restart reconciliation -> streamed chunk index -> bounded segmentHash to recover only valid prefix. Installed verification/repair opens streamed file index, checks files individually and does not rebuild an all-file JSON DOM.",
+        "Producer -> bounded file stream into ZIP64 and SQLite index -> streamed canonical index; worker -> IndexStore.from_path -> fixed-buffer archive verification."
+      ],
+      "limits": [
+        "Index ordinals/file counts use bounded Int values (250000 files/1048576 chunks); byte/offset/space totals use Long or checked Python integers. These bounded counters are not byte truncation.",
+        "Cooperative checkpoints exist in transfer read/hash/copy and index batches; metadata preflight, ZipFile construction and some directory operations do not provide a task checkpoint on every internal operation, so end-to-end cancellation latency still needs measurement."
+      ]
+    },
+    {
+      "id": "NFR-02.02",
+      "quoted_requirement": "测试包覆盖 >4GiB、>10GiB 和不少于四万文件，并检查边界、取消和恢复。",
+      "verdict": "partial",
+      "confidence": "high",
+      "enforcement": [
+        {
+          "path": "services/tests/test_bounded_delivery_round.py",
+          "lines": [
+            79,
+            90
+          ]
+        },
+        {
+          "path": "services/tests/test_bounded_delivery_round.py",
+          "lines": [
+            105,
+            134
+          ]
+        },
+        {
+          "path": "android/app/src/androidTest/java/org/nsa/hall/BoundedIndexTest.kt",
+          "lines": [
+            26,
+            33
+          ]
+        },
+        {
+          "path": "devtools/hall_scale.py",
+          "lines": [
+            39,
+            63
+          ]
+        },
+        {
+          "path": "devtools/hall_scale.py",
+          "lines": [
+            111,
+            117
+          ]
+        }
+      ],
+      "paths_walked": [
+        "Host regressions exercise a 2000-entry parser/cancel sample and an approximately 10 MiB two-chunk archive, plus malformed integer/chunk/ZIP metadata cases.",
+        "hall_scale.py records 1000/40000 synthetic index entries in fresh native-host processes. This is an index file and SQLite lookup workload, not 40000 extracted payload files or a >10 GiB network archive.",
+        "BoundedIndexTest has a 40000-entry Android parser/cancellation case; its source explicitly requires a separately authorized physical run. No phone execution is asserted."
+      ],
+      "gap": "Current-candidate >4 GiB/>10 GiB package download/hash/extraction with >=40000 real files, interruption/cancel/restart and Android RSS/heap/ANR curves remains pending under the user-deferred phone gate.",
+      "acceptance_evidence": "Global, public-originals and internal-botw requirement inventories currently have null source/APK identities and all four NFR-02 rules unverified_current_candidate with empty evidence. This review does not change them."
+    },
+    {
+      "id": "NFR-02.03",
+      "quoted_requirement": "文件大小不决定等量内存分配；设置缓冲、索引和解压总量硬上限。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "qualification": "Bounded source behavior; selected capacities have not been accepted on the target phone.",
+      "enforcement": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt",
+          "lines": [
+            34,
+            38
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt",
+          "lines": [
+            120,
+            140
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/ZipMetadata.kt",
+          "lines": [
+            13,
+            45
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "lines": [
+            155,
+            170
+          ]
+        },
+        {
+          "path": "services/catalog/package_rules.py",
+          "lines": [
+            6,
+            10
+          ]
+        },
+        {
+          "path": "services/catalog/index_store.py",
+          "lines": [
+            51,
+            89
+          ]
+        },
+        {
+          "path": "services/catalog/zip_budget.py",
+          "lines": [
+            8,
+            53
+          ]
+        },
+        {
+          "path": "services/catalog/packages.py",
+          "lines": [
+            35,
+            53
+          ]
+        }
+      ],
+      "paths_walked": [
+        "Indexes are limited to 64 MiB files/16 MiB chunks before parse, with 8192-character value/nesting-depth limits and at most one entry materialized at a time. Database rows and uniqueness/prefix lookups replace content-sized client dictionaries.",
+        "Archive preflight reads a <=65557-byte tail, fixed 20/56-byte ZIP64 records and 46-byte central headers; entries <=250000, CEN bytes <=64 MiB, names <=1024, extras <=4096 and entry comments <=1024 are checked before the standard ZIP reader is opened.",
+        "Expansion is limited to the signed file sizes and matching signed total, with checked actual counters on each bounded write. No byte array is sized to the full archive or a signed member length."
+      ],
+      "limits": [
+        "SQLite cache_size=-2048 is a per-connection page-cache target and temp_store=FILE places temporary tables on disk. It is not a 2 MiB total process heap/RSS guarantee; SQLite native allocations, cursor windows, JSON reader state, buffers and runtime/UI also consume memory.",
+        "Python and Java ZipFile still keep central-directory/entry metadata within the accepted budgets; memory can grow with metadata/file count inside those caps. Producer os.walk/sorting and ZipFile bookkeeping also retain bounded directory/entry metadata. This is distinct from memory scaling with multi-GiB payload bytes."
+      ]
+    },
+    {
+      "id": "NFR-02.04",
+      "quoted_requirement": "网络/压缩层声明超出限制时受控失败，不能因整数截断导致越界、假完成或错误空间。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "qualification": "Production paths inspected; malformed-input/device fault execution remains separate.",
+      "enforcement": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "lines": [
+            14,
+            15
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/StorageBudget.kt",
+          "lines": [
+            4,
+            10
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt",
+          "lines": [
+            16,
+            45
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt",
+          "lines": [
+            63,
+            67
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "lines": [
+            142,
+            165
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "lines": [
+            190,
+            229
+          ]
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "lines": [
+            148,
+            170
+          ]
+        },
+        {
+          "path": "services/catalog/index_store.py",
+          "lines": [
+            163,
+            205
+          ]
+        },
+        {
+          "path": "services/catalog/packages.py",
+          "lines": [
+            18,
+            53
+          ]
+        }
+      ],
+      "paths_walked": [
+        "Decimal byte counts reject signs, leading zeros, negative values and signed64 overflow. Python count bounds to 2**63-1; Kotlin toLong rejects overflow and Math.addExact checks totals/space/range.",
+        "Index geometry requires contiguous fixed 8 MiB chunks, short final chunk only, exact count/offset/total, and bounded lengths before chunk hashing.",
+        "Content-Encoding must remain identity, range/status/ETag must match exact signed coordinates; short/oversized index or chunk bodies fail without advancing trusted progress.",
+        "A 416 response is not completion without full exact local size and digest validation. Oversized/unsupported ZIP metadata is rejected before allocation; compressed members must match the signed index before reading and actual expansion counters bound every write."
+      ],
+      "limits": [
+        "The legacy synchronous completeAfter416 helper remains but has no production caller in the reviewed tree; TransferRunner uses completeAfter416Checked.",
+        "Files/object mutation by an operator after immutability checks is outside this source proof; production object permissions and actual provider behavior remain deployment acceptance."
+      ]
+    }
+  ],
+  "findings": [],
+  "capacity_watchpoints": [
+    {
+      "kind": "bounded_standard_library_metadata",
+      "source": {
+        "path": "services/catalog/packages.py",
+        "lines": [
+          23,
+          27
+        ]
+      },
+      "detail": "The actual Python 3.13 stdlib ZipFile._RealGetContents reads size_cd bytes and populates filelist/NameToInfo. Repo preflight caps that allocation at 64 MiB and 250000 entries; it is not an arbitrary full-archive read, but full pipeline peak memory must include it.",
+      "library_observation": {
+        "path": "C:/Python313/Lib/zipfile/__init__.py",
+        "lines": [
+          1450,
+          1468,
+          1507,
+          1508
+        ]
+      }
+    },
+    {
+      "kind": "trusted_publisher_part_buffer",
+      "source": {
+        "path": "content_tools/publish.py",
+        "lines": [
+          49,
+          78
+        ]
+      },
+      "detail": "Publisher.upload reads a complete multipart part using grant.part_bytes. The repository server fixes this to 64 MiB and rejects >10000 parts (app.py:477-486), so it is bounded on the traced normal service path. This operator-side buffer is not the Android or worker 1 MiB path. A client-side explicit cap would additionally protect against an incompatible/malicious external service, but no current normal-path unbounded allocation was established."
+    },
+    {
+      "kind": "host_measurement_scope",
+      "path": "output/hall/optimization-2026-12-02/host-scale.json",
+      "detail": "Read parent-produced report only. Its traced Python allocation and process working-set samples measure index/SQLite primitives. They exclude full ZipFile allocation, actual large-package download/extraction and Android process/UI/native memory; they must not be generalized to whole-package constant memory."
+    }
+  ],
+  "searched": [
+    {
+      "pattern": "IndexStore.open|IndexStore.from_path|IndexStore.from_data|verify_archive",
+      "scope": "production Android/content_tools/services/worker plus devtools",
+      "result": "All four Android production consumers use disk IndexStore; worker passes IndexStore objects to verify_archive. The dictionary fallback remains in the function for direct callers/tests, not the worker path."
+    },
+    {
+      "pattern": "canonicalIndexBytes(|completeAfter416(",
+      "scope": "android/app/src/main",
+      "result": "Canonical JSON encoding is reached only for one index entry/header at a time from canonicalIdentity; production transfer uses completeAfter416Checked rather than the synchronous legacy helper."
+    },
+    {
+      "pattern": "read(length/size)|readBytes|readText|readFully|ByteArray(size.toInt)|JSONArray|toList",
+      "scope": "reviewed producer/worker/client transfer paths",
+      "result": "No current whole content index readText/DOM or payload-sized byte array found. Remaining readBytes are small journal/READY records or non-content configuration; ZIP preflight arrays have fixed upper bounds. Producer chunks are fixed 8 MiB; uploader parts are fixed by the traced server to 64 MiB."
+    },
+    {
+      "pattern": ">4GiB|>10GiB|40000|40000-entry|large package",
+      "scope": "services/tests, Android unit/instrumentation source and hall_scale.py",
+      "result": "Found index-only 40000-entry instrumentation/host sample and small archive regressions; no current-candidate full large-package execution evidence was found in these checked sources."
+    },
+    {
+      "pattern": "NFR-02 rules and evidence",
+      "scope": "global/public-originals/internal-botw requirement acceptance JSON",
+      "result": "All four rules remain unverified_current_candidate, no evidence and null bound source/APK identity."
+    }
+  ],
+  "rejected_or_narrowed_claims": [
+    {
+      "claim": "The worker still reads arbitrary declared chunk length into memory.",
+      "reason": "Refuted on the current production path: IndexStore checks <=8 MiB exact geometry and verify_archive reads min(1 MiB, remaining)."
+    },
+    {
+      "claim": "Android still holds complete file/chunk JSON arrays and maps during installation.",
+      "reason": "Refuted: streamed disk indexes supply lookup/cursors; the bounded header and one entry are materialized. Test fixture construction is not the production parser."
+    },
+    {
+      "claim": "SQLite makes the entire app use only 2 MiB.",
+      "reason": "Unsupported: this is only a page-cache target, not total managed/native process memory."
+    },
+    {
+      "claim": "The 40000 host sample completes the >10 GiB phone requirement.",
+      "reason": "Unsupported: it measures synthetic index/SQLite primitives only; full payload, library metadata and phone cancellation/recovery remain pending."
+    }
+  ],
+  "reads": [
+    {
+      "path": "docs/product/产品需求细则.md",
+      "lines": [
+        1345,
+        1358
+      ]
+    },
+    {
+      "path": "docs/engineering/04-transfer-install-save.md",
+      "lines": [
+        11,
+        55
+      ]
+    },
+    {
+      "path": "docs/engineering/08-quality-governance.md",
+      "lines": [
+        35,
+        77
+      ]
+    },
+    {
+      "path": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+      "lines": [
+        1,
+        25
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt",
+      "lines": [
+        1,
+        200
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+      "lines": [
+        89,
+        241
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt",
+      "lines": [
+        1,
+        80
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+      "lines": [
+        113,
+        180
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+      "lines": [
+        287,
+        300
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+      "lines": [
+        1,
+        89
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/StorageBudget.kt",
+      "lines": [
+        1,
+        11
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/ZipMetadata.kt",
+      "lines": [
+        1,
+        47
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt",
+      "lines": [
+        1,
+        39
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/security/StreamingHash.kt",
+      "lines": [
+        1,
+        15
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+      "lines": [
+        13,
+        65
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+      "lines": [
+        223,
+        247
+      ]
+    },
+    {
+      "path": "services/catalog/index_store.py",
+      "lines": [
+        1,
+        244
+      ]
+    },
+    {
+      "path": "services/catalog/package_rules.py",
+      "lines": [
+        1,
+        52
+      ]
+    },
+    {
+      "path": "services/catalog/packages.py",
+      "lines": [
+        1,
+        54
+      ]
+    },
+    {
+      "path": "services/catalog/zip_budget.py",
+      "lines": [
+        1,
+        54
+      ]
+    },
+    {
+      "path": "services/catalog/storage.py",
+      "lines": [
+        36,
+        86
+      ]
+    },
+    {
+      "path": "services/worker/main.py",
+      "lines": [
+        53,
+        149
+      ]
+    },
+    {
+      "path": "content_tools/package.py",
+      "lines": [
+        1,
+        99
+      ]
+    },
+    {
+      "path": "content_tools/publish.py",
+      "lines": [
+        42,
+        120
+      ]
+    },
+    {
+      "path": "services/catalog/app.py",
+      "lines": [
+        474,
+        492
+      ]
+    },
+    {
+      "path": "services/tests/test_bounded_delivery_round.py",
+      "lines": [
+        59,
+        154
+      ]
+    },
+    {
+      "path": "android/app/src/androidTest/java/org/nsa/hall/BoundedIndexTest.kt",
+      "lines": [
+        1,
+        44
+      ]
+    },
+    {
+      "path": "android/app/src/test/java/org/nsa/hall/BoundedDeliveryTest.kt",
+      "lines": [
+        48,
+        65
+      ]
+    },
+    {
+      "path": "devtools/hall_scale.py",
+      "lines": [
+        39,
+        63
+      ]
+    },
+    {
+      "path": "devtools/hall_scale.py",
+      "lines": [
+        111,
+        119
+      ]
+    }
+  ],
+  "not_checked": [
+    "Other 89 requirements/356 rules were not individually audited.",
+    "Actual Android libcore/OkHttp/boto transport internal allocations were not profiled; reviewed the bounded call sites and actual Python ZipFile metadata behavior.",
+    "Backup restoration budgets belong to a separate operations requirement and were not audited here."
+  ],
+  "unverified": [
+    "Independent refutation by another author.",
+    "Current-candidate >4 GiB/>10 GiB/>=40000 actual payload-file download/hash/extraction, cancellation and recovery.",
+    "Physical Android managed/native/RSS peaks, ANR/OOM behavior and disk/network fault matrix.",
+    "Production provider permissions, immutability and load behavior."
+  ],
+  "tests_executed": false,
+  "source_modified": false,
+  "phone_accessed": false,
+  "browser_used": false,
+  "virtualization_used": false,
+  "acceptance_changed": false,
+  "read_host_report_sha256": "4087e8b10b63e8eb0126486f0aeb79fdc381217f29615008accad41d50793b45"
+}

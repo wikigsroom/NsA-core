@@ -20,8 +20,9 @@ def prepare(directory, tag):
     if len(apks) != 1 or len(records) != 1: raise ValueError('Expected exactly one protected production APK and verification record')
     apk, record = apks[0], json.loads(records[0].read_text(encoding='utf-8'))
     ledger = json.loads((ROOT / 'docs/hall/data/delivery-ledger.json').read_text(encoding='utf-8'))
-    digest = check_release(ledger, apk)
-    if record.get('apk_sha256') != digest or record.get('source_revision') != ledger.get('source_revision') or record.get('public') is not True or record.get('application_id') != 'org.nsa.hall':
+    digest = check_release(ledger, apk, profile='public-originals')
+    target = ledger['targets']['public-originals']
+    if record.get('apk_sha256') != digest or record.get('source_revision') != target.get('source_revision') or record.get('public') is not True or record.get('application_id') != 'org.nsa.hall':
         raise ValueError('Protected build, public scope, source and accepted APK must match')
     notes = ROOT / 'docs/releases' / (tag + '.md')
     if not notes.is_file(): raise ValueError('Complete committed version notes are required')
@@ -29,10 +30,10 @@ def prepare(directory, tag):
     if destination.exists(): raise ValueError('Use a fresh release staging directory')
     shutil.copyfile(apk, destination)
     (directory / 'android-SHA256SUMS.txt').write_text(digest + '  nsa-hall.apk\n', encoding='utf-8')
-    (directory / 'android-release-manifest.json').write_text(json.dumps({'release_schema': 1, 'tag': tag, **record}, indent=2) + '\n', encoding='utf-8')
+    (directory / 'android-release-manifest.json').write_text(json.dumps({'release_schema': 1, 'tag': tag, 'release_profile': 'public-originals', 'excluded_delivery': ['U-044'], **record}, indent=2) + '\n', encoding='utf-8')
     body = notes.read_text(encoding='utf-8') + '\n\n## Accepted Android APK / 已验收 Android 安装包\n\n'
     body += f"Android {record['version_name']} (code {record['version_code']}), `org.nsa.hall`. Exact APK SHA-256: `{digest}`.\n\n"
-    body += 'This CI-built artifact completed the artifact-bound device and deployment ledger. Install it, choose a supported title, download its resources, then tap Play. Existing saves remain governed by the documented backup/update rules.\n\n'
+    body += 'This CI-built public-originals artifact completed its scoped device/deployment ledger and same-APK two-game G0. BotW-specific U-044 belongs to the separate experimental target; each public game still requires audio, input, save/reload and return evidence. Install it, choose a supported title, download its resources, then tap Play.\n\n'
     body += '本附件来自已完成真机与部署验收的同一 CI 构建，安装后按发现游戏、下载资源、开始游玩的顺序使用。支持范围以该版本目录和验证记录为准，包含 BotW 在内的实验内容不会因发布自动变成正式支持。\n'
     (directory / 'android-release-notes.md').write_text(body, encoding='utf-8')
 

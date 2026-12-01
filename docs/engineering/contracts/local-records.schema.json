@@ -355,6 +355,9 @@
         },
         "abandoned": {
           "type": "boolean"
+        },
+        "draft_reclaimed": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -365,6 +368,28 @@
         "manifest",
         "phase",
         "previous_active_release_id"
+      ],
+      "additionalProperties": false
+    },
+    "AndroidSaveImportOwnerV1": {
+      "type": "object",
+      "properties": {
+        "owner_schema": {
+          "const": 1
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{1,160}$"
+        },
+        "staging": {
+          "type": "string",
+          "pattern": "^import-[A-Za-z0-9-]{1,160}$"
+        }
+      },
+      "required": [
+        "owner_schema",
+        "operation_id",
+        "staging"
       ],
       "additionalProperties": false
     }
@@ -387,6 +412,9 @@
     },
     {
       "$ref": "#/$defs/AndroidInstallJournalV2"
+    },
+    {
+      "$ref": "#/$defs/AndroidSaveImportOwnerV1"
     }
   ]
 }

@@ -1,0 +1,106 @@
+{
+  "release_profiles_schema": 1,
+  "decision": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+  "profiles": {
+    "public-originals": {
+      "scope": "public",
+      "publishable": true,
+      "minimum_games": 2,
+      "runtime_slots": [
+        "nsa-2048-v1",
+        "nsa-fifteen-v1"
+      ],
+      "games": {
+        "nsa-2048-v1": "nsa-2048",
+        "nsa-fifteen-v1": "nsa-fifteen"
+      },
+      "excluded_delivery": {
+        "U-044": "BotW-specific audio remains mandatory in the experimental BotW target. Public sound is independently required for each original game and under all applicable P0 RUN rules."
+      },
+      "required_game_cases": [
+        "launch",
+        "input",
+        "save_reload",
+        "audio",
+        "return"
+      ],
+      "mandatory_rule_kinds": {
+        "RUN-01.01": "device",
+        "RUN-01.02": "device",
+        "RUN-01.03": "device",
+        "RUN-01.04": "device",
+        "RUN-02.01": "device",
+        "RUN-02.02": "device",
+        "RUN-02.03": "device",
+        "RUN-02.04": "device",
+        "RUN-03.01": "device",
+        "RUN-03.02": "device",
+        "RUN-03.03": "device",
+        "RUN-03.04": "device",
+        "RUN-04.01": "device",
+        "RUN-04.02": "device",
+        "RUN-04.03": "device",
+        "RUN-04.04": "device",
+        "RUN-05.01": "device",
+        "RUN-05.02": "device",
+        "RUN-05.03": "device",
+        "RUN-05.04": "device",
+        "RUN-06.01": "device",
+        "RUN-06.02": "device",
+        "RUN-06.03": "device",
+        "RUN-06.04": "device",
+        "RUN-07.01": "device",
+        "RUN-07.02": "device",
+        "RUN-07.03": "device",
+        "RUN-07.04": "device",
+        "RUN-08.01": "device",
+        "RUN-08.02": "device",
+        "RUN-08.03": "device",
+        "RUN-08.04": "device",
+        "RUN-09.01": "device",
+        "RUN-09.02": "device",
+        "RUN-09.03": "device",
+        "RUN-09.04": "device",
+        "RUN-10.01": "device",
+        "RUN-10.02": "device",
+        "RUN-10.03": "device",
+        "RUN-10.04": "device",
+        "RUN-11.01": "device",
+        "RUN-11.02": "device",
+        "RUN-11.03": "device",
+        "RUN-11.04": "device",
+        "RUN-12.01": "device",
+        "RUN-12.02": "device",
+        "RUN-12.03": "device",
+        "RUN-12.04": "device",
+        "SAVE-02.01": "device",
+        "SAVE-02.02": "device",
+        "SAVE-02.03": "device",
+        "SAVE-02.04": "device"
+      }
+    },
+    "internal-botw": {
+      "scope": "internal",
+      "publishable": false,
+      "minimum_games": 2,
+      "runtime_slots": [
+        "nsa-2048-v1",
+        "nsa-fifteen-v1",
+        "botw-190-arm64-v1"
+      ],
+      "games": {
+        "nsa-2048-v1": "nsa-2048",
+        "nsa-fifteen-v1": "nsa-fifteen",
+        "botw-190-arm64-v1": "botw"
+      },
+      "excluded_delivery": {},
+      "required_game_cases": [
+        "launch",
+        "input",
+        "save_reload",
+        "audio",
+        "return"
+      ]
+    }
+  }
+}

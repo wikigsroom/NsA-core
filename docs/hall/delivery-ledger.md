@@ -85,3 +85,12 @@
 Sources of truth: [delivery-ledger.json](data/delivery-ledger.json) and the complete [90 requirements / 360 rules](data/requirement-acceptance.json). Release requires executed evidence, hashes and the exact APK identity.
 
 可选 P1 的五项继续独立列在 JSON 中，不自动改变首版范围。
+
+## Explicit artifact targets / 独立工件范围
+
+Public originals and internal BotW retain separate evidence; global pending/deferred items above remain visible. No profile waives same-APK two-game G0 or accepts historical phone evidence.
+
+| Target | Scope | APK accepted | Device/deployment |
+|---|---|---|---|
+| public-originals | public | pending | deferred_by_user / deferred_by_user |
+| internal-botw | internal | pending | deferred_by_user / deferred_by_user |

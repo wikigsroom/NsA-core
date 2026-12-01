@@ -1,5 +1,7 @@
 # Development and reproducible local setup
 
+[Latest development constraints: two original slots, Room 4, server projections, streamed indexes and dependency locks](hall/optimization-round-2026-12-02.md).
+
 Current Android build types, native identities, locks and verification: [2026-12-01 implementation](hall/development-round-2026-12-01.md).
 
 [简体中文](development.zh-CN.md) · [Project](../README.md) · [Deployment](deployment.md) · [Technical baseline](engineering/README.md)
@@ -9,7 +11,7 @@ Current Android build types, native identities, locks and verification: [2026-12
 | Path | Responsibility |
 |---|---|
 | `android/app/` | Compose UI, Room, API client, transfers, installation, saves and game coordinator |
-| `android/native-games/2048/` | Original MIT-licensed native demo and tone output |
+| `android/native-games/{2048,fifteen}/` | Two original MIT-licensed native games and tone output |
 | `nxnative/dm/android/` | Native host, Vulkan adaptation, hall ABI and slot identity validation |
 | `porter/`, `gui/` | Standalone desktop port pipeline and GUI |
 | `content_tools/` | Indexed ZIP64 packaging and resumable publication through real APIs |
@@ -54,6 +56,7 @@ Then run:
 ```powershell
 ./devtools/hall.ps1 content
 ./devtools/hall.ps1 publish-2048
+./devtools/hall.ps1 publish-fifteen
 ./devtools/hall.ps1 install
 ```
 

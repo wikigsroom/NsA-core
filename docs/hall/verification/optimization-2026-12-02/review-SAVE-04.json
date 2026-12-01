@@ -1,0 +1,247 @@
+{
+  "review_schema": 1,
+  "reviewer": "review_save04_optimization",
+  "requirement": "SAVE-04",
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "kind": "single_requirement_source_review",
+  "base_revision": "de5830614d45fb9fbde4cfba82bbbb057d963ee9",
+  "worktree_sha256": {
+    "android/app/src/main/java/org/nsa/hall/transfer/SaveImportDraft.kt": "66e970b8ff7f903e41d0d3b8830167719e473e560b59eb2f6ad29ff8dae8421f",
+    "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt": "3d40e7ed2577e9c72c5d9a962082739988549c7cfc2dd18a09df693a7ff07f41",
+    "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt": "70fa44299cc2033fb56ae8df1cc4f526a2473b419ffe0090b03d4f528856b148",
+    "android/app/src/main/java/org/nsa/hall/transfer/SaveSwap.kt": "1591f89eee72dfd194ef5f4684d12531d28bdb66386c1b18e1c256144ca3e325",
+    "android/app/src/main/java/org/nsa/hall/transfer/SaveFormat.kt": "a81ba9266e505abce632b7deab5179f8bd66ed71e44e56ab8ec8bc4fca5dc1ab",
+    "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt": "13829857d122726ae646e5f42932b930c62257c62d07fda7ecc9636375641f79"
+  },
+  "normative_sources": [
+    "docs/product/data/requirements.json#SAVE-04",
+    "docs/product/产品需求细则.md:952-965",
+    "docs/product/页面与交互验收规格.md:225-251",
+    "docs/engineering/04-transfer-install-save.md:78-86",
+    "docs/engineering/decisions/0007-policy-runtime-save-recovery.md:27,51",
+    "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md"
+  ],
+  "overall_verdict": "implemented",
+  "confidence": "high_for_source_paths_only",
+  "acceptance_changed": false,
+  "rules": [
+    {
+      "id": "SAVE-04.01",
+      "requirement_quote": "导出只读取已提交快照，经系统选择器写到玩家选定位置；取消无副作用。",
+      "verdict": "implemented",
+      "demand": "Export an idle committed snapshot to the SAF-selected destination; picker cancellation does not alter committed data.",
+      "enforcement": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "lines": "44-95"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+          "lines": "36-73"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "lines": "90,303-305"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "lines": "58-65"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "lines": "151-159"
+        }
+      ],
+      "paths_walked": [
+        "HallViewModel.beginSave -> SaveExchange.begin(export) -> SaveManager.createExport -> operationLock/requireIdle -> swap+draft recovery -> committed-only source enumeration/hash -> private fsynced ZIP -> persisted picker stage -> claimPicker -> SAF CreateDocument -> result(export) -> snapshot length/hash recheck -> selected URI stream -> draft cleanup.",
+        "Null picker result calls clear; it deletes only the export draft and pending fact. Committed saves are not modified.",
+        "Export source/space/hash/provider failures retain the committed root. Original modules expose only state.dat; native temporary state lives outside committed. BotW account save work/new trees are siblings of DM_SAVE, not traversed by this export."
+      ],
+      "limitations": [
+        "External document-provider flush and persistence have not been physically exercised in this round. Export may update an observed save-index fact when it discovers a real native commit; cancellation preserves game bytes, not an assertion that no bookkeeping changes occurred."
+      ]
+    },
+    {
+      "id": "SAVE-04.02",
+      "requirement_quote": "导入校验格式、游戏、兼容组、大小、清单与每文件摘要，拒绝越界和非法链接。",
+      "verdict": "implemented",
+      "demand": "Check all backup metadata and per-file integrity before publishing imported saves; reject traversal/links and byte-budget overflow.",
+      "enforcement": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "lines": "110-149,151-179"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveFormat.kt",
+          "lines": "15-61"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "lines": "305-330"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "lines": "15-25,53-67"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveSwap.kt",
+          "lines": "23-29,72-85"
+        }
+      ],
+      "paths_walked": [
+        "SaveExchange.result(import) persists operation/game/URI/archive ownership -> copyImport bounds copied archive to 2 GiB -> inspect validates central mode/encryption, bounded strict backup.json, exact metadata field/types/identity/compatibility, exact ZIP member inventory and sizes.",
+        "SaveExchange.confirm rechecks fixed archive size/hash -> importVerified takes operation lock and requireIdle -> inspect again -> SaveExpansionBudget enforces per-file and aggregate expanded <= 2 GiB before write -> fsync each output -> SHA-256 every file -> directory sync -> SaveSwap.treeMatches verifies exact actual tree, paths, symlink absence, sizes and hashes before journal/rename."
+      ],
+      "limitations": [
+        "Preview inspect intentionally does not hash all expanded files; full per-file verification occurs during confirmed import before publication. Android ZIP central-directory capacity hardening is outside this SAVE-04 review and should be reviewed under PKG-04/OPT-12."
+      ]
+    },
+    {
+      "id": "SAVE-04.03",
+      "requirement_quote": "导入前自动保留当前有效档，离线事务替换后更新索引，失败恢复原档。",
+      "verdict": "implemented",
+      "demand": "Retain the existing valid save before mutation; publish verified files and index recoverably, including pre-journal interruption and repeated import ID.",
+      "enforcement": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "lines": "21-34,98-108,151-185"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveImportDraft.kt",
+          "lines": "8-34"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveSwap.kt",
+          "lines": "18-85"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "lines": "19-29"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt",
+          "lines": "7-38"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "lines": "113-145"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+          "lines": "30-34,83-112,114-141"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "lines": "166-175"
+        }
+      ],
+      "paths_walked": [
+        "importVerified first recovers swap and draft ownership, then skips an already committed same operation ID, then validates/space-checks and backs up current data. Backup creation now occurs before draft.begin, so nested createExport recovery cannot sweep a live new import staging directory.",
+        "backupUnderOperationLock retains an fsynced export by rename into durably created/synchronized backup ancestors; failures before staging do not change committed data.",
+        "SaveImportDraft.begin atomically persists owner_schema/operation_id/derived staging name before mkdir. Failed mkdir/sync or extraction leaves an owner for retry/cold recovery/cancel; cancellation invokes discardImport under operationLock/requireIdle before deleting pending archive facts.",
+        "SaveSwap.publish records verified journal, old/new rename boundaries, previous index and import ID; recover preserves a tree-matching indexed new snapshot, otherwise restores before-import and previous index. Missing/ambiguous old copy keeps the journal and blocks use. Repeat recovery does not repeat index revision.",
+        "Cold initialization only runs save recovery when session reconciliation proves Idle; runtime preparation, export and import also recover before touching committed. Draft recovery refuses pending journal/before-import, sweeps only strictly named uncommitted import directories, rejects links before deletion and retains owner on failed cleanup."
+      ],
+      "findings": [],
+      "interpretation": "ADR 0007 explicitly clarifies failure recovery as old snapshot OR already indexed/fully verified new snapshot. Post-commit cleanup failure is not interpreted as a requirement to destroy the verified new save. This review does not resurrect the prior narrowed claim of confirmed data loss.",
+      "limitations": [
+        "Source barriers and error branches are implemented; actual fsync/power-loss/ENOSPC semantics and OEM filesystem behavior were not measured. The report is not durability acceptance evidence."
+      ]
+    },
+    {
+      "id": "SAVE-04.04",
+      "requirement_quote": "游戏运行中不开放覆盖，明确先结束游戏；导入完成不直接启动或旋转。",
+      "verdict": "implemented",
+      "demand": "Block runtime-overwrite races and keep completed import in portrait until the user separately launches a game.",
+      "enforcement": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "lines": "303-305,312-318"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/RuntimeLease.kt",
+          "lines": "13-22"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+          "lines": "36-48,83-98"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "lines": "123-138,151-152"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "lines": "57-71"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "lines": "291-295,400-415"
+        },
+        {
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "lines": "13-17"
+        }
+      ],
+      "paths_walked": [
+        "begin/inspect provide the explicit finish-running-game guard; final import holds the same operation lock used for session creation and checks unfinished Room sessions plus the kernel runtime lease. A runtime claim winning first blocks replacement; an import winning first blocks subsequent session creation until complete.",
+        "The pending dialog disables cancel/dismiss/duplicate confirmation during preparing/copying/applying/writing and preserves operation binding.",
+        "Successful import only clears draft and posts the notice to restart manually. Neither confirm nor import starts GameActivity or changes orientation. MainActivity remains portrait; GameActivity is separately landscape."
+      ],
+      "limitations": [
+        "The import button can remain visible, but its backend refuses a running game before picker/overwrite and displays the explicit return/end-game message. Actual phone lifecycle/audio/rotation acceptance remains deferred."
+      ]
+    }
+  ],
+  "searched": [
+    {
+      "pattern": "SAVE-04",
+      "paths": [
+        "docs/product/产品需求细则.md",
+        "docs/product/data/requirements.json"
+      ],
+      "result": "1 requirement and all 4 normative rules read verbatim"
+    },
+    {
+      "pattern": "recoverAllUnderOperationLock|saveExchange|recoverUnderOperationLock|requireIdle|saveRoot",
+      "paths": [
+        "android/app/src/main/java/org/nsa/hall"
+      ],
+      "result": "Initialization, runtime preparation, export/import, cancellation and destructive management callers read; source recovery authority established."
+    },
+    {
+      "pattern": "beginSave|pending-save|claimPicker|confirmSave|CREATE_DOCUMENT|screenOrientation",
+      "paths": [
+        "android/app/src/main/java/org/nsa/hall",
+        "android/app/src/main/AndroidManifest.xml"
+      ],
+      "result": "All player save-exchange entrypoints/callback ownership, processing actions and orientation boundary traced."
+    },
+    {
+      "pattern": "atomicJson|syncDirectory|durableMkdirs|syncAncestors|deletePrivateTree|rejectLinksAndSpecialEntries",
+      "paths": [
+        "android/app/src/main/java/org/nsa/hall/security",
+        "android/app/src/main/java/org/nsa/hall/transfer"
+      ],
+      "result": "Durability helpers, bounded-path helpers and symlink rejection read to callees."
+    },
+    {
+      "pattern": "DM_SAVE|save.work|.work|.new|save_commit|rename",
+      "paths": [
+        "nxnative/dm/host/hle_fs.c",
+        "android/native-games/2048/game.c",
+        "android/native-games/fifteen/game.c"
+      ],
+      "result": "Committed account save roots and original module staging locations checked. No claim that all possible future device-save roots are covered."
+    }
+  ],
+  "confirmed_divergences": [],
+  "notChecked": [
+    "No test/build execution by this reviewer. Existing test bodies were located to describe intended coverage, not used as passing evidence.",
+    "No phone, USB, browser, emulator, Docker, WSL, virtualization or deployment actions.",
+    "No private game/player file access and no inspection of commercial imports. Generic separate committed_device support remains future-content scope; current-slot reachability was not proved.",
+    "No audit of other 89 requirements or all 360 rules; no global acceptance promotion."
+  ],
+  "refutation_status": "pending_independent_author"
+}

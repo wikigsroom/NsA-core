@@ -1,5 +1,7 @@
 # NsA 玩家与操作手册
 
+[当前源码 0.3.0 / code 3：2048 + Fifteen、流式校验、恢复与独立发行目标](optimization-round-2026-12-02.zh-CN.md).
+
 本轮实现变化与准确操作入口见[2026-12-01 完整批次](development-round-2026-12-01.zh-CN.md)。用户已暂缓新包真机验收和实际部署；既有素材保留历史包身份。
 
 [English](README.md) · [项目说明](../../README.zh-CN.md) · [文档总索引](../README.zh-CN.md) · [实机素材](../media/README.md)

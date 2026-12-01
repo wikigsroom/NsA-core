@@ -52,14 +52,14 @@ jobs:
           New-Item -ItemType Directory -Force tools/hall/tmp,.gamedump/Hall/signing | Out-Null
           [IO.File]::WriteAllBytes($env:NSA_ANDROID_KEYSTORE, [Convert]::FromBase64String($env:NSA_KEYSTORE_BASE64))
           [IO.File]::WriteAllText((Join-Path $pwd '.gamedump/Hall/signing/trusted-keys.json'), $env:NSA_PUBLIC_TRUST, [Text.UTF8Encoding]::new($false))
-      - name: Build only the licensed original module and isolated production APK
+      - name: Build the two original modules and isolated production APK
         run: |
           python -m venv services/.venv
           services/.venv/Scripts/python.exe -m pip install -r services/requirements-dev-windows.lock
           ./devtools/hall.ps1 setup
           ./devtools/hall.ps1 identities
           ./devtools/hall.ps1 native
-          services/.venv/Scripts/python.exe -X utf8 devtools/hall_distribution.py prepare --input $env:NSA_ANDROID_RELEASE_INPUT --slots services/local/slots.json --trust .gamedump/Hall/signing/trusted-keys.json
+          services/.venv/Scripts/python.exe -X utf8 devtools/hall_distribution.py prepare --input $env:NSA_ANDROID_RELEASE_INPUT --slots services/local/public-slots.json --trust .gamedump/Hall/signing/trusted-keys.json
           if ($LASTEXITCODE -ne 0) { throw 'Public distribution preparation failed' }
           tools/hall/gradle-8.13/bin/gradle.bat -p android --no-daemon --console=plain "-Pnsa.catalogUrl=$env:NSA_CATALOGUE_URL" testReleaseUnitTest lintRelease assembleRelease
           if ($LASTEXITCODE -ne 0) { throw 'Signed APK build/checks failed' }

@@ -608,8 +608,11 @@ private data class DiagnosticAttachment(val file: File, val report: String, val 
 private suspend fun prepareDiagnostic(repository: HallRepository): DiagnosticAttachment {
     val directory = File(repository.context.cacheDir, "diagnostics").apply { mkdirs() }; val archive = File(directory, "diagnostic-${System.currentTimeMillis()}.zip")
     directory.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 86400000L }?.forEach { it.delete() }
-    val report = JSONObject().put("app_version", BuildConfig.VERSION_NAME).put("capability", repository.capability()).put("transfers", org.json.JSONArray(repository.dao.allTransfers().takeLast(100).map { JSONObject().put("state", it.state).put("bytes", it.bytes.toString()).put("failures", it.failures) }))
+    val report = JSONObject().put("report_schema", 2).put("app_version", BuildConfig.VERSION_NAME).put("app_version_code", BuildConfig.VERSION_CODE).put("capability", repository.capability()).put("transfers", org.json.JSONArray(repository.dao.allTransfers().takeLast(100).map { org.nsa.hall.transfer.diagnosticTransfer(it) }))
+    repository.api.catalogueTiming?.let { report.put("catalogue_timing", JSONObject(it.toString())) }
+    report.put("sessions", org.json.JSONArray(repository.dao.recentSessionDiagnostics().map { org.nsa.hall.runtime.diagnosticSession(JSONObject(it.payload)) }))
     val readable = report.toString(2)
+    require(readable.toByteArray(Charsets.UTF_8).size <= 1024 * 1024) { "诊断报告超过大小上限，请减少任务记录后重试" }
     ZipOutputStream(archive.outputStream()).use { zip -> zip.putNextEntry(ZipEntry("diagnostic.json")); zip.write(readable.toByteArray(Charsets.UTF_8)); zip.closeEntry() }
     return DiagnosticAttachment(archive, readable, sha256(archive))
 }

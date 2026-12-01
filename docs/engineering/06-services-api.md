@@ -1,5 +1,7 @@
 # 06 · 服务端、API 与运营管理
 
+2026-12-02 补充约束：[ADR 0013](decisions/0013-scoped-public-delivery-and-bounded-io.md) 与[完整实施细则](../hall/optimization-round-2026-12-02.zh-CN.md)规定本轮流式处理、恢复归属、Room 4、显式服务迁移及独立工件门禁；此前记录保留历史身份。
+
 基线 v2.0 · 2026-11-06。关联 CAT、DL、UPD、OPS、NFR。HTTP 方法、路径、请求/响应、身份方式、角色与需求关联以 [OpenAPI 3.1.1](contracts/openapi.json) 为机器契约；本章补充 Schema 无法表达的授权、事务和时序规则。当前包含 40 个路径、43 个操作，均为待实现契约。
 
 ## 1. 部署与服务边界

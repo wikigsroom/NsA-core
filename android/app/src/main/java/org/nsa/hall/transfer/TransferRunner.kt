@@ -14,6 +14,7 @@ import org.nsa.hall.security.*
 import org.nsa.hall.runtime.RuntimeLease
 import java.io.File
 import java.io.RandomAccessFile
+import java.security.MessageDigest
 
 /** Both schedulers use the same verified byte/install engine and kernel lease. */
 class TransferRunner(
@@ -24,6 +25,7 @@ class TransferRunner(
 ) {
     private class Interrupted : Exception()
     private var expectedGeneration = -1L
+    private var phase = "preparing"
     private val indexAllocations = mutableMapOf<String, Long>()
     suspend fun run(taskId: String? = null, generation: Long? = null): Boolean = withContext(Dispatchers.IO) {
         val lease = TransferLease.acquire(repository.context.filesDir) ?: return@withContext true
@@ -35,6 +37,7 @@ class TransferRunner(
             var retry = false
             val execute: suspend (TransferRecord) -> Unit = { candidate ->
                 expectedGeneration = generation ?: candidate.commandGeneration
+                phase = "preparing"
                 if (stopped()) throw CancellationException()
                 try {
                     if (candidate.commandGeneration == expectedGeneration) {
@@ -46,10 +49,12 @@ class TransferRunner(
                     retry = row?.let { it.commandGeneration == expectedGeneration && it.intent == "run" && it.state != "failed" } == true || retry
                 } catch (error: CancellationException) { throw error }
                 catch (error: Exception) {
-                    val permanent = (error as? TransferProtocolException)?.permanent == true || error is ApiException && error.status in listOf(400, 401, 403, 404, 409, 410, 422)
+                    val failure = TransferFailure.from(error, phase)
                     val wait = (error as? TransferProtocolException)?.retryAfter ?: (error as? ApiException)?.retryAfter ?: 0
-                    repository.dao.transferFailure(candidate.id, error.message ?: "下载失败，可重试", permanent,
-                        if (wait > 0) System.currentTimeMillis() + wait.coerceAtMost(3600) * 1000 else 0, expectedGeneration)
+                    val reclaimed = try { Installation(repository).reclaimFailed(candidate.id) } catch (cancelled: CancellationException) { throw cancelled }
+                        catch (_: Exception) { repository.dao.putFact(Fact("install-cleanup:${candidate.id}", "{\"pending\":true,\"code\":\"IO_WRITE_FAILED\"}")); 0L }
+                    repository.dao.transferFailure(candidate.id, failure.message + if (reclaimed > 0) "；已释放未验证展开空间 ${formatBytes(reclaimed)}" else "", failure.permanent,
+                        if (wait > 0) System.currentTimeMillis() + wait.coerceAtMost(3600) * 1000 else 0, expectedGeneration, failure.code, failure.phase, failure.requestId)
                     val row = repository.dao.transfer(candidate.id)
                     if (row?.let { it.commandGeneration == expectedGeneration && it.intent == "run" && it.state !in listOf("failed", "completed", "cancelled") } == true) retry = true
                 }
@@ -81,11 +86,11 @@ class TransferRunner(
         return transferBlockers(row, repository.preferences.get().wifiOnly, validated.isNotEmpty(), free,
             repository.dao.unfinished().isNotEmpty() || RuntimeLease.held(repository.context.filesDir), System.currentTimeMillis(), enough).isEmpty()
     }
-    private fun allocatedIndex(id: String, manifest: JSONObject, key: String): Long {
+    private suspend fun allocatedIndex(id: String, manifest: JSONObject, key: String): Long {
         return indexAllocations.getOrPut("$id:$key") {
             val file = File(File(repository.transferRoot, safeId(id)), "$key.json")
             val expected = manifest.getJSONObject(key)
-            if (file.isFile && file.length() == checkedBytes(expected.getString("bytes")) && sha256(file) == expected.getString("sha256")) file.length() else 0L
+            if (file.isFile && file.length() == checkedBytes(expected.getString("bytes")) && sha256Checked(file) == expected.getString("sha256")) file.length() else 0L
         }
     }
     private suspend fun cancel(id: String) = repository.operationLock.withLock {
@@ -134,11 +139,11 @@ class TransferRunner(
         }
         return result to grant
     }
-    private suspend fun auxiliary(id: String, manifest: JSONObject, key: String, limit: Long, root: File): JSONObject {
+    private suspend fun auxiliary(id: String, manifest: JSONObject, key: String, limit: Long, root: File): File {
         val objectInfo = manifest.getJSONObject(key)
         val bytes = checkedBytes(objectInfo.getString("bytes")); require(bytes <= limit)
         val file = File(root, "$key.json")
-        if (!file.isFile || file.length() != bytes || sha256(file) != objectInfo.getString("sha256")) {
+        if (!file.isFile || file.length() != bytes || sha256Checked(file) { checkpoint(id) } != objectInfo.getString("sha256")) {
             val grant = grant(id, manifest, key)
             val (response, current) = response(id, manifest, key, grant)
             response.use {
@@ -156,34 +161,37 @@ class TransferRunner(
                     }
                     output.fd.sync()
                 } }
-                require(count == bytes && sha256(temporary) == objectInfo.getString("sha256")) { "索引校验失败" }
+                require(count == bytes && sha256Checked(temporary) { checkpoint(id) } == objectInfo.getString("sha256")) { "索引校验失败" }
                 checkpoint(id); check(temporary.renameTo(file)); syncDirectory(root)
             }
         }
         indexAllocations["$id:$key"] = bytes
-        return strictObject(file.readBytes())
+        return file
     }
     private suspend fun perform(id: String) {
         var row = checkpoint(id)
         val manifest = JSONObject(row.manifest); repository.trust.slot(manifest)
         val root = File(repository.transferRoot, safeId(id)); durableMkdirs(root, ::syncDirectory)
         space(id, manifest, row.bytes)
-        val files = auxiliary(id, manifest, "file_index", 64 * 1024 * 1024L, root)
-        val chunks = auxiliary(id, manifest, "chunk_index", 16 * 1024 * 1024L, root)
-        require(files.getString("release_id") == row.releaseId && chunks.getString("object_id") == manifest.getJSONObject("archive").getString("object_id"))
-        val items = chunks.getJSONArray("chunks").objects(); require(items.isNotEmpty() && items.size <= 1048576)
+        phase = "index"
+        val fileIndex = auxiliary(id, manifest, "file_index", 64 * 1024 * 1024L, root)
+        val chunkIndex = auxiliary(id, manifest, "chunk_index", 16 * 1024 * 1024L, root)
+        val cache = File(repository.context.cacheDir, "indexes")
+        IndexStore.open(fileIndex, "files", cache, manifest.getJSONObject("file_index"), checkpoint = { checkpoint(id) }).use { files ->
+        IndexStore.open(chunkIndex, "chunks", cache, manifest.getJSONObject("chunk_index"), checkpoint = { checkpoint(id) }).use { chunks ->
+        files.checkFiles(manifest); chunks.checkChunks(manifest)
         val archive = File(root, "archive.zip.partial")
         var grant = grant(id, manifest, "archive")
         var offset = 0L
         RandomAccessFile(archive, "rw").use { output ->
-            for ((index, chunk) in items.withIndex()) {
+            chunks.forEachWhile { chunk ->
                 row = checkpoint(id)
-                val bytes = checkedBytes(chunk.getString("length_bytes")); require(bytes in 1..8388608 && chunk.getInt("index") == index && checkedBytes(chunk.getString("offset_bytes")) == offset)
+                phase = "downloading"
+                val bytes = chunk.bytes
                 require(Math.addExact(offset, bytes) <= row.total)
                 var correct = false
                 if (output.length() >= Math.addExact(offset, bytes)) {
-                    val existing = ByteArray(bytes.toInt()); output.seek(offset); output.readFully(existing)
-                    correct = sha256(existing) == chunk.getString("sha256")
+                    correct = segmentHash(output, offset, bytes) { checkpoint(id) } == chunk.sha256
                 }
                 if (!correct) {
                     space(id, manifest, offset)
@@ -192,30 +200,42 @@ class TransferRunner(
                     var complete = false
                     opened.first.use {
                         if (it.code == 416) {
-                            if (!TransferProtocol.completeAfter416(it, archive, manifest.getJSONObject("archive"), grant.getString("etag"))) throw TransferProtocolException("范围不可满足，本地文件尚未通过完整校验；已保留可信分块")
+                            if (!TransferProtocol.completeAfter416Checked(it, archive, manifest.getJSONObject("archive"), grant.getString("etag")) { checkpoint(id) }) throw TransferProtocolException("范围不可满足，本地文件尚未通过完整校验；已保留可信分块", code = "HTTP_RANGE_MISMATCH")
                             complete = true
                         } else {
                             if (it.code != 206) throw TransferProtocol.failure(it)
                             TransferProtocol.range(it, offset, bytes, row.total, grant.getString("etag"))
-                            val data = it.body!!.byteStream().use { stream -> stream.readBounded(bytes.toInt() + 1) }
-                            require(data.size.toLong() == bytes && sha256(data) == chunk.getString("sha256")) { "下载分块校验失败" }
-                            checkpoint(id); output.seek(offset); output.write(data); output.fd.sync()
+                            val temporary = File(root, "chunk.partial")
+                            try {
+                                val digest = MessageDigest.getInstance("SHA-256"); var received = 0L
+                                it.body!!.byteStream().use { input -> temporary.outputStream().use { sink ->
+                                    val buffer = ByteArray(65536)
+                                    while (true) { checkpoint(id); val n = input.read(buffer); if (n < 0) break; received = Math.addExact(received, n.toLong()); require(received <= bytes); digest.update(buffer, 0, n); sink.write(buffer, 0, n) }
+                                } }
+                                if (received != bytes || digest.digest().joinToString("") { "%02x".format(it) } != chunk.sha256) throw TransferProtocolException("下载分块校验失败，可信进度保留", code = "CHUNK_HASH_MISMATCH")
+                                checkpoint(id); output.seek(offset)
+                                temporary.inputStream().use { input -> val buffer = ByteArray(65536); while (true) { checkpoint(id); val n = input.read(buffer); if (n < 0) break; output.write(buffer, 0, n) } }
+                                output.fd.sync()
+                            } finally { temporary.delete() }
                         }
                     }
-                    if (complete) { offset = row.total; break }
+                    if (complete) { offset = row.total; return@forEachWhile false }
                 }
                 offset = Math.addExact(offset, bytes)
                 if (repository.dao.transferProgress(id, "downloading", offset, generation = expectedGeneration) != 1) throw Interrupted()
                 notify(id, expectedGeneration, "已下载 ${formatBytes(offset)} / ${formatBytes(row.total)}")
+                true
             }
             require(offset == row.total); output.setLength(offset); output.fd.sync()
         }
         row = checkpoint(id)
         if (repository.dao.transferProgress(id, "verifying", row.total, generation = expectedGeneration) != 1) throw Interrupted()
-        require(sha256(archive) == manifest.getJSONObject("archive").getString("sha256")) { "完整文件校验失败" }
+        phase = "verifying"
+        if (sha256Checked(archive) { checkpoint(id) } != manifest.getJSONObject("archive").getString("sha256")) throw TransferProtocolException("完整文件校验失败，可信分块保留", code = "PACKAGE_HASH_MISMATCH")
         repository.operationLock.withLock {
             repository.requireIdle(); checkpoint(id)
-            Installation(repository).install(row, archive, files) { checkpoint(id) }
+            phase = "installing"; Installation(repository).install(row, archive, files) { checkpoint(id) }
         }
+        } }
     }
 }

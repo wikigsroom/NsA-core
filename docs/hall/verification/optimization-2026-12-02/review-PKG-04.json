@@ -1,0 +1,289 @@
+{
+  "review_schema": 1,
+  "kind": "single_requirement_source_compliance",
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "reviewer": "review_pkg04_optimization",
+  "requirement": "PKG-04",
+  "git_head": "de5830614d45fb9fbde4cfba82bbbb057d963ee9",
+  "working_tree": "uncommitted optimization batch; parent may edit concurrently",
+  "constraints": {
+    "tests_executed": false,
+    "phone_access": false,
+    "browser_access": false,
+    "virtualization": false,
+    "source_modified": false,
+    "acceptance_changed": false
+  },
+  "rules": [
+    {
+      "id": "PKG-04.01",
+      "text": "只在专属 staging 目录解包，逐条按已验证文件索引比对路径、长度和摘要。",
+      "source_verdict": "implemented",
+      "acceptance": "not_accepted_by_source_review",
+      "call_chain_evidence": [
+        "HallRepository.kt:222-235 verifies signed release binding before persisting task",
+        "TransferRunner.kt:142-182 checks raw index identity and parses streamed stores before install",
+        "Installation.kt:132-172 derives task-specific staging, checks every path/length/SHA before marking EXTRACTED"
+      ],
+      "limits": [],
+      "initial_source_verdict": "implemented"
+    },
+    {
+      "id": "PKG-04.02",
+      "text": "拒绝绝对路径、上级目录、链接、设备节点、重复或冲突路径、未声明文件及不支持压缩方法。",
+      "source_verdict": "implemented",
+      "acceptance": "not_accepted_by_source_review",
+      "call_chain_evidence": [
+        "package_rules.py:26-48 rejects nonportable/escaping/overlong paths and runtime/marker replacement",
+        "index_store.py:181-194 and IndexStore.kt:52-68 reject prefix/case/duplicate conflicts",
+        "packages.py:27-46 and Installation.kt:143-170 enforce entry types, supported methods, declarations and unique membership",
+        "Trust.kt:55-67 confines resulting file below owned staging"
+      ],
+      "limits": [
+        "ZIP metadata budget and classic boundary divergences are separately recorded below; no source path was found that materializes ZIP links as links."
+      ],
+      "initial_source_verdict": "implemented"
+    },
+    {
+      "id": "PKG-04.03",
+      "text": "限制索引字节、文件数量、单条路径和展开总量；流式累计真实写入而不信任 ZIP 头。",
+      "source_verdict": "implemented",
+      "acceptance": "not_accepted_by_source_review",
+      "call_chain_evidence": [
+        "IndexStore.from_path enforces index raw-size/count/path/summary bounds",
+        "IndexStore.open verifies source byte/SHA identity with byte/token/depth limits",
+        "Installation.kt:155-172 counts actual streamed writes with overflow-safe per-file and global bounds",
+        "packages.py:16-46 and zip_budget.py:8-54 add server preflight before ZipFile allocation",
+        "ZipMetadata.kt:9-45 now bounds central bytes/count/per-entry metadata and exact directory ranges before Installation.kt:144 ZipFile allocation."
+      ],
+      "limits": [
+        "Source only; Android process allocation, real large packages and device fault behavior were not executed in this review."
+      ],
+      "initial_source_verdict": "partial"
+    },
+    {
+      "id": "PKG-04.04",
+      "text": "失败仅清理该安装的 staging，保留旧有效版本、下载可信段和用户数据。",
+      "source_verdict": "implemented",
+      "acceptance": "not_accepted_by_source_review",
+      "call_chain_evidence": [
+        "TransferRunner.kt:51-57 attempts owned failure reclamation while preserving primary failure",
+        "Installation.kt:199-240 only reclaims CREATED/EXTRACTED staging with validated task/manifest ownership",
+        "InstallCommit.kt:27-57 retains complete recovery candidates and requires verified target before removing replaced copy",
+        "DurableDirectories.kt:20-26 refuses links before deletion"
+      ],
+      "limits": [
+        "Interruption/pause intentionally retains resumable staging; cleanup failure retains journal and warning. Source inspection cannot establish filesystem durability under real device power loss."
+      ],
+      "initial_source_verdict": "implemented"
+    }
+  ],
+  "initial_findings": [
+    {
+      "id": "PKG-R01",
+      "classification": "partial",
+      "priority": "P2",
+      "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+      "lines": [
+        305,
+        330
+      ],
+      "trigger": "A trusted/signed legacy archive with a valid bounded file index and very large central metadata reaches Android installation. New worker preflight prevents newly verified releases with this shape, but the client independently accepts old signed content.",
+      "observation": "Android preflight only bounds entry count/offset. It does not bound central bytes/name/extra/comment lengths or verify the exact central range before java.util.zip.ZipFile allocation.",
+      "specification": "ADR0013 paragraph on ZIP64 budgets; optimization-round doc budgets; PKG-04.03 capacity guard extension",
+      "status": "reported_to_parent; fix planned; not independently refuted or rechecked yet"
+    },
+    {
+      "id": "PKG-R02",
+      "classification": "contradicted",
+      "priority": "P2",
+      "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+      "lines": [
+        312,
+        319
+      ],
+      "trigger": "A classic valid archive contains exactly 65535 entries without a ZIP64 end locator; Python ZipFile producer may produce this boundary and new Python preflight accepts it.",
+      "observation": "entries==65535 unconditionally enters ZIP64 locator parsing, so client refuses the valid package.",
+      "specification": "Current implementation docs claim classic 65535 compatibility; producer/consumer parity in ADR0013",
+      "status": "reported_to_parent; fix planned; not executed"
+    },
+    {
+      "id": "PKG-D01",
+      "classification": "contradicted",
+      "priority": "P3",
+      "file": "docs/engineering/contracts/local-records.schema.json",
+      "trigger": "reclaimDraft succeeds and writes draft_reclaimed:true at Installation.kt:231",
+      "observation": "AndroidInstallJournalV2 remains additionalProperties:false without draft_reclaimed, so the newly emitted private journal is outside the checked-in persistence contract.",
+      "status": "reported_to_parent; fix pending; no runtime data-loss claim"
+    }
+  ],
+  "searched": [
+    {
+      "pattern": "PKG-04",
+      "paths": [
+        "docs/product/产品需求细则.md",
+        "docs/product/data/requirements.json"
+      ],
+      "result": "four normative rules found"
+    },
+    {
+      "pattern": "rejectLinksAndSpecialEntries|IndexStore.open|reclaimFailed",
+      "paths": [
+        "android/app/src/main/java/org/nsa/hall"
+      ],
+      "result": "followed TransferRunner, Installation, StorageReconciliation and SaveManager reuse"
+    },
+    {
+      "pattern": "draft_reclaimed",
+      "paths": [
+        "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+        "docs/engineering/contracts/local-records.schema.json"
+      ],
+      "result": "writer present; schema field absent at initial inspection"
+    }
+  ],
+  "read_files": [
+    {
+      "path": "docs/product/产品需求细则.md",
+      "sha256": "5536e7695c8fc7e79a8e284b29a166a425c2abde40d5aab99586c0494ede7d04"
+    },
+    {
+      "path": "docs/product/data/requirements.json",
+      "sha256": "09124a2b27d61be82fdc780bceb7c978dcca4a5d2457c9f844f72e85649b7672"
+    },
+    {
+      "path": "docs/engineering/04-transfer-install-save.md",
+      "sha256": "89a2f88483f9ef407ae85e28863ac1b4ac053e7b95716ed7bb330c09da89e510"
+    },
+    {
+      "path": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+      "sha256": "aa5c7e5d055a4fe9417ca98cdc8cbcb713fae019c4d346f110d0a8debb6a570e"
+    },
+    {
+      "path": "content_tools/package.py",
+      "sha256": "cd4499351ad0d7fe80ecde400da22c6c79f7bc53aff34991ed879f9f91c676e7"
+    },
+    {
+      "path": "services/catalog/package_rules.py",
+      "sha256": "59596860cd5f4dd0cccdc4cdf62010b460a9f9fa2c9ab97bde11f60525625cb9"
+    },
+    {
+      "path": "services/catalog/index_store.py",
+      "sha256": "e9ccc549709fe9dca1bf9cfd9703e3e71b86e72ac5f3acddab07a2bba672d1b8"
+    },
+    {
+      "path": "services/catalog/packages.py",
+      "sha256": "29548ac1948ad44e2c17e88992fe386b3d5e34935e2e1bb79b6c3483763f7eb6"
+    },
+    {
+      "path": "services/catalog/zip_budget.py",
+      "sha256": "f534a38eae5d3a1aade0a99d9869c825df990cdbc25fbbd28d5d0aa3809544a8"
+    },
+    {
+      "path": "services/worker/main.py",
+      "sha256": "9a174dedd9216ba36ecd0513ff29a55b9cff5500f282a37586b3bad58a50b4ed"
+    },
+    {
+      "path": "services/catalog/storage.py",
+      "sha256": "a4b279879a9f2490873b95c91e1d9d630065a6245bfee3726188d25f74a6112a"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+      "sha256": "b2322961903e66c3040fd9a1e5b45843297e45ac249f10df7ee279d5f885f21a"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+      "sha256": "d864b3525bb90f6f489150bca8f8d3c53e4c9a56f20f3bac78de7184c13078aa"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+      "sha256": "1d181d42c2089459fe5b6360a8675327ae37756ad0e08b84c9823b4f053b6e43"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt",
+      "sha256": "1d083fbf29bc876d0c837679ca5dee1a0b71968f6b7e075c8485b41e3bba58fe"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+      "sha256": "0f23f9a92dbbe3ef25c18285415a29c51c40a40156077195c88c5ba8616ec0fb"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt",
+      "sha256": "d307c9b9635566726712bcb5120050980d9d9b5e11692532dfdb18151283b36a"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+      "sha256": "cdefa2c214f387a1f4ef35605d523608b60d2434d360e0fe0524d1d88eb2a8e8"
+    },
+    {
+      "path": "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt",
+      "sha256": "13829857d122726ae646e5f42932b930c62257c62d07fda7ecc9636375641f79"
+    },
+    {
+      "path": "docs/engineering/contracts/local-records.schema.json",
+      "sha256": "81df40938faaf57a6bedc05e9e41084ed3ee856b0998a8a5be331186c0e92a3b"
+    }
+  ],
+  "not_checked": [
+    "Other requirements individually",
+    "Physical device fault/durability cases",
+    "Real large archive allocation or OOM",
+    "Independent refutation of these findings"
+  ],
+  "final_recheck": {
+    "method": "read_only_source_recheck_after_parent_fixes",
+    "all_four_rules_source_verdict": "implemented",
+    "acceptance": "not_accepted; device/deployment deferred",
+    "resolutions": [
+      {
+        "finding": "PKG-R01",
+        "status": "source_fixed",
+        "evidence": [
+          "ZipMetadata.kt:18-33 validates classic/ZIP64 metadata, 64 MiB central size, count and exact range with overflow checking",
+          "ZipMetadata.kt:34-45 bounds each name/extra/comment, disk and accumulated central bytes",
+          "Installation.kt:141 precedes ZipFile at 144; SaveManager.kt:126 precedes ZipFile at 127"
+        ]
+      },
+      {
+        "finding": "PKG-R02",
+        "status": "source_fixed",
+        "evidence": [
+          "ZipMetadata.kt:20-31 only enters ZIP64 for a real locator or 32-bit size/offset sentinel; classic count 65535 without locator now follows the count-consistency branch"
+        ]
+      },
+      {
+        "finding": "PKG-D01",
+        "status": "source_fixed",
+        "evidence": [
+          "local-records.schema.json:359-360 adds optional boolean draft_reclaimed to AndroidInstallJournalV2; additionalProperties:false retained"
+        ]
+      }
+    ],
+    "read_files": [
+      {
+        "path": "android/app/src/main/java/org/nsa/hall/transfer/ZipMetadata.kt",
+        "sha256": "fa41b8eee62b59cfd0072931283b0ab60cb801d22513130d80b4f0951e4c2739"
+      },
+      {
+        "path": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+        "sha256": "0f23f9a92dbbe3ef25c18285415a29c51c40a40156077195c88c5ba8616ec0fb"
+      },
+      {
+        "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+        "sha256": "3d40e7ed2577e9c72c5d9a962082739988549c7cfc2dd18a09df693a7ff07f41"
+      },
+      {
+        "path": "docs/engineering/contracts/local-records.schema.json",
+        "sha256": "81df40938faaf57a6bedc05e9e41084ed3ee856b0998a8a5be331186c0e92a3b"
+      }
+    ],
+    "tests_executed": false,
+    "new_known_open_divergences": [],
+    "limits": [
+      "No physical acceptance inferred",
+      "No broad claim for other requirements",
+      "Separate independent refutation still belongs to a different reviewer"
+    ]
+  }
+}

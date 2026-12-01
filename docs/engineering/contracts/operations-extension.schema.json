@@ -84,9 +84,294 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 5
+              },
+              "task_id": {
+                "$ref": "domain.schema.json#/$defs/Id"
+              },
+              "game_id": {
+                "$ref": "domain.schema.json#/$defs/Id"
+              },
+              "release_id": {
+                "$ref": "domain.schema.json#/$defs/Id"
+              },
+              "runtime_slot_id": {
+                "$ref": "domain.schema.json#/$defs/Id"
+              },
+              "request_id": {
+                "$ref": "domain.schema.json#/$defs/Id"
+              },
+              "manifest_sha256": {
+                "$ref": "domain.schema.json#/$defs/Sha256"
+              },
+              "profile_digest": {
+                "$ref": "domain.schema.json#/$defs/Sha256"
+              },
+              "module_build_ids": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 32,
+                "items": {
+                  "$ref": "domain.schema.json#/$defs/Sha256"
+                }
+              },
+              "error_code": {
+                "enum": [
+                  "AUTH_EXPIRED",
+                  "CAT_SCOPE_DENIED",
+                  "CATALOGUE_UNAVAILABLE",
+                  "CURSOR_EXPIRED",
+                  "APP_UPDATE_REQUIRED",
+                  "MODULE_MISSING",
+                  "MODULE_MISMATCH",
+                  "DEVICE_UNSUPPORTED",
+                  "DEVICE_UNVERIFIED",
+                  "RELEASE_UNAVAILABLE",
+                  "RELEASE_BLOCKED",
+                  "RIGHTS_REQUIRED",
+                  "NETWORK_UNAVAILABLE",
+                  "METERED_CONSENT_REQUIRED",
+                  "SYSTEM_STOPPED",
+                  "STORAGE_INSUFFICIENT",
+                  "IO_WRITE_FAILED",
+                  "OBJECT_EXPIRED",
+                  "OBJECT_CHANGED",
+                  "HTTP_RANGE_MISMATCH",
+                  "NETWORK_RETRY_EXHAUSTED",
+                  "MANIFEST_SIGNATURE_INVALID",
+                  "MANIFEST_INVALID",
+                  "INDEX_INVALID",
+                  "CHUNK_HASH_MISMATCH",
+                  "PACKAGE_HASH_MISMATCH",
+                  "ARCHIVE_UNSAFE",
+                  "FILE_HASH_MISMATCH",
+                  "DEPENDENCY_MISMATCH",
+                  "INSTALL_COMMIT_FAILED",
+                  "INSTALL_REPAIR_REQUIRED",
+                  "SESSION_BUSY",
+                  "SESSION_STALE",
+                  "LAUNCH_TIMEOUT",
+                  "RUNTIME_CRASHED",
+                  "RUNTIME_EXIT_TIMEOUT",
+                  "SAVE_BUSY",
+                  "SAVE_INCOMPATIBLE",
+                  "SAVE_INVALID",
+                  "SAVE_IMPORT_FAILED",
+                  "SAVE_EXPORT_FAILED",
+                  "APP_INSTALL_CANCELLED",
+                  "APP_SIGNATURE_MISMATCH",
+                  "FEEDBACK_INVALID",
+                  "RATE_LIMITED",
+                  "REVISION_CONFLICT",
+                  "INTERNAL_ERROR",
+                  "REQUEST_INVALID",
+                  "NOT_FOUND",
+                  "PERMISSION_DENIED"
+                ]
+              },
+              "error_phase": {
+                "enum": [
+                  "preparing",
+                  "index",
+                  "downloading",
+                  "verifying",
+                  "installing",
+                  "cleanup"
+                ]
               }
             }
           }
+        },
+        "report_schema": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "app_version_code": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "catalogue_timing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "elapsed_ms"
+          ],
+          "properties": {
+            "elapsed_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "server_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            }
+          }
+        },
+        "sessions": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/SessionDiagnostic"
+          }
+        }
+      }
+    },
+    "SessionDiagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trace_schema",
+        "session_id",
+        "phases"
+      ],
+      "properties": {
+        "session_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "game_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "release_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "runtime_slot_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "profile_digest": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "manifest_sha256": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "library_sha256": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "trace_schema": {
+          "const": 1
+        },
+        "core_revision": {
+          "$ref": "domain.schema.json#/$defs/GitRevision"
+        },
+        "app_version_code": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "module_build_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "domain.schema.json#/$defs/Sha256"
+          }
+        },
+        "phases": {
+          "type": "array",
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "phase",
+              "observed_at"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "launch_requested",
+                  "checking_resources",
+                  "runtime_prepared",
+                  "validating",
+                  "loading_modules",
+                  "preparing_graphics",
+                  "runtime_entered",
+                  "first_frame",
+                  "interactive",
+                  "save_committed",
+                  "exit_requested",
+                  "exit_complete",
+                  "fatal_error",
+                  "return_to_hall",
+                  "launch_failed",
+                  "cancelled",
+                  "crashed",
+                  "orphan_reconciled"
+                ]
+              },
+              "observed_at": {
+                "$ref": "domain.schema.json#/$defs/UtcTime"
+              },
+              "host_elapsed_ms": {
+                "$ref": "domain.schema.json#/$defs/ByteCount"
+              },
+              "runtime_elapsed_ms": {
+                "$ref": "domain.schema.json#/$defs/ByteCount"
+              },
+              "seq": {
+                "$ref": "domain.schema.json#/$defs/ByteCount"
+              },
+              "error_code": {
+                "enum": [
+                  "AUTH_EXPIRED",
+                  "CAT_SCOPE_DENIED",
+                  "CATALOGUE_UNAVAILABLE",
+                  "CURSOR_EXPIRED",
+                  "APP_UPDATE_REQUIRED",
+                  "MODULE_MISSING",
+                  "MODULE_MISMATCH",
+                  "DEVICE_UNSUPPORTED",
+                  "DEVICE_UNVERIFIED",
+                  "RELEASE_UNAVAILABLE",
+                  "RELEASE_BLOCKED",
+                  "RIGHTS_REQUIRED",
+                  "NETWORK_UNAVAILABLE",
+                  "METERED_CONSENT_REQUIRED",
+                  "SYSTEM_STOPPED",
+                  "STORAGE_INSUFFICIENT",
+                  "IO_WRITE_FAILED",
+                  "OBJECT_EXPIRED",
+                  "OBJECT_CHANGED",
+                  "HTTP_RANGE_MISMATCH",
+                  "NETWORK_RETRY_EXHAUSTED",
+                  "MANIFEST_SIGNATURE_INVALID",
+                  "MANIFEST_INVALID",
+                  "INDEX_INVALID",
+                  "CHUNK_HASH_MISMATCH",
+                  "PACKAGE_HASH_MISMATCH",
+                  "ARCHIVE_UNSAFE",
+                  "FILE_HASH_MISMATCH",
+                  "DEPENDENCY_MISMATCH",
+                  "INSTALL_COMMIT_FAILED",
+                  "INSTALL_REPAIR_REQUIRED",
+                  "SESSION_BUSY",
+                  "SESSION_STALE",
+                  "LAUNCH_TIMEOUT",
+                  "RUNTIME_CRASHED",
+                  "RUNTIME_EXIT_TIMEOUT",
+                  "SAVE_BUSY",
+                  "SAVE_INCOMPATIBLE",
+                  "SAVE_INVALID",
+                  "SAVE_IMPORT_FAILED",
+                  "SAVE_EXPORT_FAILED",
+                  "APP_INSTALL_CANCELLED",
+                  "APP_SIGNATURE_MISMATCH",
+                  "FEEDBACK_INVALID",
+                  "RATE_LIMITED",
+                  "REVISION_CONFLICT",
+                  "INTERNAL_ERROR",
+                  "REQUEST_INVALID",
+                  "NOT_FOUND",
+                  "PERMISSION_DENIED"
+                ]
+              }
+            }
+          }
+        },
+        "observer_app_version_code": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     }

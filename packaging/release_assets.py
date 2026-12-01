@@ -37,7 +37,7 @@ def validate_tag(tag):
     print(f'Validated {tag} at {head}')
 
 
-def inspect_bundle(path, tag):
+def inspect_bundle(path, tag, expected_source=None):
     if not re.fullmatch(r'nx2android-' + re.escape(tag) + r'-(windows-x64|macos-(arm64|x64))\.zip', path.name):
         raise ValueError('Unexpected release filename: ' + path.name)
     with zipfile.ZipFile(path) as source:
@@ -68,6 +68,31 @@ def inspect_bundle(path, tag):
                 raise ValueError('Private content in archive: ' + name)
         if source.read('nx2android/VERSION').decode().strip() != tag:
             raise ValueError('Bundle VERSION must identify the exact clean release tag')
+        if tuple(map(int, tag[1:].split('.'))) >= (0, 6, 0):
+            target = 'windows-py314' if '-windows-' in path.name else 'macos-py313'
+            prefix = 'nx2android/'
+            lock_path = 'packaging/dependencies/requirements-' + target + '.lock'
+            modern = {prefix + name for name in ['DEPENDENCIES.json', 'DEPENDENCIES.txt', 'SBOM.cdx.json', lock_path, 'requirements.txt']}
+            if not modern <= names: raise ValueError('Missing locked dependency inventory/SBOM')
+            for name in ['DEPENDENCIES.json', 'DEPENDENCIES.txt', 'SBOM.cdx.json', lock_path]:
+                if source.getinfo(prefix + name).file_size > 1024 * 1024: raise ValueError('Dependency metadata budget exceeded')
+            inventory = json.loads(source.read(prefix + 'DEPENDENCIES.json'))
+            sbom = json.loads(source.read(prefix + 'SBOM.cdx.json'))
+            lock = source.read(prefix + lock_path)
+            pins = re.findall(r'^([A-Za-z0-9_.-]+)==([^\s\\]+)', lock.decode('utf-8'), re.MULTILINE)
+            actual = [(item['name'], item['version']) for item in inventory['packages']]
+            if not 1 <= len(pins) <= 128 or actual != pins or inventory.get('schema') != 1 or inventory.get('platform') != target:
+                raise ValueError('Installed dependency versions differ from the platform lock')
+            if inventory.get('lock_path') != lock_path or inventory.get('lock_sha256') != hashlib.sha256(lock).hexdigest(): raise ValueError('Dependency lock digest differs')
+            if not re.fullmatch('[0-9a-f]{40}', inventory.get('source_revision', '')) or expected_source is not None and inventory['source_revision'] != expected_source:
+                raise ValueError('Dependency inventory belongs to another source')
+            frozen = ''.join(f'{name}=={version}\n' for name, version in pins).encode()
+            if source.read(prefix + 'DEPENDENCIES.txt') != frozen: raise ValueError('Frozen version inventory differs')
+            if sbom.get('bomFormat') != 'CycloneDX' or sbom.get('specVersion') != '1.6' or [(c['name'], c['version']) for c in sbom['components']] != pins:
+                raise ValueError('Bundle SBOM differs from actual installed versions')
+            properties = {p['name']: p['value'] for p in sbom.get('metadata', {}).get('properties', [])}
+            if properties.get('nsa:source-revision') != inventory['source_revision'] or properties.get('nsa:dependency-lock-sha256') != inventory['lock_sha256']:
+                raise ValueError('SBOM source or lock differs')
         if source.testzip() is not None:
             raise ValueError('Archive CRC validation failed')
     return {'name': path.name, 'bytes': path.stat().st_size, 'sha256': digest(path)}
@@ -77,9 +102,10 @@ def prepare(directory, tag):
     bundles = sorted(directory.glob('*.zip'))
     if len(bundles) != 2 or sum('-windows-' in p.name for p in bundles) != 1 or sum('-macos-' in p.name for p in bundles) != 1:
         raise ValueError('Exactly one CI-built Windows bundle and one macOS bundle are required')
-    assets = [inspect_bundle(path, tag) for path in bundles]
+    source_revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    assets = [inspect_bundle(path, tag, source_revision) for path in bundles]
     report = {'schema': 1, 'repository': REPOSITORY, 'tag': tag,
-              'source_revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+              'source_revision': source_revision,
               'scope': 'Public source and desktop authoring tools; no private Android game APK',
               'assets': assets}
     (directory / 'release-manifest.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
@@ -135,7 +161,7 @@ def verify_download(directory):
     if report['repository'] != REPOSITORY or len(report['assets']) != 2:
         raise ValueError('Invalid release manifest')
     for entry in report['assets']:
-        actual = inspect_bundle(directory / entry['name'], report['tag'])
+        actual = inspect_bundle(directory / entry['name'], report['tag'], report['source_revision'])
         if actual != entry:
             raise ValueError('Release manifest differs from uploaded bytes')
     print('Both uploaded bundles and their documentation/media verified.')

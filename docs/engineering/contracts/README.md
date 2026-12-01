@@ -1,5 +1,7 @@
 # 可执行契约与验证说明
 
+[2026-12-02 兼容扩展：signed-int64 字节格式、import-owner 持久记录、诊断 schema 2 白名单与独立清理健康；Room 4 / C ABI v1 保持各自版本](../decisions/0013-scoped-public-delivery-and-bounded-io.md).
+
 2026-12-01 实现扩展保存在 [extensions-v1.1.json](extensions-v1.1.json)，其 info 版本已增至 1.2.0；历史文件名保留以兼容加载入口。服务将其与规范 OpenAPI 合并。新增独立运营身份、精确版本 App 更新授权、角色范围、签名永久撤销、按工单读取诊断、证据读取和 App 更新管理入口；请求仍使用明确认证和幂等约束。`operations-extension.schema.json` 增加严格诊断白名单。Room schema 3 的下载指令代号是本地迁移，不改变 C ABI v1。完整行为和兼容说明见[本轮手册](../../hall/development-round-2026-12-01.zh-CN.md)。
 
 [ADR 0009](../decisions/0009-compiled-slot-identity-and-unicode-builds.md) 新增编译产物身份 schema 1。它是构建检查，不改变运行 ABI、注册表 schema 或存档格式；原生构建、收集和最终 APK 检查必须同时遵守。

@@ -20,6 +20,7 @@ import sys
 import tempfile
 import time
 import zipfile
+import stat
 from contextlib import closing
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -28,6 +29,9 @@ sys.path.insert(0, str(ROOT / 'services'))
 sys.path.insert(0, str(ROOT / 'devtools'))
 from catalog.config import Settings
 from catalog.db import connect, Record
+from catalog.contracts import strict_json
+from catalog.package_rules import count, safe_path
+from catalog.zip_budget import preflight_zip, MAX_DIRECTORY
 from hall_ops import load_environment
 
 MAGIC = b'NSA-BACKUP-1\0'
@@ -49,10 +53,10 @@ def encrypt_stream(source, destination, key):
         if not data: break
 
 
-def decrypt_stream(source, destination, key):
+def decrypt_stream(source, destination, key, maximum_bytes=None):
     header = source.read(len(MAGIC) + 8)
     if len(key) != 32 or not header.startswith(MAGIC) or len(header) != len(MAGIC) + 8: raise ValueError('Invalid encrypted backup header/key')
-    cipher, index = AESGCM(key), 0
+    cipher, index, written = AESGCM(key), 0, 0
     while True:
         raw = source.read(4)
         if len(raw) != 4 or index >= 2**32: raise ValueError('Truncated encrypted backup')
@@ -65,6 +69,8 @@ def decrypt_stream(source, destination, key):
         if final:
             if source.read(1): raise ValueError('Unexpected trailing backup bytes')
             return
+        written += len(data)
+        if maximum_bytes is not None and written > maximum_bytes: raise ValueError('Decrypted backup exceeds its byte budget')
         destination.write(data); index += 1
 
 
@@ -117,6 +123,7 @@ def backup(settings, output: Path, key_file: Path):
                 version = head.get('VersionId')
                 if not version or version == 'null' or head['ContentLength'] != int(item['bytes']): raise ValueError('A referenced immutable S3 object has no valid version/size')
                 inventory.append({**{k: item[k] for k in ('object_id', 'bytes', 'sha256')}, 'version_id': version})
+        if settings.mode != 'production': inventory = [{k: item[k] for k in ('object_id', 'bytes', 'sha256')} for item in artifacts]
         with (work / 'database.dump').open('rb') as incoming: database_digest = hashlib.file_digest(incoming, 'sha256').hexdigest()
         manifest = {'backup_schema': 1, 'database_kind': kind, 'created_at': int(time.time()),
                     'database_sha256': database_digest,
@@ -144,31 +151,58 @@ def backup(settings, output: Path, key_file: Path):
     return {'backup': str(output), 'bytes': output.stat().st_size, 'sha256': digest, 'database_kind': kind}
 
 
-def restore_extract(backup_file: Path, destination: Path, key_file: Path):
+def restore_extract(backup_file: Path, destination: Path, key_file: Path, maximum_unpacked=64 * 1024**3, maximum_files=250000):
+    if not 1 <= maximum_unpacked <= 2**63 - 1 or not 4 <= maximum_files <= 250000: raise ValueError('Invalid restore capacity budget')
     if destination.exists(): raise ValueError('Restore requires a new isolated destination; existing data is never overwritten')
     destination.parent.mkdir(parents=True, exist_ok=True)
+    maximum_archive = maximum_unpacked + 2 * MAX_DIRECTORY + 32 * 1024**2
+    if backup_file.stat().st_size > maximum_archive + 1024**2: raise ValueError('Encrypted backup exceeds restore capacity')
+    if shutil.disk_usage(destination.parent).free < backup_file.stat().st_size + 128 * 1024**2: raise ValueError('Insufficient isolated restore space')
     with tempfile.TemporaryDirectory(prefix='restore-', dir=destination.parent) as temporary:
         work = Path(temporary)
         with backup_file.open('rb') as source, (work / 'backup.zip').open('xb') as plain:
-            decrypt_stream(source, plain, key_file.read_bytes())
+            decrypt_stream(source, plain, key_file.read_bytes(), maximum_archive)
         extracted = work / 'extracted'; extracted.mkdir()
+        preflight_zip(work / 'backup.zip', maximum_files)
         with zipfile.ZipFile(work / 'backup.zip') as archive:
+            declared = sum(item.file_size for item in archive.infolist())
+            if declared > maximum_unpacked or shutil.disk_usage(work).free < declared + 128 * 1024**2: raise ValueError('Restore expanded-size or disk budget exceeded')
             seen = set()
+            expanded = 0
             for item in archive.infolist():
+                safe_path(item.filename)
                 name = PurePosixPath(item.filename)
+                mode = item.external_attr >> 16
+                if item.flag_bits & 1 or item.compress_type not in (0, 8) or (stat.S_IFMT(mode) and not stat.S_ISREG(mode)): raise ValueError('Unsupported backup entry type')
                 if item.filename in seen or name.is_absolute() or any(p in ('..', '.') for p in name.parts) or '\\' in item.filename or ':' in item.filename or item.is_dir(): raise ValueError('Unsafe backup entry')
                 if item.filename not in {'database.dump', 'backup-manifest.json', 'private/service-secret.bin', 'private/signing-key.pem'} and not (len(name.parts) == 2 and name.parts[0] == 'objects' and all(c.isalnum() or c in '._-' for c in name.parts[1])): raise ValueError('Unexpected backup entry')
                 seen.add(item.filename)
                 target = extracted.joinpath(*name.parts); target.parent.mkdir(parents=True, exist_ok=True)
-                with archive.open(item) as source, target.open('xb') as output: shutil.copyfileobj(source, output, 1024 * 1024)
+                with archive.open(item) as source, target.open('xb') as output:
+                    written = 0
+                    while data := source.read(1024 * 1024):
+                        written += len(data); expanded += len(data)
+                        if written > item.file_size or expanded > maximum_unpacked: raise ValueError('Restore expansion exceeds declared budget')
+                        if shutil.disk_usage(work).free < len(data) + 64 * 1024**2: raise ValueError('Restore workspace is full')
+                        output.write(data)
+                    if written != item.file_size: raise ValueError('Truncated restored entry')
+                    output.flush(); os.fsync(output.fileno())
         required = {'database.dump', 'backup-manifest.json', 'private/service-secret.bin', 'private/signing-key.pem'}
         if not required.issubset(seen): raise ValueError('Incomplete backup')
-        manifest = json.loads((extracted / 'backup-manifest.json').read_text())
+        with (extracted / 'backup-manifest.json').open('rb') as source: manifest = strict_json(source.read(16 * 1024**2 + 1), 16 * 1024**2)
         with (extracted / 'database.dump').open('rb') as incoming:
             if hashlib.file_digest(incoming, 'sha256').hexdigest() != manifest['database_sha256']: raise ValueError('Restored database digest differs')
         if manifest['database_kind'] == 'sqlite':
             with closing(sqlite3.connect((extracted / 'database.dump').resolve().as_uri() + '?mode=ro', uri=True)) as db:
                 if db.execute('PRAGMA quick_check').fetchone()[0] != 'ok': raise ValueError('Restored SQLite integrity check failed')
+                verified_objects = 0
+                for (payload,) in db.execute("SELECT payload FROM records WHERE kind='artifact' AND state='verified'"):
+                    item = json.loads(payload); relative = safe_path('objects/' + item['object_id']); path = extracted / relative
+                    if relative not in seen or path.stat().st_size != count(item['bytes']): raise ValueError('Restored object inventory differs')
+                    with path.open('rb') as incoming:
+                        if hashlib.file_digest(incoming, 'sha256').hexdigest() != item['sha256']: raise ValueError('Restored object digest differs')
+                    verified_objects += 1
+                if verified_objects != sum(name.startswith('objects/') for name in seen): raise ValueError('Unindexed backup object')
         # Atomic move to a nonexistent sibling on the same filesystem.
         if destination.exists(): raise ValueError('Restore destination appeared during verification')
         extracted.rename(destination)
@@ -179,10 +213,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['backup', 'restore-extract']); parser.add_argument('--env-file', type=Path)
     parser.add_argument('--key-file', type=Path, required=True); parser.add_argument('--output', type=Path, required=True); parser.add_argument('--backup-file', type=Path)
+    parser.add_argument('--max-unpacked-bytes', type=int, default=64 * 1024**3); parser.add_argument('--max-files', type=int, default=250000)
     args = parser.parse_args()
     try:
         if args.env_file: load_environment(args.env_file)
-        result = backup(Settings.load(), args.output, args.key_file) if args.command == 'backup' else restore_extract(args.backup_file, args.output, args.key_file)
+        result = backup(Settings.load(), args.output, args.key_file) if args.command == 'backup' else restore_extract(args.backup_file, args.output, args.key_file, args.max_unpacked_bytes, args.max_files)
         print(json.dumps(result, indent=2))
     except Exception as error:
         print(json.dumps({'state': 'failed', 'error_type': type(error).__name__, 'detail': 'Backup/restore failed; original data retained and sensitive driver output suppressed.'})); sys.exit(1)

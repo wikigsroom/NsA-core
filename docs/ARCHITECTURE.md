@@ -1,5 +1,7 @@
 # Architecture
 
+[The Android hall extension now includes two original public slots, streamed content delivery, recovery and services. The port-pipeline architecture below retains its original scope](hall/optimization-round-2026-12-02.md).
+
 nx2android turns a player's own Switch game files into an Android app. The player picks the game's folder, clicks **Port**, and gets an APK plus the game's data, which the tool can install on a connected device. Every game the tool supports is a **game profile**; everything all games share is the **core**.
 
 ```

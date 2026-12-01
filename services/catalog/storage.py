@@ -62,7 +62,12 @@ class Objects:
         handle, name = tempfile.mkstemp(dir=self.settings.local_root, suffix='.verification')
         import os
         os.close(handle)
-        self.s3.download_file(self.settings.s3_bucket, object_id, name)
+        try:
+            from boto3.s3.transfer import TransferConfig
+            self.s3.download_file(self.settings.s3_bucket, object_id, name, Config=TransferConfig(max_concurrency=2, max_io_queue=4, io_chunksize=262144))
+        except BaseException:
+            Path(name).unlink(missing_ok=True)
+            raise
         return Path(name), True
 
     def put(self, object_id, source: Path):

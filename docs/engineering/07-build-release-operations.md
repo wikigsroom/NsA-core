@@ -1,5 +1,7 @@
 # 07 · 内容制作、签名、发行与运行保障
 
+2026-12-02 补充约束：[ADR 0013](decisions/0013-scoped-public-delivery-and-bounded-io.md) 与[完整实施细则](../hall/optimization-round-2026-12-02.zh-CN.md)规定本轮流式处理、恢复归属、Room 4、显式服务迁移及独立工件门禁；此前记录保留历史身份。
+
 基线 v2.0 · 2026-11-06。关联 PKG、UPD、OPS、NFR-01/03/06/09/10。所有步骤是后续工程约束，未代表当前已有线上环境、生产签名或首发内容。
 
 ## 1. Windows 原生工作约束
