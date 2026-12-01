@@ -65,8 +65,9 @@
       "tests": 135,
       "skipped": 39,
       "executed": 96,
-      "source_revision": "9aa99ffe2adcbe3d7f8d5e4f53609c52db6b3ac8",
-      "note": "Existing platform/Qt skips retained. Synthetic bundle tests do not prove GitHub publication."
+      "source_revision": "5a9e7f0ae780bea21ff2093edf2c89f3c0e06a5f",
+      "duration_seconds": 13.849,
+      "note": "Complete root requirements installed; platform compiler skips retained. Synthetic bundle tests are not public releases."
     },
     "documentation": {
       "status": "passed",
@@ -74,7 +75,8 @@
       "groups_passed": 8,
       "merged_openapi_operations": 53,
       "merged_openapi_paths": 48,
-      "network_resolution": false
+      "network_resolution": false,
+      "source_revision": "5a9e7f0ae780bea21ff2093edf2c89f3c0e06a5f"
     },
     "staff_javascript": {
       "status": "passed",
@@ -415,6 +417,22 @@
     "apk-candidate-elf.json": {
       "path": "output/hall/development-round-20261201/apk-candidate-elf.json",
       "sha256": "b8238ab59c83c3a200ebf13c1da8cb9a367a2ccdc3ac4a6b58b8ef4a8a9b974e"
+    },
+    "core-full.log": {
+      "path": "output/hall/development-round-20261201/core-full.log",
+      "sha256": "2de8a429e43d83c07886afd2fad4e4360c8f952f584284e60bde930a8dbbf4b9"
+    },
+    "core-final.log": {
+      "path": "output/hall/development-round-20261201/core-final.log",
+      "sha256": "0e01494d49d9bcc2bad0873b8f7d0ad16efbdd366836ac711b3d04ca2f3f6b47"
+    },
+    "core-final.json": {
+      "path": "output/hall/development-round-20261201/core-final.json",
+      "sha256": "7cf517bd33508b596db6e68907a730c619d4fc46381153508448fe0eb4dea0e5"
+    },
+    "baseline-final.json": {
+      "path": "output/hall/development-round-20261201/baseline-final.json",
+      "sha256": "a013632d491c960318a3fad486b3dae206520eeedd21d0331631d9d4f234678a"
     }
   },
   "acceptance": {
@@ -451,7 +469,12 @@
         "result": "success",
         "url": "https://github.com/wikigsroom/NsA-core/actions/runs/46649098869"
       },
-      "latest_elf_packaging_rerun": "pending_readback"
+      "latest_elf_packaging_rerun": {
+        "id": 46653478338,
+        "revision": "3837938d16e5d8e2e06aef8f172a9daebe5acf8d",
+        "result": "success",
+        "url": "https://github.com/wikigsroom/NsA-core/actions/runs/46653478338"
+      }
     }
   },
   "previous_local_artifacts": {
@@ -601,5 +624,11 @@
       "version_name": "0.2.0-candidate",
       "signing_certificate_sha256": "f9f28c419ae8393a062f2e9b72b60f0abec84c46511c161f96f398f61f1f69de"
     }
+  },
+  "retained_reporting_failure": {
+    "file": "core-full.log",
+    "suite_result": "135 tests; OK, 39 skips",
+    "wrapper_result": "post-test Git metadata call failed after test environment mutation",
+    "resolution": "Separate process with revision captured before tests; clean standard unittest rerun passed."
   }
 }

@@ -28,3 +28,5 @@ This is a bounded source review of confirmed findings and their corrections. Ind
 The original first-run failures remain in local evidence and in the host record: backend protocol/handle/test defects, Kotlin compilation, manifest lint and extension-reference validation. Successful later checks do not erase them. The first cloud run failed before compilation; later cloud status is recorded separately rather than inferred from these local results.
 
 原始失败、跳过与历史包身份继续保留。正式签名、公网服务、G0、双游戏最终包切换、后台/锁屏/声音、代表性性能、30 分钟持续游玩以及新包素材，仍按用户安排等待真机和部署条件。
+
+Clean-runner Android workflows subsequently passed at `0478775` and `3837938`, including actual candidate APK read-back and CI artifact upload. The first failed run remains recorded. The root companion suite also passed at `5a9e7f0`: 135 total, 39 platform compiler skips. Its first reporting wrapper failed after the suite passed; the clean standard rerun and separate result record preserve that distinction.

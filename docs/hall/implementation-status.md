@@ -6,7 +6,7 @@ Current source batch: [2026-12-01 implementation](development-round-2026-12-01.m
 
 [Exact machine record / 完整机器记录](verification/development-2026-12-01.json) · [Scoped independent review / 定向独立复核](source-review-2026-12-01.md)
 
-Android build/check source `3837938`, actual native compilation `0f783fe`: debug 0.2.0-dev / candidate 0.2.0-candidate (code 2). Both packaged two-slot identities, certificates, complete assets and reviewed AndroidX native dependencies passed read-back. JVM 31/31 passed, lint has zero errors / 22 warnings, build 9m 12s (unchanged APK packaging outputs reused and revalidated). Backend/distribution 104 cases passed; the clean-runner Android workflow also completed successfully at `0478775`, with the latest packaging run tracked separately. Companion checks retained 135 total / 39 platform skips. The two private APKs have not been installed in this round and are not production or G0 evidence.
+Android build/check source `3837938`, actual native compilation `0f783fe`: debug 0.2.0-dev / candidate 0.2.0-candidate (code 2). Both packaged two-slot identities, certificates, complete assets and reviewed AndroidX native dependencies passed read-back. JVM 31/31 passed, lint has zero errors / 22 warnings, build 9m 12s (unchanged APK packaging outputs reused and revalidated). Backend/distribution 104 cases passed; clean-runner Android workflows completed successfully at `0478775` and `3837938`, including candidate read-back and upload. Companion checks retained 135 total / 39 platform skips. The two private APKs have not been installed in this round and are not production or G0 evidence.
 
 用户暂缓真机与实际部署；本轮不继承旧包验收、不采集新手机媒体。以下是已安装旧包的历史记录，保留当时的文字、失败、身份与观察范围；GitHub 发布状态以新机器记录为准。
 
