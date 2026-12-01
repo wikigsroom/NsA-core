@@ -1,0 +1,74 @@
+{
+  "review_schema": 1,
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "source_revision": "95fe7a1ce8e6cc6a0e4abddefaa6a30555a1b2b0",
+  "python": "3.13.1",
+  "observations": [
+    {
+      "case": "baseline",
+      "layer": "catalog.packages.verify_archive",
+      "result": {
+        "files": 1,
+        "bytes": "11",
+        "archive_verified": true
+      }
+    },
+    {
+      "case": "iso_control_path",
+      "layer": "catalog.packages.verify_archive",
+      "result": {
+        "files": 1,
+        "bytes": "11",
+        "archive_verified": true
+      }
+    },
+    {
+      "case": "parent_file_collision",
+      "layer": "catalog.packages.verify_archive",
+      "result": {
+        "files": 2,
+        "bytes": "2",
+        "archive_verified": true
+      }
+    },
+    {
+      "case": "index_file_count_mismatch",
+      "declared": 2,
+      "result": {
+        "files": 1,
+        "bytes": "11",
+        "archive_verified": true
+      }
+    },
+    {
+      "case": "index_unpacked_bytes_mismatch",
+      "declared": "999",
+      "result": {
+        "files": 1,
+        "bytes": "11",
+        "archive_verified": true
+      }
+    },
+    {
+      "case": "single_chunk_larger_than_8MiB",
+      "schema_accepted": true,
+      "read_requests_bytes": [
+        9437298,
+        1
+      ],
+      "actual_archive_bytes": 9437298,
+      "result": {
+        "files": 1,
+        "bytes": "9437184",
+        "archive_verified": true
+      }
+    }
+  ],
+  "limits": [
+    "Synthetic data only; largest ZIP is approximately 9 MiB.",
+    "Direct verifier probes, not end-to-end worker publication or Android execution.",
+    "No OOM, latency or real-device acceptance result is inferred.",
+    "No game inputs, credentials, network, USB or virtualization used."
+  ]
+}

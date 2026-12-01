@@ -4,7 +4,7 @@ Current behavior changes and exact operating commands: [2026-12-01 batch](develo
 
 [简体中文](README.zh-CN.md) · [Project README](../../README.md) · [All documentation](../README.md) · [Actual media](../media/README.md)
 
-NsA's intended flow is **install → find → download → prepare → play → save → return** in one Android app. This guide describes implemented behavior. A catalogue operator prepares supported content and a matching app beforehand. The prepared v0.4.0 source/tool scope includes companion authoring tools; publication must be confirmed from actual downloadable assets; the local two-game APK and a hosted public catalogue are not included.
+NsA's intended flow is **install → find → download → prepare → play → save → return** in one Android app. This guide describes implemented behavior. A catalogue operator prepares supported content and a matching app beforehand. [v0.5.2 is published](https://github.com/wikigsroom/NsA-core/releases/tag/v0.5.2) with source and Windows/macOS companion authoring tools; [the four public assets were independently read back](verification/release-v0.5.2.json). The local two-game APK and a hosted public catalogue are not included.
 
 ## Orientation and navigation
 

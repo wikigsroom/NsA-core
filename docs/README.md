@@ -2,6 +2,8 @@
 
 Current batch: [Android implementation and operating changes](hall/development-round-2026-12-01.md), [delivery ledger](hall/delivery-ledger.md). Device acceptance and actual deployment are explicitly deferred by the user.
 
+Latest review: [2026-12-02 priorities and evidence](hall/optimization-review-2026-12-02.md), including the public-distribution/acceptance scope mismatch. This review does not accept the current candidate.
+
 [简体中文](README.zh-CN.md) · [Project home](../README.md) · [Release notes](releases/v0.5.2.md)
 
 This documentation describes the unified Android game hall and its native content-production pipeline. Player behavior, development setup, deployment, design and actual verification have separate entry points.
@@ -13,7 +15,7 @@ This documentation describes the unified Android game hall and its native conten
 | Service developer | [Development](development.md) | [API contracts](engineering/contracts/README.md), [service architecture](engineering/06-services-api.md) |
 | Operator/release maintainer | [Deployment](deployment.md) | [v0.5.2 notes](releases/v0.5.2.md), [release process](releases/README.md) |
 | Product/design | [Product baseline](product/README.md) | [Detailed requirements](product/产品需求细则.md), [finalized design](design/obsidian-portrait/README.md) |
-| Tester | [Device procedure](hall/device-validation.md) | [Requirement map](hall/requirement-coverage.md), [candidate results](hall/session-recovery-round-2026-11-07.md) |
+| Tester | [Device procedure](hall/device-validation.md) | [Requirement map](hall/requirement-coverage.md), [current host verification](hall/verification/development-2026-12-01.json), [historical device results](hall/session-recovery-round-2026-11-07.md) |
 | Standalone port author | [Desktop installation](../packaging/INSTALL.md) | [Original engine architecture](ARCHITECTURE.md), [porter development](DEVELOPMENT_GUIDE.md) |
 
 English and Chinese operating guides describe the same implementation. Normative product/design/engineering documents are currently primarily Chinese. Dates and human-facing execution records use Asia/Taipei; JSON timestamps explicitly marked UTC remain UTC.

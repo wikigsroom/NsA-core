@@ -2,6 +2,8 @@
 
 当前批次：[Android 完整实现与运维说明](hall/development-round-2026-12-01.zh-CN.md)、[交付账本](hall/delivery-ledger.md)。真机验收和实际部署按用户明确指示暂缓。
 
+最新复查：[2026-12-02 优化优先级与证据](hall/optimization-review-2026-12-02.zh-CN.md)，包含公开包与验收范围不匹配的问题。本次复查不代表当前候选已验收。
+
 [English](README.md) · [项目首页](../README.zh-CN.md) · [版本说明](releases/v0.5.2.md)
 
 本体系围绕统一 Android 游戏大厅和原生内容制作流程，分别提供玩家操作、开发、部署、设计及实际验证入口。
@@ -13,7 +15,7 @@
 | 服务开发 | [开发手册](development.zh-CN.md) | [机器契约](engineering/contracts/README.md)、[服务方案](engineering/06-services-api.md) |
 | 运营与发行维护 | [部署手册](deployment.zh-CN.md) | [v0.5.2 说明](releases/v0.5.2.md)、[发布流程](releases/README.md) |
 | 产品与设计 | [产品基线](product/README.md) | [360 条需求细则](product/产品需求细则.md)、[完整设计定稿](design/obsidian-portrait/README.md) |
-| 测试 | [真机验证流程](hall/device-validation.md) | [需求对照](hall/requirement-coverage.md)、[当前候选执行记录](hall/session-recovery-round-2026-11-07.md) |
+| 测试 | [真机验证流程](hall/device-validation.md) | [需求对照](hall/requirement-coverage.md)、[当前电脑端验证](hall/verification/development-2026-12-01.json)、[历史真机记录](hall/session-recovery-round-2026-11-07.md) |
 | 单游戏移植制作者 | [桌面工具安装](../packaging/INSTALL.md) | [原引擎架构](ARCHITECTURE.md)、[制作工具开发](DEVELOPMENT_GUIDE.md) |
 
 中英操作文档对应同一实现。产品、设计与技术规范目前主要为中文。面向读者的日期与执行记录使用 Asia/Taipei；明确标记 UTC 的 JSON 时间继续保留 UTC。

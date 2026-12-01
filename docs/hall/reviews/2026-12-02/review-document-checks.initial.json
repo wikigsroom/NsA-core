@@ -1,0 +1,16 @@
+{
+  "validation_schema": 1,
+  "result": "failed",
+  "markdown_documents": 21,
+  "local_file_references_checked": 233,
+  "immutable_source_paths_checked": 47,
+  "application_source_changes": [],
+  "acceptance_files_unchanged": true,
+  "errors": [
+    {
+      "file": "docs/hall/reviews/2026-12-02/NFR-02-refutation.md",
+      "link": "/C:/Python313/Lib/zipfile/__init__.py:1450"
+    }
+  ],
+  "limits": "File-target and immutable-source existence only; no external website availability or phone acceptance checked."
+}

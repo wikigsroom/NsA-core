@@ -14,6 +14,8 @@ Android code 2 / 0.2.0 已建立 debug、candidate、production 独立构建。�
 
 电脑检查、两个内部候选的完整摘要及保留失败见[执行记录](docs/hall/verification/development-2026-12-01.json)，已修正的异常路径见[限定源码复核](docs/hall/source-review-2026-12-01.md)。真机与部署验收仍按你的安排暂缓。
 
+[2026-12-02 系统复查](docs/hall/optimization-review-2026-12-02.zh-CN.md)列出了公开发行范围、数据包校验、存档恢复、性能与运维的后续优化。本轮小型电脑端样例不代表新 APK 已通过验收。
+
 ## 实机游戏画面
 
 ![USB 连接的安卓手机实际运行旷野之息](docs/media/botw-gameplay.png)

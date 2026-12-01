@@ -1,0 +1,12 @@
+{
+  "validation_schema": 1,
+  "result": "passed",
+  "markdown_documents": 21,
+  "local_file_references_checked": 232,
+  "immutable_source_paths_checked": 47,
+  "application_source_changes": [],
+  "acceptance_files_unchanged": true,
+  "probe_script_syntax_and_executed_bytes": "passed",
+  "errors": [],
+  "limits": "File-target and immutable-source existence only; no external website availability, all-anchor validation or phone acceptance checked."
+}

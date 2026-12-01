@@ -14,6 +14,8 @@ The real phone media below belongs to the 2026-11-07 historical APK. It does not
 
 Executed host checks, exact internal APK hashes and retained failures are in the [machine record](docs/hall/verification/development-2026-12-01.json); [scoped source review](docs/hall/source-review-2026-12-01.md) describes the corrected boundary paths. Device and deployment acceptance remains deferred.
 
+The [2026-12-02 review](docs/hall/optimization-review-2026-12-02.md) identifies remaining distribution-scope, package validation, save-recovery, performance and operations work. Its bounded host probes do not accept a new APK.
+
 ## Actual gameplay on a physical phone
 
 ![Breath of the Wild running on the USB-connected Android phone](docs/media/botw-gameplay.png)

@@ -45,6 +45,7 @@ title.keys
 /services/.venv/
 /services/local/
 /output/hall/
+/output/review-*/
 /output/hall-*.log
 .pytest_cache/
 *.pyc

@@ -4,7 +4,7 @@
 
 [English](README.md) · [项目说明](../../README.zh-CN.md) · [文档总索引](../README.zh-CN.md) · [实机素材](../media/README.md)
 
-目标是在同一 Android App 完成**安装 → 找游戏 → 下载 → 准备 → 游玩 → 保存 → 返回**。本手册描述已有实现；运营方需要先准备支持的内容和匹配 App。公开 v0.4.0 提供源码与桌面制作工具，不附本机双游戏 APK 或已部署的公共游戏目录。
+目标是在同一 Android App 完成**安装 → 找游戏 → 下载 → 准备 → 游玩 → 保存 → 返回**。本手册描述已有实现；运营方需要先准备支持的内容和匹配 App。[v0.5.2 已正式发布](https://github.com/wikigsroom/NsA-core/releases/tag/v0.5.2)，提供源码与 Windows/macOS 桌面制作工具，[四个公开附件均已独立下载复核](verification/release-v0.5.2.json)。不附本机双游戏 APK 或已部署的公共游戏目录。
 
 ## 方向与导航
 

@@ -1,0 +1,271 @@
+{
+  "review_schema": 1,
+  "kind": "source_review_and_bounded_host_observations",
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "reviewed_source_revision": "95fe7a1ce8e6cc6a0e4abddefaa6a30555a1b2b0",
+  "scope": {
+    "requirements": [
+      "PKG-04",
+      "SAVE-04",
+      "NFR-02",
+      "NFR-09",
+      "NFR-10"
+    ],
+    "rules_reviewed": 20,
+    "other_requirements_not_individually_audited": 85,
+    "additional_concerns": [
+      "public Android acceptance applicability",
+      "catalogue query complexity",
+      "build/release paths",
+      "bilingual documentation entry points"
+    ]
+  },
+  "acceptance_changed": false,
+  "new_apk_built": false,
+  "application_source_changed": false,
+  "new_release_published": false,
+  "constraints": {
+    "physical_acceptance": "deferred_by_user",
+    "actual_deployment": "deferred_by_user",
+    "local_virtualization": "not_used",
+    "browser": "not_used"
+  },
+  "ledger_snapshot": {
+    "items": 75,
+    "statuses": {
+      "pending": 12,
+      "deferred_by_user": 61,
+      "accepted": 2
+    },
+    "deferred_kinds": {
+      "device": 45,
+      "deployment": 16
+    },
+    "current_rule_status": "all_360_unverified_current_candidate"
+  },
+  "proposals": [
+    {
+      "id": "OPT-01",
+      "priority": "P1",
+      "classification": "confirmed_scope_mismatch",
+      "topic": "Public runtime scope and artifact-bound acceptance applicability"
+    },
+    {
+      "id": "OPT-02",
+      "priority": "P1",
+      "classification": "reproduced_verifier_gap",
+      "topic": "Chunk geometry and bounded worker reads"
+    },
+    {
+      "id": "OPT-03",
+      "priority": "P2",
+      "classification": "reproduced_verifier_gap",
+      "topic": "Publication/client paths, file-tree and index summary consistency"
+    },
+    {
+      "id": "OPT-04",
+      "priority": "P2",
+      "classification": "source_confirmed_cleanup_gap",
+      "topic": "Pre-journal save-import staging after termination and cancellation"
+    },
+    {
+      "id": "OPT-05",
+      "priority": "P2",
+      "classification": "bounded_implementation_spec_difference",
+      "topic": "Full DOM indexes and extra representations"
+    },
+    {
+      "id": "OPT-06",
+      "priority": "P2",
+      "classification": "optimization_unmeasured",
+      "topic": "Cooperative hashing, repeat scans and cancellation latency"
+    },
+    {
+      "id": "OPT-07",
+      "priority": "P2",
+      "classification": "optimization_policy_timing",
+      "topic": "Owned failed staging cleanup timing and disk usage"
+    },
+    {
+      "id": "OPT-08",
+      "priority": "P2",
+      "classification": "source_confirmed_observability_gap",
+      "topic": "Stable failure classification and retention health"
+    },
+    {
+      "id": "OPT-09",
+      "priority": "P2",
+      "classification": "optimization_unmeasured",
+      "topic": "Catalogue snapshot/evidence queries and administration pagination"
+    },
+    {
+      "id": "OPT-10",
+      "priority": "P2",
+      "classification": "source_confirmed_dependency_and_ci_gap",
+      "topic": "Desktop dependency graphs and main CI path coverage"
+    },
+    {
+      "id": "OPT-11",
+      "priority": "P2",
+      "classification": "conditional_risk",
+      "topic": "Legacy release-event ZIP overwrite outside the unified publisher"
+    },
+    {
+      "id": "OPT-12",
+      "priority": "P2",
+      "classification": "capacity_risk_unmeasured",
+      "topic": "ZIP metadata and authenticated restore budgets"
+    },
+    {
+      "id": "OPT-13",
+      "priority": "P3",
+      "classification": "documentation_partly_corrected",
+      "topic": "Current versions and historical evidence labels"
+    }
+  ],
+  "bounded_host_observations": {
+    "path": "docs/hall/reviews/2026-12-02/package-probes.json",
+    "sha256": "90b5f68f65c4d0b0a25edd7e347842ccabe430b2bc43c0234bd20f4023fa570e",
+    "cases": 6,
+    "valid_baselines": 1,
+    "abnormal_variants_accepted": 5,
+    "largest_zip_bytes": 9437298,
+    "layer": "catalog.packages.verify_archive",
+    "actual_oom_tested": false,
+    "android_executed": false,
+    "worker_publication_executed": false
+  },
+  "documentation_corrections": [
+    "Align EN/ZH hall-guide publication wording to actual v0.5.2 scope",
+    "Label November phone results as historical and link current host results",
+    "Link this scoped review from current entry points",
+    "Ignore generated review scratch outputs"
+  ],
+  "not_run": [
+    "Complete application test suites",
+    "APK/native rebuild",
+    "Current phone/USB or power-loss tests",
+    "Production deployment and load testing",
+    "Full 90-requirement/360-rule audit",
+    "Multi-GiB allocation or device performance measurements"
+  ],
+  "validation": {
+    "status": "passed",
+    "documentation_baseline_groups_passed": 8,
+    "documentation_baseline_groups_total": 8,
+    "review_documents": 21,
+    "local_file_references_checked": 232,
+    "immutable_source_paths_checked": 47,
+    "probe_script_syntax_and_executed_bytes": "passed",
+    "application_source_changes": [],
+    "acceptance_files_unchanged": true,
+    "initial_document_link_failure": {
+      "retained": true,
+      "cause": "One nonportable link to the host Python standard-library source",
+      "resolution": "Converted to an explicit host-source citation without a repository hyperlink"
+    },
+    "limits": [
+      "Documentation/contract checks do not execute or accept the App, device or deployment.",
+      "File targets and frozen source existence were checked; external website availability and every anchor were not checked."
+    ]
+  },
+  "artifacts": [
+    {
+      "path": "docs/hall/optimization-review-2026-12-02.md",
+      "bytes": 12180,
+      "sha256": "a87c1c9eec6de56fd9733cdd37f2596c7a4192bf9154baa701c7a034ecd33bb0"
+    },
+    {
+      "path": "docs/hall/optimization-review-2026-12-02.zh-CN.md",
+      "bytes": 17655,
+      "sha256": "cab0121a089c2750dae394df05b52d6c2cb7bb0c9195d11ef577155ee132d9dc"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/documentation-baseline.json",
+      "bytes": 7901,
+      "sha256": "1deffbdef9feea5fd7a072083dc948f4996062669c9a8d1707ad4ae0f42f903e"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/GATE-scope.md",
+      "bytes": 9944,
+      "sha256": "c9595402c90be4aeb5c17d41159964f76f4f7a9b428b2315b582d85f39859a18"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/NFR-02-refutation.md",
+      "bytes": 16046,
+      "sha256": "afedad64b78fa590a0e1ab496ac9c639da04463c091d91b1a2bbc6629bb4b153"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/NFR-02.md",
+      "bytes": 21161,
+      "sha256": "047d41cb0b33ba29a5119cc94cfcd3ea2c918c36bfd45b25991f3b2e0277138d"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/NFR-09-refutation.md",
+      "bytes": 11163,
+      "sha256": "f18d440926b4aab7e4fe54d628761a332d2092b680922c80387c5bc57b57c19e"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/NFR-09.md",
+      "bytes": 18039,
+      "sha256": "640679889319f25c971e479283274c3d605f847ae1ba86d3cc778a3a369f309b"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/NFR-10-refutation.md",
+      "bytes": 14599,
+      "sha256": "0205affa5b9b2bfa70753f18f9da02b4e44f3914140606daf3cf7df06cd2bd54"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/NFR-10.md",
+      "bytes": 21888,
+      "sha256": "254bc137e80072b550d850029010b7b2b25b5778a529ae05ec25ed0bc74cc055"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/package-probes.json",
+      "bytes": 1763,
+      "sha256": "90b5f68f65c4d0b0a25edd7e347842ccabe430b2bc43c0234bd20f4023fa570e"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/package_probes.py",
+      "bytes": 6894,
+      "sha256": "b3ee8a244f582a691979c09276b3e0bbb65132700d77af9ecce76ef768e5dcbb"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/PKG-04-refutation.md",
+      "bytes": 14212,
+      "sha256": "1cc64f200ba90f7b0dba046fc33e43fef2db001e1e824901e59ab6d39832eddd"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/PKG-04.md",
+      "bytes": 21709,
+      "sha256": "602edb92eb1ced3d5ba0ce570d3b5b3bab5f59a1f610bc223ceb439b1556dbf1"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/README.md",
+      "bytes": 3758,
+      "sha256": "7029df3fc0525bf3ccee53e09871f4078f4d1cae20f21dfba34292859afc08c7"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/review-document-checks.initial.json",
+      "bytes": 516,
+      "sha256": "94644005a7702cfbc62a2e9ede0056585dfd86bf1a1ec706ccb6ec886ed3f26d"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/review-document-checks.json",
+      "bytes": 452,
+      "sha256": "162fa359c53ba2fb4f671823a31f2b70e5e401d0cd2b4a965e7f74abdd5ea255"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/SAVE-04-refutation.md",
+      "bytes": 12429,
+      "sha256": "28fdcb302fa39cbf189614b20335f3df7afef5f9380c65eee972b9993e61ef3b"
+    },
+    {
+      "path": "docs/hall/reviews/2026-12-02/SAVE-04.md",
+      "bytes": 21395,
+      "sha256": "40ae1583e75f1aa2917f8992b8029ea8d8d727f6666e27f084b4ceb012c746bb"
+    }
+  ],
+  "archived_text_newlines": "LF per repository attributes; observation values and executed script bytes retained"
+}
