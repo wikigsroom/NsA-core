@@ -133,7 +133,7 @@ static void *mock_mmap(void *addr, size_t n, int prot, int flags, int fd, off_t 
 static int mock_munmap(void *p, size_t n) { assert(p == temporary && n == 64); return 0; }
 #define munmap mock_munmap
 static uint32_t vk_mem_type(uint32_t bits, uint32_t want, uint32_t avoid) { (void)bits; (void)want; (void)avoid; return 0; }
-static VkResult ahb_properties(VkDevice d, AHardwareBuffer *a, VkAndroidHardwareBufferPropertiesANDROID *out) {
+static VkResult ahb_properties(VkDevice d, const AHardwareBuffer *a, VkAndroidHardwareBufferPropertiesANDROID *out) {
     (void)d; assert(a); out->allocationSize = 64; out->memoryTypeBits = 1; return failure == 7 ? VK_ERROR_UNKNOWN : VK_SUCCESS;
 }
 static PFN_vkGetAndroidHardwareBufferPropertiesANDROID vkGetAndroidHardwareBufferPropertiesANDROID = ahb_properties;
