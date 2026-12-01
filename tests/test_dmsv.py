@@ -75,6 +75,7 @@ class Bundle(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which('cc') and ZSTD, 'a host C compiler and zstd in this Python are needed')
+@unittest.skipIf(os.name == 'nt', 'POSIX mmap reader; required Ubuntu CI executes these cases')
 class HostReader(unittest.TestCase):   # gfx_vk_shader.c's bundle functions (vk_shaders_open, find, bundle_spv) with nxnative/dm/third_party/zstd, as the app runs them
     @classmethod
     def setUpClass(cls):
@@ -106,9 +107,9 @@ int main(int argc, char **argv) {   // each shader: key, stage, words, FNV-1a 64
 }
 '''
         (cls.d / 'h.c').write_text(harness, encoding='utf-8'); z = REPO / 'nxnative/dm/third_party/zstd'
-        subprocess.run(['cc', '-O1', '-std=gnu11', '-Wall', '-Werror', '-Wno-unused-function', '-I', str(z), '-c', str(cls.d / 'h.c'), '-o', str(cls.d / 'h.o')], check=True)
-        subprocess.run(['cc', '-O1', '-w', '-fvisibility=hidden', '-DZSTDLIB_VISIBLE=', '-DZSTDERRORLIB_VISIBLE=', '-c', str(z / 'zstddeclib.c'), '-o', str(cls.d / 'z.o')], check=True)
-        subprocess.run(['cc', str(cls.d / 'h.o'), str(cls.d / 'z.o'), '-o', str(cls.d / 'h')], check=True)
+        subprocess.run(['cc', '-O1', '-std=gnu11', '-Wall', '-Werror', '-Wno-unused-function', '-I', str(z), '-c', str(cls.d / 'h.c'), '-o', str(cls.d / 'h.o')], check=True, capture_output=True)
+        subprocess.run(['cc', '-O1', '-w', '-fvisibility=hidden', '-DZSTDLIB_VISIBLE=', '-DZSTDERRORLIB_VISIBLE=', '-c', str(z / 'zstddeclib.c'), '-o', str(cls.d / 'z.o')], check=True, capture_output=True)
+        subprocess.run(['cc', str(cls.d / 'h.o'), str(cls.d / 'z.o'), '-o', str(cls.d / 'h')], check=True, capture_output=True)
 
     @classmethod
     def tearDownClass(cls): shutil.rmtree(cls.d, ignore_errors=True)

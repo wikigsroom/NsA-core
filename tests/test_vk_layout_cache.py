@@ -9,22 +9,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DM = ROOT / 'nxnative/dm'
 sys.path.insert(0, str(ROOT))
-from porter.toolchain import find_ndk
 
 
 class LayoutCache(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'a host C compiler is required')
     def test_layout_identity(self):
-        ndk, _ = find_ndk()
-        headers = next(ndk.glob('toolchains/llvm/prebuilt/*/sysroot/usr/include'), None) if ndk else None
-        if not headers:
-            self.skipTest('NDK Vulkan headers are required')
+        headers = DM / 'third_party/vulkan-headers/include'
+        self.assertTrue((headers / 'vulkan/vulkan_core.h').is_file())
         src = (DM / 'android/gfx_vk_shader.c').read_text()
         start = src.index('static VkDescriptorSetLayout shader_layout(')
         helper = src[start:src.index('\n}\n', start) + 3]
         code = r'''
 #include <assert.h>
-#include <vulkan/vulkan.h>
+#include <vulkan/vulkan_core.h>
 #include "nvn_hmap.h"
 static struct { VkDevice dev; } V;
 static unsigned created, registered;
@@ -82,7 +79,7 @@ int main(void) {
             cfile.write_text(code)
             subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                             '-idirafter', str(headers),
-                            '-I' + str(DM / 'gfx/nvn'), str(cfile), '-o', str(exe)], check=True)
+                            '-I' + str(DM / 'gfx/nvn'), str(cfile), '-o', str(exe)], check=True, capture_output=True)
             subprocess.run([str(exe)], check=True)
 
 

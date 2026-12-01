@@ -446,9 +446,15 @@ static int pool_zero_copy(vkpool_t *p, uint8_t *mem, uint64_t size) {
     VkImportAndroidHardwareBufferInfoANDROID imp = {VK_STRUCTURE_TYPE_IMPORT_ANDROID_HARDWARE_BUFFER_INFO_ANDROID, &ded, ahb};
     VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, &imp, ap.allocationSize, vk_mem_type(ap.memoryTypeBits, 0, 0)};
     vr = vkAllocateMemory(V.dev, &ai, NULL, &p->mem);
+    int allocated = vr == VK_SUCCESS;
     if (!vr) { vr = vkBindBufferMemory(V.dev, p->buf, p->mem, 0); if (vr) mem_diag_zc(10, "vkBindBufferMemory", size, "VkResult", vr); }
     else mem_diag_zc(9, "vkAllocateMemory", size, "VkResult", vr);
-    if (vr) { vkDestroyBuffer(V.dev, p->buf, NULL); AHardwareBuffer_release(ahb); return -2; }
+    if (vr) {
+        vkDestroyBuffer(V.dev, p->buf, NULL);
+        if (allocated) vkFreeMemory(V.dev, p->mem, NULL);
+        p->buf = VK_NULL_HANDLE; p->mem = VK_NULL_HANDLE;
+        AHardwareBuffer_release(ahb); return -2;
+    }
     p->ahb = ahb; p->zero_copy = 1;
     return 0;
 }

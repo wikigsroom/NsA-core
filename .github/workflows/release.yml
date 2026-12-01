@@ -51,8 +51,14 @@ jobs:
     permissions:
       contents: write
 
+  posix:
+    needs: validate
+    uses: ./.github/workflows/core-posix.yml
+    with:
+      ref: ${{ needs.validate.outputs.tag }}
+
   publish:
-    needs: [validate, windows, macos]
+    needs: [validate, windows, macos, posix]
     runs-on: ubuntu-latest
     permissions:
       contents: write

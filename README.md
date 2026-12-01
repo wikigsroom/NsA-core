@@ -1,6 +1,6 @@
 # NsA Core
 
-[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.5.0 release notes](docs/releases/v0.5.0.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
+[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.5.1 release notes](docs/releases/v0.5.1.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
 
 **One Android app: discover a supported game, download its resources, and play locally.** NsA adds a portrait game hall, content delivery, installation, saves and operations services to the native nx2android/nxnative runtime.
 
@@ -35,7 +35,7 @@ These are real USB captures from a Motorola edge plus, Android 12, Snapdragon 86
 
 ## Distribution preparation and deliverables
 
-**v0.5.0 covers source and Windows/macOS companion authoring tools.** Publication completes after both CI-built bundles are downloadable and read-back hashes match. The Android APK remains the primary deliverable; the private two-game APK is excluded from this companion release. See the [verification record](docs/hall/verification/development-2026-12-01.json) for actual publication and deferred phone/deployment gates.
+**v0.5.1 covers source and Windows/macOS companion authoring tools.** Publication completes after both CI-built bundles are downloadable and read-back hashes match. The Android APK remains the primary deliverable; the private two-game APK is excluded from this companion release. See the [verification record](docs/hall/verification/development-2026-12-01.json) for actual publication and deferred phone/deployment gates.
 
 | Deliverable | Purpose | Prerequisites |
 |---|---|---|
@@ -174,7 +174,7 @@ A GitHub release records a software version; the open gameplay and production ga
 | [Development guide](docs/development.md) | Build, service startup, content preparation, testing and adding games |
 | [Deployment guide](docs/deployment.md) | Production configuration, signing/trust, identity, storage and maintenance |
 | [Media index](docs/media/README.md) | Real phone screenshots, game GIF/MP4, desktop captures and provenance |
-| [v0.4.0 release notes](docs/releases/v0.4.0.md) | Contents, changes, upgrade path, validation and limits |
+| [v0.5.1 release notes](docs/releases/v0.5.1.md) | Contents, changes, upgrade path, validation and limits |
 | [Product baseline](docs/product/README.md) | 90 requirements, 360 detailed rules and page/acceptance definitions |
 | [Engineering constraints](docs/engineering/README.md) | Architecture, contracts, runtime/install/save/release rules |
 | [Finalized design](docs/design/obsidian-portrait/README.md) | Portrait Obsidian design, screens, components and prototype |

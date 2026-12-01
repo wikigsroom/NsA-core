@@ -2,7 +2,7 @@
 
 当前批次：[Android 完整实现与运维说明](hall/development-round-2026-12-01.zh-CN.md)、[交付账本](hall/delivery-ledger.md)。真机验收和实际部署按用户明确指示暂缓。
 
-[English](README.md) · [项目首页](../README.zh-CN.md) · [版本说明](releases/v0.4.0.md)
+[English](README.md) · [项目首页](../README.zh-CN.md) · [版本说明](releases/v0.5.1.md)
 
 本体系围绕统一 Android 游戏大厅和原生内容制作流程，分别提供玩家操作、开发、部署、设计及实际验证入口。
 
@@ -11,7 +11,7 @@
 | 玩家或体验评审 | [玩家手册](hall/README.zh-CN.md) | [页面与实机游戏](media/README.md)、[已知限制](hall/implementation-status.md) |
 | Android/原生开发 | [开发手册](development.zh-CN.md) | [运行接入约束](engineering/03-runtime-integration.md)、[总体架构](engineering/01-architecture.md) |
 | 服务开发 | [开发手册](development.zh-CN.md) | [机器契约](engineering/contracts/README.md)、[服务方案](engineering/06-services-api.md) |
-| 运营与发行维护 | [部署手册](deployment.zh-CN.md) | [v0.4.0 说明](releases/v0.4.0.md)、[发布流程](releases/README.md) |
+| 运营与发行维护 | [部署手册](deployment.zh-CN.md) | [v0.5.1 说明](releases/v0.5.1.md)、[发布流程](releases/README.md) |
 | 产品与设计 | [产品基线](product/README.md) | [360 条需求细则](product/产品需求细则.md)、[完整设计定稿](design/obsidian-portrait/README.md) |
 | 测试 | [真机验证流程](hall/device-validation.md) | [需求对照](hall/requirement-coverage.md)、[当前候选执行记录](hall/session-recovery-round-2026-11-07.md) |
 | 单游戏移植制作者 | [桌面工具安装](../packaging/INSTALL.md) | [原引擎架构](ARCHITECTURE.md)、[制作工具开发](DEVELOPMENT_GUIDE.md) |

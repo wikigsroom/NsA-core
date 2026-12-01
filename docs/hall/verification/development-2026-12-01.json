@@ -630,5 +630,105 @@
     "suite_result": "135 tests; OK, 39 skips",
     "wrapper_result": "post-test Git metadata call failed after test environment mutation",
     "resolution": "Separate process with revision captured before tests; clean standard unittest rerun passed."
+  },
+  "companion_release_correction": {
+    "source_commit": "0066069",
+    "failed_release_attempt": {
+      "tag": "v0.5.0",
+      "source_revision": "4045adda10ebb09a9619eeaa1220a0f9c092ef5f",
+      "run_id": 46659633801,
+      "windows": "failure_at_core_unittest",
+      "macos": "cancelled",
+      "publication": "skipped",
+      "normal_release_published": false,
+      "original_traceback": "not accessible; authenticated Actions logs required"
+    },
+    "local_check": {
+      "python": "3.14.10",
+      "source_base_revision": "4045adda10ebb09a9619eeaa1220a0f9c092ef5f",
+      "tracked_tree_dirty": true,
+      "tracked_diff_sha256": "7aab5cfdfa89cffeab125650381ebead813ac05790852d4e530f6359cbbb3923",
+      "tests": 142,
+      "skipped": 34,
+      "executed": 108,
+      "passed": true,
+      "duration_seconds": 12.255,
+      "compiler": "NDK Clang, explicitly targeting GNU Windows with verified WinLibs 16.2.0 headers/libraries and LLVM linker; local gcc.cmd is an adapter, not GNU GCC",
+      "report_file": "core314-llvm-gnu-final.json",
+      "report_sha256": "5faf743d17940053f4c70db15f7c1c9e99c40ef8da8bd5a469822581d07efe8a"
+    },
+    "retained_local_failures": [
+      "core314-clang-reproduce.log: NDK compiler without host sysroot cannot compile five C harnesses",
+      "core314-gnu.log: WinLibs GNU assembler cannot create temporary files under this Unicode workspace"
+    ],
+    "correction_test_source_sha256": {
+      "devtools\\core_tests.py": "0a0b12c236f752912fbb4e69441addd0eeffe9eb4007917d233e4d6e85db2f18",
+      "tests\\test_overlay_layout.py": "00d17a1bb6a55ee9c401c57140cff32359afdd0b5f77b4500c4bfef83904b0fc",
+      "tests\\test_perf_adaptive.py": "c16b7a1e44a33f2fc37d1f59b49a8076fe2aaca829f36c7817c82241b23ccd77",
+      "tests\\test_vk_one_lane.py": "f1d117dae4bf47e78b7e8e74e3f36ad9e63e2d99c5dde03082b72eb00a1d4d6e",
+      "tests\\test_vk_present_timing.py": "84d017cc3988bf5aab2d582d4e5e9203b3b974d1da398994b293765a71e84a15"
+    },
+    "branch_build_runs": {
+      "windows": 46664842878,
+      "macos": 46664842821
+    },
+    "formal_android_publication": "not executed; device/deployment acceptance remains user-deferred",
+    "confirmed_branch_failure": {
+      "run_id": 46664842878,
+      "source_revision": "0066069",
+      "status": "failed",
+      "issues": [
+        "Windows selected POSIX mmap/socket/signal harnesses",
+        "BC decoder DLLs were still loaded during directory cleanup",
+        "Cached-pool selection fixture searched an obsolete pool increment"
+      ]
+    },
+    "native_correction_local_check": {
+      "source_base_revision": "00660692878066326d707f7318ff855f25c49b14",
+      "tracked_tree_dirty": true,
+      "tracked_diff_sha256": "58ecb1a0022e946ac8ea74c1b4ba83279c13f225f0e68d2bf9a9b14d70030bd9",
+      "tests": 142,
+      "skipped": 5,
+      "executed": 137,
+      "passed": true,
+      "duration_seconds": 18.495,
+      "report_file": "core314-native-r5.json",
+      "report_sha256": "e460da5d9fc36cfb96ac89c75c5a60dfba6a5fff2f4e23898a9f8c86f4db4559",
+      "compiler": "Native Unicode-safe cc.exe launcher invokes actual NDK Clang with a verified GNU Windows sysroot and LLVM linker; no local virtualization",
+      "skipped_cases": [
+        {
+          "test": "test_dmsv.HostReader.test_both_versions",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_dmsv.HostReader.test_damage",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_dmsv.HostReader.test_refused",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_vk_copy_back.CopyBack.test_protected_pools",
+          "reason": "Linux signal/mprotect/barrier harness; required Ubuntu CI executes this case"
+        },
+        {
+          "test": "test_vk_memory_diagnostics.MemoryDiagnostics.test_failure_stages_and_cleanup",
+          "reason": "POSIX socket/mmap harness; required Ubuntu CI executes this case"
+        }
+      ],
+      "posix_acceptance": "requires actual Ubuntu CI execution of seven named reader/memory/layout cases",
+      "runtime_fix": "Release successful hardware-buffer memory import if subsequent binding fails; reset failed buffer/memory handles; actual extracted-C coverage in required POSIX suite",
+      "native_rebuild": "required; old binaries not relabelled",
+      "backend_regression": {
+        "tests": 104,
+        "status": "passed",
+        "duration_seconds": 15.12
+      },
+      "additional_retained_failures": [
+        "core314-native-r2.log: batch-file compiler alias was not executable when called by its bare name",
+        "core314-native-r4.log: layout fixture included a Vulkan umbrella header absent from the committed minimal header set; changed to exact core header"
+      ]
+    }
   }
 }

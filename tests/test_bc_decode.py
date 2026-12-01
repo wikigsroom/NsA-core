@@ -1,5 +1,6 @@
 """Decode known blocks and compare independent Pillow BC decoders, without game data."""
 import ctypes as C
+import os
 from pathlib import Path
 import random
 import shutil
@@ -46,7 +47,14 @@ class BCDecode(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.tmp.cleanup()
+        try:
+            if os.name == 'nt':
+                handle = cls.lib._handle
+                del cls.decode, cls.legacy, cls.lib
+                if not C.windll.kernel32.FreeLibrary(C.c_void_p(handle)):
+                    raise C.WinError()
+        finally:
+            cls.tmp.cleanup()
 
     def block(self, fmt, data):
         pixel = self.lib.nvn_bc_pixel_size(fmt)

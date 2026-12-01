@@ -5,16 +5,14 @@ import subprocess
 import tempfile
 import unittest
 
-from porter.toolchain import find_ndk
 
 
 class CachedPools(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'a host C compiler is required')
     def test_cache_ranges(self):
-        ndk, _ = find_ndk()
-        headers = next(ndk.glob('toolchains/llvm/prebuilt/*/sysroot/usr/include'), None) if ndk else None
-        if not headers:
-            self.skipTest('NDK Vulkan headers are required')
+        # Host harnesses need only the committed Vulkan headers, not an installed Android NDK.
+        headers = Path(__file__).resolve().parents[1] / 'nxnative/dm/third_party/vulkan-headers/include'
+        self.assertTrue((headers / 'vulkan/vulkan_core.h').is_file())
         src = (Path(__file__).resolve().parents[1] / 'nxnative/dm/android/gfx_vk_core.c').read_text()
         start = src.index('static void pool_cache_sync(')
         function = src[start:src.index('\n}\n', start)+3]
@@ -66,15 +64,14 @@ int main(void) {
         with tempfile.TemporaryDirectory(prefix='nx2a-flush-ranges-') as tmp:
             c, exe = Path(tmp)/'check.c', Path(tmp)/'check'
             c.write_text(harness)
-            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-idirafter', str(headers), str(c), '-o', str(exe)], check=True)
+            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-idirafter', str(headers), str(c), '-o', str(exe)], check=True, capture_output=True)
             subprocess.run([str(exe)], check=True, timeout=15)
 
     @unittest.skipUnless(shutil.which('cc'), 'a host C compiler is required')
     def test_failed_wait_stops_before_readback(self):
-        ndk, _ = find_ndk()
-        headers = next(ndk.glob('toolchains/llvm/prebuilt/*/sysroot/usr/include'), None) if ndk else None
-        if not headers:
-            self.skipTest('NDK Vulkan headers are required')
+        # Host harnesses need only the committed Vulkan headers, not an installed Android NDK.
+        headers = Path(__file__).resolve().parents[1] / 'nxnative/dm/third_party/vulkan-headers/include'
+        self.assertTrue((headers / 'vulkan/vulkan_core.h').is_file())
         src = (Path(__file__).resolve().parents[1] / 'nxnative/dm/android/gfx_vk_core.c').read_text()
         start = src.index('static void wait_fence(uint64_t f) {')
         wait = src[start:src.index('\n}\n', start)+3]
@@ -108,7 +105,7 @@ COMPLETION
         with tempfile.TemporaryDirectory(prefix='nx2a-gpu-wait-') as tmp:
             c, exe = Path(tmp)/'check.c', Path(tmp)/'check'
             c.write_text(harness)
-            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-idirafter', str(headers), str(c), '-o', str(exe)], check=True)
+            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-idirafter', str(headers), str(c), '-o', str(exe)], check=True, capture_output=True)
             for timeline in ('0', '1'):
                 for result in ('0', '-4', '2'):  # success, device lost, timeout
                     run = subprocess.run([str(exe), timeline, result], capture_output=True, text=True, timeout=15)
@@ -116,17 +113,16 @@ COMPLETION
 
     @unittest.skipUnless(shutil.which('cc'), 'a host C compiler is required')
     def test_allocation_and_fallback(self):
-        ndk, _ = find_ndk()
-        headers = next(ndk.glob('toolchains/llvm/prebuilt/*/sysroot/usr/include'), None) if ndk else None
-        if not headers:
-            self.skipTest('NDK Vulkan headers are required')
+        # Host harnesses need only the committed Vulkan headers, not an installed Android NDK.
+        headers = Path(__file__).resolve().parents[1] / 'nxnative/dm/third_party/vulkan-headers/include'
+        self.assertTrue((headers / 'vulkan/vulkan_core.h').is_file())
         src = (Path(__file__).resolve().parents[1] / 'nxnative/dm/android/gfx_vk_core.c').read_text()
         def function(name):
             start = src.index(name)
             return src[start:src.index('\n}\n', start)+3]
         usage = src[src.index('static const VkBufferUsageFlags POOL_USAGE0'):src.index('static VkResult pool_copied_alloc(')]
         start = src.index('        const char *e = getenv("DM_VK_POOL_CACHED")')
-        select = src[start:src.index('\n    }\n    g_npool', start)]
+        select = src[start:src.index('\n    }\n    pool_ord_insert(', start)]
         harness = r'''
 #define _GNU_SOURCE
 #define VK_NO_PROTOTYPES
@@ -135,6 +131,10 @@ COMPLETION
 #include <stdint.h>
 #include <stdlib.h>
 #include <unistd.h>
+#ifdef _WIN32
+static int setenv(const char *key, const char *value, int overwrite) { (void)overwrite; return _putenv_s(key, value); }
+static int unsetenv(const char *key) { return _putenv_s(key, ""); }
+#endif
 static struct { VkDevice dev; VkPhysicalDeviceMemoryProperties mem; VkPhysicalDeviceProperties props; int has_xfb; } V;
 typedef struct { VkBuffer buf; VkDeviceMemory mem; uint8_t *shadow; int noncoherent; uint64_t lo, hi; } vkpool_t;
 static int failure, buffers, memories, mapped, creates, allocs, types[8];
@@ -235,7 +235,7 @@ int main(int argc, char **argv) {
             c, exe = Path(tmp)/'check.c', Path(tmp)/'check'
             c.write_text(harness)
             subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-Wno-missing-field-initializers',
-                            '-idirafter', str(headers), str(c), '-o', str(exe)], check=True)
+                            '-idirafter', str(headers), str(c), '-o', str(exe)], check=True, capture_output=True)
             subprocess.run([str(exe)], check=True, timeout=15)
             result = subprocess.run([str(exe), 'device-lost'], capture_output=True, text=True, timeout=15)
             self.assertEqual(result.returncode, 90, result.stderr)

@@ -2,7 +2,7 @@
 
 Current batch: [Android implementation and operating changes](hall/development-round-2026-12-01.md), [delivery ledger](hall/delivery-ledger.md). Device acceptance and actual deployment are explicitly deferred by the user.
 
-[简体中文](README.zh-CN.md) · [Project home](../README.md) · [Release notes](releases/v0.4.0.md)
+[简体中文](README.zh-CN.md) · [Project home](../README.md) · [Release notes](releases/v0.5.1.md)
 
 This documentation describes the unified Android game hall and its native content-production pipeline. Player behavior, development setup, deployment, design and actual verification have separate entry points.
 
@@ -11,7 +11,7 @@ This documentation describes the unified Android game hall and its native conten
 | Player or reviewer | [Player guide](hall/README.md) | [Screenshots and gameplay](media/README.md), [known limits](hall/implementation-status.md) |
 | Android/native developer | [Development](development.md) | [Runtime constraints](engineering/03-runtime-integration.md), [architecture](engineering/01-architecture.md) |
 | Service developer | [Development](development.md) | [API contracts](engineering/contracts/README.md), [service architecture](engineering/06-services-api.md) |
-| Operator/release maintainer | [Deployment](deployment.md) | [v0.4.0 notes](releases/v0.4.0.md), [release process](releases/README.md) |
+| Operator/release maintainer | [Deployment](deployment.md) | [v0.5.1 notes](releases/v0.5.1.md), [release process](releases/README.md) |
 | Product/design | [Product baseline](product/README.md) | [Detailed requirements](product/产品需求细则.md), [finalized design](design/obsidian-portrait/README.md) |
 | Tester | [Device procedure](hall/device-validation.md) | [Requirement map](hall/requirement-coverage.md), [candidate results](hall/session-recovery-round-2026-11-07.md) |
 | Standalone port author | [Desktop installation](../packaging/INSTALL.md) | [Original engine architecture](ARCHITECTURE.md), [porter development](DEVELOPMENT_GUIDE.md) |

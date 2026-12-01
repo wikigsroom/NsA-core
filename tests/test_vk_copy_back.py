@@ -1,20 +1,19 @@
 """Copy-back must prepare protected guest pages and retain dirty tracking."""
 from pathlib import Path
+import sys
 import shutil
 import subprocess
 import tempfile
 import unittest
 
-from porter.toolchain import find_ndk
 
 
 class CopyBack(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'a host C compiler is required')
     def test_readback_dependency(self):
-        ndk, _ = find_ndk()
-        headers = next(ndk.glob('toolchains/llvm/prebuilt/*/sysroot/usr/include'), None) if ndk else None
-        if not headers:
-            self.skipTest('NDK Vulkan headers are required')
+        # Host harnesses need only the committed Vulkan headers, not an installed Android NDK.
+        headers = Path(__file__).resolve().parents[1] / 'nxnative/dm/third_party/vulkan-headers/include'
+        self.assertTrue((headers / 'vulkan/vulkan_core.h').is_file())
         core = (Path(__file__).resolve().parents[1] / 'nxnative/dm/android/gfx_vk_core.c').read_text()
         start = core.index('static void pools_readback_barrier(VkCommandBuffer cb) {')
         function = core[start:core.index('\n}\n', start)+3]
@@ -44,10 +43,11 @@ int main(void) {
         with tempfile.TemporaryDirectory(prefix='nx2a-readback-') as tmp:
             c, exe = Path(tmp)/'check.c', Path(tmp)/'check'
             c.write_text(harness)
-            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-idirafter', str(headers), str(c), '-o', str(exe)], check=True)
+            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-idirafter', str(headers), str(c), '-o', str(exe)], check=True, capture_output=True)
             subprocess.run([str(exe)], check=True, timeout=15)
 
     @unittest.skipUnless(shutil.which('cc'), 'a host C compiler is required')
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux signal/mprotect/barrier harness; required Ubuntu CI executes this case')
     def test_protected_pools(self):
         dm = Path(__file__).resolve().parents[1] / 'nxnative/dm'
         dirty = (dm / 'gfx/nvn/nvn_dirty.c').read_text()
@@ -416,7 +416,7 @@ int main(int argc, char **argv) {
             c, exe = Path(tmp) / 'check.c', Path(tmp) / 'check'
             c.write_text(harness)
             subprocess.run(['cc', '-std=gnu11', '-pthread', '-Wall', '-Wextra', '-Werror',
-                            '-Wno-misleading-indentation', str(c), '-o', str(exe)], check=True)
+                            '-Wno-misleading-indentation', str(c), '-o', str(exe)], check=True, capture_output=True)
             subprocess.run([str(exe)], check=True, timeout=15)
             for case in ('4', '5', '6', '7', '8', '9', '10', '11', '12', '15', '16', '17', '18', '19'):
                 subprocess.run([str(exe), case], check=True, timeout=15)

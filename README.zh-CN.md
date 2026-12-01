@@ -1,6 +1,6 @@
 # NsA Core
 
-[English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.5.0 版本说明](docs/releases/v0.5.0.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
+[English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.5.1 版本说明](docs/releases/v0.5.1.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
 
 **一个 Android App：找到支持的游戏，下载资源，然后直接在本机游玩。** NsA 基于 nx2android/nxnative 原生运行能力，补齐竖屏大厅、内容交付、安装、存档与运营后台。
 
@@ -35,7 +35,7 @@ Android code 2 / 0.2.0 已建立 debug、candidate、production 独立构建。�
 
 ## 发行准备与实际交付范围
 
-**v0.5.0 的公开范围是源码与 Windows/macOS 配套制作工具。** 两款 CI 生成工具包实际可下载并通过回读摘要后才算完成发布。Android 安装包仍是主交付，内部双游戏 APK 不进入本次配套发行；真机、部署与实际发布结果见[验证记录](docs/hall/verification/development-2026-12-01.json)。
+**v0.5.1 的公开范围是源码与 Windows/macOS 配套制作工具。** 两款 CI 生成工具包实际可下载并通过回读摘要后才算完成发布。Android 安装包仍是主交付，内部双游戏 APK 不进入本次配套发行；真机、部署与实际发布结果见[验证记录](docs/hall/verification/development-2026-12-01.json)。
 
 | 交付内容 | 用途 | 使用前提 |
 |---|---|---|
@@ -174,7 +174,7 @@ GitHub Release 用于固定软件版本，开放的游戏与生产门槛继续�
 | [开发手册](docs/development.zh-CN.md) | 构建、服务启动、内容准备、测试与新增游戏 |
 | [部署手册](docs/deployment.zh-CN.md) | 生产配置、签名信任、应用身份、存储及维护 |
 | [截图与录屏索引](docs/media/README.md) | 实机页面、游戏 GIF/MP4、后台截图及来源 |
-| [v0.5.0 版本说明](docs/releases/v0.5.0.md) | 交付物、变更、升级、验证与限制 |
+| [v0.5.1 版本说明](docs/releases/v0.5.1.md) | 交付物、变更、升级、验证与限制 |
 | [产品需求基线](docs/product/README.md) | 90 项需求、360 条细则、页面与验收定义 |
 | [技术开发约束](docs/engineering/README.md) | 架构、契约、运行/安装/存档/发行规则 |
 | [完整设计定稿](docs/design/obsidian-portrait/README.md) | 曜黑竖屏设计、页面、组件和原型 |

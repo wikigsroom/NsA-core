@@ -46,12 +46,16 @@ class CullDistance(unittest.TestCase):
         if os.name == 'nt':
             tools = NDK / 'toolchains/llvm/prebuilt/windows-x86_64/bin'
             cc, ld = tools / 'clang.exe', tools / 'ld.lld.exe'
-            if not cc.is_file() or not ld.is_file():
-                cls.tmp.cleanup()
-                raise unittest.SkipTest('the local NDK is required on Windows')
             lib, obj = p / 'cull.dll', p / 'cull.obj'
-            subprocess.run([str(cc), '--target=x86_64-pc-windows-msvc', '-ffreestanding', '-O0', '-Wall', '-Wextra', '-Werror', '-c', str(src), '-o', str(obj)], check=True, capture_output=True)
-            subprocess.run([str(ld), '-flavor', 'link', '/dll', '/noentry', '/nodefaultlib', '/export:spv_trim_unused_cull', f'/out:{lib}', str(obj)], check=True, capture_output=True)
+            if cc.is_file() and ld.is_file():
+                subprocess.run([str(cc), '--target=x86_64-pc-windows-msvc', '-ffreestanding', '-O0', '-Wall', '-Wextra', '-Werror', '-c', str(src), '-o', str(obj)], check=True, capture_output=True)
+                subprocess.run([str(ld), '-flavor', 'link', '/dll', '/noentry', '/nodefaultlib', '/export:spv_trim_unused_cull', f'/out:{lib}', str(obj)], check=True, capture_output=True)
+            else:
+                cc = shutil.which('cc') or shutil.which('gcc')
+                if not cc:
+                    cls.tmp.cleanup()
+                    raise unittest.SkipTest('a host GNU compiler or local NDK is required on Windows')
+                subprocess.run([cc, '-shared', '-O2', '-Wall', '-Wextra', '-Werror', str(src), '-o', str(lib)], check=True, capture_output=True)
         else:
             cc = shutil.which('cc') or shutil.which('clang')
             if not cc:

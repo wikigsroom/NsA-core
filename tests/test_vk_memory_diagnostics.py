@@ -6,16 +6,14 @@ import subprocess
 import tempfile
 import unittest
 
-from porter.toolchain import find_ndk
 
 
 class MemoryDiagnostics(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'a host C compiler is required')
     def test_buffer_memory_compatibility(self):
-        ndk, _ = find_ndk()
-        headers = next(ndk.glob('toolchains/llvm/prebuilt/*/sysroot/usr/include'), None) if ndk else None
-        if not headers:
-            self.skipTest('NDK Vulkan headers are required')
+        # Host harnesses need only the committed Vulkan headers, not an installed Android NDK.
+        headers = Path(__file__).resolve().parents[1] / 'nxnative/dm/third_party/vulkan-headers/include'
+        self.assertTrue((headers / 'vulkan/vulkan_core.h').is_file())
         src = (Path(__file__).resolve().parents[1] / 'nxnative/dm/android/gfx_vk_core.c').read_text()
         start = src.index('uint32_t vk_mem_type(')
         end = src.index('\n}\n', src.index('static void mem_diag_pool(')) + 3
@@ -55,15 +53,15 @@ int main(void) {
         with tempfile.TemporaryDirectory(prefix='nx2a-pool-types-') as tmp:
             c, exe = Path(tmp)/'check.c', Path(tmp)/'check'
             c.write_text(harness)
-            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-idirafter', str(headers), str(c), '-o', str(exe)], check=True)
+            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-idirafter', str(headers), str(c), '-o', str(exe)], check=True, capture_output=True)
             subprocess.run([str(exe)], check=True, timeout=15)
 
     @unittest.skipUnless(shutil.which('cc'), 'a host C compiler is required')
+    @unittest.skipIf(os.name == 'nt', 'POSIX socket/mmap harness; required Ubuntu CI executes this case')
     def test_failure_stages_and_cleanup(self):
-        ndk, _ = find_ndk()
-        headers = next(ndk.glob('toolchains/llvm/prebuilt/*/sysroot/usr/include'), None) if ndk else None
-        if not headers:
-            self.skipTest('NDK Vulkan headers are required')
+        # Host harnesses need only the committed Vulkan headers, not an installed Android NDK.
+        headers = Path(__file__).resolve().parents[1] / 'nxnative/dm/third_party/vulkan-headers/include'
+        self.assertTrue((headers / 'vulkan/vulkan_core.h').is_file())
         src = (Path(__file__).resolve().parents[1] / 'nxnative/dm/android/gfx_vk_core.c').read_text()
         helpers = src[src.index('// DM_VK_MEM_DIAG'):src.index('\nuint32_t vk_mem_type')]
         start = src.index('static int pool_zero_copy(')
@@ -95,7 +93,8 @@ typedef struct { uint32_t width, height, layers, format; uint64_t usage; uint32_
 #define POOL_USAGE VK_BUFFER_USAGE_STORAGE_BUFFER_BIT
 typedef struct { VkBuffer buf; VkDeviceMemory mem; AHardwareBuffer *ahb; int zero_copy; } vkpool_t;
 static struct { VkDevice dev; } V;
-static int failure, released, closed, destroyed, messages;
+static int failure, released, closed, destroyed, freed, messages;
+static int g_has_ahb = 1;
 static char last[1024];
 static uint8_t temporary[64];
 static uint64_t clock_ns;
@@ -134,9 +133,10 @@ static void *mock_mmap(void *addr, size_t n, int prot, int flags, int fd, off_t 
 static int mock_munmap(void *p, size_t n) { assert(p == temporary && n == 64); return 0; }
 #define munmap mock_munmap
 static uint32_t vk_mem_type(uint32_t bits, uint32_t want, uint32_t avoid) { (void)bits; (void)want; (void)avoid; return 0; }
-static VkResult vkGetAndroidHardwareBufferPropertiesANDROID(VkDevice d, AHardwareBuffer *a, VkAndroidHardwareBufferPropertiesANDROID *out) {
+static VkResult ahb_properties(VkDevice d, AHardwareBuffer *a, VkAndroidHardwareBufferPropertiesANDROID *out) {
     (void)d; assert(a); out->allocationSize = 64; out->memoryTypeBits = 1; return failure == 7 ? VK_ERROR_UNKNOWN : VK_SUCCESS;
 }
+static PFN_vkGetAndroidHardwareBufferPropertiesANDROID vkGetAndroidHardwareBufferPropertiesANDROID = ahb_properties;
 static VkResult vkCreateBuffer(VkDevice d, const VkBufferCreateInfo *ci, const void *alloc, VkBuffer *out) {
     (void)d; (void)alloc; assert(ci->size == 64); *out = (VkBuffer)(uintptr_t)1; return failure == 8 ? VK_ERROR_UNKNOWN : VK_SUCCESS;
 }
@@ -147,20 +147,28 @@ static VkResult vkBindBufferMemory(VkDevice d, VkBuffer b, VkDeviceMemory m, VkD
     (void)d; assert(b && m && off == 0); return failure == 10 ? VK_ERROR_UNKNOWN : VK_SUCCESS;
 }
 static void vkDestroyBuffer(VkDevice d, VkBuffer b, const void *alloc) { (void)d; (void)alloc; assert(b); destroyed++; }
+static void vkFreeMemory(VkDevice d, VkDeviceMemory m, const void *alloc) { (void)d; (void)alloc; assert(m && destroyed == 1); freed++; }
 HELPERS
 FUNCTION
 int main(void) {
     int enabled = getenv("DM_VK_MEM_DIAG") && atoi(getenv("DM_VK_MEM_DIAG"));
     static const char *const names[] = {"size", "AHardwareBuffer_allocate", "socketpair", "AHardwareBuffer_sendHandleToUnixSocket", "recv_fds", "mmap-temporary", "mmap-fixed", "vkGetAndroidHardwareBufferPropertiesANDROID", "vkCreateBuffer", "vkAllocateMemory", "vkBindBufferMemory"};
     uint8_t memory[64]; memset(memory, 23, sizeof memory);
+    vkpool_t unavailable = {0};
+    g_has_ahb = 0; assert(pool_zero_copy(&unavailable, memory, 64) == -6);
+    g_has_ahb = 1; vkGetAndroidHardwareBufferPropertiesANDROID = NULL;
+    assert(pool_zero_copy(&unavailable, memory, 64) == -6);
+    vkGetAndroidHardwareBufferPropertiesANDROID = ahb_properties;
     for (failure = 0; failure <= 10; failure++) {
         for (int repeat = 0; repeat < 2; repeat++) {
-            vkpool_t p = {0}; released = closed = destroyed = 0;
+            vkpool_t p = {0}; released = closed = destroyed = freed = 0;
             assert(pool_zero_copy(&p, memory, failure == 0 ? 0x100000000ull : 64) == (failure < 7 ? -1 : -2));
             assert(!p.zero_copy);
             assert(released == (failure >= 2));
             assert(closed == (failure < 3 ? 0 : failure < 5 ? 2 : 3));
             assert(destroyed == (failure >= 9));
+            assert(freed == (failure == 10));
+            if (failure >= 9) assert(!p.buf && !p.mem);
             assert(messages == (enabled ? failure + 1 : 0));
             if (enabled) assert(strstr(last, names[failure]));
         }
@@ -193,6 +201,6 @@ int main(void) {
             c, exe = Path(tmp) / 'check.c', Path(tmp) / 'check'
             c.write_text(harness)
             subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-Wno-missing-field-initializers',
-                            '-idirafter', str(headers), str(c), '-o', str(exe)], check=True)
+                            '-idirafter', str(headers), str(c), '-o', str(exe)], check=True, capture_output=True)
             for enabled in ('0', '1'):
-                subprocess.run([str(exe)], env=dict(os.environ, DM_VK_MEM_DIAG=enabled), check=True)
+                subprocess.run([str(exe)], env=dict(os.environ, DM_VK_MEM_DIAG=enabled), check=True, capture_output=True)
