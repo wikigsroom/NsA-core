@@ -24,6 +24,30 @@ REQUIRED_CLASSES = (
 )
 
 
+def verify_native_inventory(apk, selected, dependencies):
+    """Approve framework code by exact digest, separately from game slots."""
+    approved = {item['name']: item for item in dependencies}
+    if len(approved) != len(dependencies) or selected.intersection(approved):
+        raise ValueError('Native dependency identities are duplicated or shadowed')
+    names = {name for name in apk.namelist() if name.startswith('lib/') and name.endswith('.so')}
+    if any(not name.startswith('lib/arm64-v8a/') for name in names):
+        raise ValueError('APK contains an unapproved native ABI')
+    actual = {name.removeprefix('lib/arm64-v8a/') for name in names}
+    if actual != selected.union(approved): raise ValueError('APK contains a missing or unselected native library')
+    for name, item in approved.items():
+        if hashlib.sha256(apk.read('lib/arm64-v8a/' + name)).hexdigest() != item['library_sha256']:
+            raise ValueError('APK framework native library differs from the reviewed dependency')
+    return dependencies
+
+
+def verify_asset_inventory(apk, inputs):
+    expected = {path.relative_to(inputs / 'assets').as_posix(): path for path in (inputs / 'assets').rglob('*') if path.is_file()}
+    actual = {name.removeprefix('assets/') for name in apk.namelist() if name.startswith('assets/') and not name.endswith('/')}
+    if actual != set(expected): raise ValueError('APK contains a missing or unselected asset')
+    if any(apk.read('assets/' + name) != path.read_bytes() for name, path in expected.items()):
+        raise ValueError('APK asset differs from its reviewed input')
+
+
 def verify(path: Path, inputs: Path | None = None, sdk: Path | None = None, application_id=None, version_code=None, certificate=None, public=False, report=None, catalogue_url=None):
     if public:
         if inputs is None or not all((application_id, version_code, certificate, catalogue_url)): raise ValueError('Public APK verification requires explicit inputs, identity, certificate and catalogue')
@@ -44,9 +68,11 @@ def verify(path: Path, inputs: Path | None = None, sdk: Path | None = None, appl
         registry = json.loads(raw)
         if version_code is not None and registry['app_version_code'] != version_code: raise ValueError('APK registry version differs from app version')
         if apk.read('assets/trusted-keys.json') != (inputs / 'assets/trusted-keys.json').read_bytes(): raise ValueError('APK contains unexpected content trust')
+        verify_asset_inventory(apk, inputs)
         expected_libraries = {path.name for path in (inputs / 'jniLibs/arm64-v8a').glob('*.so')}
-        actual_libraries = {name.removeprefix('lib/arm64-v8a/') for name in apk.namelist() if name.startswith('lib/arm64-v8a/') and name.endswith('.so')}
-        if actual_libraries != expected_libraries: raise ValueError('APK contains a missing or unselected native library')
+        dependencies = json.loads((ROOT / 'android/native-dependencies.json').read_text(encoding='utf-8'))
+        if dependencies['schema'] != 1 or dependencies['abi'] != 'arm64-v8a': raise ValueError('Unsupported native dependency inventory')
+        dependency_records = verify_native_inventory(apk, expected_libraries, dependencies['libraries'])
         if public and any(name in apk.namelist() for name in ('assets/local-ca.pem', 'assets/internal-grant.txt')): raise ValueError('Production APK contains development provisioning')
         for slot in registry['slots']:
             library = apk.read('lib/arm64-v8a/' + slot['library_name'])
@@ -81,6 +107,7 @@ def verify(path: Path, inputs: Path | None = None, sdk: Path | None = None, appl
         record = {'apk_verification_schema': 1, 'source_revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                   'apk_sha256': digest, 'apk_bytes': path.stat().st_size, 'public': public,
                   'runtime_registry_sha256': hashlib.sha256(raw).hexdigest(), 'runtime_slots': registry['slots'],
+                  'native_dependencies': dependency_records,
                   'catalogue_url': catalogue_url, **metadata}
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')

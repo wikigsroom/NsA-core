@@ -123,3 +123,7 @@ UIDT 服务默认资源关闭，API 34 资源才启用，并声明其 API 适用
 受保护流水线仅为三个明确已审核文件允许隐藏路径，保证 `.gamedump` 下两份公开 JSON 进入产物；不包含签名目录或目录通配。参考 [GitHub Action 隐藏文件规则](https://github.com/actions/upload-artifact#uploading-hidden-files)。后续真实结果和安装包身份单独记录，不将本轮修正前的失败改写为通过。
 
 最后一项服务端修正：维护删除同时匹配读取的 revision 与完整持久内容。另一清理者可能先删除旧行，API 再以相同身份、revision 1 建立新有效回执；只比 revision 不足以排除此交叠。更新与删除重建两种交叠均使用真实独立 SQLite 事务回归。此项不改 Android 或原生源码，原生库保留实际 `0f783fe` 编译身份，不改写为后续服务提交。
+
+## 安装包框架依赖溯源
+
+最终 APK 清单包含两份正常 AndroidX 原生依赖：graphics-path 1.0.1、datastore-core-android 1.1.7。已从 Google Maven 官方仓库读回 AAR，归档和 arm64 库的 SHA-256 与实际缓存、安装包完全一致；精确坐标、地址、摘要及 Apache-2.0 标识记录于 `android/native-dependencies.json`。安装包验证将这两份精确框架组件与游戏模块分开核对，仍拒绝其他原生库、其他 ABI、重名遮蔽，以及缺失/篡改/多余资源。没有用通配放行未知库；以后依赖升级需要重新审核摘要。验证工具的修正不改写或重新标记既有游戏模块。
