@@ -75,9 +75,9 @@
 | U-067 | 最终包页面与游戏素材 | existing_or_external | device | deferred_by_user |
 | U-068 | 新素材来源与隐私复核 | existing_or_external | device | deferred_by_user |
 | U-069 | 最终版本说明与许可附件 | source_built_host_checked_release_pending | source | pending |
-| U-070 | GitHub 构建执行前置 | remote_android_build_observed_success | publication | pending |
+| U-070 | GitHub 构建执行前置 | remote_android_windows_macos_and_required_linux_checks_passed | publication | pending |
 | U-071 | Android 正式发行 CI | source_built_host_checked_release_pending | source | pending |
-| U-072 | Windows/macOS 配套构建 | existing_or_external | publication | pending |
+| U-072 | Windows/macOS 配套构建 | remote_companion_bundles_and_cli_checks_passed_publication_pending | publication | pending |
 | U-073 | 发行附件与摘要清单 | source_built_host_checked_release_pending | source | pending |
 | U-074 | 公开正式 Release | existing_or_external | publication | pending |
 | U-075 | 发布后下载与安装回验 | existing_or_external | device | deferred_by_user |

@@ -706,7 +706,7 @@
       "category": "文档、素材与正式 Release",
       "title": "GitHub 构建执行前置",
       "acceptance": "使用有权限的发布身份启动实际工作流，取得日志；当前 0 次运行不能视为已跑通。",
-      "implementation": "remote_android_build_observed_success",
+      "implementation": "remote_android_windows_macos_and_required_linux_checks_passed",
       "acceptance_kind": "publication",
       "status": "pending",
       "evidence": []
@@ -726,7 +726,7 @@
       "category": "文档、素材与正式 Release",
       "title": "Windows/macOS 配套构建",
       "acceptance": "按现有配套发布计划分别实构建/校验两个桌面包；它们不替代 Android 交付。",
-      "implementation": "existing_or_external",
+      "implementation": "remote_companion_bundles_and_cli_checks_passed_publication_pending",
       "acceptance_kind": "publication",
       "status": "pending",
       "evidence": []
@@ -811,7 +811,7 @@
   ],
   "evidence_policy": "Only executed, artifact-bound observations may become accepted. Source, host, physical device, deployment and publication evidence are distinct.",
   "host_verification_record": "docs/hall/verification/development-2026-12-01.json",
-  "host_verification_revision": "3837938d16e5d8e2e06aef8f172a9daebe5acf8d",
+  "host_verification_revision": "f01f57a1f753d0af59d6713f3e3d888d9b93a109",
   "internal_candidates": [
     {
       "application_id": "org.nsa.hall.debug",
@@ -828,6 +828,26 @@
       "apk_sha256": "c59ae80dd745265563a3b32c5b81092ee6b2228e979ff99afa46d3f912efbe9d",
       "apk_bytes": 80530987,
       "source_revision": "3837938d16e5d8e2e06aef8f172a9daebe5acf8d"
+    },
+    {
+      "application_id": "org.nsa.hall.debug",
+      "version_code": 2,
+      "version_name": "0.2.0-dev",
+      "apk_sha256": "a2a0c2e9f50b0c12bd19505e6ff79010eeaa1d918b0fdfa235ad4ec9a6ff1505",
+      "apk_bytes": 82876109,
+      "source_revision": "f01f57a1f753d0af59d6713f3e3d888d9b93a109",
+      "native_compiled_revision": "89df92beb5ed96ae2d1e5942ed662ca260411343",
+      "status": "host_verified_not_installed"
+    },
+    {
+      "application_id": "org.nsa.hall.candidate",
+      "version_code": 2,
+      "version_name": "0.2.0-candidate",
+      "apk_sha256": "06050f6893efc5f832e70b79d29b5aa577a6adb7ed56f4babcb188ad8022ca3d",
+      "apk_bytes": 80531455,
+      "source_revision": "f01f57a1f753d0af59d6713f3e3d888d9b93a109",
+      "native_compiled_revision": "89df92beb5ed96ae2d1e5942ed662ca260411343",
+      "status": "host_verified_not_installed"
     }
   ]
 }

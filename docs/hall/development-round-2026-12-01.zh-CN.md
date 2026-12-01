@@ -159,3 +159,9 @@ UIDT 服务默认资源关闭，API 34 资源才启用，并声明其 API 适用
 首个必须通过的 Ubuntu 构建 `46667675500`（`8acfaa5`）再暴露两项前置缺口：已提交的最小 Vulkan 头文件缺少 `vulkan_android.h`；GCC 将裁剪改写中的一行缩进视为歧义。补充头文件来自 Khronos 官方 `v1.4.363` 同标签，先比对既有核心文件的 Git blob，再记录新文件和既有文件摘要、上游 blob 身份；C 语句拆行，不改变算法，不关闭警告。本地 `8acfaa5` 已真实编译 BotW 145 个源文件及两模块，后续源码使用新的真实编译身份。
 
 macOS arm64 多次分配失败，GitHub 明确报告其容量不足。配套流水线现选择官方支持的 `macos-15-intel` 主机，安装手册明确为 x64，不宣称提供 arm64 包。Windows/macOS 的真实构建、命令行检查及回读要求继续保留。
+
+## 最终重编产物与跨平台发行预检
+
+实际原生提交 `89df92b` 编译 BotW 全部 145 个源文件（无缓存/失败）、原创 2048 与 bootstrap。内部 debug/candidate 重新组装 4 分 56 秒，131 任务中 15 执行、116 复用；未改变输入的 JVM 31 项和 lint 0 错误/22 警告复用，不冒称新执行。回读检查两包签名、两模块真实编译身份、9 份选定原生库、两项精确 AndroidX 依赖及全部资源。debug 摘要前缀 `a2a0c2e9`，candidate 为 `06050f68`；旧私有 APK 字节及失败保留。既有游戏清单与未改变的资源绑定完全一致，继续复用，不复制或重打数据。
+
+`f01f57a` 的 [Windows](https://github.com/wikigsroom/NsA-core/actions/runs/46669995200)、[macOS Intel](https://github.com/wikigsroom/NsA-core/actions/runs/46669995163) 和[必须通过的原生 Linux](https://github.com/wikigsroom/NsA-core/actions/runs/46669994920) 已真实成功，包含两款实际制作工具命令行检查和七项必须真实执行的 Linux 案例。[干净环境原创演示 Android CI](https://github.com/wikigsroom/NsA-core/actions/runs/46668883720) 在 `89df92b` 通过；Mac 主机选择参照[官方镜像清单](https://github.com/actions/runner-images#available-images)。精确标签打包、公开和公开下载回验仍单独执行。以上不验收正式 Android 安装包，不代替暂缓的真机与生产部署。
