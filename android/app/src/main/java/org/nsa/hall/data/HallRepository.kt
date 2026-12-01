@@ -56,10 +56,11 @@ class HallRepository(val context: Context) {
     private val catalogueCommitLock = Mutex()
     private val transferCommandLock = Mutex()
     private var initialized = false
-    @Volatile private var scheduledTransferObserved = false
+    private val scheduledTransfers = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private var coldTransfersReconciled = false
     private var exitHistoryChecked = false
-    fun observeScheduledTransfer() { scheduledTransferObserved = true }
+    fun observeScheduledTransfer(id: String, generation: Long) { scheduledTransfers[id] = generation }
+    internal fun observedTransferDeliveries(): Map<String, Long> = scheduledTransfers.toMap()
     /** Runs before either scheduler may resume old work. Task Manager need not
      * deliver a callback; process exit identity is consumed in the same durable
      * transaction as conservative pause, before a new visible command is ready. */
@@ -97,7 +98,7 @@ class HallRepository(val context: Context) {
         try {
         reconcileSystemStopUnderInitializationLock()
         if (!transferDelivery && !coldTransfersReconciled) {
-            operationLock.withLock { transferCommandLock.withLock { if (!scheduledTransferObserved) TransferScheduling(this@HallRepository).recoverColdStart() } }
+            operationLock.withLock { transferCommandLock.withLock { TransferScheduling(this@HallRepository).recoverColdStart(observedTransferDeliveries()) } }
             coldTransfersReconciled = true
         }
         if (initialized) {

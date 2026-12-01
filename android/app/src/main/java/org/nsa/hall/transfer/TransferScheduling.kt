@@ -73,8 +73,11 @@ class TransferScheduling(private val repository: HallRepository) {
     suspend fun cancelJob(id: String) {
         if (Build.VERSION.SDK_INT >= 34) repository.dao.fact("uidt-job:$id")?.value?.toInt()?.let { scheduler().cancel(it) }
     }
-    suspend fun recoverColdStart() {
+    suspend fun recoverColdStart(delivered: Map<String, Long> = emptyMap()) {
         repository.dao.allTransfers().forEach { row ->
+            // Proof belongs to this task/generation. Delivery of B cannot
+            // conceal orphan A, or prove that a newer A generation was sent.
+            if (delivered[row.id] == row.commandGeneration) return@forEach
             // Covers migrated WorkManager rows and a death between durable
             // enqueue and scheduler submission, not just rows with a marker.
             if (repository.dao.systemPauseTransfer(row.id, row.commandGeneration, "上次下载被系统中断；可信分块已保留，请点击继续") == 1) cancelJob(row.id)

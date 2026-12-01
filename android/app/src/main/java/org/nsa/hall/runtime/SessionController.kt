@@ -25,6 +25,7 @@ class SessionController(private val repository: HallRepository, private val scop
     val launching = MutableStateFlow(false)
     val protectedRuntime = MutableStateFlow(false)
     val connectingExisting = MutableStateFlow(false)
+    val cancellationEpoch = MutableStateFlow(0L)
     private var game: Messenger? = null
     private var session: SessionRecord? = null
     private var nonce = ""
@@ -101,6 +102,7 @@ class SessionController(private val repository: HallRepository, private val scop
     private fun connect(config: JSONObject, reconnect: Boolean) {
         val id = config.getString("session_id")
         val epoch = ++connectionEpoch
+        cancellationEpoch.value = epoch
         connectingExisting.value = reconnect
         if (reconnect) enterGameRequested = false
         connection = object : ServiceConnection {
@@ -155,6 +157,7 @@ class SessionController(private val repository: HallRepository, private val scop
             return
         }
         val id = UUID.randomUUID().toString(); launchToken = id; cancelled = false
+        cancellationEpoch.value = ++connectionEpoch
         enterGameRequested = true
         activity = WeakReference(source)
         launching.value = true; message.value = "正在检查游戏与设备"
@@ -257,7 +260,10 @@ class SessionController(private val repository: HallRepository, private val scop
         if (event.optString("event_type") == "fatal_error") finish("failed", "游戏运行中断 · ${event.optString("error_code")}", event.optString("session_id"))
         if (event.optString("event_type") == "exit_complete") finish("ended", expectedId = event.optString("session_id"))
     }
-    fun cancel() {
+    fun cancel(expectedEpoch: Long, expectedReconnect: Boolean) {
+        // A dialog may deliver its old callback after PREPARED or a new
+        // connection. Its cancellation authority never transfers to that state.
+        if (!launching.value || expectedEpoch != connectionEpoch || expectedReconnect != connectingExisting.value) return
         if (connectingExisting.value) {
             ++connectionEpoch; timeout?.cancel(); timeout = null
             connection?.let { runCatching { repository.context.unbindService(it) } }; connection = null; game = null

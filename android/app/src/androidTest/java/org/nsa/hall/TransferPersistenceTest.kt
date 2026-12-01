@@ -23,6 +23,18 @@ import java.util.UUID
 /** Exercises real Android SQLite/fsync under a unique, disposable private root. */
 @RunWith(AndroidJUnit4::class)
 class TransferPersistenceTest {
+    @Test fun deliveryOfOneTaskCannotConcealAnUnsubmittedSiblingOrNewGeneration() = runBlocking { isolated { r ->
+        r.dao.putTransfer(TransferRecord("orphan-a", "game-a", "r", "{}", bytes = 42, total = 100))
+        r.dao.putTransfer(TransferRecord("delivered-b", "game-b", "r", "{}", total = 100))
+        r.observeScheduledTransfer("delivered-b", 1)
+        TransferScheduling(r).recoverColdStart(r.observedTransferDeliveries())
+        assertEquals("system_paused", r.dao.transfer("orphan-a")!!.state)
+        assertEquals(42L, r.dao.transfer("orphan-a")!!.bytes)
+        assertEquals("queued", r.dao.transfer("delivered-b")!!.state)
+        r.dao.pauseTransfer("delivered-b"); r.dao.resumeTransfer("delivered-b")
+        TransferScheduling(r).recoverColdStart(r.observedTransferDeliveries())
+        assertEquals("system_paused", r.dao.transfer("delivered-b")!!.state)
+    } }
     @Test fun migratedOrUnsubmittedRowsBecomeExplicitSystemPauseWithoutUidtMarker() = runBlocking { isolated { r ->
         r.dao.putTransfer(TransferRecord("no-marker", "game-orphan", "r", "{}", state = "downloading", bytes = 42, total = 100))
         assertNull(r.dao.fact("uidt-submission:no-marker"))

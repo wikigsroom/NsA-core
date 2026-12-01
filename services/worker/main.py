@@ -5,7 +5,7 @@ import os
 import time
 import threading
 import uuid
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from catalog.app import Platform, needed, utc
 from catalog.config import Settings
 from catalog.contracts import strict_json, validate
@@ -163,9 +163,14 @@ def maintenance(platform):
         for kind in ('idempotency', 'capability', 'credential', 'refresh', 'catalogue_snapshot'):
             for row in rows(db, kind):
                 if row.data().get('expires', now) < now - (0 if kind == 'idempotency' else 86400):
-                    db.delete(row)
+                    # A key may have been reused after this expired snapshot.
+                    # Never delete its newer, valid response receipt.
+                    db.execute(delete(Record).where(Record.kind == row.kind, Record.identity == row.identity,
+                               Record.revision == row.revision), execution_options={'synchronize_session': False})
         for row in rows(db, 'worker_heartbeat'):
-            if row.data().get('observed_at', 0) < now - 86400: db.delete(row)
+            if row.data().get('observed_at', 0) < now - 86400:
+                db.execute(delete(Record).where(Record.kind == row.kind, Record.identity == row.identity,
+                           Record.revision == row.revision), execution_options={'synchronize_session': False})
         db.commit()
 
 def record_heartbeat(platform, worker_id):

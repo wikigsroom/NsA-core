@@ -300,7 +300,9 @@ def main():
                     require(not urlsplit(target).scheme, "unexpected remote JSON ref")
                     resolved = (document.parent / target).resolve() if target else document
                     require(resolved.is_relative_to(CONTRACTS), "JSON ref outside contract directory")
-                    value = read(resolved)
+                    # Extension-local component refs address the assembled API,
+                    # as they do in the service and OpenAPI validator above.
+                    value = merged_api if resolved.name == "extensions-v1.1.json" else read(resolved)
                     for part in fragment.lstrip("/").split("/") if fragment else []:
                         value = value[unquote(part).replace("~1", "/").replace("~0", "~")]
                     seen += 1

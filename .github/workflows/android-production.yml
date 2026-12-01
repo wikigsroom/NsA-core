@@ -67,6 +67,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: nsa-android-production-reviewed
+          # Only these three explicit, reviewed paths are eligible. Other
+          # .gamedump contents and the signing directory are never uploaded.
+          include-hidden-files: true
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             .gamedump/Hall/distribution/production/distribution.json

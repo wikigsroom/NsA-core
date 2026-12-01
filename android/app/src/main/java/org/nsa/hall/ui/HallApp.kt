@@ -94,6 +94,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
     val launchMessage by model.controller.message.collectAsStateWithLifecycle()
     val launching by model.controller.launching.collectAsStateWithLifecycle()
     val connectingExisting by model.controller.connectingExisting.collectAsStateWithLifecycle()
+    val cancellationEpoch by model.controller.cancellationEpoch.collectAsStateWithLifecycle()
     val protectedRuntime by model.controller.protectedRuntime.collectAsStateWithLifecycle()
     val latest by model.session.collectAsStateWithLifecycle()
     val transferNavigation by activity.transferNavigation.collectAsStateWithLifecycle()
@@ -373,7 +374,13 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
             }
         }
         if (notice.isNotEmpty()) AlertDialog(onDismissRequest = model::dismissNotice, title = { Text("操作提示") }, text = { Text(notice) }, confirmButton = { TextButton(onClick = model::dismissNotice) { Text("知道了") } })
-        if (launching) AlertDialog(onDismissRequest = {}, title = { Text(if (connectingExisting) "正在连接原游戏" else "正在启动游戏") }, text = { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text(launchMessage.ifEmpty { if (connectingExisting) "连接原游戏会话，存档继续受保护。" else "检查组件、资源与存档，准备进入横屏。" }) } }, confirmButton = { TextButton(onClick = { model.controller.cancel() }) { Text(if (connectingExisting) "停止连接" else "取消启动") } })
+        if (launching) {
+            // Freeze the displayed attempt, rather than read delegated state
+            // again when an old click is delivered after the next composition.
+            val shownEpoch = cancellationEpoch
+            val shownReconnect = connectingExisting
+            AlertDialog(onDismissRequest = {}, title = { Text(if (connectingExisting) "正在连接原游戏" else "正在启动游戏") }, text = { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text(launchMessage.ifEmpty { if (connectingExisting) "连接原游戏会话，存档继续受保护。" else "检查组件、资源与存档，准备进入横屏。" }) } }, confirmButton = { TextButton(onClick = { model.controller.cancel(shownEpoch, shownReconnect) }) { Text(if (connectingExisting) "停止连接" else "取消启动") } })
+        }
         if (!launching && launchMessage.isNotEmpty()) AlertDialog(onDismissRequest = { model.controller.message.value = "" }, title = { Text("游戏运行提示") }, text = { Text(launchMessage) }, confirmButton = { TextButton(onClick = { model.controller.message.value = "" }) { Text("返回大厅") } }, dismissButton = { Row { if (protectedRuntime) TextButton(onClick = { model.controller.reconnect() }) { Text("重试连接") }; if (protectedRuntime || latest?.state !in listOf(null, "ended", "failed", "cancelled", "crashed")) TextButton(onClick = { dialog = "force-exit" }) { Text("结束游戏进程") } } })
         when (dialog) {
             "cancel-transfer" -> AlertDialog(onDismissRequest = { dialog = "" }, title = { Text("取消此下载任务？") }, text = { Text("此任务尚未完成的下载文件会被删除。已安装的资源与存档会保留；需要保留下载进度时请选择暂停。") }, confirmButton = { TextButton(onClick = { model.perform { repository.transferAction(cancelTransfer, "cancel", activity); withContext(Dispatchers.Main) { dialog = ""; cancelTransfer = "" } } }) { Text("取消任务", color = Error) } }, dismissButton = { TextButton(onClick = { dialog = "" }) { Text("保留任务") } })

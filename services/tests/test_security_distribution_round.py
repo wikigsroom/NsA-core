@@ -208,3 +208,25 @@ def test_expired_bootstrap_ciphertext_is_purged_without_shortening_refresh_windo
     with platform.sessions() as db:
         assert db.get(Record, ('idempotency', 'expired-bootstrap')) is None
         assert db.get(Record, ('idempotency', 'valid-refresh')) is not None
+
+
+def test_retention_cannot_delete_a_receipt_replaced_after_its_expired_snapshot(system, monkeypatch):
+    import worker.main as worker
+    platform, _, _ = system
+    now = int(time.time())
+    with platform.sessions.begin() as db:
+        create(db, 'idempotency', 'reused-key', {'expires': now - 1, 'response': platform.receipts.seal('reused-key', {'synthetic': 'old'})})
+    original_rows = worker.rows
+    def replace_after_snapshot(db, kind):
+        snapshot = original_rows(db, kind)
+        if kind == 'idempotency':
+            with platform.sessions.begin() as concurrent:
+                old = concurrent.get(Record, ('idempotency', 'reused-key'))
+                change(concurrent, old, old.revision, {'expires': now + 86400, 'response': platform.receipts.seal('reused-key', {'synthetic': 'new'})})
+        return snapshot
+    monkeypatch.setattr(worker, 'rows', replace_after_snapshot)
+    worker.maintenance(platform)
+    with platform.sessions() as db:
+        row = db.get(Record, ('idempotency', 'reused-key'))
+        assert row is not None and row.revision == 2
+        assert platform.receipts.open(row.identity, row.data()['response']) == {'synthetic': 'new'}

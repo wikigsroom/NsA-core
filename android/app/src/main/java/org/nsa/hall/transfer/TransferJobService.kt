@@ -35,7 +35,7 @@ class TransferJobService : JobService() {
             try {
                 val row = withContext(Dispatchers.IO) { repository.dao.transfer(task) }
                 if (row == null || row.commandGeneration != generation || row.intent != "run") return@launch
-                repository.observeScheduledTransfer()
+                repository.observeScheduledTransfer(task, generation)
                 retry = TransferRunner(repository, { running.stopped }, { id, expectedGeneration, text ->
                     withContext(Dispatchers.Main) {
                         if (!running.stopped && expectedGeneration == running.generation && active[params.jobId] === running) setNotification(params, params.jobId, transferNotification(this@TransferJobService, id, text), JOB_END_NOTIFICATION_POLICY_REMOVE)

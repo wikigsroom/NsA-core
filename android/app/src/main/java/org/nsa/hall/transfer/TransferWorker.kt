@@ -20,7 +20,7 @@ class TransferWorker(context: Context, parameters: WorkerParameters) : Coroutine
             if (snapshot.isEmpty()) return@withContext Result.success()
             snapshot.forEach { generations[it.id] = it.commandGeneration }
             setForeground(ForegroundInfo(1001, transferNotification(applicationContext, "", "准备游戏下载"), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC))
-            repository.observeScheduledTransfer()
+            snapshot.forEach { repository.observeScheduledTransfer(it.id, it.commandGeneration) }
             val retry = TransferRunner(repository, { isStopped }, { id, generation, text ->
                 generations[id] = generation
                 setForeground(ForegroundInfo(1001, transferNotification(applicationContext, id, text), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC))
