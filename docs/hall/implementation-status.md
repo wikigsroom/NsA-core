@@ -2,6 +2,8 @@
 
 Current source batch: [2026-12-01 implementation](development-round-2026-12-01.md) and [delivery ledger](delivery-ledger.md). Source/host verification does not promote the historical phone observations below; new physical acceptance and actual deployment are user-deferred.
 
+[v0.5.2 companion publication](https://github.com/wikigsroom/NsA-core/releases/tag/v0.5.2) and [four-asset / 396-file-per-archive public read-back](verification/release-v0.5.2.json) passed. Delivery items U-070/U-072 are accepted for their actual CI/desktop scope. Android inventory/publication/install gates remain open.
+
 ## Current host build / 当前电脑构建
 
 [Exact machine record / 完整机器记录](verification/development-2026-12-01.json) · [Scoped independent review / 定向独立复核](source-review-2026-12-01.md)

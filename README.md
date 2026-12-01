@@ -35,7 +35,9 @@ These are real USB captures from a Motorola edge plus, Android 12, Snapdragon 86
 
 ## Distribution preparation and deliverables
 
-**v0.5.2 covers source and Windows/macOS companion authoring tools.** Publication completes after both CI-built bundles are downloadable and read-back hashes match. The Android APK remains the primary deliverable; the private two-game APK is excluded from this companion release. See the [verification record](docs/hall/verification/development-2026-12-01.json) for actual publication and deferred phone/deployment gates.
+**[v0.5.2 is published](https://github.com/wikigsroom/NsA-core/releases/tag/v0.5.2): source and Windows/macOS x64 companion authoring tools.** All four public assets were independently downloaded without a login; hashes, CRC, VERSION and all 396 tracked document/media paths and bytes per archive matched the exact tag. See the [release receipt](docs/hall/verification/release-v0.5.2.json). The Android APK remains the primary product; the private two-game candidate and deferred phone/deployment gates remain outside this companion publication.
+
+[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/nx2android-v0.5.2-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/nx2android-v0.5.2-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/SHA256SUMS.txt) · [Manifest](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/release-manifest.json)
 
 | Deliverable | Purpose | Prerequisites |
 |---|---|---|

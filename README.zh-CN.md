@@ -35,7 +35,9 @@ Android code 2 / 0.2.0 已建立 debug、candidate、production 独立构建。�
 
 ## 发行准备与实际交付范围
 
-**v0.5.2 的公开范围是源码与 Windows/macOS 配套制作工具。** 两款 CI 生成工具包实际可下载并通过回读摘要后才算完成发布。Android 安装包仍是主交付，内部双游戏 APK 不进入本次配套发行；真机、部署与实际发布结果见[验证记录](docs/hall/verification/development-2026-12-01.json)。
+**[v0.5.2 已正式公开](https://github.com/wikigsroom/NsA-core/releases/tag/v0.5.2)：源码与 Windows/macOS x64 配套制作工具。** 已在未登录情况下独立下载 4 份公开附件，摘要、CRC、VERSION 及每包 396 份标签文档/实拍文件的路径和内容字节全部一致，详见[发行回验记录](docs/hall/verification/release-v0.5.2.json)。Android 仍是主产品；内部双游戏候选包，以及用户暂缓的真机/部署门槛继续独立保留。
+
+[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/nx2android-v0.5.2-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/nx2android-v0.5.2-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/SHA256SUMS.txt) · [发行清单](https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/release-manifest.json)
 
 | 交付内容 | 用途 | 使用前提 |
 |---|---|---|

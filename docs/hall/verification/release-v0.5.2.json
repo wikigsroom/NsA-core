@@ -1,0 +1,387 @@
+{
+  "public_readback_schema": 1,
+  "tag": "v0.5.2",
+  "source_revision": "0ae9a9f0edf4de74fc992847914fbce38bcd5b9a",
+  "release_url": "https://github.com/wikigsroom/NsA-core/releases/tag/v0.5.2",
+  "draft": false,
+  "prerelease": false,
+  "authenticated": false,
+  "assets": [
+    {
+      "name": "nx2android-v0.5.2-macos-x64.zip",
+      "bytes": 164663929,
+      "sha256": "73354afeb60b618658fa7021405347e25bbefe9a372b8d77388667a299617092",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/nx2android-v0.5.2-macos-x64.zip"
+    },
+    {
+      "name": "nx2android-v0.5.2-windows-x64.zip",
+      "bytes": 179202631,
+      "sha256": "f3987d6d36ce95d462a8856e637d7fad8d2f09b3dbb096a9f1e295564673b5ed",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/nx2android-v0.5.2-windows-x64.zip"
+    },
+    {
+      "name": "release-manifest.json",
+      "bytes": 588,
+      "sha256": "63f2b30e1343242f8635747e496072023726792e3f5c262b3fa0cee8a02a93b4",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/release-manifest.json"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 286,
+      "sha256": "6bde7b9ebb1d4f1f8dedea6d18314ea5a24e04670649cf9ca43d6f74887e8a5b",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.5.2/SHA256SUMS.txt"
+    }
+  ],
+  "bundle_crc_version_documentation_exclusions": "passed",
+  "tracked_document_media_audits": [
+    {
+      "archive": "nx2android-v0.5.2-macos-x64.zip",
+      "files": 396,
+      "default_zip_metadata": "UTF-8 names verified",
+      "bytes": "exact tagged Git blobs"
+    },
+    {
+      "archive": "nx2android-v0.5.2-windows-x64.zip",
+      "files": 396,
+      "default_zip_metadata": "UTF-8 names verified",
+      "bytes": "exact tagged Git blobs"
+    }
+  ],
+  "scope": "Source and Windows/macOS x64 companion tools; no Android APK or phone acceptance",
+  "checked_at_utc": "2026-12-01T15:24:07.242489+00:00",
+  "published_at_utc": "2026-12-01T15:18:49Z",
+  "workflow": {
+    "run_id": 46675390105,
+    "head_sha": "0ae9a9f0edf4de74fc992847914fbce38bcd5b9a",
+    "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46675390105",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 142741692675,
+        "name": "validate",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Run actions/checkout@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Validate committed version, tag and release notes",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Post Run actions/checkout@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 7,
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 142741822154,
+        "name": "macos / bundle",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Run actions/checkout@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Run actions/setup-python@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 4,
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "number": 5,
+            "name": "Run python -m pip install -r requirements.txt pyinstaller",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Run python devtools/core_tests.py",
+            "conclusion": "success"
+          },
+          {
+            "number": 7,
+            "name": "Retain actual core test results, including failures",
+            "conclusion": "success"
+          },
+          {
+            "number": 8,
+            "name": "Run python packaging/build_bundle.py",
+            "conclusion": "success"
+          },
+          {
+            "number": 9,
+            "name": "Run the bundled CLI against its packaged game profiles",
+            "conclusion": "success"
+          },
+          {
+            "number": 10,
+            "name": "Run gh release upload \"\" dist/nx2android-*-macos-*.zip --clobber --repo wikigsroom/NsA-core",
+            "conclusion": "skipped"
+          },
+          {
+            "number": 11,
+            "name": "Run actions/upload-artifact@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 20,
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "number": 21,
+            "name": "Post Run actions/setup-python@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 22,
+            "name": "Post Run actions/checkout@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 23,
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 142741822349,
+        "name": "posix / core",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Run actions/checkout@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Run actions/setup-python@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 4,
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "number": 5,
+            "name": "Run python -m pip install -r requirements.txt",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Execute complete suite including required real POSIX memory cases",
+            "conclusion": "success"
+          },
+          {
+            "number": 7,
+            "name": "Retain actual core test results, including failures",
+            "conclusion": "success"
+          },
+          {
+            "number": 12,
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "number": 13,
+            "name": "Post Run actions/setup-python@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 14,
+            "name": "Post Run actions/checkout@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 15,
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 142741822353,
+        "name": "windows / bundle",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Run actions/checkout@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Run actions/setup-python@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 4,
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "number": 5,
+            "name": "Run python -m pip install -r requirements.txt pyinstaller",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Run python packaging/build_bootloader.py",
+            "conclusion": "success"
+          },
+          {
+            "number": 7,
+            "name": "Run python devtools/core_tests.py",
+            "conclusion": "success"
+          },
+          {
+            "number": 8,
+            "name": "Retain actual core test results, including failures",
+            "conclusion": "success"
+          },
+          {
+            "number": 9,
+            "name": "Run python packaging/build_bundle.py",
+            "conclusion": "success"
+          },
+          {
+            "number": 10,
+            "name": "Run the bundled CLI against its packaged game profiles",
+            "conclusion": "success"
+          },
+          {
+            "number": 11,
+            "name": "Run gh release upload \"\" dist/nx2android-*-windows-*.zip --clobber --repo wikigsroom/NsA-core",
+            "conclusion": "skipped"
+          },
+          {
+            "number": 12,
+            "name": "Run actions/upload-artifact@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 22,
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "number": 23,
+            "name": "Post Run actions/setup-python@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 24,
+            "name": "Post Run actions/checkout@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 25,
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 142746982968,
+        "name": "publish",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Run actions/checkout@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Run actions/download-artifact@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 4,
+            "name": "Inspect both bundles and create checksums",
+            "conclusion": "success"
+          },
+          {
+            "number": 5,
+            "name": "Upload to an unpublished draft",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Verify uploaded bytes before publication",
+            "conclusion": "success"
+          },
+          {
+            "number": 7,
+            "name": "Publish the completed release",
+            "conclusion": "success"
+          },
+          {
+            "number": 14,
+            "name": "Post Run actions/checkout@v7",
+            "conclusion": "success"
+          },
+          {
+            "number": 15,
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "android_apk_published": false,
+  "phone_acceptance": "user-deferred",
+  "actual_deployment": "user-deferred",
+  "supersedes_companion": "v0.5.1",
+  "prior_published_tag_and_assets": "retained unchanged"
+}

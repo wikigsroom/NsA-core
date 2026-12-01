@@ -1034,7 +1034,7 @@
     "phone": "not executed; user-deferred",
     "deployment": "not executed; user-deferred",
     "production_android_publication": "not executed",
-    "formal_companion_release": "prepublication platform checks passed; exact tag builds and public read-back still required"
+    "formal_companion_release": "v0.5.2 published normally; all four public assets and 396 exact-tag document/media files per archive independently verified"
   },
   "archive_metadata_correction": {
     "scope": "Packaging and document/media integrity only; existing Android native/APK identities unchanged",
@@ -1062,6 +1062,8 @@
       "core-archive-fix.json": "786c8be0f1df1036c55583f80ebbc728fad50363abd057c5039356e075775162",
       "macos-archive-real-experiment.json": "9773eb2cbba4199e61cb9420f7e7491d71ecb23e02af9ab5911c125ae33d959a",
       "baseline-archive-fix.json": "8d2ed4ff2c9e384f852bb07673b3da2c2c641e9a74bfe45f4a91300b5ddc6a1d"
-    }
-  }
+    },
+    "publication": "v0.5.2 exact-tag CI and anonymous public read-back passed"
+  },
+  "current_companion_release_record": "release-v0.5.2.json"
 }

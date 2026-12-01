@@ -706,10 +706,17 @@
       "category": "文档、素材与正式 Release",
       "title": "GitHub 构建执行前置",
       "acceptance": "使用有权限的发布身份启动实际工作流，取得日志；当前 0 次运行不能视为已跑通。",
-      "implementation": "remote_android_windows_macos_and_required_linux_checks_passed",
+      "implementation": "actual_tag_ci_and_public_companion_readback_passed",
       "acceptance_kind": "publication",
-      "status": "pending",
-      "evidence": []
+      "status": "accepted",
+      "evidence": [
+        {
+          "path": "docs/hall/verification/release-v0.5.2.json",
+          "sha256": "a1f124834933deab9e29cd70f2b92227deba55ec63ef6c002294b4aa24df07f4",
+          "kind": "ci_execution",
+          "scope": "Source and Windows/macOS companion tools only; no Android/device acceptance"
+        }
+      ]
     },
     {
       "id": "U-071",
@@ -726,17 +733,24 @@
       "category": "文档、素材与正式 Release",
       "title": "Windows/macOS 配套构建",
       "acceptance": "按现有配套发布计划分别实构建/校验两个桌面包；它们不替代 Android 交付。",
-      "implementation": "remote_companion_bundles_and_cli_checks_passed_publication_pending",
+      "implementation": "actual_tag_ci_and_public_companion_readback_passed",
       "acceptance_kind": "publication",
-      "status": "pending",
-      "evidence": []
+      "status": "accepted",
+      "evidence": [
+        {
+          "path": "docs/hall/verification/release-v0.5.2.json",
+          "sha256": "a1f124834933deab9e29cd70f2b92227deba55ec63ef6c002294b4aa24df07f4",
+          "kind": "companion_release",
+          "scope": "Source and Windows/macOS companion tools only; no Android/device acceptance"
+        }
+      ]
     },
     {
       "id": "U-073",
       "category": "文档、素材与正式 Release",
       "title": "发行附件与摘要清单",
       "acceptance": "上传实际附件，生成并核对 SHA256SUMS/release-manifest，草稿回读一致。",
-      "implementation": "source_built_host_checked_release_pending",
+      "implementation": "companion_assets_checksums_verified_android_inventory_pending",
       "acceptance_kind": "source",
       "status": "pending",
       "evidence": []
@@ -746,7 +760,7 @@
       "category": "文档、素材与正式 Release",
       "title": "公开正式 Release",
       "acceptance": "发布正常正式版本，提供 Android 安装包、相应附件及准确中英版本说明。",
-      "implementation": "existing_or_external",
+      "implementation": "companion_release_published_formal_android_apk_pending",
       "acceptance_kind": "publication",
       "status": "pending",
       "evidence": []
@@ -756,7 +770,7 @@
       "category": "文档、素材与正式 Release",
       "title": "发布后下载与安装回验",
       "acceptance": "从公开入口重新下载验摘要、实机新装/升级并走用户流程，记录实际结果。",
-      "implementation": "existing_or_external",
+      "implementation": "public_companion_readback_passed_android_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -849,5 +863,6 @@
       "native_compiled_revision": "89df92beb5ed96ae2d1e5942ed662ca260411343",
       "status": "host_verified_not_installed"
     }
-  ]
+  ],
+  "companion_release_record": "docs/hall/verification/release-v0.5.2.json"
 }
