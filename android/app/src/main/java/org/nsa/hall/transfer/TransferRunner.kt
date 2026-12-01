@@ -42,7 +42,7 @@ class TransferRunner(
                 try {
                     if (candidate.commandGeneration == expectedGeneration) {
                         if (candidate.intent == "cancel") cancel(candidate.id)
-                        else { notify(candidate.id, expectedGeneration, "正在准备游戏资源"); perform(candidate.id) }
+                        else { UsageObservations(repository).transfer(candidate.id, "transfer", "started"); notify(candidate.id, expectedGeneration, "正在准备游戏资源"); perform(candidate.id); UsageObservations(repository).transfer(candidate.id, "transfer", "succeeded") }
                     }
                 } catch (_: Interrupted) {
                     val row = repository.dao.transfer(candidate.id)
@@ -50,6 +50,8 @@ class TransferRunner(
                 } catch (error: CancellationException) { throw error }
                 catch (error: Exception) {
                     val failure = TransferFailure.from(error, phase)
+                    UsageObservations(repository).transfer(candidate.id, when (phase) { "verifying" -> "hash"; "installing" -> "install"; else -> "transfer" }, "failed", failure.code)
+                    UsageObservations(repository).transfer(candidate.id, "retry", "waiting", failure.code)
                     val wait = (error as? TransferProtocolException)?.retryAfter ?: (error as? ApiException)?.retryAfter ?: 0
                     val reclaimed = try { Installation(repository).reclaimFailed(candidate.id) } catch (cancelled: CancellationException) { throw cancelled }
                         catch (_: Exception) { repository.dao.putFact(Fact("install-cleanup:${candidate.id}", "{\"pending\":true,\"code\":\"IO_WRITE_FAILED\"}")); 0L }
@@ -96,6 +98,7 @@ class TransferRunner(
     private suspend fun cancel(id: String) = repository.operationLock.withLock {
         repository.requireIdle()
         Installation(repository).cancel(id)
+        UsageObservations(repository).transfer(id, "cancel", "cancelled")
     }
     private suspend fun checkpoint(id: String): TransferRecord {
         val row = repository.dao.transfer(id) ?: throw Interrupted()
@@ -115,6 +118,7 @@ class TransferRunner(
         if (repository.availableBytes() < repository.additionalBytes(manifest, downloaded, installed, allocatedIndex(id, manifest, "file_index"), allocatedIndex(id, manifest, "chunk_index"))) {
             val row = repository.dao.transfer(id) ?: throw Interrupted()
             repository.dao.transferProgress(id, "waiting", row.bytes, "[\"storage\"]", "可用空间不足，释放空间后可继续", expectedGeneration)
+            UsageObservations(repository).transfer(id, "storage", "waiting", "STORAGE_INSUFFICIENT")
             throw Interrupted()
         }
     }
@@ -130,6 +134,7 @@ class TransferRunner(
         var grant = initial
         var result = repository.api.open(grant.getString("url"), range, if (range != null) grant.getString("etag") else null, network)
         if (TransferProtocol.expiredUrl(result, grant)) {
+            UsageObservations(repository).transfer(id, "renewal", "started")
             result.close(); checkpoint(id)
             grant = bind(id, manifest, key, repository.api.request("/v1/download-sessions/${grant.getString("download_session_id")}/renew", JSONObject().put("object_id", grant.getString("object_id")).put("manifest_sha256", grant.getString("manifest_sha256")), network))
             result = repository.api.open(grant.getString("url"), range, if (range != null) grant.getString("etag") else null, network)
@@ -137,6 +142,7 @@ class TransferRunner(
         if (result.code in listOf(404, 410)) {
             try { repository.updatePolicies(network) } catch (error: CancellationException) { result.close(); throw error } catch (_: Exception) { }
         }
+        if (range != null) UsageObservations(repository).transfer(id, "range", if (result.code == 206) "succeeded" else "failed")
         return result to grant
     }
     private suspend fun auxiliary(id: String, manifest: JSONObject, key: String, limit: Long, root: File): File {
@@ -234,7 +240,10 @@ class TransferRunner(
         if (sha256Checked(archive) { checkpoint(id) } != manifest.getJSONObject("archive").getString("sha256")) throw TransferProtocolException("完整文件校验失败，可信分块保留", code = "PACKAGE_HASH_MISMATCH")
         repository.operationLock.withLock {
             repository.requireIdle(); checkpoint(id)
+            UsageObservations(repository).transfer(id, "hash", "succeeded")
+            UsageObservations(repository).transfer(id, "install", "started")
             phase = "installing"; Installation(repository).install(row, archive, files) { checkpoint(id) }
+            UsageObservations(repository).transfer(id, "install", "succeeded")
         }
         } }
     }

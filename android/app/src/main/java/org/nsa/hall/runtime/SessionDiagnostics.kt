@@ -76,4 +76,15 @@ suspend fun HallRepository.recordSessionDiagnostic(id: String, game: String = ""
         dao.putSessionDiagnostic(SessionDiagnosticRecord(id, now, trace.toString()))
         dao.expireSessionDiagnostics(now - 7L * 86400000); dao.trimSessionDiagnostics()
     }
+    val observation = when (phase) {
+        "runtime_prepared" -> "launch" to "started"
+        "first_frame" -> "launch" to "succeeded"
+        "runtime_entered" -> "runtime" to "started"
+        "return_to_hall" -> "runtime" to "succeeded"
+        "launch_failed" -> "launch" to "failed"
+        "fatal_error", "crashed" -> "runtime" to "failed"
+        "cancelled" -> "cancel" to "cancelled"
+        else -> null
+    }
+    if (observation != null) org.nsa.hall.data.UsageObservations(this@recordSessionDiagnostic).record(id, game, release, observation.first, observation.second)
 }

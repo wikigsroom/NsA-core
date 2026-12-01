@@ -36,13 +36,20 @@ def load_environment(path: Path):
 
 
 def preflight(settings, online=False):
-    checks = {'configuration': True, 'signing_key': settings.signing_key.is_file(),
+    production = settings.mode == 'production'
+    checks = {'configuration': True, 'signing_key': None if production else settings.signing_key.is_file(),
+              'independent_signer': None if production else True,
               'production_database': settings.mode != 'production' or settings.database_url.startswith('postgresql'),
               'object_versioning': None, 'database': None, 'oidc': None, 'public_health': None}
-    if settings.signing_key.is_file():
+    if not production and settings.signing_key.is_file():
         from catalog.crypto import Signer
         Signer(settings)
     if online:
+        if production:
+            from catalog.remote_signer import RemoteSigner
+            provider = RemoteSigner(settings)
+            checks['signing_key'] = True  # API has no private key; pin and remote health replace a local key probe.
+            checks['independent_signer'] = provider.available()
         from catalog.db import connect
         from sqlalchemy import text
         engine, _ = connect(settings.database_url)
@@ -191,7 +198,7 @@ if __name__ == '__main__':
                 migrate_schema(engine); initialize_policy_sequence(sessions)
                 converted = migrate_receipts(sessions, ReceiptCipher(settings.secret))
             finally: engine.dispose()
-            result = {'schema': 2, 'legacy_receipts_encrypted': converted, 'existing_records_retained': True}
+            result = {'schema': 3, 'legacy_receipts_encrypted': converted, 'existing_records_retained': True}
         elif args.command == 'start':
             if not args.env_file: raise ValueError('Starting a managed process requires a private environment file')
             result = start(settings, args.kind, args.env_file)

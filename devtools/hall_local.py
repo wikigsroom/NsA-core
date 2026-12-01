@@ -106,7 +106,7 @@ def prepare_slots(with_botw=False):
     generated = ROOT / '.gamedump/Hall/build' / revision / '2048'
     bundled_driver = generated.parent / 'libnsa_driver_ad07xx.so'; bundled_driver.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(driver, bundled_driver)
     dependencies.append(bundled_driver)
-    slot_file = {'slots': [*originals, {'library_path': str(generated.parent / 'botw/libnsa_botw.so'), 'registry': {k: v for k, v in botw.items() if k != 'runtime_env'}, 'dependencies': [str(p) for p in dependencies]}]}
+    slot_file = {'slots': [*originals, {'library_path': str(generated.parent / 'botw/libnsa_botw.so'), 'registry': {k: v for k, v in botw.items() if k != 'runtime_env'}, 'dependencies': [str(p) for p in dependencies], 'execution_driver': {'driver_id': botw['approved_driver_ids'][0], 'library_name': botw['runtime_env']['DM_VK_DRIVER']}}]}
     write_json(local / 'slots.json', slot_file)
     print('Two public originals plus the explicit private BotW slot prepared; BotW remains experimental.')
 
@@ -141,7 +141,7 @@ def content_prepare():
         profile = json.loads((local / identity_file).read_text(encoding='utf-8'))
         release_id = game + '-local-' + profile['profile_digest'][:12] if game != 'botw' else game + '-local-v1'
         write_json(local / (game + '-content-selection.json'), {'release_id': release_id})
-        spec = {'game_id': game, 'release_id': release_id, 'game_version': '1.0' if game != 'botw' else '1.9.0', 'channel': 'official' if game != 'botw' else 'internal', 'required_app_version_code': 3 if game != 'botw' else 1,
+        spec = {'game_id': game, 'release_id': release_id, 'game_version': '1.0' if game != 'botw' else '1.9.0', 'channel': 'official' if game != 'botw' else 'internal', 'required_app_version_code': 4 if game != 'botw' else 1,
                 'runtime': {'runtime_api_version': 1, 'runtime_slot_id': profile['runtime_slot_id'], 'profile_digest': profile['profile_digest'], 'module_build_ids': profile['supported_module_build_ids'],
                             'shader_chain_id': profile['shader_chain_id'], 'shader_bundle_version': 1, 'approved_driver_ids': profile['approved_driver_ids']},
                 'save': {'compatibility_group': game + '-save-v1', 'compatible_previous_releases': [], 'backup_before_upgrade': True}, 'offline_permitted': True, 'minimum_capability': {'api_level': 31, 'abi': 'arm64-v8a'}}

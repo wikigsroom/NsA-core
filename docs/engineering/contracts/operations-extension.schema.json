@@ -374,6 +374,197 @@
           "minimum": 1
         }
       }
+    },
+    "AppUpdateCandidate": {
+      "type": "object",
+      "required": [
+        "candidate_id",
+        "metadata",
+        "metadata_sha256",
+        "revision",
+        "state"
+      ],
+      "properties": {
+        "candidate_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "metadata": {
+          "$ref": "app-update.schema.json"
+        },
+        "metadata_sha256": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "revision": {
+          "$ref": "domain.schema.json#/$defs/Revision"
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "approved",
+            "rejected",
+            "published"
+          ]
+        },
+        "reviewer_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "review_reason": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "AppUpdateCandidatePage": {
+      "type": "object",
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AppUpdateCandidate"
+          },
+          "maxItems": 50
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        }
+      },
+      "additionalProperties": false
+    },
+    "UsageObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "attempt_id",
+        "category",
+        "outcome",
+        "release_id",
+        "game_id",
+        "app_version_code",
+        "app_build_id",
+        "device_bucket",
+        "occurred_at"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "attempt_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "release_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "game_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "app_version_code": {
+          "$ref": "domain.schema.json#/$defs/Revision"
+        },
+        "app_build_id": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "occurred_at": {
+          "$ref": "domain.schema.json#/$defs/UtcTime"
+        },
+        "category": {
+          "enum": [
+            "transfer",
+            "hash",
+            "install",
+            "launch",
+            "runtime",
+            "cancel",
+            "renewal",
+            "range",
+            "retry",
+            "storage"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "started",
+            "succeeded",
+            "failed",
+            "cancelled",
+            "waiting"
+          ]
+        },
+        "device_bucket": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-z0-9:-]+$"
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[A-Z0-9_]*$"
+        }
+      }
+    },
+    "UsageObservationBatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "consent",
+        "consent_version",
+        "events"
+      ],
+      "properties": {
+        "consent": {
+          "const": true
+        },
+        "consent_version": {
+          "const": "usage-v1"
+        },
+        "events": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/UsageObservation"
+          }
+        }
+      }
+    },
+    "UsageObservationReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accepted",
+        "duplicates",
+        "received_at",
+        "discarded"
+      ],
+      "properties": {
+        "accepted": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "duplicates": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "received_at": {
+          "$ref": "domain.schema.json#/$defs/UtcTime"
+        },
+        "discarded": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        }
+      }
     }
   }
 }

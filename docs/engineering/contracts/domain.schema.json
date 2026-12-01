@@ -159,7 +159,8 @@
         "INTERNAL_ERROR",
         "REQUEST_INVALID",
         "NOT_FOUND",
-        "PERMISSION_DENIED"
+        "PERMISSION_DENIED",
+        "CATALOGUE_CAPACITY"
       ]
     },
     "Action": {
@@ -592,6 +593,17 @@
           },
           "minItems": 1,
           "maxItems": 50
+        },
+        "app_build_id": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "runtime_bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExecutionBinding"
+          },
+          "maxItems": 100,
+          "uniqueItems": true
         }
       },
       "required": [
@@ -664,6 +676,9 @@
         "experimental_acknowledged": {
           "type": "boolean",
           "default": false
+        },
+        "app_build_id": {
+          "$ref": "#/$defs/Sha256"
         }
       },
       "required": [
@@ -1200,6 +1215,21 @@
         },
         "scene_plan_id": {
           "$ref": "#/$defs/Id"
+        },
+        "app_version_code": {
+          "$ref": "#/$defs/Revision"
+        },
+        "runtime_registry_sha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "driver_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "runtime_fingerprint": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "scene_plan_sha256": {
+          "$ref": "#/$defs/Sha256"
         }
       },
       "required": [
@@ -1235,7 +1265,8 @@
               "low1_fps",
               "game_speed_ratio",
               "target_fps",
-              "scene_plan_id"
+              "scene_plan_id",
+              "scene_plan_sha256"
             ],
             "properties": {
               "duration_seconds": {
@@ -1246,6 +1277,31 @@
               },
               "input_passed": {
                 "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "const": "verified"
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          "then": {
+            "required": [
+              "app_version_code",
+              "runtime_registry_sha256",
+              "driver_id",
+              "scene_plan_sha256"
+            ],
+            "properties": {
+              "app_build_id": {
+                "$ref": "#/$defs/Sha256"
               }
             }
           }
@@ -1345,6 +1401,11 @@
               },
               "request_id": {
                 "$ref": "#/$defs/Id"
+              },
+              "occurred_at": {
+                "$ref": "#/$defs/UtcTime",
+                "deprecated": true,
+                "description": "Compatibility alias for created_at; event time is preserved."
               }
             },
             "required": [
@@ -1468,6 +1529,221 @@
             "last_duration_ms": {
               "type": "integer",
               "minimum": 0
+            }
+          }
+        },
+        "sample_coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "configured_window_seconds",
+            "actual_coverage_seconds",
+            "truncated",
+            "scope",
+            "instance_id"
+          ],
+          "properties": {
+            "configured_window_seconds": {
+              "const": 300
+            },
+            "actual_coverage_seconds": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 300
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "scope": {
+              "const": "this-process"
+            },
+            "instance_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{12}$"
+            }
+          }
+        },
+        "delivery_metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "window_seconds",
+            "window_basis",
+            "sample_scope",
+            "all_user_rate_available",
+            "rows",
+            "truncated",
+            "denominator_note",
+            "observed_at"
+          ],
+          "properties": {
+            "window_seconds": {
+              "type": "integer",
+              "minimum": 300,
+              "maximum": 604800
+            },
+            "window_basis": {
+              "const": "server_received_minute"
+            },
+            "sample_scope": {
+              "type": "string"
+            },
+            "all_user_rate_available": {
+              "const": false
+            },
+            "rows": {
+              "type": "array",
+              "maxItems": 500,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "category",
+                  "outcome",
+                  "release_id",
+                  "app_version",
+                  "device_bucket",
+                  "source",
+                  "count"
+                ],
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "outcome": {
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "release_id": {
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "app_version": {
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "device_bucket": {
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "source": {
+                    "enum": [
+                      "server",
+                      "consented-client"
+                    ]
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "denominator_note": {
+              "type": "string"
+            },
+            "observed_at": {
+              "$ref": "#/$defs/UtcTime"
+            }
+          }
+        },
+        "delivery_probe": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "unconfigured",
+                "healthy",
+                "failed"
+              ]
+            },
+            "observed_at": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "scope": {
+              "type": "string"
+            },
+            "code": {
+              "enum": [
+                "",
+                "DELIVERY_PROBE_FAILED"
+              ]
+            },
+            "duration_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "consecutive_failures": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "alerts": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": [
+              "alert_id",
+              "rule",
+              "values",
+              "owner_role",
+              "notification_mode",
+              "external_route_status",
+              "observed_at",
+              "opened_at",
+              "resolved_at",
+              "revision",
+              "state"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "alert_id": {
+                "type": "string"
+              },
+              "rule": {
+                "type": "object"
+              },
+              "values": {
+                "type": "object"
+              },
+              "owner_role": {
+                "const": "oncall"
+              },
+              "notification_mode": {
+                "const": "operations_dashboard"
+              },
+              "external_route_status": {
+                "const": "deployment_required"
+              },
+              "observed_at": {
+                "type": "integer"
+              },
+              "opened_at": {
+                "type": "integer"
+              },
+              "resolved_at": {
+                "type": "integer"
+              },
+              "revision": {
+                "$ref": "#/$defs/Revision"
+              },
+              "state": {
+                "enum": [
+                  "open",
+                  "resolved"
+                ]
+              }
             }
           }
         }
@@ -1607,8 +1883,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "minLength": 2,
-            "maxLength": 16
+            "pattern": "^[A-Z]{2}$"
           },
           "minItems": 0,
           "maxItems": 200
@@ -1729,7 +2004,8 @@
             "cover",
             "evidence",
             "rights_document",
-            "sbom"
+            "sbom",
+            "health_probe"
           ]
         },
         "content_type": {
@@ -2447,6 +2723,21 @@
         },
         "state": {
           "type": "string"
+        },
+        "app_version_code": {
+          "$ref": "#/$defs/Revision"
+        },
+        "runtime_registry_sha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "driver_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "runtime_fingerprint": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "scene_plan_sha256": {
+          "$ref": "#/$defs/Sha256"
         }
       },
       "required": [
@@ -2484,7 +2775,8 @@
               "low1_fps",
               "game_speed_ratio",
               "target_fps",
-              "scene_plan_id"
+              "scene_plan_id",
+              "scene_plan_sha256"
             ],
             "properties": {
               "duration_seconds": {
@@ -2495,6 +2787,31 @@
               },
               "input_passed": {
                 "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "const": "verified"
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          "then": {
+            "required": [
+              "app_version_code",
+              "runtime_registry_sha256",
+              "driver_id",
+              "scene_plan_sha256"
+            ],
+            "properties": {
+              "app_build_id": {
+                "$ref": "#/$defs/Sha256"
               }
             }
           }
@@ -2521,6 +2838,26 @@
             "content_type"
           ]
         }
+      ]
+    },
+    "ExecutionBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runtime_slot_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "driver_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "driver_digest": {
+          "$ref": "#/$defs/Sha256"
+        }
+      },
+      "required": [
+        "runtime_slot_id",
+        "driver_id",
+        "driver_digest"
       ]
     }
   }

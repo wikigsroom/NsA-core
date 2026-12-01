@@ -1,0 +1,12 @@
+{
+  "rule_schema": 1,
+  "owner_role": "oncall",
+  "notification_mode": "operations_dashboard",
+  "external_route_status": "deployment_required",
+  "rules": [
+    {"id": "delivery_authorization_failures", "window_seconds": 300, "minimum_samples": 20, "failure_ratio": 0.05, "severity": "warning"},
+    {"id": "delivery_probe_failure", "consecutive_failures": 2, "severity": "critical"},
+    {"id": "worker_heartbeat_stale", "stale_seconds": 120, "severity": "critical"},
+    {"id": "retention_degraded", "consecutive_failures": 3, "severity": "warning"}
+  ]
+}

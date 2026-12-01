@@ -14,6 +14,7 @@ ARTIFACT_ROLES = {
     'app_apk': {'editor', 'builder', 'qa', 'reviewer', 'publisher', 'admin', 'administrator'},
     'cover': {'editor', 'reviewer', 'publisher', 'admin', 'administrator'},
     'sbom': {'editor', 'builder', 'qa', 'reviewer', 'publisher', 'admin', 'administrator'},
+    'health_probe': {'builder', 'qa', 'oncall', 'admin', 'administrator'},
 }
 REFERENCE_LISTS = {'artifact_ids', 'asset_object_ids', 'evidence_object_ids', 'document_object_ids', 'material_object_ids'}
 
@@ -37,7 +38,7 @@ def artifact_references(value):
 def referenced_scope(db, object_id):
     games = set()
     referenced = False
-    for kind in ('game', 'rights', 'build', 'release', 'evidence'):
+    for kind in ('game', 'rights', 'build', 'release', 'evidence', 'app_update_candidate'):
         for row in rows(db, kind):
             data = row.data()
             if object_id not in artifact_references(data): continue

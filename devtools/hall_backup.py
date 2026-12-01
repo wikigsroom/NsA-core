@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path, PurePosixPath
 import secrets
 import shutil
@@ -125,15 +126,17 @@ def backup(settings, output: Path, key_file: Path):
                 inventory.append({**{k: item[k] for k in ('object_id', 'bytes', 'sha256')}, 'version_id': version})
         if settings.mode != 'production': inventory = [{k: item[k] for k in ('object_id', 'bytes', 'sha256')} for item in artifacts]
         with (work / 'database.dump').open('rb') as incoming: database_digest = hashlib.file_digest(incoming, 'sha256').hexdigest()
-        manifest = {'backup_schema': 1, 'database_kind': kind, 'created_at': int(time.time()),
+        manifest = {'backup_schema': 2, 'database_kind': kind, 'created_at': int(time.time()),
                     'database_sha256': database_digest,
+                    'signing_mode': 'independent_signer' if settings.mode == 'production' else 'local_key',
+                    'signer_identity': {'key_id': settings.key_id, 'public_key_sha256': settings.signer_public_key_sha256} if settings.mode == 'production' else None,
                     'objects': inventory, 's3_bucket': settings.s3_bucket if settings.mode == 'production' else None,
-                    'restore_requirements': 'Keep listed S3 versions and separately escrow the backup key; verify every restored object digest.'}
+                    'restore_requirements': 'Keep listed S3 versions and separately escrow the backup key; verify every restored object digest. Production signer key escrow belongs to its separate OS identity; restore the pinned signer before API startup.'}
         with zipfile.ZipFile(work / 'backup.zip', 'w', compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
             archive.write(work / 'database.dump', 'database.dump')
             archive.writestr('backup-manifest.json', json.dumps(manifest, separators=(',', ':')))
             archive.writestr('private/service-secret.bin', settings.secret)
-            archive.write(settings.signing_key, 'private/signing-key.pem')
+            if settings.mode != 'production': archive.write(settings.signing_key, 'private/signing-key.pem')
             if settings.mode != 'production':
                 for item in artifacts:
                     path = settings.local_root / 'objects' / item['object_id']
@@ -187,9 +190,17 @@ def restore_extract(backup_file: Path, destination: Path, key_file: Path, maximu
                         output.write(data)
                     if written != item.file_size: raise ValueError('Truncated restored entry')
                     output.flush(); os.fsync(output.fileno())
-        required = {'database.dump', 'backup-manifest.json', 'private/service-secret.bin', 'private/signing-key.pem'}
+        required = {'database.dump', 'backup-manifest.json', 'private/service-secret.bin'}
         if not required.issubset(seen): raise ValueError('Incomplete backup')
         with (extracted / 'backup-manifest.json').open('rb') as source: manifest = strict_json(source.read(16 * 1024**2 + 1), 16 * 1024**2)
+        if manifest.get('backup_schema') not in (1, 2): raise ValueError('Unsupported backup schema')
+        signing_mode = manifest.get('signing_mode', 'local_key')
+        if signing_mode == 'local_key':
+            if 'private/signing-key.pem' not in seen: raise ValueError('Local signing key is missing')
+        elif signing_mode == 'independent_signer':
+            pin = manifest.get('signer_identity', {})
+            if 'private/signing-key.pem' in seen or not pin.get('key_id') or not re.fullmatch(r'[0-9a-f]{64}', pin.get('public_key_sha256', '')): raise ValueError('Independent signer recovery identity differs')
+        else: raise ValueError('Unknown signing backup mode')
         with (extracted / 'database.dump').open('rb') as incoming:
             if hashlib.file_digest(incoming, 'sha256').hexdigest() != manifest['database_sha256']: raise ValueError('Restored database digest differs')
         if manifest['database_kind'] == 'sqlite':
@@ -206,7 +217,8 @@ def restore_extract(backup_file: Path, destination: Path, key_file: Path, maximu
         # Atomic move to a nonexistent sibling on the same filesystem.
         if destination.exists(): raise ValueError('Restore destination appeared during verification')
         extracted.rename(destination)
-    return {'restored_to': str(destination), 'database_kind': manifest['database_kind'], 'production_modified': False}
+    return {'restored_to': str(destination), 'database_kind': manifest['database_kind'], 'production_modified': False,
+            'independent_signer_restore_required': manifest.get('signing_mode') == 'independent_signer'}
 
 
 if __name__ == '__main__':

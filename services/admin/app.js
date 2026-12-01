@@ -1,9 +1,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
 let token = '', cursor = null, collection = 'releases', action = null, config, operator = null;
-const groups = {releases:'发布管理',games:'游戏资料','rights-records':'内容授权',builds:'构建登记','artifact-uploads':'文件上传','compatibility-evidence':'真机证据',feedback:'用户反馈',audit:'操作审计','health-summary':'服务状态',roles:'权限与范围','signing-keys':'签名撤销','app-updates':'App 更新'};
-const groupRoles = {releases:['builder','editor','qa','reviewer','publisher','oncall'],games:['builder','editor','qa','reviewer','publisher','oncall'],'rights-records':['editor','reviewer','publisher'],builds:['builder','qa','reviewer','publisher'],'artifact-uploads':['builder','editor','qa','reviewer','publisher','oncall'],'compatibility-evidence':['qa','reviewer','publisher','oncall'],feedback:['oncall'],audit:['reviewer','oncall'],'health-summary':['oncall'],roles:[],'signing-keys':[],'app-updates':['publisher','builder','qa']};
-const createRoles = {games:['editor'],releases:['builder','editor'],'rights-records':['editor'],builds:['builder'],'artifact-uploads':['builder','editor','qa'],'compatibility-evidence':['qa'],'app-updates':['publisher']};
+const groups = {releases:'发布管理',games:'游戏资料','rights-records':'内容授权',builds:'构建登记','artifact-uploads':'文件上传','compatibility-evidence':'真机证据',feedback:'用户反馈',audit:'操作审计','health-summary':'服务状态',roles:'权限与范围','signing-keys':'签名撤销','app-updates':'已发布 App 更新','app-update-candidates':'App 更新候选'};
+const groupRoles = {releases:['builder','editor','qa','reviewer','publisher','oncall'],games:['builder','editor','qa','reviewer','publisher','oncall'],'rights-records':['editor','reviewer','publisher'],builds:['builder','qa','reviewer','publisher'],'artifact-uploads':['builder','editor','qa','reviewer','publisher','oncall'],'compatibility-evidence':['qa','reviewer','publisher','oncall'],feedback:['oncall'],audit:['reviewer','oncall'],'health-summary':['oncall'],roles:[],'signing-keys':[],'app-updates':['publisher','builder','qa','reviewer'],'app-update-candidates':['publisher','builder','qa','reviewer','editor']};
+const createRoles = {games:['editor'],releases:['builder','editor'],'rights-records':['editor'],builds:['builder'],'artifact-uploads':['builder','editor','qa'],'compatibility-evidence':['qa'],'app-update-candidates':['builder','editor']};
 function allowed(roles){return operator?.roles.includes('admin')||operator?.roles.some(role=>roles.includes(role));}
 async function connectOperator(){operator=await api('/admin/v1/me');$('navigation').replaceChildren();for(const [key,label] of Object.entries(groups))if(allowed(groupRoles[key]))$('navigation').append(button(label,()=>{collection=key;load();}));collection=Object.keys(groups).find(key=>allowed(groupRoles[key]));$('login').hidden=true;$('workspace').hidden=false;await load();}
 const templates = {
@@ -11,8 +11,8 @@ const templates = {
  'rights-records':{rights_record_id:'',game_id:'',kind:'open_license',regions:[],valid_from:new Date().toISOString(),material_object_ids:[]},
  builds:{build_id:'',source_revision:'',core_revision:'',profile_digest:'',input_inventory_digest:'',runtime_slot_id:'',artifact_ids:[]},
  releases:{release_id:'',game_id:'',game_version:'',build_id:'',rights_record_id:'',channel:'internal'},
- 'compatibility-evidence':{evidence_id:'',release_id:'',app_build_id:'',runtime_slot_id:'',driver_digest:'',capability:{api_level:31,abi:'arm64-v8a'},duration_seconds:0,result:'experimental',evidence_object_ids:[],save_reload_passed:false,input_passed:false},
- 'app-updates':{reason:'',metadata:{update_schema:1,application_id:'org.nsa.hall',version_code:2,version_name:'0.2.0',channel:'official',min_api:31,abis:['arm64-v8a'],apk:{object_id:'',bytes:'0',sha256:''},signing_certificate_sha256:'',release_notes:'',published_at:new Date().toISOString()}}
+ 'compatibility-evidence':{evidence_id:'',release_id:'',app_build_id:'',app_version_code:4,runtime_registry_sha256:'',runtime_slot_id:'',driver_id:'system',driver_digest:'',scene_plan_sha256:'',capability:{api_level:31,abi:'arm64-v8a'},duration_seconds:0,result:'experimental',evidence_object_ids:[],save_reload_passed:false,input_passed:false},
+ 'app-update-candidates':{reason:'',metadata:{update_schema:1,application_id:'org.nsa.hall',version_code:4,version_name:'0.4.0',channel:'official',min_api:31,abis:['arm64-v8a'],apk:{object_id:'',bytes:'0',sha256:''},signing_certificate_sha256:'',release_notes:'',published_at:new Date().toISOString()}}
 };
 async function api(path, method='GET', body) {
  const response=await fetch(path,{method,headers:{'Authorization':'Bearer '+token,...(body?{'Content-Type':'application/json','Idempotency-Key':crypto.randomUUID()}: {})},body:body?JSON.stringify(body):undefined,cache:'no-store'});
@@ -30,7 +30,21 @@ async function load(next=false){
  const data=await api('/admin/v1/'+collection+(cursor?'?cursor='+encodeURIComponent(cursor):''));render(data.items||[data]);cursor=data.next_cursor;$('more').hidden=!cursor;$('summary').textContent='当前页面 '+(data.items?.length??1)+' 条记录';status('');
  }catch(e){status(e.message);}
 }
+function metricTable(parent, metrics) {
+ const note=document.createElement('p');note.textContent=metrics.sample_scope+' · '+metrics.denominator_note+(metrics.truncated?' · 当前分组超过显示上限':'');parent.append(note);
+ const table=document.createElement('table');const head=document.createElement('tr');for(const label of ['来源','版本','设备分组','游戏版本','阶段','结果','计数']){const th=document.createElement('th');th.textContent=label;head.append(th);}table.append(head);
+ for(const row of metrics.rows){const tr=document.createElement('tr');for(const key of ['source','app_version','device_bucket','release_id','category','outcome','count']){const td=document.createElement('td');td.textContent=String(row[key]??'');tr.append(td);}table.append(tr);}const wrapper=document.createElement('div');wrapper.style.overflowX='auto';wrapper.append(table);parent.append(wrapper);
+}
 function render(items){$('items').replaceChildren();for(const item of items){const card=document.createElement('article');card.className='item';const h=document.createElement('h3');h.textContent=item.name||item.release_id||item.ticket_id||item.target_id||item.build_id||item.rights_record_id||'记录';const pre=document.createElement('pre');pre.textContent=JSON.stringify(item,null,2);const actions=document.createElement('div');actions.className='actions';card.append(h,pre,actions);$('items').append(card);
+ if(collection==='health-summary'){
+  if(item.sample_coverage){const info=document.createElement('p');const c=item.sample_coverage;info.textContent='目录样本：当前进程 '+c.instance_id+'，配置窗口 '+c.configured_window_seconds+' 秒，实际覆盖 '+Math.round(c.actual_coverage_seconds)+' 秒'+(c.truncated?'，发生容量截断':'')+'。进程重启或低流量时不能据此判定完整窗口可用性。';card.insertBefore(info,pre);}
+  if(item.delivery_metrics)metricTable(card,item.delivery_metrics);
+  const probe=document.createElement('p');probe.textContent='下载探测：'+(item.delivery_probe?.state||'unconfigured')+'；仅验证配置的对象源站，不代表手机网络或游戏试玩已通过。';card.append(probe);
+ }
+ if(collection==='app-update-candidates'){
+  if(allowed(['reviewer']))actions.append(button('独立审核更新',()=>edit('/admin/v1/app-update-candidates/'+encodeURIComponent(item.candidate_id)+'/reviews','POST',{expected_revision:item.revision,reason:'',verdict:'approve',evidence_ids:[]},'审核更新 APK 与版本说明')));
+  if(item.state==='approved'&&allowed(['publisher']))actions.append(button('发布已审核更新',()=>edit('/admin/v1/app-updates','POST',{reason:'',metadata:item.metadata},'发布已审核 App 更新')));
+ }
  if(collection==='releases'){for(const [step,label,roles] of [['verify','校验文件',['builder','qa']],['reviews','独立审核',['reviewer']],['publish','发布',['publisher']],['unlist','下架',['publisher','oncall']],['block','阻断',['oncall']],['unblock','解除阻断',['publisher']]])if(allowed(roles))actions.append(button(label,()=>edit('/admin/v1/releases/'+encodeURIComponent(item.release_id)+'/'+step,'POST',{expected_revision:item.revision,reason:'',...(step==='reviews'?{verdict:'approve',evidence_ids:item.evidence_ids||[]}: {})},label)));}
  if(collection==='rights-records'&&allowed(['reviewer']))actions.append(button('审核授权',()=>edit('/admin/v1/rights-records/'+encodeURIComponent(item.rights_record_id)+'/reviews','POST',{expected_revision:item.revision,reason:'',verdict:'approve',evidence_ids:[]},'独立审核授权')));
  if(collection==='games'&&allowed(['editor']))actions.append(button('编辑资料',()=>edit('/admin/v1/games/'+encodeURIComponent(item.game_id),'PATCH',{expected_revision:item.revision,reason:'',changes:{name:item.name,...(item.cover_url?{cover_url:item.cover_url}:{})}},'编辑资料')));

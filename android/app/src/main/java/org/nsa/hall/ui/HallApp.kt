@@ -125,7 +125,8 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
         val state = summary.optJSONObject("compatibility")?.optString("status")
         when (catalogueFilter) {
             "installed" -> games.any { it.id == summary.optString("game_id") && it.activeRelease.isNotEmpty() }
-            "experimental" -> state != "verified"
+            "experimental" -> state in setOf("experimental", "unverified")
+            "all" -> true
             else -> state == "verified"
         }
     }
@@ -170,18 +171,18 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
         Scaffold(containerColor = Bg, bottomBar = {
             if (ready && settings.welcomed && route == "root") NavigationBar(containerColor = Bg, tonalElevation = 0.dp, modifier = Modifier.border(BorderStroke(1.dp, Border))) {
                 listOf(Triple("discover", "发现游戏", Icons.Outlined.Explore), Triple("library", "我的游戏", Icons.Outlined.SportsEsports), Triple("downloads", "下载", Icons.Outlined.Download), Triple("settings", "设置", Icons.Outlined.Settings)).forEach { (key, label, icon) ->
-                    NavigationBarItem(selected = tab == key, onClick = { tab = key }, icon = { BadgedBox(badge = { if (key == "downloads" && transfers.any { it.state !in listOf("completed", "cancelled") }) Badge(containerColor = Accent, contentColor = Bg) { Text(transfers.count { it.state !in listOf("completed", "cancelled") }.toString()) } }) { Icon(icon, label) } }, label = { Text(label, maxLines = 1) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = Accent, selectedTextColor = Accent, indicatorColor = Accent.copy(alpha = .12f), unselectedIconColor = Secondary, unselectedTextColor = Secondary))
+                    NavigationBarItem(selected = tab == key, onClick = { tab = key }, icon = { BadgedBox(badge = { if (key == "downloads" && transfers.any { it.state !in listOf("completed", "cancelled") }) Badge(containerColor = Accent, contentColor = Bg) { Text(transfers.count { it.state !in listOf("completed", "cancelled") }.toString()) } }) { Icon(icon, label) } }, label = { Text(label, maxLines = 2) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = Accent, selectedTextColor = Accent, indicatorColor = Accent.copy(alpha = .12f), unselectedIconColor = Secondary, unselectedTextColor = Secondary))
                 }
             }
         }) { padding ->
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
-                Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 16.dp)) {
-                    if (settings.welcomed) Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(horizontal = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 16.dp)) {
+                    if (settings.welcomed) Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (route != "root") IconButton(onClick = { back() }) { Icon(Icons.Outlined.ArrowBack, "返回") }
                         Text("NsA", fontSize = 29.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
                         Box(Modifier.padding(horizontal = 16.dp).height(22.dp).width(1.dp).background(Border))
                         Surface(shape = RoundedCornerShape(24.dp), color = Accent.copy(alpha = .16f)) { Icon(Icons.Outlined.Person, "本地玩家", Modifier.padding(8.dp), tint = Accent) }
-                        Text(settings.player, Modifier.padding(start = 10.dp), fontWeight = FontWeight.SemiBold)
+                        Text(settings.player, Modifier.weight(1f).padding(start = 10.dp), fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.weight(1f))
                         if (loading || working) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                     }
@@ -278,7 +279,9 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                         "manage" -> ScrollPage {
                             PageHeading("管理游戏", selectedRecord?.let { JSONObject(it.summary).optString("name") } ?: selected)
                             Group("游戏与数据") { SettingRow("存档与备份", "导出、导入与查看本地备份", Icons.Outlined.Save) { go("saves") }; SettingRow("操作与画面", "此游戏独立的操作偏好", Icons.Outlined.Tune) { go("game-settings") }; SettingRow("检查游戏更新", "保留存档并检查目录版本", Icons.Outlined.Update) { openGame(selected, "game-update") }; SettingRow("校验与修复", "检查文件完整性", Icons.Outlined.Build) { go("repair") } }
-                            SecondaryButton("回退到经过验证的旧版本") { model.perform { repository.rollback(selected); model.notice.value = "已切换旧版本；启动前仍会检查存档兼容性" } }
+                            SecondaryButton("确认当前版本在本机可用") { dialog = "confirm-local-health" }
+                            SecondaryButton("清理不再引用的旧版本") { model.perform { val bytes = ContentHealth(repository).collect(selected); model.notice.value = "已清理旧资源 " + formatBytes(bytes) + "；保留当前版本、可回退版本和存档引用" } }
+                            SecondaryButton("回退到本地可用的旧版本") { model.perform { repository.rollback(selected); model.notice.value = "已切换旧版本；启动前仍会检查存档兼容性" } }
                             TextButton(onClick = { keepSaves = true; dialog = "delete" }, colors = ButtonDefaults.textButtonColors(contentColor = Error)) { Icon(Icons.Outlined.DeleteOutline, null); Text("删除游戏资源", Modifier.padding(start = 8.dp)) }
                         }
                         "storage" -> ScrollPage {
@@ -338,6 +341,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                             PageHeading("隐私与诊断", "让数据的使用清楚可见")
                             Group("本地保存") { Text("游戏库、下载进度、偏好与游戏存档保存在此设备。浏览目录使用匿名安装凭据；无需创建玩家账号。", color = Secondary) }
                             Group("可选诊断") { SwitchRow("允许附加诊断", "默认关闭；反馈提交时仍需本次勾选", settings.diagnostics) { model.perform { repository.preferences.boolean("diagnostics", it) } }; Text("诊断仅包含设备能力、版本与经过筛选的状态，不包含密钥、存档内容、原始游戏文件或访问凭据。上传上限 10 MB，服务保留 30 天。", color = Secondary) }
+                            Group("可选运行统计") { SwitchRow("发送下载与运行阶段统计", "默认关闭；可随时关闭并清除待上传记录", settings.usageMetrics) { model.perform { UsageObservations(repository).consent(it) } }; Text("仅统计下载、校验、安装、启动、首帧、退出、失败和取消等阶段，包含游戏版本、App 文件摘要与粗分设备类型。离线队列最多 128 条 / 256 KiB；服务器保留 7 天。仅代表主动参与者，不用于推算全体用户成功率。此选项与反馈诊断独立。", color = Secondary) }
                             Group("内容与备份") { Text("目录仅展示当前渠道可分发的内容。导出的存档由你自行保管。删除游戏资源默认保留存档；卸载 App 由系统清除本地数据。", color = Secondary) }
                         }
                         "permissions" -> ScrollPage {
@@ -346,11 +350,13 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                             Notice("游戏资源保存在 App 私有目录，不申请所有文件访问。导入与导出使用系统文件选择器，取消后不会修改数据。")
                             SecondaryButton("打开系统应用设置") { activity.startActivity(Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + activity.packageName))) }
                         }
+                        "licenses" -> OfflineNotices()
                         "about" -> ScrollPage {
                             PageHeading("关于 NsA", "发现 · 下载 · 游玩")
                             Group("应用信息") { InfoRow("版本", BuildConfig.VERSION_NAME); InfoRow("核心来源", "nx2android / nxnative"); InfoRow("运行方式", "本机原生运行，独立游戏进程") }
                             Text("此项目基于 nx2android 与 nxnative 开发，新增统一游戏大厅、内容分发和管理能力。开源组件保留各自许可。游戏内容不随源码分发。", color = Secondary)
-                            SecondaryButton("查看项目源码与许可") { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/wikigsroom/NsA-core"))) }
+                            SecondaryButton("离线查看开源许可") { go("licenses") }
+                            SecondaryButton("查看项目源码") { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/wikigsroom/NsA-core"))) }
                             if (BuildConfig.DEBUG) Group("开发连接") { var endpoint by remember(settings.endpoint) { mutableStateOf(settings.endpoint) }; OutlinedTextField(endpoint, { endpoint = it }, label = { Text("HTTPS 服务地址") }, modifier = Modifier.fillMaxWidth(), singleLine = true); SecondaryButton("保存连接地址") { model.perform { val url = java.net.URI(endpoint); require(url.scheme == "https" && url.host != null && url.userInfo == null); repository.preferences.string("endpoint", endpoint.trimEnd('/')); repository.refresh() } } }
                         }
                         "network-error" -> ScrollPage {
@@ -383,6 +389,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
         }
         if (!launching && launchMessage.isNotEmpty()) AlertDialog(onDismissRequest = { model.controller.message.value = "" }, title = { Text("游戏运行提示") }, text = { Text(launchMessage) }, confirmButton = { TextButton(onClick = { model.controller.message.value = "" }) { Text("返回大厅") } }, dismissButton = { Row { if (protectedRuntime) TextButton(onClick = { model.controller.reconnect() }) { Text("重试连接") }; if (protectedRuntime || latest?.state !in listOf(null, "ended", "failed", "cancelled", "crashed")) TextButton(onClick = { dialog = "force-exit" }) { Text("结束游戏进程") } } })
         when (dialog) {
+            "confirm-local-health" -> AlertDialog(onDismissRequest = { dialog = "" }, title = { Text("确认当前版本在本机可用？") }, text = { Text("请确认刚才已实际操作游戏、完成保存并正常退出，且没有阻止继续游玩的异常。确认后还会校验资源和存档，作为本机回退依据；正式适配结论仍以完整试玩验收为准。") }, confirmButton = { TextButton(onClick = { model.perform { ContentHealth(repository).confirm(selected); withContext(Dispatchers.Main) { dialog = ""; model.notice.value = "已记录本地可用版本" } } }) { Text("已操作并保存，确认可用") } }, dismissButton = { TextButton(onClick = { dialog = "" }) { Text("稍后") } })
             "cancel-transfer" -> AlertDialog(onDismissRequest = { dialog = "" }, title = { Text("取消此下载任务？") }, text = { Text("此任务尚未完成的下载文件会被删除。已安装的资源与存档会保留；需要保留下载进度时请选择暂停。") }, confirmButton = { TextButton(onClick = { model.perform { repository.transferAction(cancelTransfer, "cancel", activity); withContext(Dispatchers.Main) { dialog = ""; cancelTransfer = "" } } }) { Text("取消任务", color = Error) } }, dismissButton = { TextButton(onClick = { dialog = "" }) { Text("保留任务") } })
             "delete-saves" -> AlertDialog(onDismissRequest = { dialog = "" }, title = { Text("删除此游戏的存档？") }, text = { Text((selectedRecord?.let { JSONObject(it.summary).optString("name") } ?: selected) + "\n将删除当前存档与 App 内本地备份，无法撤销。已导出至外部位置的文件会保留。建议先导出重要进度。") }, confirmButton = { TextButton(onClick = { model.perform { repository.deleteSaves(selected); withContext(Dispatchers.Main) { dialog = ""; model.notice.value = "此游戏的本地存档与备份已删除" } } }) { Text("确认删除存档", color = Error) } }, dismissButton = { TextButton(onClick = { dialog = "" }) { Text("取消") } })
             "reset-settings" -> AlertDialog(onDismissRequest = { dialog = "" }, title = { Text("重置此游戏的设置？") }, text = { Text("操作布局、画面和声音偏好会恢复默认。游戏资源与存档会保留。") }, confirmButton = { TextButton(onClick = { model.perform { repository.resetSettings(selected); withContext(Dispatchers.Main) { dialog = ""; model.notice.value = "设置已恢复默认，下次启动生效" } } }) { Text("确认重置") } }, dismissButton = { TextButton(onClick = { dialog = "" }) { Text("取消") } })
@@ -419,7 +426,22 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
 
 @Composable private fun ScrollPage(content: @Composable ColumnScope.() -> Unit) { Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp), content = content) }
 @Composable private fun PageHeading(title: String, subtitle: String) { Column(Modifier.padding(top = 8.dp, bottom = 4.dp)) { Text(title, fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold); if (subtitle.isNotBlank()) Text(subtitle, Modifier.padding(top = 8.dp), fontSize = 14.sp, color = Secondary) } }
-@Composable private fun Welcome(continueAction: () -> Unit) { Column(Modifier.fillMaxSize().padding(vertical = 40.dp), verticalArrangement = Arrangement.SpaceBetween) { Column { Text("NsA", fontSize = 52.sp, fontWeight = FontWeight.Black); Text("你的游戏\n随时出发", Modifier.padding(top = 40.dp), fontSize = 38.sp, lineHeight = 52.sp, fontWeight = FontWeight.Bold); Text("一个熟悉的入口，连接你的下一段旅程。", Modifier.padding(top = 20.dp), color = Secondary, lineHeight = 26.sp) }; Column(verticalArrangement = Arrangement.spacedBy(20.dp)) { listOf(Icons.Outlined.Explore to "发现与收藏喜欢的游戏", Icons.Outlined.Download to "下载、校验并准备好资源", Icons.Outlined.SportsEsports to "进入横屏游戏，退出回到这里").forEach { (icon, text) -> Row(verticalAlignment = Alignment.CenterVertically) { Icon(icon, null, tint = Accent); Text(text, Modifier.padding(start = 16.dp)) } }; Text("使用前请阅读项目说明与内容许可。首次连接需要网络；存档默认保存在设备本地。", color = Secondary, fontSize = 12.sp); PrimaryButton("进入游戏大厅", Icons.Outlined.ArrowForward, continueAction) } } }
+@Composable private fun Welcome(continueAction: () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 32.dp), verticalArrangement = Arrangement.spacedBy(32.dp)) {
+        Column {
+            Text("NsA", fontSize = 52.sp, fontWeight = FontWeight.Black)
+            Text("你的游戏\n随时出发", Modifier.padding(top = 24.dp), fontSize = 38.sp, lineHeight = 52.sp, fontWeight = FontWeight.Bold)
+            Text("一个熟悉的入口，连接你的下一段旅程。", Modifier.padding(top = 20.dp), color = Secondary, lineHeight = 26.sp)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            listOf(Icons.Outlined.Explore to "发现喜欢的游戏", Icons.Outlined.Download to "下载、校验并准备好资源", Icons.Outlined.SportsEsports to "进入横屏游戏，退出回到这里").forEach { (icon, label) ->
+                Row(verticalAlignment = Alignment.CenterVertically) { Icon(icon, null, tint = Accent); Text(label, Modifier.padding(start = 16.dp)) }
+            }
+            Text("使用前可查看隐私说明与组件许可。需要联网的操作会在相应页面提示。", color = Secondary, fontSize = 12.sp)
+            PrimaryButton("进入游戏大厅", Icons.Outlined.ArrowForward, continueAction)
+        }
+    }
+}
 @Composable private fun PrimaryButton(label: String, icon: ImageVector = Icons.Outlined.ArrowForward, onClick: () -> Unit) { Button(onClick, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(14.dp)) { Icon(icon, null); Spacer(Modifier.width(10.dp)); Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) } }
 @Composable private fun SecondaryButton(label: String, onClick: () -> Unit) { OutlinedButton(onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(14.dp)) { Text(label) } }
 @Composable private fun Group(title: String, content: @Composable ColumnScope.() -> Unit) { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold); Surface(shape = RoundedCornerShape(16.dp), color = Surface, border = BorderStroke(1.dp, Border)) { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content) } } }
@@ -432,7 +454,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
 @Composable private fun MessageCard(title: String, description: String, icon: ImageVector, action: String, onClick: () -> Unit) { Surface(shape = RoundedCornerShape(16.dp), color = Raised) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Row { Icon(icon, null, tint = Warning); Text(title, Modifier.padding(start = 10.dp), fontWeight = FontWeight.SemiBold) }; Text(description, color = Secondary, fontSize = 14.sp); TextButton(onClick) { Text(action) } } } }
 @Composable private fun SearchField(query: String, onChange: (String) -> Unit, onSearch: () -> Unit) { OutlinedTextField(query, { onChange(it.take(64)) }, Modifier.fillMaxWidth().heightIn(min = 56.dp), placeholder = { Text("搜索游戏") }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, trailingIcon = { IconButton(onSearch) { Icon(Icons.Outlined.ArrowForward, "搜索") } }, shape = RoundedCornerShape(12.dp), singleLine = true) }
 @Composable private fun GenreChips(selected: String, onSelect: (String) -> Unit) { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("" to "全部类型", "adventure" to "冒险", "action" to "动作", "puzzle" to "益智", "role_playing" to "角色扮演").forEach { (key, label) -> FilterChip(selected == key, { onSelect(key) }, label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp)) } } }
-@Composable private fun CatalogueFilters(selected: String, onSelect: (String) -> Unit) { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("verified" to "本机可玩", "installed" to "已安装", "experimental" to "实验游戏").forEach { (key, label) -> FilterChip(selected == key, { onSelect(key) }, label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp)) } } }
+@Composable private fun CatalogueFilters(selected: String, onSelect: (String) -> Unit) { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("verified" to "本机可玩", "installed" to "已安装", "experimental" to "待验证", "all" to "全部状态").forEach { (key, label) -> FilterChip(selected == key, { onSelect(key) }, label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp)) } } }
 @Composable private fun Cover(summary: JSONObject, height: Int) {
     val url = summary.optString("cover_url")
     Box(Modifier.fillMaxWidth().height(height.dp).clip(RoundedCornerShape(12.dp)).background(Raised), contentAlignment = Alignment.Center) {
@@ -462,6 +484,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onOpen), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Cover(summary, 156)
+                CardSupport(summary)
                 Text(summary.optString("name"), fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -491,12 +514,23 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
     Surface(onClick, shape = RoundedCornerShape(12.dp), color = Surface, border = BorderStroke(1.dp, Border)) {
         Column(Modifier.padding(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Cover(summary, 96)
+            CardSupport(summary)
             Text(summary.optString("name"), fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(if (game?.activeRelease?.isNotEmpty() == true) "已安装" else "查看详情", color = Accent, fontSize = 12.sp)
         }
     }
 }
-@Composable private fun GameRow(summary: JSONObject, game: GameRecord?, onClick: () -> Unit) { Surface(onClick, shape = RoundedCornerShape(16.dp), color = Surface, border = BorderStroke(1.dp, Border)) { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.width(82.dp)) { Cover(summary, 82) }; Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(summary.optString("name"), fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis); Text(if (game?.activeRelease?.isNotEmpty() == true) "已安装" else summary.optString("download_bytes").toLongOrNull()?.let(::formatBytes) ?: "查看游戏", color = Accent, fontSize = 12.sp) }; Icon(Icons.Outlined.ChevronRight, null, tint = Secondary) } } }
+@Composable private fun GameRow(summary: JSONObject, game: GameRecord?, onClick: () -> Unit) { Surface(onClick, shape = RoundedCornerShape(16.dp), color = Surface, border = BorderStroke(1.dp, Border)) { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.width(82.dp)) { Cover(summary, 82) }; Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(summary.optString("name"), fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis); CardSupport(summary); Text(if (game?.activeRelease?.isNotEmpty() == true) "已安装" else summary.optString("download_bytes").toLongOrNull()?.let(::formatBytes) ?: "查看游戏", color = Accent, fontSize = 12.sp) }; Icon(Icons.Outlined.ChevronRight, null, tint = Secondary) } } }
+@Composable private fun CardSupport(summary: JSONObject) {
+    val state = summary.optJSONObject("compatibility")?.optString("status").orEmpty()
+    val label = supportLabel(state)
+    Text(listOf(genreLabel(summary.optString("genre")), label).filter { it.isNotBlank() }.joinToString(" · "),
+        color = if (state == "verified") Accent else Secondary, fontSize = 12.sp, lineHeight = 18.sp)
+}
+private fun supportLabel(state: String) = when (state) {
+    "verified" -> "已验证适配"; "experimental" -> "实验适配"; "unsupported" -> "设备暂不支持"
+    "app_update_required" -> "需要更新 App"; "blocked" -> "版本已暂停"; else -> "尚未验证"
+}
 private fun genreLabel(value: String) = mapOf("adventure" to "冒险", "action" to "动作", "puzzle" to "益智", "role_playing" to "角色扮演", "simulation" to "模拟", "strategy" to "策略", "sports" to "体育", "racing" to "竞速", "other" to "其他")[value] ?: value
 private fun languageLabel(value: String) = when (value) { "zh-CN", "zh-Hans" -> "简体中文"; "zh-TW", "zh-Hant" -> "繁体中文"; else -> java.util.Locale.forLanguageTag(value).getDisplayName(java.util.Locale.SIMPLIFIED_CHINESE).ifBlank { value } }
 private fun inputLabel(value: String) = mapOf("touch" to "触屏", "gamepad" to "手柄", "controller" to "手柄", "keyboard" to "键盘", "keyboard_mouse" to "键鼠")[value] ?: value
@@ -635,11 +669,12 @@ private suspend fun uploadDiagnostic(repository: HallRepository, attachment: Dia
     ScrollPage { PageHeading("App 更新", "更新会保留游戏与本地进度")
         Group("当前版本") { Text(BuildConfig.VERSION_NAME, fontSize = 24.sp, fontWeight = FontWeight.Bold); Text(if (BuildConfig.DEBUG) "内部开发构建" else "正式应用构建", color = Secondary) }
         returnResult?.let { Notice(it.value) }
-        attempt?.value?.let(::JSONObject)?.takeIf { it.optString("stage") in setOf("ready", "permission_denied", "not_installed") }?.let { pending ->
+        attempt?.value?.let(::JSONObject)?.takeIf { it.optString("stage") in setOf("ready", "permission_denied", "not_installed", "downloading") }?.let { pending ->
             Group("待安装更新") { Text(pending.getJSONObject("metadata").getString("version_name")); PrimaryButton("继续安装", Icons.Outlined.SystemUpdate) { model.perform { AppUpdater(repository).retry(activity) } } }
         }
-        PrimaryButton("检查更新", Icons.Outlined.Refresh) { model.perform { val updater = AppUpdater(repository); val envelope = repository.api.request("/v1/app-update" + updater.query()); val result = if (envelope.length() == 0) null else repository.trust.verify(envelope.toString().toByteArray(), "app_update"); require(result == null || result.getLong("version_code") > BuildConfig.VERSION_CODE && result.getString("application_id") == activity.packageName); withContext(Dispatchers.Main) { update = result; checked = true } } }
+        PrimaryButton("检查更新", Icons.Outlined.Refresh) { model.perform { val updater = AppUpdater(repository); val envelope = repository.api.request("/v1/app-update" + updater.query()); val result = if (envelope.length() == 0) null else repository.trust.verify(envelope.toString().toByteArray(), "app_update"); require(result == null || result.getLong("version_code") > BuildConfig.VERSION_CODE && result.getString("application_id") == activity.packageName); withContext(Dispatchers.Main) { update = if (result == null) null else envelope; checked = true } } }
         if (checked && update == null) Notice("当前服务没有可用的新版本。")
-        update?.let { value -> Group("可用版本") { Text(value.getString("version_name"), fontWeight = FontWeight.Bold); Text(formatBytes(value.getJSONObject("apk").getString("bytes").toLong()), color = Secondary); Text(value.getString("release_notes"), color = Secondary); Notice("下载完成后会核对文件摘要、包名、版本与当前安装签名，再交由系统确认更新。游戏资源与存档保留。"); PrimaryButton("下载并安装更新", Icons.Outlined.SystemUpdate) { model.perform { val updater = AppUpdater(repository); val file = updater.prepare(value); withContext(Dispatchers.Main) { updater.install(activity, file) } } } } }
+        SecondaryButton("清理旧应用更新缓存") { model.perform { model.notice.value = "已清理 " + formatBytes(AppUpdater(repository).collect()) + "；待安装与系统正在使用的文件已保留" } }
+        update?.let { envelope -> val value = repository.trust.verify(envelope.toString().toByteArray(), "app_update"); Group("可用版本") { Text(value.getString("version_name"), fontWeight = FontWeight.Bold); Text(formatBytes(value.getJSONObject("apk").getString("bytes").toLong()), color = Secondary); Text(value.getString("release_notes"), color = Secondary); Notice("下载完成后会核对文件摘要、包名、版本与当前安装签名，再交由系统确认更新。游戏资源与存档保留。"); PrimaryButton("下载并安装更新", Icons.Outlined.SystemUpdate) { model.perform { val updater = AppUpdater(repository); val file = updater.prepare(envelope); withContext(Dispatchers.Main) { updater.install(activity, file) } } } } }
     }
 }

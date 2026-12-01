@@ -97,8 +97,8 @@ def verify(platform, db, release, checkpoint=lambda: None):
         path, temporary = platform.objects.download_path(manifest['archive']['object_id'])
         if temporary: stack.callback(path.unlink, missing_ok=True)
         result = verify_archive(path, manifest, *indexes, checkpoint=checkpoint)
-    # Signing validates the complete schema and is attempted before committing verified state.
-    platform.signer.envelope('release', manifest)
+    # A verified candidate is not yet independently approved for signing.
+    validate(manifest, 'release-manifest.schema.json')
     return result, manifest
 
 def run_once(platform):
@@ -168,6 +168,8 @@ def _maintenance(platform):
     now = int(time.time())
     deleted = 0
     with platform.sessions() as db:
+        from catalog.metrics import reap
+        reap(db, now)
         policy = {'diagnostic_retention_days': platform.settings.diagnostic_retention_days, 'maintenance_history_days': platform.settings.maintenance_history_days}
         previous = db.get(Record, ('maintenance_policy', 'retention'))
         if previous is None or previous.data() != policy:
@@ -193,8 +195,8 @@ def _maintenance(platform):
                 change(db, row, row.revision, row.data(), 'expired')
                 deleted += 1
         for kind in ('idempotency', 'capability', 'credential', 'refresh', 'catalogue_snapshot'):
-            for row in maintenance_rows(db, kind, now - (0 if kind == 'idempotency' else 86400)):
-                if row.data().get('expires', now) < now - (0 if kind == 'idempotency' else 86400):
+            for row in maintenance_rows(db, kind, now - (0 if kind in ('idempotency', 'catalogue_snapshot') else 86400)):
+                if row.data().get('expires', now) < now - (0 if kind in ('idempotency', 'catalogue_snapshot') else 86400):
                     # A key may have been reused after this expired snapshot.
                     # Never delete its newer, valid response receipt. Payload
                     # also prevents ABA if another cleaner deleted the old row
@@ -240,6 +242,13 @@ class MaintenanceLoop:
         while not self.stop_event.is_set():
             try: maintenance(self.platform)
             except Exception: pass  # maintenance recorded a safe failure outcome; retry independently
+            try:
+                from catalog.operations_health import maintain
+                maintain(self.platform)
+            except Exception:
+                # A failed monitor cannot prevent verification and retention.
+                import logging
+                logging.getLogger('nsa.operations').warning('Operations monitoring failed; next maintenance retries')
             self.stop_event.wait(30)
     def __enter__(self): self.thread.start(); return self
     def __exit__(self, *_): self.stop_event.set(); self.thread.join(timeout=35)

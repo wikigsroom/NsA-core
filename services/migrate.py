@@ -10,4 +10,4 @@ if __name__ == '__main__':
     migrate_schema(engine)
     initialize_policy_sequence(sessions)
     converted = migrate_receipts(sessions, ReceiptCipher(settings.secret))
-    print(f'Schema version 2, indexed projections and policy sequence installed; encrypted {converted} legacy replay receipts. Existing expiry and records retained.')
+    print(f'Schema projection version 3, region keys, shared snapshot generation and operational counters installed; encrypted {converted} legacy replay receipts. Immutable payloads and record revisions retained.')

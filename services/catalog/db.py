@@ -28,6 +28,7 @@ class Record(Base):
     valid_from: Mapped[str] = mapped_column(String(40), default='', server_default='')
     valid_until: Mapped[str] = mapped_column(String(40), default='9999', server_default='9999')
     expires_at: Mapped[int] = mapped_column(BigInteger, default=0, server_default='0')
+    regions_key: Mapped[str] = mapped_column(Text, default='', server_default='')
     __table_args__ = (
         Index('ix_records_kind_game_state', 'kind', 'game_key', 'state', 'created', 'identity'),
         Index('ix_records_kind_related', 'kind', 'related_key'),
@@ -60,6 +61,18 @@ class CatalogueEntry(Base):
     release_updated: Mapped[int] = mapped_column(BigInteger)
     evidence_id: Mapped[str | None] = mapped_column(String(160), nullable=True)
 
+
+class OperationalCounter(Base):
+    __tablename__ = 'operational_counters'
+    minute: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    category: Mapped[str] = mapped_column(String(32), primary_key=True)
+    outcome: Mapped[str] = mapped_column(String(24), primary_key=True)
+    release_id: Mapped[str] = mapped_column(String(160), primary_key=True, default='')
+    app_version: Mapped[str] = mapped_column(String(24), primary_key=True, default='')
+    device_bucket: Mapped[str] = mapped_column(String(80), primary_key=True, default='')
+    source: Mapped[str] = mapped_column(String(24), primary_key=True)
+    count: Mapped[int] = mapped_column(BigInteger, default=0)
+
 class Conflict(Exception):
     pass
 
@@ -79,6 +92,7 @@ def create(db, kind: str, identity: str, payload: dict, owner='', state='draft')
     row = Record(kind=kind, identity=identity, payload=json.dumps(payload, separators=(',', ':')), owner=owner, state=state, revision=1, **projection(kind, identity, payload))
     db.add(row)
     db.flush()
+    bump_catalogue(db, kind)
     return row
 
 def change(db, row: Record, expected: int, data: dict, state: str | None = None) -> Record:
@@ -90,7 +104,18 @@ def change(db, row: Record, expected: int, data: dict, state: str | None = None)
         raise Conflict('Revision changed; reload before retrying')
     db.expire(row)
     db.refresh(row)
+    bump_catalogue(db, row.kind)
     return row
+
+
+def bump_catalogue(db, kind):
+    if kind not in {'game', 'release', 'manifest', 'rights', 'evidence'}:
+        return
+    from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+    from sqlalchemy.dialects.postgresql import insert as postgres_insert
+    insert = postgres_insert if db.bind.dialect.name == 'postgresql' else sqlite_insert
+    db.execute(insert(Record).values(kind='catalogue_generation', identity='global', payload='{}', state='active', revision=1)
+               .on_conflict_do_update(index_elements=['kind', 'identity'], set_={'revision': Record.revision + 1}))
 
 def rows(db, kind: str):
     return list(db.scalars(select(Record).where(Record.kind == kind).order_by(Record.created.desc(), Record.identity)))
@@ -103,16 +128,18 @@ def utc_bound(value, default):
     return datetime.fromisoformat(value.replace('Z', '+00:00')).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ')
 
 def projection(kind, identity, data):
+    from .regions import region_key
     expires = data.get('retention_until', data.get('expires', 0))
     if kind == 'worker_heartbeat': expires = data.get('observed_at', 0) + 90
     if kind == 'operation': expires = data.get('lease_until', 0)
     if not isinstance(expires, (int, float)) or not -(2**63) < expires < 2**63: raise ValueError('Invalid expiry timestamp')
     return {'game_key': identity if kind == 'game' else data.get('game_id', ''),
-            'related_key': data.get('rights_record_id', '') if kind == 'release' else data.get('release_id', '') if kind == 'evidence' else data.get('target_id', '') if kind == 'operation' else data.get('diagnostic_upload_id', '') if kind == 'feedback' else '',
-            'build_key': data.get('build_id', '') if kind == 'release' else '',
+            'related_key': data.get('rights_record_id', '') if kind == 'release' else data.get('release_id', '') if kind in ('evidence', 'download', 'observation') else data.get('target_id', '') if kind == 'operation' else data.get('diagnostic_upload_id', '') if kind == 'feedback' else data.get('scope_key', '') if kind == 'catalogue_snapshot' else '',
+            'build_key': data.get('build_id', '') if kind == 'release' else str(data.get('catalogue_generation', '')) if kind == 'catalogue_snapshot' else data.get('metadata', {}).get('apk', {}).get('object_id', '') if kind == 'app_update_candidate' else str(data.get('app_version_code', '')) if kind == 'evidence' else str(data.get('version_code', '')) if kind == 'app_update' else '',
             'visibility': data.get('result', '') if kind == 'evidence' else data.get('channel', ''), 'genre': data.get('genre', '') if kind == 'game' else '',
             'search_text': ' '.join([data.get('name', ''), *data.get('aliases', [])]).casefold() if kind == 'game' else '',
-            'valid_from': utc_bound(data.get('valid_from'), ''), 'valid_until': utc_bound(data.get('valid_until'), '9999'), 'expires_at': int(expires)}
+            'valid_from': utc_bound(data.get('valid_from'), ''), 'valid_until': utc_bound(data.get('valid_until'), '9999'), 'expires_at': int(expires),
+            'regions_key': region_key(data.get('regions', [])) if kind == 'rights' else ''}
 
 def migrate_schema(engine):
     """Additive projection migration; immutable payloads and revisions are preserved."""
@@ -120,19 +147,31 @@ def migrate_schema(engine):
     fields = {'game_key': "VARCHAR(160) NOT NULL DEFAULT ''", 'related_key': "VARCHAR(160) NOT NULL DEFAULT ''",
               'build_key': "VARCHAR(160) NOT NULL DEFAULT ''",
               'visibility': "VARCHAR(40) NOT NULL DEFAULT ''", 'search_text': "TEXT NOT NULL DEFAULT ''", 'genre': "VARCHAR(40) NOT NULL DEFAULT ''",
-              'valid_from': "VARCHAR(40) NOT NULL DEFAULT ''", 'valid_until': "VARCHAR(40) NOT NULL DEFAULT '9999'", 'expires_at': 'BIGINT NOT NULL DEFAULT 0'}
+              'valid_from': "VARCHAR(40) NOT NULL DEFAULT ''", 'valid_until': "VARCHAR(40) NOT NULL DEFAULT '9999'", 'expires_at': 'BIGINT NOT NULL DEFAULT 0',
+              'regions_key': "TEXT NOT NULL DEFAULT ''"}
     with engine.begin() as connection:
         if engine.dialect.name == 'postgresql': connection.execute(text('SELECT pg_advisory_xact_lock(793115831)'))
         existing = {c['name'] for c in inspect(connection).get_columns('records')}
         changed = any(name not in existing for name in fields)
         for name, definition in fields.items():
             if name not in existing: connection.execute(text('ALTER TABLE records ADD COLUMN ' + name + ' ' + definition))
-        if changed:
+        marker = connection.execute(select(Record.payload).where(Record.kind == 'schema', Record.identity == 'catalogue-projection')).scalar()
+        if changed or marker is None or json.loads(marker).get('version') != 3:
             records = connection.execute(select(Record.kind, Record.identity, Record.payload)).yield_per(100)
             for kind, identity, payload in records:
                 connection.execute(update(Record).where(Record.kind == kind, Record.identity == identity).values(**projection(kind, identity, json.loads(payload))))
+            if marker is None:
+                connection.execute(Record.__table__.insert().values(kind='schema', identity='catalogue-projection', payload='{"version":3}', state='active'))
+            else:
+                connection.execute(update(Record).where(Record.kind == 'schema', Record.identity == 'catalogue-projection').values(payload='{"version":3}'))
+        if connection.execute(select(Record.identity).where(Record.kind == 'catalogue_generation', Record.identity == 'global')).scalar() is None:
+            connection.execute(Record.__table__.insert().values(kind='catalogue_generation', identity='global', payload='{}', state='active'))
         for index in Record.__table__.indexes: index.create(connection, checkfirst=True)
 
 def require_schema(engine):
-    if not {'game_key', 'related_key', 'build_key', 'visibility', 'search_text', 'genre', 'valid_from', 'valid_until', 'expires_at'}.issubset({c['name'] for c in inspect(engine).get_columns('records')}) or not inspect(engine).has_table('catalogue_entries'):
+    if not {'game_key', 'related_key', 'build_key', 'visibility', 'search_text', 'genre', 'valid_from', 'valid_until', 'expires_at', 'regions_key'}.issubset({c['name'] for c in inspect(engine).get_columns('records')}) or not inspect(engine).has_table('catalogue_entries') or not inspect(engine).has_table('operational_counters'):
         raise RuntimeError('Run the additive catalogue migration before starting this service version')
+    with engine.connect() as connection:
+        marker = connection.execute(select(Record.payload).where(Record.kind == 'schema', Record.identity == 'catalogue-projection')).scalar()
+        if marker is None or json.loads(marker).get('version') != 3:
+            raise RuntimeError('Run the version-3 catalogue projection backfill before starting')

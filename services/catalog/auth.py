@@ -18,6 +18,7 @@ class Actor:
     game_ids: set[str] = field(default_factory=set)
     artifact_ids: set[str] = field(default_factory=set)
     all_games: bool = False
+    region: str | None = None
 
 ROLE_ACTIONS = {
     'viewer': {'read'}, 'editor': {'read', 'game', 'build', 'upload', 'release', 'evidence'},

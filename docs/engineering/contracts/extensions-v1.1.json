@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "NsA implementation additions",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "paths": {
     "/v1/app-update/download": {
@@ -80,6 +80,16 @@
             "required": true,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "X-NSA-Region-Assertion",
+            "in": "header",
+            "required": false,
+            "description": "Short-lived credential-bound assertion from the trusted edge; locale is not authority.",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
             }
           }
         ],
@@ -473,6 +483,246 @@
             }
           }
         }
+      }
+    },
+    "/admin/v1/app-update-candidates": {
+      "post": {
+        "operationId": "createAppUpdateCandidate",
+        "responses": {
+          "201": {
+            "description": "Durable operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/AdminResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured authorization, validation or revision error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-requirements": [
+          "UPD-05",
+          "OPS-10"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "operations-extension.schema.json#/$defs/AppUpdatePublishRequest"
+              }
+            }
+          }
+        },
+        "x-allowed-roles": [
+          "builder",
+          "editor",
+          "admin"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      },
+      "get": {
+        "operationId": "listAppUpdateCandidates",
+        "responses": {
+          "200": {
+            "description": "Durable operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "operations-extension.schema.json#/$defs/AppUpdateCandidatePage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured authorization, validation or revision error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-requirements": [
+          "UPD-05",
+          "OPS-10"
+        ],
+        "x-allowed-roles": [
+          "builder",
+          "editor",
+          "qa",
+          "reviewer",
+          "publisher",
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        ]
+      }
+    },
+    "/admin/v1/app-update-candidates/{candidate_id}/reviews": {
+      "post": {
+        "operationId": "reviewAppUpdateCandidate",
+        "responses": {
+          "200": {
+            "description": "Durable operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/AdminResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured authorization, validation or revision error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-requirements": [
+          "UPD-05",
+          "OPS-10"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "domain.schema.json#/$defs/ReviewAction"
+              }
+            }
+          }
+        },
+        "x-allowed-roles": [
+          "reviewer",
+          "admin"
+        ],
+        "parameters": [
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "domain.schema.json#/$defs/Id"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/v1/observations": {
+      "post": {
+        "operationId": "submitUsageObservations",
+        "responses": {
+          "201": {
+            "description": "Durable operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "operations-extension.schema.json#/$defs/UsageObservationReceipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured authorization, validation or revision error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "installationBearer": []
+          }
+        ],
+        "x-requirements": [
+          "OPS-08",
+          "NFR-10"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "operations-extension.schema.json#/$defs/UsageObservationBatch"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-NSA-Region-Assertion",
+            "in": "header",
+            "required": false,
+            "description": "Short-lived credential-bound assertion from the trusted edge; locale is not authority.",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
       }
     }
   }

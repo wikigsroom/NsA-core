@@ -18,6 +18,7 @@ import org.nsa.hall.security.*
 import org.nsa.hall.transfer.TransferWorker
 import org.nsa.hall.transfer.TransferScheduling
 import org.nsa.hall.transfer.remainingStorageBudget
+import org.nsa.hall.transfer.ContentHealth
 import org.nsa.hall.transfer.Installation
 import org.nsa.hall.transfer.SaveManager
 import org.nsa.hall.transfer.StorageReconciliation
@@ -172,7 +173,7 @@ class HallRepository(val context: Context) {
             val page = api.request("/v1/catalogue?" + params.joinToString("&"))
             val items = page.getJSONArray("items").objects()
             if (items.isNotEmpty()) {
-                val evaluated = api.request("/v1/compatibility/evaluate", JSONObject().put("app_version_code", BuildConfig.VERSION_CODE).put("runtime_registry_sha256", trust.registryHash).put("capability", capability()).put("release_ids", JSONArray(items.map { it.getString("release_id") })))
+                val evaluated = api.request("/v1/compatibility/evaluate", compatibilityContext().put("release_ids", JSONArray(items.map { it.getString("release_id") })))
                 val byRelease = evaluated.getJSONArray("evaluations").objects().associateBy { it.getString("release_id") }
                 items.forEach { item -> byRelease[item.getString("release_id")]?.getJSONObject("compatibility")?.let { item.put("compatibility", it) } }
             }
@@ -201,7 +202,7 @@ class HallRepository(val context: Context) {
         val game = dao.game(id)
         try {
             val detail = api.request("/v1/games/${safeId(id)}")
-            val evaluation = api.request("/v1/compatibility/evaluate", JSONObject().put("app_version_code", BuildConfig.VERSION_CODE).put("runtime_registry_sha256", trust.registryHash).put("capability", capability()).put("release_ids", JSONArray().put(detail.getJSONObject("game").getString("release_id"))))
+            val evaluation = api.request("/v1/compatibility/evaluate", compatibilityContext().put("release_ids", JSONArray().put(detail.getJSONObject("game").getString("release_id"))))
             evaluation.getJSONArray("evaluations").objects().firstOrNull()?.optJSONObject("compatibility")?.let { detail.getJSONObject("game").put("compatibility", it) }
             if (trust.registry.getJSONArray("slots").objects().none { it.getString("runtime_slot_id") == detail.getString("runtime_slot_id") }) {
                 detail.getJSONObject("game").put("compatibility", JSONObject().put("status", "app_update_required").put("reason_code", "compiled_slot_missing"))
@@ -215,10 +216,15 @@ class HallRepository(val context: Context) {
         }
         catch (error: Exception) { if (game?.detail?.isNotEmpty() == true) JSONObject(game.detail).put("cached", true) else throw error }
     }
+    fun compatibilityContext(): JSONObject {
+        val measured = capability()
+        return JSONObject().put("app_version_code", BuildConfig.VERSION_CODE).put("app_build_id", trust.appBuildId)
+            .put("runtime_registry_sha256", trust.registryHash).put("capability", measured).put("runtime_bindings", trust.executionBindings(measured))
+    }
     fun capability() = DeviceCapabilities.read(context)
     suspend fun grant(manifest: JSONObject, objectKey: String, experimental: Boolean, network: android.net.Network? = null): JSONObject {
-        val evaluation = api.request("/v1/compatibility/evaluate", JSONObject().put("app_version_code", BuildConfig.VERSION_CODE).put("runtime_registry_sha256", trust.registryHash).put("capability", capability()).put("release_ids", JSONArray().put(manifest.getString("release_id"))), network)
-        return api.request("/v1/download-sessions", JSONObject().put("release_id", manifest.getString("release_id")).put("manifest_sha256", manifest.getString("_verified_sha256")).put("object_id", manifest.getJSONObject(objectKey).getString("object_id")).put("app_version_code", BuildConfig.VERSION_CODE).put("runtime_registry_sha256", trust.registryHash).put("capability_context_id", evaluation.getString("capability_context_id")).put("experimental_acknowledged", experimental), network)
+        val evaluation = api.request("/v1/compatibility/evaluate", compatibilityContext().put("release_ids", JSONArray().put(manifest.getString("release_id"))), network)
+        return api.request("/v1/download-sessions", JSONObject().put("release_id", manifest.getString("release_id")).put("manifest_sha256", manifest.getString("_verified_sha256")).put("object_id", manifest.getJSONObject(objectKey).getString("object_id")).put("app_version_code", BuildConfig.VERSION_CODE).put("app_build_id", trust.appBuildId).put("runtime_registry_sha256", trust.registryHash).put("capability_context_id", evaluation.getString("capability_context_id")).put("experimental_acknowledged", experimental), network)
     }
     suspend fun enqueue(detail: JSONObject, cellular: Boolean, experimental: Boolean, source: androidx.activity.ComponentActivity? = null) = operationLock.withLock {
         val summary = detail.getJSONObject("game"); val gameId = summary.getString("game_id"); val releaseId = summary.getString("release_id")
@@ -318,6 +324,17 @@ class HallRepository(val context: Context) {
             SessionRecord(id, gameId, releaseId, generation, "validating").also { dao.putSession(it) }
         }
     }
+    internal suspend fun validateInstalledUnderOperationLock(install: InstallRecord, full: Boolean = false) {
+        require(install.state == "ready" && StorageReconciliation(this).installationProblem(install, full = full) == null) { "游戏资源需要修复，请先校验或重新下载" }
+        val manifest = JSONObject(install.manifest)
+        val payload = trust.verify(manifest.getJSONObject("_envelope").toString().toByteArray(), "release", manifest.getString("_verified_sha256"), installedPayload = true)
+        require(jsonEquivalent(payload, JSONObject(manifest.toString()).apply { remove("_envelope"); remove("_verified_sha256") }))
+        require(manifest.getString("game_id") == install.gameId && manifest.getString("release_id") == install.releaseId)
+        try { updatePolicies() } catch (error: CancellationException) { throw error } catch (error: Exception) { if (!manifest.getBoolean("offline_permitted")) throw error }
+        policyLock.withLock { requireLaunchPolicy(install.releaseId) }
+        trust.slot(manifest)
+        require(meetsMinimum(capability(), manifest.getJSONObject("minimum_capability"))) { "此设备不满足运行能力" }
+    }
     suspend fun preflight(gameId: String): Pair<GameRecord, InstallRecord> = operationLock.withLock { preflightUnderOperationLock(gameId) }
     internal suspend fun preflightUnderOperationLock(gameId: String): Pair<GameRecord, InstallRecord> {
         require(ready.value) { "正在恢复本地数据，请稍候" }; requireIdle()
@@ -392,11 +409,12 @@ class HallRepository(val context: Context) {
         requireIdle()
         require(dao.activeTransfer(gameId) == null && !Installation(this).hasPending(gameId)) { "请先完成下载任务与资源清理" }
         val game = dao.game(gameId) ?: error("游戏不存在")
-        val previous = dao.installs(gameId).firstOrNull { it.releaseId != game.activeRelease && it.healthy && it.state == "ready" && StorageReconciliation(this).installationProblem(it) == null } ?: error("没有经过验证的可回退版本")
-        val current = dao.install(gameId, game.activeRelease) ?: error("当前版本不存在")
-        val currentSave = JSONObject(current.manifest).getJSONObject("save")
-        val previousSave = JSONObject(previous.manifest).getJSONObject("save")
-        require(currentSave.getString("compatibility_group") == previousSave.getString("compatibility_group")) { "存档格式不兼容，不能直接回退" }
+        require(dao.fact("pending-save")?.value?.let(::JSONObject)?.optString("game_id") != gameId) { "请先完成存档操作" }
+        val previous = ContentHealth(this).rollbackCandidate(gameId) ?: error("没有适用于当前 App 与存档的本地可用旧版本")
+        validateInstalledUnderOperationLock(previous, full = true)
+        SaveManager(this).recoverUnderOperationLock(gameId)
+        if (saveRoot(gameId).walkTopDown().any { it.isFile }) SaveManager(this).backupUnderOperationLock(gameId, "before-rollback")
+        dao.putFact(Fact("rollback:$gameId", JSONObject().put("from_release_id", game.activeRelease).put("to_release_id", previous.releaseId).put("at", java.time.Instant.now().toString()).toString()))
         dao.gameRelease(gameId, previous.releaseId)
     }
 }

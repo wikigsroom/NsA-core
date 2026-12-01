@@ -34,6 +34,10 @@ def write_fence(db):
 
 
 def policy_snapshot(db, signer, internal: bool):
+    if hasattr(signer, 'policy_snapshot'):
+        # The production provider resolves and commits policy facts in its own
+        # identity. Never hold a local write fence across the remote operation.
+        return signer.policy_snapshot(internal)
     sequence = write_fence(db)
     scope = 'internal' if internal else 'official'
     releases = sorted(({'release_id': r.identity, 'state': r.state,

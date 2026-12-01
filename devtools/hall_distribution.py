@@ -9,12 +9,14 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'services'))
 sys.path.insert(0, str(ROOT / 'nxnative/dm/android'))
 from catalog.config import https_endpoint
 from catalog.contracts import strict_json, validate as validate_contract
 from catalog.public_games import PUBLIC_GAMES, source_inventory, source_digest
 from slot_identity import verify_compiled_identity
+from devtools.hall_notices import bundle as notice_bundle
 
 
 def digest(path):
@@ -55,6 +57,10 @@ def validate_inputs(root: Path, endpoint: str, version: int):
     if provenance.get('source_inventory') != source_inventory(): raise ValueError('Public source/license inventory differs')
     expected = {'assets/runtime-registry.json', 'assets/trusted-keys.json', 'distribution.json'}
     libraries = provenance['libraries']
+    for relative, raw in notice_bundle({Path(item['path']).name: item['sha256'] for item in libraries}).items():
+        path = root / 'assets' / relative
+        if path.read_bytes() != raw: raise ValueError('Offline notices differ from reviewed runtime dependencies')
+        expected.add('assets/' + relative)
     if len(libraries) != len({item['path'] for item in libraries}): raise ValueError('Duplicate public library record')
     for item in libraries:
         relative = item['path']

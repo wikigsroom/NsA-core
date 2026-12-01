@@ -1,0 +1,1209 @@
+{
+  "notice_catalog_schema": 1,
+  "reviewed_for": "0.4.0",
+  "maven": {
+    "androidx.activity:activity-compose:1.11.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/activity/activity-compose/1.11.0/activity-compose-1.11.0.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.activity:activity-compose:1.11.0!META-INF/androidx/activity/activity-compose/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.activity:activity-ktx:1.11.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/activity/activity-ktx/1.11.0/activity-ktx-1.11.0.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.activity:activity-ktx:1.11.0!META-INF/androidx/activity/activity-ktx/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.activity:activity:1.11.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/activity/activity/1.11.0/activity-1.11.0.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.activity:activity:1.11.0!META-INF/androidx/activity/activity/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.annotation:annotation-experimental:1.5.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/annotation/annotation-experimental/1.5.0/annotation-experimental-1.5.0.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.annotation:annotation-experimental:1.5.0!META-INF/androidx/annotation/annotation-experimental/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.annotation:annotation-jvm:1.9.1": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/annotation/annotation-jvm/1.9.1/annotation-jvm-1.9.1.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.annotation:annotation-jvm:1.9.1!META-INF/androidx/annotation/annotation/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.annotation:annotation:1.9.1": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/annotation/annotation/1.9.1/annotation-1.9.1.pom",
+      "notices": []
+    },
+    "androidx.appcompat:appcompat-resources:1.6.1": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/appcompat/appcompat-resources/1.6.1/appcompat-resources-1.6.1.pom",
+      "notices": []
+    },
+    "androidx.arch.core:core-common:2.2.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/arch/core/core-common/2.2.0/core-common-2.2.0.pom",
+      "notices": []
+    },
+    "androidx.arch.core:core-runtime:2.2.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/arch/core/core-runtime/2.2.0/core-runtime-2.2.0.pom",
+      "notices": []
+    },
+    "androidx.autofill:autofill:1.0.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/autofill/autofill/1.0.0/autofill-1.0.0.pom",
+      "notices": []
+    },
+    "androidx.collection:collection-jvm:1.5.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/collection/collection-jvm/1.5.0/collection-jvm-1.5.0.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.collection:collection-jvm:1.5.0!META-INF/androidx/collection/collection/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.collection:collection-ktx:1.5.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/collection/collection-ktx/1.5.0/collection-ktx-1.5.0.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.collection:collection-ktx:1.5.0!META-INF/androidx/collection/collection-ktx/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.collection:collection:1.5.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/collection/collection/1.5.0/collection-1.5.0.pom",
+      "notices": []
+    },
+    "androidx.compose.animation:animation-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/animation/animation-android/1.9.4/animation-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.animation:animation-android:1.9.4!META-INF/androidx/compose/animation/animation/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.animation:animation-core-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/animation/animation-core-android/1.9.4/animation-core-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.animation:animation-core-android:1.9.4!META-INF/androidx/compose/animation/animation-core/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.animation:animation-core:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/animation/animation-core/1.9.4/animation-core-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose.animation:animation:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/animation/animation/1.9.4/animation-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose.foundation:foundation-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/foundation/foundation-android/1.9.4/foundation-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.foundation:foundation-android:1.9.4!META-INF/androidx/compose/foundation/foundation/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.foundation:foundation-layout-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/foundation/foundation-layout-android/1.9.4/foundation-layout-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.foundation:foundation-layout-android:1.9.4!META-INF/androidx/compose/foundation/foundation-layout/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.foundation:foundation-layout:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/foundation/foundation-layout/1.9.4/foundation-layout-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose.foundation:foundation:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/foundation/foundation/1.9.4/foundation-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose.material3:material3-android:1.4.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/material3/material3-android/1.4.0/material3-android-1.4.0.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.material3:material3-android:1.4.0!META-INF/androidx/compose/material3/material3/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.material3:material3:1.4.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/material3/material3/1.4.0/material3-1.4.0.pom",
+      "notices": []
+    },
+    "androidx.compose.material:material-icons-core-android:1.7.8": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/material/material-icons-core-android/1.7.8/material-icons-core-android-1.7.8.pom",
+      "notices": []
+    },
+    "androidx.compose.material:material-icons-core:1.7.8": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/material/material-icons-core/1.7.8/material-icons-core-1.7.8.pom",
+      "notices": []
+    },
+    "androidx.compose.material:material-icons-extended-android:1.7.8": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/material/material-icons-extended-android/1.7.8/material-icons-extended-android-1.7.8.pom",
+      "notices": []
+    },
+    "androidx.compose.material:material-icons-extended:1.7.8": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/material/material-icons-extended/1.7.8/material-icons-extended-1.7.8.pom",
+      "notices": []
+    },
+    "androidx.compose.material:material-ripple-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/material/material-ripple-android/1.9.4/material-ripple-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.material:material-ripple-android:1.9.4!META-INF/androidx/compose/material/material-ripple/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.material:material-ripple:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/material/material-ripple/1.9.4/material-ripple-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose.runtime:runtime-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/runtime/runtime-android/1.9.4/runtime-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.runtime:runtime-android:1.9.4!META-INF/androidx/compose/runtime/runtime/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.runtime:runtime-annotation-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/runtime/runtime-annotation-android/1.9.4/runtime-annotation-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.runtime:runtime-annotation-android:1.9.4!META-INF/androidx/compose/runtime/runtime-annotation/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.runtime:runtime-annotation:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/runtime/runtime-annotation/1.9.4/runtime-annotation-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose.runtime:runtime-saveable-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/runtime/runtime-saveable-android/1.9.4/runtime-saveable-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.runtime:runtime-saveable-android:1.9.4!META-INF/androidx/compose/runtime/runtime-saveable/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.runtime:runtime-saveable:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/runtime/runtime-saveable/1.9.4/runtime-saveable-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose.runtime:runtime:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/runtime/runtime/1.9.4/runtime-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose.ui:ui-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/ui/ui-android/1.9.4/ui-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.ui:ui-android:1.9.4!META-INF/androidx/compose/ui/ui/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.ui:ui-geometry-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/ui/ui-geometry-android/1.9.4/ui-geometry-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.ui:ui-geometry-android:1.9.4!META-INF/androidx/compose/ui/ui-geometry/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.ui:ui-geometry:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/ui/ui-geometry/1.9.4/ui-geometry-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose.ui:ui-graphics-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/ui/ui-graphics-android/1.9.4/ui-graphics-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.ui:ui-graphics-android:1.9.4!META-INF/androidx/compose/ui/ui-graphics/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.ui:ui-graphics:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/ui/ui-graphics/1.9.4/ui-graphics-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose.ui:ui-text-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/ui/ui-text-android/1.9.4/ui-text-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.ui:ui-text-android:1.9.4!META-INF/androidx/compose/ui/ui-text/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.ui:ui-text:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/ui/ui-text/1.9.4/ui-text-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose.ui:ui-tooling-preview-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/ui/ui-tooling-preview-android/1.9.4/ui-tooling-preview-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.ui:ui-tooling-preview-android:1.9.4!META-INF/androidx/compose/ui/ui-tooling-preview/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.ui:ui-tooling-preview:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/ui/ui-tooling-preview/1.9.4/ui-tooling-preview-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose.ui:ui-unit-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/ui/ui-unit-android/1.9.4/ui-unit-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.ui:ui-unit-android:1.9.4!META-INF/androidx/compose/ui/ui-unit/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.ui:ui-unit:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/ui/ui-unit/1.9.4/ui-unit-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose.ui:ui-util-android:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/ui/ui-util-android/1.9.4/ui-util-android-1.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.compose.ui:ui-util-android:1.9.4!META-INF/androidx/compose/ui/ui-util/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.compose.ui:ui-util:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/ui/ui-util/1.9.4/ui-util-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose.ui:ui:1.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/ui/ui/1.9.4/ui-1.9.4.pom",
+      "notices": []
+    },
+    "androidx.compose:compose-bom:2025.11.00": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/compose/compose-bom/2025.11.00/compose-bom-2025.11.00.pom",
+      "notices": []
+    },
+    "androidx.concurrent:concurrent-futures-ktx:1.1.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/concurrent/concurrent-futures-ktx/1.1.0/concurrent-futures-ktx-1.1.0.pom",
+      "notices": []
+    },
+    "androidx.concurrent:concurrent-futures:1.1.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/concurrent/concurrent-futures/1.1.0/concurrent-futures-1.1.0.pom",
+      "notices": []
+    },
+    "androidx.core:core-ktx:1.15.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/core/core-ktx/1.15.0/core-ktx-1.15.0.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.core:core-ktx:1.15.0!META-INF/androidx/core/core-ktx/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.core:core-viewtree:1.0.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/core/core-viewtree/1.0.0/core-viewtree-1.0.0.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.core:core-viewtree:1.0.0!META-INF/androidx/core/core-viewtree/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.core:core:1.15.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/core/core/1.15.0/core-1.15.0.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.core:core:1.15.0!META-INF/androidx/core/core/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.customview:customview-poolingcontainer:1.0.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/customview/customview-poolingcontainer/1.0.0/customview-poolingcontainer-1.0.0.pom",
+      "notices": []
+    },
+    "androidx.datastore:datastore-android:1.1.7": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/datastore/datastore-android/1.1.7/datastore-android-1.1.7.pom",
+      "notices": []
+    },
+    "androidx.datastore:datastore-core-android:1.1.7": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/datastore/datastore-core-android/1.1.7/datastore-core-android-1.1.7.pom",
+      "notices": []
+    },
+    "androidx.datastore:datastore-core-okio-jvm:1.1.7": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/datastore/datastore-core-okio-jvm/1.1.7/datastore-core-okio-jvm-1.1.7.pom",
+      "notices": []
+    },
+    "androidx.datastore:datastore-core-okio:1.1.7": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/datastore/datastore-core-okio/1.1.7/datastore-core-okio-1.1.7.pom",
+      "notices": []
+    },
+    "androidx.datastore:datastore-core:1.1.7": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/datastore/datastore-core/1.1.7/datastore-core-1.1.7.pom",
+      "notices": []
+    },
+    "androidx.datastore:datastore-preferences-android:1.1.7": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/datastore/datastore-preferences-android/1.1.7/datastore-preferences-android-1.1.7.pom",
+      "notices": []
+    },
+    "androidx.datastore:datastore-preferences-core-android:1.1.7": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/datastore/datastore-preferences-core-android/1.1.7/datastore-preferences-core-android-1.1.7.pom",
+      "notices": []
+    },
+    "androidx.datastore:datastore-preferences-core:1.1.7": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/datastore/datastore-preferences-core/1.1.7/datastore-preferences-core-1.1.7.pom",
+      "notices": []
+    },
+    "androidx.datastore:datastore-preferences-external-protobuf:1.1.7": {
+      "license_id": "BSD-3-Clause-Protobuf",
+      "source": "https://repo1.maven.org/maven2/androidx/datastore/datastore-preferences-external-protobuf/1.1.7/datastore-preferences-external-protobuf-1.1.7.pom",
+      "notices": []
+    },
+    "androidx.datastore:datastore-preferences-proto:1.1.7": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/datastore/datastore-preferences-proto/1.1.7/datastore-preferences-proto-1.1.7.pom",
+      "notices": []
+    },
+    "androidx.datastore:datastore-preferences:1.1.7": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/datastore/datastore-preferences/1.1.7/datastore-preferences-1.1.7.pom",
+      "notices": []
+    },
+    "androidx.datastore:datastore:1.1.7": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/datastore/datastore/1.1.7/datastore-1.1.7.pom",
+      "notices": []
+    },
+    "androidx.emoji2:emoji2:1.4.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/emoji2/emoji2/1.4.0/emoji2-1.4.0.pom",
+      "notices": []
+    },
+    "androidx.exifinterface:exifinterface:1.3.7": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/exifinterface/exifinterface/1.3.7/exifinterface-1.3.7.pom",
+      "notices": []
+    },
+    "androidx.graphics:graphics-path:1.0.1": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/graphics/graphics-path/1.0.1/graphics-path-1.0.1.pom",
+      "notices": []
+    },
+    "androidx.interpolator:interpolator:1.0.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/interpolator/interpolator/1.0.0/interpolator-1.0.0.pom",
+      "notices": []
+    },
+    "androidx.lifecycle:lifecycle-common-java8:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-common-java8/2.9.4/lifecycle-common-java8-2.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.lifecycle:lifecycle-common-java8:2.9.4!META-INF/androidx/lifecycle/lifecycle-common-java8/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.lifecycle:lifecycle-common-jvm:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-common-jvm/2.9.4/lifecycle-common-jvm-2.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.lifecycle:lifecycle-common-jvm:2.9.4!META-INF/androidx/lifecycle/lifecycle-common/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.lifecycle:lifecycle-common:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-common/2.9.4/lifecycle-common-2.9.4.pom",
+      "notices": []
+    },
+    "androidx.lifecycle:lifecycle-livedata-core-ktx:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-livedata-core-ktx/2.9.4/lifecycle-livedata-core-ktx-2.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.lifecycle:lifecycle-livedata-core-ktx:2.9.4!META-INF/androidx/lifecycle/lifecycle-livedata-core-ktx/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.lifecycle:lifecycle-livedata-core:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-livedata-core/2.9.4/lifecycle-livedata-core-2.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.lifecycle:lifecycle-livedata-core:2.9.4!META-INF/androidx/lifecycle/lifecycle-livedata-core/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.lifecycle:lifecycle-livedata:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-livedata/2.9.4/lifecycle-livedata-2.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.lifecycle:lifecycle-livedata:2.9.4!META-INF/androidx/lifecycle/lifecycle-livedata/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.lifecycle:lifecycle-process:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-process/2.9.4/lifecycle-process-2.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.lifecycle:lifecycle-process:2.9.4!META-INF/androidx/lifecycle/lifecycle-process/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.lifecycle:lifecycle-runtime-android:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-runtime-android/2.9.4/lifecycle-runtime-android-2.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.lifecycle:lifecycle-runtime-android:2.9.4!META-INF/androidx/lifecycle/lifecycle-runtime/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.lifecycle:lifecycle-runtime-compose-android:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-runtime-compose-android/2.9.4/lifecycle-runtime-compose-android-2.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.lifecycle:lifecycle-runtime-compose-android:2.9.4!META-INF/androidx/lifecycle/lifecycle-runtime-compose/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.lifecycle:lifecycle-runtime-compose:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-runtime-compose/2.9.4/lifecycle-runtime-compose-2.9.4.pom",
+      "notices": []
+    },
+    "androidx.lifecycle:lifecycle-runtime-ktx-android:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-runtime-ktx-android/2.9.4/lifecycle-runtime-ktx-android-2.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.lifecycle:lifecycle-runtime-ktx-android:2.9.4!META-INF/androidx/lifecycle/lifecycle-runtime-ktx/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.lifecycle:lifecycle-runtime-ktx:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-runtime-ktx/2.9.4/lifecycle-runtime-ktx-2.9.4.pom",
+      "notices": []
+    },
+    "androidx.lifecycle:lifecycle-runtime:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-runtime/2.9.4/lifecycle-runtime-2.9.4.pom",
+      "notices": []
+    },
+    "androidx.lifecycle:lifecycle-service:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-service/2.9.4/lifecycle-service-2.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.lifecycle:lifecycle-service:2.9.4!META-INF/androidx/lifecycle/lifecycle-service/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.lifecycle:lifecycle-viewmodel-android:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-viewmodel-android/2.9.4/lifecycle-viewmodel-android-2.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.lifecycle:lifecycle-viewmodel-android:2.9.4!META-INF/androidx/lifecycle/lifecycle-viewmodel/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.lifecycle:lifecycle-viewmodel-compose-android:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-viewmodel-compose-android/2.9.4/lifecycle-viewmodel-compose-android-2.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.lifecycle:lifecycle-viewmodel-compose-android:2.9.4!META-INF/androidx/lifecycle/lifecycle-viewmodel-compose/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-viewmodel-compose/2.9.4/lifecycle-viewmodel-compose-2.9.4.pom",
+      "notices": []
+    },
+    "androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-viewmodel-ktx/2.9.4/lifecycle-viewmodel-ktx-2.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4!META-INF/androidx/lifecycle/lifecycle-viewmodel-ktx/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-viewmodel-savedstate-android/2.9.4/lifecycle-viewmodel-savedstate-android-2.9.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.9.4!META-INF/androidx/lifecycle/lifecycle-viewmodel-savedstate/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.9.4/lifecycle-viewmodel-savedstate-2.9.4.pom",
+      "notices": []
+    },
+    "androidx.lifecycle:lifecycle-viewmodel:2.9.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/lifecycle/lifecycle-viewmodel/2.9.4/lifecycle-viewmodel-2.9.4.pom",
+      "notices": []
+    },
+    "androidx.profileinstaller:profileinstaller:1.4.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/profileinstaller/profileinstaller/1.4.0/profileinstaller-1.4.0.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.profileinstaller:profileinstaller:1.4.0!META-INF/androidx/profileinstaller/profileinstaller/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.room:room-common-jvm:2.8.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/room/room-common-jvm/2.8.4/room-common-jvm-2.8.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.room:room-common-jvm:2.8.4!META-INF/androidx/room/room-common/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.room:room-common:2.8.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/room/room-common/2.8.4/room-common-2.8.4.pom",
+      "notices": []
+    },
+    "androidx.room:room-ktx:2.8.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/room/room-ktx/2.8.4/room-ktx-2.8.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.room:room-ktx:2.8.4!META-INF/androidx/room/room-ktx/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.room:room-runtime-android:2.8.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/room/room-runtime-android/2.8.4/room-runtime-android-2.8.4.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.room:room-runtime-android:2.8.4!META-INF/androidx/room/room-runtime/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.room:room-runtime:2.8.4": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/room/room-runtime/2.8.4/room-runtime-2.8.4.pom",
+      "notices": []
+    },
+    "androidx.savedstate:savedstate-android:1.3.3": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/savedstate/savedstate-android/1.3.3/savedstate-android-1.3.3.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.savedstate:savedstate-android:1.3.3!META-INF/androidx/savedstate/savedstate/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.savedstate:savedstate-compose-android:1.3.3": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/savedstate/savedstate-compose-android/1.3.3/savedstate-compose-android-1.3.3.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.savedstate:savedstate-compose-android:1.3.3!META-INF/androidx/savedstate/savedstate-compose/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.savedstate:savedstate-compose:1.3.3": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/savedstate/savedstate-compose/1.3.3/savedstate-compose-1.3.3.pom",
+      "notices": []
+    },
+    "androidx.savedstate:savedstate-ktx:1.3.3": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/savedstate/savedstate-ktx/1.3.3/savedstate-ktx-1.3.3.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.savedstate:savedstate-ktx:1.3.3!META-INF/androidx/savedstate/savedstate-ktx/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.savedstate:savedstate:1.3.3": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/savedstate/savedstate/1.3.3/savedstate-1.3.3.pom",
+      "notices": []
+    },
+    "androidx.sqlite:sqlite-android:2.6.2": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/sqlite/sqlite-android/2.6.2/sqlite-android-2.6.2.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.sqlite:sqlite-android:2.6.2!META-INF/androidx/sqlite/sqlite/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.sqlite:sqlite-framework-android:2.6.2": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/sqlite/sqlite-framework-android/2.6.2/sqlite-framework-android-2.6.2.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.sqlite:sqlite-framework-android:2.6.2!META-INF/androidx/sqlite/sqlite-framework/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.sqlite:sqlite-framework:2.6.2": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/sqlite/sqlite-framework/2.6.2/sqlite-framework-2.6.2.pom",
+      "notices": []
+    },
+    "androidx.sqlite:sqlite:2.6.2": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/sqlite/sqlite/2.6.2/sqlite-2.6.2.pom",
+      "notices": []
+    },
+    "androidx.startup:startup-runtime:1.1.1": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/startup/startup-runtime/1.1.1/startup-runtime-1.1.1.pom",
+      "notices": []
+    },
+    "androidx.tracing:tracing-ktx:1.2.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/tracing/tracing-ktx/1.2.0/tracing-ktx-1.2.0.pom",
+      "notices": []
+    },
+    "androidx.tracing:tracing:1.2.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/tracing/tracing/1.2.0/tracing-1.2.0.pom",
+      "notices": []
+    },
+    "androidx.vectordrawable:vectordrawable-animated:1.1.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/vectordrawable/vectordrawable-animated/1.1.0/vectordrawable-animated-1.1.0.pom",
+      "notices": []
+    },
+    "androidx.vectordrawable:vectordrawable:1.1.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/vectordrawable/vectordrawable/1.1.0/vectordrawable-1.1.0.pom",
+      "notices": []
+    },
+    "androidx.versionedparcelable:versionedparcelable:1.1.1": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/versionedparcelable/versionedparcelable/1.1.1/versionedparcelable-1.1.1.pom",
+      "notices": []
+    },
+    "androidx.work:work-runtime-ktx:2.10.5": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/work/work-runtime-ktx/2.10.5/work-runtime-ktx-2.10.5.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.work:work-runtime-ktx:2.10.5!META-INF/androidx/work/work-runtime-ktx/LICENSE.txt"
+        }
+      ]
+    },
+    "androidx.work:work-runtime:2.10.5": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/androidx/work/work-runtime/2.10.5/work-runtime-2.10.5.pom",
+      "notices": [
+        {
+          "path": "texts/809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt",
+          "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+          "source": "androidx.work:work-runtime:2.10.5!META-INF/androidx/work/work-runtime/LICENSE.txt"
+        }
+      ]
+    },
+    "com.google.accompanist:accompanist-drawablepainter:0.32.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/com/google/accompanist/accompanist-drawablepainter/0.32.0/accompanist-drawablepainter-0.32.0.pom",
+      "notices": []
+    },
+    "com.google.guava:listenablefuture:1.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/com/google/guava/listenablefuture/1.0/listenablefuture-1.0.pom",
+      "notices": []
+    },
+    "com.squareup.okhttp3:okhttp:4.12.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/com/squareup/okhttp3/okhttp/4.12.0/okhttp-4.12.0.pom",
+      "notices": [
+        {
+          "path": "texts/8a9c58fbded5ea3474315e4a9824ca8b1486098a1a03e897e0b19419d5e1876a.txt",
+          "sha256": "8a9c58fbded5ea3474315e4a9824ca8b1486098a1a03e897e0b19419d5e1876a",
+          "source": "com.squareup.okhttp3:okhttp:4.12.0!okhttp3/internal/publicsuffix/NOTICE"
+        }
+      ]
+    },
+    "com.squareup.okio:okio-jvm:3.9.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/com/squareup/okio/okio-jvm/3.9.0/okio-jvm-3.9.0.pom",
+      "notices": []
+    },
+    "com.squareup.okio:okio:3.9.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/com/squareup/okio/okio/3.9.0/okio-3.9.0.pom",
+      "notices": []
+    },
+    "io.coil-kt:coil-base:2.7.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/io/coil-kt/coil-base/2.7.0/coil-base-2.7.0.pom",
+      "notices": []
+    },
+    "io.coil-kt:coil-compose-base:2.7.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/io/coil-kt/coil-compose-base/2.7.0/coil-compose-base-2.7.0.pom",
+      "notices": []
+    },
+    "io.coil-kt:coil-compose:2.7.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/io/coil-kt/coil-compose/2.7.0/coil-compose-2.7.0.pom",
+      "notices": []
+    },
+    "io.coil-kt:coil:2.7.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/io/coil-kt/coil/2.7.0/coil-2.7.0.pom",
+      "notices": []
+    },
+    "org.bouncycastle:bcprov-jdk18on:1.86": {
+      "license_id": "BouncyCastle",
+      "source": "https://repo1.maven.org/maven2/org/bouncycastle/bcprov-jdk18on/1.86/bcprov-jdk18on-1.86.pom",
+      "notices": [
+        {
+          "path": "texts/0e01f1549c9022f406392ac2947d32223b7c2e977d21ea2f8c182fdeb4dae5fd.txt",
+          "sha256": "0e01f1549c9022f406392ac2947d32223b7c2e977d21ea2f8c182fdeb4dae5fd",
+          "source": "org.bouncycastle:bcprov-jdk18on:1.86!META-INF/LICENSE.md"
+        }
+      ]
+    },
+    "org.jetbrains.kotlin:kotlin-android-extensions-runtime:1.9.22": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-android-extensions-runtime/1.9.22/kotlin-android-extensions-runtime-1.9.22.pom",
+      "notices": []
+    },
+    "org.jetbrains.kotlin:kotlin-parcelize-runtime:1.9.22": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-parcelize-runtime/1.9.22/kotlin-parcelize-runtime-1.9.22.pom",
+      "notices": []
+    },
+    "org.jetbrains.kotlin:kotlin-stdlib-common:2.2.21": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-common/2.2.21/kotlin-stdlib-common-2.2.21.pom",
+      "notices": []
+    },
+    "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk7/1.9.0/kotlin-stdlib-jdk7-1.9.0.pom",
+      "notices": []
+    },
+    "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.9.0/kotlin-stdlib-jdk8-1.9.0.pom",
+      "notices": []
+    },
+    "org.jetbrains.kotlin:kotlin-stdlib:2.2.21": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.2.21/kotlin-stdlib-2.2.21.pom",
+      "notices": []
+    },
+    "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.8.1/kotlinx-coroutines-android-1.8.1.pom",
+      "notices": []
+    },
+    "org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.8.1": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.8.1/kotlinx-coroutines-bom-1.8.1.pom",
+      "notices": []
+    },
+    "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.1": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.1/kotlinx-coroutines-core-jvm-1.8.1.pom",
+      "notices": []
+    },
+    "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.8.1/kotlinx-coroutines-core-1.8.1.pom",
+      "notices": []
+    },
+    "org.jetbrains.kotlinx:kotlinx-serialization-bom:1.7.3": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-bom/1.7.3/kotlinx-serialization-bom-1.7.3.pom",
+      "notices": []
+    },
+    "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.7.3": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.7.3/kotlinx-serialization-core-jvm-1.7.3.pom",
+      "notices": []
+    },
+    "org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core/1.7.3/kotlinx-serialization-core-1.7.3.pom",
+      "notices": []
+    },
+    "org.jetbrains:annotations:23.0.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jetbrains/annotations/23.0.0/annotations-23.0.0.pom",
+      "notices": []
+    },
+    "org.jspecify:jspecify:1.0.0": {
+      "license_id": "Apache-2.0",
+      "source": "https://repo1.maven.org/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom",
+      "notices": []
+    }
+  },
+  "licenses": {
+    "Apache-2.0": {
+      "path": "texts/Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "source": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+    },
+    "BSD-3-Clause-Protobuf": {
+      "path": "texts/protobuf.txt",
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d",
+      "source": "https://raw.githubusercontent.com/protocolbuffers/protobuf/v28.3/LICENSE"
+    },
+    "Apache-2.0-LLVM": {
+      "path": "texts/libcxx.txt",
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "source": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-18.1.8/libcxx/LICENSE.TXT"
+    },
+    "BouncyCastle": {
+      "path": "texts/0e01f1549c9022f406392ac2947d32223b7c2e977d21ea2f8c182fdeb4dae5fd.txt",
+      "sha256": "0e01f1549c9022f406392ac2947d32223b7c2e977d21ea2f8c182fdeb4dae5fd",
+      "source": "org.bouncycastle:bcprov-jdk18on:1.86!META-INF/LICENSE.md"
+    },
+    "native:bcdec/LICENSE": {
+      "path": "texts/77eb0eec458c2647c1705577cf1089c2c6594bfc1323f5e18195527769a0c83d.txt",
+      "sha256": "77eb0eec458c2647c1705577cf1089c2c6594bfc1323f5e18195527769a0c83d",
+      "source": "nxnative/dm/third_party/bcdec/LICENSE"
+    },
+    "native:flip/LICENSE": {
+      "path": "texts/13b955078ffb4a3215757038ab2e5fcf0cc66349d0990faec9adba8ad034e578.txt",
+      "sha256": "13b955078ffb4a3215757038ab2e5fcf0cc66349d0990faec9adba8ad034e578",
+      "source": "nxnative/dm/third_party/flip/LICENSE"
+    },
+    "native:libadrenotools/LICENSE": {
+      "path": "texts/7ea796e199e46093c2f5c391697bce5abeacd02b7216aa0a84e5839afb5584f3.txt",
+      "sha256": "7ea796e199e46093c2f5c391697bce5abeacd02b7216aa0a84e5839afb5584f3",
+      "source": "nxnative/dm/third_party/libadrenotools/LICENSE"
+    },
+    "native:libvpx/LICENSE": {
+      "path": "texts/8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615.txt",
+      "sha256": "8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615",
+      "source": "nxnative/dm/third_party/libvpx/LICENSE"
+    },
+    "native:macnativegames/LICENSE": {
+      "path": "texts/a035ee21f927d2247f30bedc8964c95b3a4d794f76c78cad178b68731815a79a.txt",
+      "sha256": "a035ee21f927d2247f30bedc8964c95b3a4d794f76c78cad178b68731815a79a",
+      "source": "nxnative/dm/third_party/macnativegames/LICENSE"
+    },
+    "native:ryujinx/LICENSE.txt": {
+      "path": "texts/781bbdf040b7d0286c47cca6bffdb9148dfe751c0c9cabdf1a1752412a2e56b4.txt",
+      "sha256": "781bbdf040b7d0286c47cca6bffdb9148dfe751c0c9cabdf1a1752412a2e56b4",
+      "source": "nxnative/dm/third_party/ryujinx/LICENSE.txt"
+    },
+    "native:stb_vorbis/LICENSE": {
+      "path": "texts/bebfe904b14301657e4e5d655c811d51fd31b97c455b9cc2d8600d6bac6cff63.txt",
+      "sha256": "bebfe904b14301657e4e5d655c811d51fd31b97c455b9cc2d8600d6bac6cff63",
+      "source": "nxnative/dm/third_party/stb_vorbis/LICENSE"
+    },
+    "native:vulkan-headers/LICENSE.md": {
+      "path": "texts/95ad366d23fadf701d355bc45fb8b82ae2d700239471d35d41286ac3b08ff903.txt",
+      "sha256": "95ad366d23fadf701d355bc45fb8b82ae2d700239471d35d41286ac3b08ff903",
+      "source": "nxnative/dm/third_party/vulkan-headers/LICENSE.md"
+    },
+    "native:zstd/LICENSE": {
+      "path": "texts/7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8.txt",
+      "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+      "source": "nxnative/dm/third_party/zstd/LICENSE"
+    },
+    "native:ryujinx/src/Spv.Generator/LICENSE": {
+      "path": "texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "source": "nxnative/dm/third_party/ryujinx/src/Spv.Generator/LICENSE"
+    },
+    "native:libadrenotools/lib/linkernsbypass/LICENSE": {
+      "path": "texts/7ea796e199e46093c2f5c391697bce5abeacd02b7216aa0a84e5839afb5584f3.txt",
+      "sha256": "7ea796e199e46093c2f5c391697bce5abeacd02b7216aa0a84e5839afb5584f3",
+      "source": "nxnative/dm/third_party/libadrenotools/lib/linkernsbypass/LICENSE"
+    },
+    "nxnative": {
+      "path": "texts/a65554a74de59bf4d2210f3d4381c67d6fc6fa78f237f83c85543773319efa7b.txt",
+      "sha256": "a65554a74de59bf4d2210f3d4381c67d6fc6fa78f237f83c85543773319efa7b",
+      "source": "nxnative/LICENSE"
+    },
+    "2048": {
+      "path": "texts/f74fd54e4193d99cf3caa2114e8ae287bb61472ceb6a1260ee211332debdb899.txt",
+      "sha256": "f74fd54e4193d99cf3caa2114e8ae287bb61472ceb6a1260ee211332debdb899",
+      "source": "android/native-games/2048/LICENSE"
+    },
+    "fifteen": {
+      "path": "texts/f74fd54e4193d99cf3caa2114e8ae287bb61472ceb6a1260ee211332debdb899.txt",
+      "sha256": "f74fd54e4193d99cf3caa2114e8ae287bb61472ceb6a1260ee211332debdb899",
+      "source": "android/native-games/fifteen/LICENSE"
+    },
+    "Mesa26:Apache-2.0": {
+      "path": "texts/mesa26-Apache-2.0.txt",
+      "sha256": "7e4d3fba250d15e9e0afa380d4b611828fa2560cc8fdebe95bcf2f01a487de12",
+      "source": "https://gitlab.freedesktop.org/mesa/mesa/-/blob/mesa-26.0.0/licenses/Apache-2.0"
+    },
+    "Mesa26:BSL-1.0": {
+      "path": "texts/mesa26-BSL-1.0.txt",
+      "sha256": "9b9fea7520a816107fcac2598b7c0155222f16bc430e989706b22f4367f1df7d",
+      "source": "https://gitlab.freedesktop.org/mesa/mesa/-/blob/mesa-26.0.0/licenses/BSL-1.0"
+    },
+    "Mesa26:GPL-1.0-or-later": {
+      "path": "texts/mesa26-GPL-1.0-or-later.txt",
+      "sha256": "8ff76f1528e6e4e9400c0f6b1f2d19d4979aaac3bcc44bb707a55389132825c4",
+      "source": "https://gitlab.freedesktop.org/mesa/mesa/-/blob/mesa-26.0.0/licenses/GPL-1.0-or-later"
+    },
+    "Mesa26:GPL-2.0-only": {
+      "path": "texts/mesa26-GPL-2.0-only.txt",
+      "sha256": "6667ad4063569cd53b13500550d93fcd3dc11bcf82c5514296af013a0b720ba5",
+      "source": "https://gitlab.freedesktop.org/mesa/mesa/-/blob/mesa-26.0.0/licenses/GPL-2.0-only"
+    },
+    "Mesa26:MIT": {
+      "path": "texts/mesa26-MIT.txt",
+      "sha256": "323c587d0ccf10e376f8bf9a7f31fb4ca6078105194b42e0b1e0ee2bc9bde71f",
+      "source": "https://gitlab.freedesktop.org/mesa/mesa/-/blob/mesa-26.0.0/licenses/MIT"
+    },
+    "Mesa26:SGI-B-2.0": {
+      "path": "texts/mesa26-SGI-B-2.0.txt",
+      "sha256": "686bf035a1fd22076416fd3b90370ac67771e884bf57f55693d51f8ce7c710a7",
+      "source": "https://gitlab.freedesktop.org/mesa/mesa/-/blob/mesa-26.0.0/licenses/SGI-B-2.0"
+    }
+  },
+  "native": {
+    "libnsa_bootstrap.so": [
+      "nxnative"
+    ],
+    "libnsa_2048.so": [
+      "2048"
+    ],
+    "libnsa_fifteen.so": [
+      "fifteen"
+    ],
+    "libnsa_botw.so": [
+      "nxnative",
+      "Apache-2.0-LLVM",
+      "native:bcdec/LICENSE",
+      "native:flip/LICENSE",
+      "native:libadrenotools/LICENSE",
+      "native:libvpx/LICENSE",
+      "native:macnativegames/LICENSE",
+      "native:ryujinx/LICENSE.txt",
+      "native:stb_vorbis/LICENSE",
+      "native:vulkan-headers/LICENSE.md",
+      "native:zstd/LICENSE",
+      "native:ryujinx/src/Spv.Generator/LICENSE",
+      "native:libadrenotools/lib/linkernsbypass/LICENSE"
+    ],
+    "libnsa_driver_ad07xx.so": [
+      "Mesa26:Apache-2.0",
+      "Mesa26:BSL-1.0",
+      "Mesa26:GPL-1.0-or-later",
+      "Mesa26:GPL-2.0-only",
+      "Mesa26:MIT",
+      "Mesa26:SGI-B-2.0"
+    ],
+    "libadrenotools.so": [
+      "native:libadrenotools/LICENSE",
+      "native:libadrenotools/lib/linkernsbypass/LICENSE"
+    ],
+    "libfile_redirect_hook.so": [
+      "nxnative"
+    ],
+    "libgsl_alloc_hook.so": [
+      "nxnative"
+    ],
+    "libhook_impl.so": [
+      "nxnative"
+    ],
+    "libmain_hook.so": [
+      "nxnative"
+    ]
+  },
+  "native_pins": {
+    "libnsa_driver_ad07xx.so": {
+      "sha256": "4f6db0bc489123882d5c07d36b716b28388989c4e7a033dd8fde38b5b21d491b",
+      "source": "https://github.com/K11MCH1/AdrenoToolsDrivers/releases/tag/v26.0.0-rc08",
+      "asset_sha256": "a440085d55c3108325133bb07538696791d78a184d1c3f1adac0fa85167ea3d6",
+      "notice": "Upstream Mesa 26 source license catalogue; the modified external binary remains private and requires a separate distribution review."
+    }
+  }
+}

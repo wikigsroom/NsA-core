@@ -36,6 +36,15 @@ fun removeOwnedTree(file: File) {
 class Installation(private val repository: HallRepository) {
     private val journals = File(repository.context.filesDir, "install-journals").also { durableMkdirs(it, ::syncDirectory) }
     private fun journalFile(id: String) = File(journals, safeId(id) + ".json")
+    private suspend fun restorePrevious(id: String) {
+        val current = journalFile(id)
+        val previous = File(journals, safeId(id) + ".previous")
+        if (current.exists() || !previous.exists()) return
+        val recovered = strictObject(previous.readBytes())
+        validateJournal(recovered, id)
+        // Copy atomically: every interruption retains a discoverable owner.
+        atomicJson(current, recovered)
+    }
     private suspend fun validateJournal(journal: JSONObject, id: String) {
         require(journal.getString("transfer_id") == id)
         require(journal.getString("phase") in listOf("CREATED", "EXTRACTED", "VERIFIED", "DIRECTORY_PUBLISHED", "DB_ACTIVATED", "CLEANED"))
@@ -116,6 +125,7 @@ class Installation(private val repository: HallRepository) {
         repository.dao.install(record.gameId, record.releaseId)?.let { old ->
             require(JSONObject(old.manifest).getString("_verified_sha256") == manifest.getString("_verified_sha256")) { "禁止覆盖同版本的不同资源" }
         }
+        restorePrevious(record.id)
         val file = journalFile(record.id)
         var previous: JSONObject? = null
         if (file.exists()) {
@@ -125,7 +135,9 @@ class Installation(private val repository: HallRepository) {
             // An explicit retry may replace its own unfinished draft, retaining
             // the previous recovery record and all target/replaced directories.
             val history = File(journals, safeId(record.id) + ".previous")
-            Os.rename(file.absolutePath, history.absolutePath); syncDirectory(journals)
+            val historyNew = File(journals, history.name + ".new")
+            historyNew.outputStream().use { output -> file.inputStream().use { it.copyTo(output, 65536) }; output.fd.sync() }
+            Os.rename(historyNew.absolutePath, history.absolutePath); syncDirectory(journals)
         }
         val current = repository.dao.game(record.gameId)
         val journal = JSONObject().put("journal_schema", if (previous != null) previous.optInt("journal_schema", 1) else 2).put("game_id", record.gameId).put("release_id", record.releaseId)
@@ -195,6 +207,11 @@ class Installation(private val repository: HallRepository) {
         }
     }
     suspend fun recover() {
+        journals.listFiles { it.extension == "previous" }?.sortedBy { it.name }?.forEach { previous ->
+            try { restorePrevious(safeId(previous.nameWithoutExtension)) }
+            catch (error: CancellationException) { throw error }
+            catch (_: Exception) { warning(previous.nameWithoutExtension, "历史资源恢复记录待处理；原文件仍保留") }
+        }
         journals.listFiles { file -> file.extension == "json" }?.sortedBy { it.name }?.forEach { file ->
             try {
                 val journal = strictObject(file.readBytes())
@@ -211,7 +228,7 @@ class Installation(private val repository: HallRepository) {
             catch (_: Exception) { warning(runCatching { safeId(file.nameWithoutExtension) }.getOrElse { "invalid-" + sha256(file.name.toByteArray()).take(16) }, "此资源恢复记录待处理；其他完整游戏可继续使用") }
         }
         // Backfill cleanup lost by the legacy completed/cancelled paths.
-        val journalIds = journals.listFiles { f -> f.extension in listOf("json", "invalid") }.orEmpty().map { it.nameWithoutExtension }.toSet()
+        val journalIds = journals.listFiles { f -> f.extension in listOf("json", "invalid", "previous") }.orEmpty().map { it.nameWithoutExtension }.toSet()
         repository.dao.allTransfers().filter { it.state in listOf("completed", "cancelled") && it.id !in journalIds }.forEach { row ->
             try { cleanupDownload(row.id); clearWarning(row.id); if (row.error.contains("待清理")) repository.dao.transferNotice(row.id, "") }
             catch (_: Exception) { warning(row.id, "临时文件待清理，请重试") }
@@ -247,10 +264,19 @@ class Installation(private val repository: HallRepository) {
             require(valid(target, journal)) { "旧资源副本仍保留，等待修复后清理" }
             removeOwnedTree(replaced)
         }
+        // Retire history first: a crash leaves the durable abandoned current
+        // journal, never a recoverable copy of a cancelled attempt.
+        val history = File(journals, safeId(journal.getString("transfer_id")) + ".previous")
+        if (history.exists()) {
+            val old = strictObject(history.readBytes()); validateJournal(old, journal.getString("transfer_id"))
+            require(old.getString("game_id") == journal.getString("game_id") && old.getString("release_id") == journal.getString("release_id"))
+            require(history.delete()); syncDirectory(journals)
+        }
         require(file.delete()); syncDirectory(journals)
         clearWarning(journal.getString("transfer_id"))
     }
     suspend fun cancel(id: String) {
+        restorePrevious(id)
         val file = journalFile(id)
         if (file.exists()) {
             val journal = runCatching { strictObject(file.readBytes()).also { validateJournal(it, id) } }.getOrNull()
@@ -280,7 +306,7 @@ class Installation(private val repository: HallRepository) {
         } else cleanupDownload(id)
         repository.dao.acknowledgeCancellation(id)
     }
-    fun hasPending(game: String): Boolean = journals.listFiles { f -> f.extension == "json" }.orEmpty().any { file ->
+    fun hasPending(game: String): Boolean = journals.listFiles { f -> f.extension in listOf("json", "previous") }.orEmpty().any { file ->
         runCatching { strictObject(file.readBytes()).getString("game_id") == game }.getOrDefault(true)
     }
     suspend fun repair(gameId: String): List<String> = repository.operationLock.withLock {

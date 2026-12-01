@@ -280,7 +280,7 @@ def main():
                     require({"$ref": "#/components/parameters/IdempotencyKey"} in operation["parameters"], "missing mutation idempotency")
         base_count = sum(method in ("get", "post", "put", "patch", "delete") for verbs in api["paths"].values() for method in verbs)
         require(base_count == 43 and len(api["paths"]) == 40, "baseline API inventory mismatch")
-        require(len(operations) == len(set(operations)) == 53 and len(merged_api["paths"]) == 48, "merged API inventory mismatch")
+        require(len(operations) == len(set(operations)) == 57 and len(merged_api["paths"]) == 51, "merged API inventory mismatch")
         return {"openapi": api["openapi"], "baseline_paths": len(api["paths"]), "baseline_operations": base_count,
                 "paths": len(merged_api["paths"]), "operations": len(operations), "auth_and_idempotency": "checked"}
 
@@ -437,7 +437,7 @@ def main():
         require(domain["Blocker"]["enum"] == states["blockers"], "blocker mismatch")
         require(schemas["runtime-event.schema.json"]["properties"]["event_type"]["enum"] == states["phase_events"], "runtime event mismatch")
         errors = read(CONTRACTS / "errors.json")["errors"]
-        require(len({x["code"] for x in errors}) == len(errors) == 50, "error inventory")
+        require(len({x["code"] for x in errors}) == len(errors) == 51, "error inventory")
         require(domain["ErrorCode"]["enum"] == [x["code"] for x in errors], "error DTO mismatch")
         return {"state_machines": 4, "error_codes": len(errors), "event_types": len(states["phase_events"])}
 

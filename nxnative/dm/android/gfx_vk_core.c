@@ -151,6 +151,11 @@ void vk_init(void) {
             VKLOG("[RED] DM_VK_DRIVER %s: no Vulkan 1.3 GPU through it; the system's driver instead", drv); lib = NULL; }   // (left loaded: a driver does not always unload cleanly)
         else VKLOG("Vulkan driver %s through adrenotools, not the system's (%s)", drv, dir);
     }
+    /* Hall manifests pin an approved driver. The standalone port may recover
+       with the system loader; a hall session must never change that identity. */
+#ifdef DM_HALL_BINDING
+    if (drv && *drv && !lib) die("[vk] approved custom driver initialization failed; hall system fallback refused");
+#endif
     if (!lib) {
         if (!(lib = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL))) die("[vk] libvulkan.so: %s", dlerror());
         p_vkGetInstanceProcAddr = (PFN_vkGetInstanceProcAddr)dlsym(lib, "vkGetInstanceProcAddr");

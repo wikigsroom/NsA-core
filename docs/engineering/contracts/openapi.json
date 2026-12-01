@@ -236,6 +236,16 @@
             "schema": {
               "$ref": "domain.schema.json#/$defs/Id"
             }
+          },
+          {
+            "name": "X-NSA-Region-Assertion",
+            "in": "header",
+            "required": false,
+            "description": "Short-lived trusted-edge HMAC assertion bound to the full installation Authorization header. Client locale is never authority.",
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            }
           }
         ]
       }
@@ -324,6 +334,16 @@
             "schema": {
               "$ref": "domain.schema.json#/$defs/Id"
             }
+          },
+          {
+            "name": "X-NSA-Region-Assertion",
+            "in": "header",
+            "required": false,
+            "description": "Short-lived trusted-edge HMAC assertion bound to the full installation Authorization header. Client locale is never authority.",
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            }
           }
         ]
       }
@@ -370,6 +390,16 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "name": "X-NSA-Region-Assertion",
+            "in": "header",
+            "required": false,
+            "description": "Short-lived trusted-edge HMAC assertion bound to the full installation Authorization header. Client locale is never authority.",
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            }
           }
         ],
         "requestBody": {
@@ -443,6 +473,16 @@
               "minLength": 1,
               "maxLength": 256
             }
+          },
+          {
+            "name": "X-NSA-Region-Assertion",
+            "in": "header",
+            "required": false,
+            "description": "Short-lived trusted-edge HMAC assertion bound to the full installation Authorization header. Client locale is never authority.",
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            }
           }
         ]
       }
@@ -489,6 +529,16 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "name": "X-NSA-Region-Assertion",
+            "in": "header",
+            "required": false,
+            "description": "Short-lived trusted-edge HMAC assertion bound to the full installation Authorization header. Client locale is never authority.",
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            }
           }
         ],
         "requestBody": {
@@ -552,6 +602,16 @@
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "name": "X-NSA-Region-Assertion",
+            "in": "header",
+            "required": false,
+            "description": "Short-lived trusted-edge HMAC assertion bound to the full installation Authorization header. Client locale is never authority.",
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            }
           }
         ],
         "requestBody": {
@@ -624,6 +684,16 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 256
+            }
+          },
+          {
+            "name": "X-NSA-Region-Assertion",
+            "in": "header",
+            "required": false,
+            "description": "Short-lived trusted-edge HMAC assertion bound to the full installation Authorization header. Client locale is never authority.",
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
             }
           }
         ]
@@ -710,6 +780,26 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "name": "X-NSA-Region-Assertion",
+            "in": "header",
+            "required": false,
+            "description": "Short-lived trusted-edge HMAC assertion bound to the full installation Authorization header. Client locale is never authority.",
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            }
+          },
+          {
+            "name": "version_code",
+            "in": "query",
+            "required": false,
+            "description": "Re-fetch exactly this published pending version for legacy local metadata.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ]
       }
@@ -756,6 +846,16 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "name": "X-NSA-Region-Assertion",
+            "in": "header",
+            "required": false,
+            "description": "Short-lived trusted-edge HMAC assertion bound to the full installation Authorization header. Client locale is never authority.",
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            }
           }
         ],
         "requestBody": {
@@ -819,6 +919,16 @@
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "name": "X-NSA-Region-Assertion",
+            "in": "header",
+            "required": false,
+            "description": "Short-lived trusted-edge HMAC assertion bound to the full installation Authorization header. Client locale is never authority.",
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            }
           }
         ],
         "requestBody": {
@@ -873,6 +983,16 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "name": "X-NSA-Region-Assertion",
+            "in": "header",
+            "required": false,
+            "description": "Short-lived trusted-edge HMAC assertion bound to the full installation Authorization header. Client locale is never authority.",
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            }
           }
         ],
         "requestBody": {

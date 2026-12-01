@@ -1,7 +1,6 @@
 package org.nsa.hall.security
 
 import android.content.Context
-import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -67,26 +66,51 @@ fun safeChild(root: File, relative: String): File {
     return file
 }
 
+internal fun verifySignedPayload(raw: ByteArray, keys: JSONArray, revokedKeys: Set<String>, purpose: String, expected: String? = null, installedPayload: Boolean = false): JSONObject {
+    require(raw.size <= 3 * 1024 * 1024) { "签名响应过大" }
+    val envelope = JSONObject(String(raw, Charsets.UTF_8))
+    require(envelope.getInt("envelope_schema") == 1 && envelope.getString("purpose") == purpose && envelope.getString("algorithm") == "Ed25519")
+    require(!installedPayload || (purpose == "release" && expected != null))
+    require(installedPayload || envelope.getString("key_id") !in revokedKeys) { "此内容签名密钥已撤销" }
+    val key = (0 until keys.length()).map { keys.getJSONObject(it) }.single { it.getString("key_id") == envelope.getString("key_id") }
+    require((0 until key.getJSONArray("purposes").length()).any { key.getJSONArray("purposes").getString(it) == purpose })
+    val payload = java.util.Base64.getDecoder().decode(envelope.getString("payload_base64"))
+    require(payload.size <= 2 * 1024 * 1024)
+    val digest = sha256(payload)
+    require(digest == envelope.getString("payload_sha256") && (expected == null || digest == expected)) { "内容签名摘要不匹配" }
+    require(verifyEd25519(java.util.Base64.getDecoder().decode(key.getString("public_key_base64")), java.util.Base64.getDecoder().decode(envelope.getString("signature_base64")), "NSA/$purpose/v1\u0000".toByteArray(Charsets.UTF_8) + payload)) { "内容签名验证失败" }
+    return strictObject(payload)
+}
+
 class Trust(private val context: Context) {
     @Volatile var revokedKeys: Set<String> = emptySet()
     val registry: JSONObject by lazy { JSONObject(context.assets.open("runtime-registry.json").bufferedReader().use { it.readText() }) }
     val registryHash: String by lazy { sha256(context.assets.open("runtime-registry.json").use { it.readBytes() }) }
+    val appBuildId: String by lazy { sha256(File(context.applicationInfo.sourceDir)) }
     private val keys by lazy { JSONObject(context.assets.open("trusted-keys.json").bufferedReader().use { it.readText() }).getJSONArray("keys") }
-    fun verify(raw: ByteArray, purpose: String, expected: String? = null, installedPayload: Boolean = false): JSONObject {
-        require(raw.size <= 3 * 1024 * 1024) { "签名响应过大" }
-        val envelope = JSONObject(String(raw, Charsets.UTF_8))
-        require(envelope.getInt("envelope_schema") == 1 && envelope.getString("purpose") == purpose && envelope.getString("algorithm") == "Ed25519")
-        require(!installedPayload || (purpose == "release" && expected != null))
-        require(installedPayload || envelope.getString("key_id") !in revokedKeys) { "此内容签名密钥已撤销" }
-        val key = (0 until keys.length()).map { keys.getJSONObject(it) }.single { it.getString("key_id") == envelope.getString("key_id") }
-        require((0 until key.getJSONArray("purposes").length()).any { key.getJSONArray("purposes").getString(it) == purpose })
-        val payload = Base64.decode(envelope.getString("payload_base64"), Base64.NO_WRAP)
-        require(payload.size <= 2 * 1024 * 1024)
-        val digest = sha256(payload)
-        require(digest == envelope.getString("payload_sha256") && (expected == null || digest == expected)) { "内容签名摘要不匹配" }
-        require(verifyEd25519(Base64.decode(key.getString("public_key_base64"), Base64.NO_WRAP), Base64.decode(envelope.getString("signature_base64"), Base64.NO_WRAP), "NSA/$purpose/v1\u0000".toByteArray(Charsets.UTF_8) + payload)) { "内容签名验证失败" }
-        return strictObject(payload)
+    fun executionBindings(capability: JSONObject): JSONArray {
+        val result = JSONArray()
+        val drivers = registry.optJSONArray("drivers") ?: JSONArray()
+        val slots = registry.getJSONArray("slots")
+        for (n in 0 until slots.length()) {
+            val slot = slots.getJSONObject(n)
+            val approved = slot.getJSONArray("approved_driver_ids").strings()
+            if (approved.size != 1) continue
+            val id = approved.single()
+            val digest = if (id == "system") capability.optString("gpu_driver_digest") else {
+                val driver = (0 until drivers.length()).map { drivers.getJSONObject(it) }.singleOrNull { it.getString("driver_id") == id } ?: continue
+                val name = driver.getString("library_name")
+                require(name.matches(Regex("libnsa_[a-z0-9_]+\\.so")))
+                val actual = sha256(File(context.applicationInfo.nativeLibraryDir, name))
+                require(actual == driver.getString("sha256")) { "图形驱动文件校验失败" }
+                actual
+            }
+            if (digest.matches(Regex("[0-9a-f]{64}"))) result.put(JSONObject().put("runtime_slot_id", slot.getString("runtime_slot_id")).put("driver_id", id).put("driver_digest", digest))
+        }
+        return result
     }
+    fun verify(raw: ByteArray, purpose: String, expected: String? = null, installedPayload: Boolean = false): JSONObject =
+        verifySignedPayload(raw, keys, revokedKeys, purpose, expected, installedPayload)
     fun slot(manifest: JSONObject): JSONObject {
         val runtime = manifest.getJSONObject("runtime")
         val slots = registry.getJSONArray("slots")

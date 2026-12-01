@@ -42,6 +42,16 @@ class Signer:
         public = self.key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
         return {'keys': [{'key_id': self.key_id, 'public_key_base64': base64.b64encode(public).decode(), 'purposes': ['release', 'policy', 'app_update']}]}
 
+    def available(self):
+        return self.key is not None
+
+
+def signing_provider(settings):
+    if settings.mode == 'production':
+        from .remote_signer import RemoteSigner
+        return RemoteSigner(settings)
+    return Signer(settings)
+
 def seal(secret: bytes, payload: dict) -> str:
     encoded = base64.urlsafe_b64encode(canonical(payload)).decode().rstrip('=')
     return encoded + '.' + hmac.new(secret, encoded.encode(), hashlib.sha256).hexdigest()

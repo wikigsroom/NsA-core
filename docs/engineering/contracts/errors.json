@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "date": "2026-11-06",
+  "date": "2026-12-02",
   "errors": [
     {
       "code": "AUTH_EXPIRED",
@@ -450,6 +450,15 @@
       "recovery_action": "返回可用内容",
       "player_copy": "当前操作暂未开放。",
       "copy_key": "error.permission_denied",
+      "sensitive_details_in_response": false
+    },
+    {
+      "code": "CATALOGUE_CAPACITY",
+      "http_status": 503,
+      "retry": "exponential_backoff",
+      "recovery_action": "稍后刷新目录",
+      "player_copy": "目录正在整理，请稍后重试。已安装的游戏仍保留。",
+      "copy_key": "error.catalogue_capacity",
       "sensitive_details_in_response": false
     }
   ]

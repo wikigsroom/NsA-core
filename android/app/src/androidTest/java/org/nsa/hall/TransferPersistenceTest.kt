@@ -23,6 +23,43 @@ import java.util.UUID
 /** Exercises real Android SQLite/fsync under a unique, disposable private root. */
 @RunWith(AndroidJUnit4::class)
 class TransferPersistenceTest {
+    @Test fun previousOnlyJournalRemainsDiscoverableAndFinishesValidPublication() = runBlocking { isolated { r ->
+        val (row, _) = seedCandidate(r)
+        val current = File(r.context.filesDir, "install-journals/${row.id}.json")
+        val previous = File(current.parentFile, "${row.id}.previous")
+        assertTrue(current.renameTo(previous))
+        Installation(r).recover()
+        assertEquals("completed", r.dao.transfer(row.id)!!.state)
+        assertEquals("abc", File(r.releaseRoot(row.gameId, row.releaseId), "RomFS/nested/data").readText())
+        assertFalse(current.exists()); assertFalse(previous.exists())
+    } }
+    @Test fun cancellationRetiresBothJournalGenerationsWithoutDeletingTheOldTarget() = runBlocking { isolated { r ->
+        val (row, journal) = seedCandidate(r)
+        val current = File(r.context.filesDir, "install-journals/${row.id}.json")
+        journal.put("phase", "CREATED")
+        current.writeText(journal.toString())
+        File(current.parentFile, "${row.id}.previous").writeText(journal.toString())
+        r.dao.cancelTransfer(row.id); Installation(r).cancel(row.id)
+        assertEquals("cancelled", r.dao.transfer(row.id)!!.state)
+        assertFalse(Installation(r).hasPending(row.gameId))
+        assertEquals("BAD", File(r.releaseRoot(row.gameId, row.releaseId), "RomFS/nested/data").readText())
+    } }
+    @Test fun aNormalSavedSessionOnlyCreatesAHealthCandidateUntilPlayerConfirmation() = runBlocking { isolated { r ->
+        val manifest = JSONObject().put("_verified_sha256", "a".repeat(64))
+        r.dao.putInstall(InstallRecord("health-game", "health-release", manifest.toString()))
+        val session = SessionRecord("health-session", "health-game", "health-release", 1, "ended", saveSeq = 2)
+        r.dao.putSession(session)
+        r.dao.putFact(Fact("save-index:health-game", JSONObject().put("kind", "native").put("revision", 1).put("session_id", session.id).put("source_release_id", session.releaseId).put("native_commit_seq", 2).toString()))
+        val trace = JSONObject().put("phases", JSONArray(listOf("first_frame", "interactive", "save_committed", "exit_complete", "return_to_hall").map { JSONObject().put("phase", it) }))
+        r.dao.putSessionDiagnostic(SessionDiagnosticRecord(session.id, System.currentTimeMillis(), trace.toString()))
+        val health = org.nsa.hall.transfer.ContentHealth(r)
+        health.stageUnderOperationLock(session.copy(state = "crashed"))
+        assertNull(r.dao.fact("content-health-candidate:health-game"))
+        health.stageUnderOperationLock(session)
+        assertNotNull(r.dao.fact("content-health-candidate:health-game"))
+        assertFalse(r.dao.install(session.gameId, session.releaseId)!!.healthy)
+        assertNull(r.dao.fact("content-health:health-game:health-release"))
+    } }
     @Test fun deliveryOfOneTaskCannotConcealAnUnsubmittedSiblingOrNewGeneration() = runBlocking { isolated { r ->
         r.dao.putTransfer(TransferRecord("orphan-a", "game-a", "r", "{}", bytes = 42, total = 100))
         r.dao.putTransfer(TransferRecord("delivered-b", "game-b", "r", "{}", total = 100))
@@ -154,10 +191,10 @@ class TransferPersistenceTest {
     }
 
     private suspend fun seedCandidate(r: HallRepository): Pair<TransferRecord, JSONObject> {
-        val index = JSONObject().put("release_id", "release-1").put("file_count", 1).put("unpacked_bytes", "3")
-            .put("files", JSONArray().put(JSONObject().put("path", "RomFS/nested/data").put("bytes", "3").put("sha256", sha256("abc".toByteArray()))))
+        val index = JSONObject().put("index_schema", 1).put("release_id", "release-1").put("file_count", 1).put("unpacked_bytes", "3")
+            .put("files", JSONArray().put(JSONObject().put("path", "RomFS/nested/data").put("role", "resource").put("bytes", "3").put("sha256", sha256("abc".toByteArray()))))
         val raw = canonicalIndexBytes(index)
-        val manifest = JSONObject().put("_verified_sha256", "a".repeat(64)).put("file_count", 1).put("unpacked_bytes", "3")
+        val manifest = JSONObject().put("release_id", "release-1").put("_verified_sha256", "a".repeat(64)).put("file_count", 1).put("unpacked_bytes", "3")
             .put("file_index", JSONObject().put("bytes", raw.size.toString()).put("sha256", sha256(raw)))
         val row = TransferRecord("repair-task", "game-a", "release-1", manifest.toString(), state = "installing", total = 3)
         r.dao.putGame(GameRecord(row.gameId, "{}", activeRelease = row.releaseId))

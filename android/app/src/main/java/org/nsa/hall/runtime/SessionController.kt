@@ -318,6 +318,7 @@ class SessionController(private val repository: HallRepository, private val scop
                 if (saved != null) repository.dao.putSession(saved.copy(state = state, error = error, updated = System.currentTimeMillis()))
                 val phase = when (state) { "ended" -> "return_to_hall"; "cancelled" -> "cancelled"; "crashed" -> "crashed"; else -> if (saved?.state == "fatal_error") "crashed" else "launch_failed" }
                 repository.recordSessionDiagnostic(expectedId, saved?.gameId.orEmpty(), saved?.releaseId.orEmpty(), phase, diagnosticContext)
+                if (saved != null && state == "ended") org.nsa.hall.transfer.ContentHealth(repository).stageUnderOperationLock(saved.copy(state = state, error = error))
                 repository.dao.deleteFact("runtime-context:$expectedId")
                 repository.trimSessionLogs()
             } }

@@ -21,6 +21,7 @@ def can_read_record(db, actor, row):
     if actor.installation: return False
     if actor.all_games or 'admin' in canonical_roles(actor) or row.owner == actor.identity: return True
     data = row.data()
+    if row.kind == 'app_update_candidate' and data.get('metadata', {}).get('apk', {}).get('object_id') in actor.artifact_ids: return True
     if data.get('diagnostic_upload_id') in actor.artifact_ids: return True
     games = record_games(db, row)
     if games.intersection(actor.game_ids): return True
@@ -28,7 +29,7 @@ def can_read_record(db, actor, row):
         game = db.get(Record, ('game', game_id))
         if game is not None and game.owner == actor.identity: return True
     if row.kind == 'operation':
-        for kind in ('game', 'release', 'rights', 'build', 'evidence'):
+        for kind in ('game', 'release', 'rights', 'build', 'evidence', 'app_update_candidate'):
             target = db.get(Record, (kind, data.get('target_id', '')))
             if target is not None and can_read_record(db, actor, target): return True
     return False
@@ -41,4 +42,4 @@ def require_record_access(db, actor, row):
 def can_read_audit(db, actor, entry):
     if actor.all_games or 'admin' in canonical_roles(actor) or entry.actor == actor.identity: return True
     return any((record := db.get(Record, (kind, entry.target))) is not None and can_read_record(db, actor, record)
-               for kind in ('game', 'release', 'rights', 'build', 'evidence', 'feedback'))
+               for kind in ('game', 'release', 'rights', 'build', 'evidence', 'feedback', 'app_update_candidate'))

@@ -73,6 +73,7 @@ interface HallDao {
     @Query("SELECT * FROM facts WHERE `key`=:key") suspend fun fact(key: String): Fact?
     @Query("SELECT * FROM facts WHERE `key`=:key") fun observeFact(key: String): Flow<Fact?>
     @Query("SELECT * FROM facts WHERE `key` LIKE 'install-recovery:%'") suspend fun installRecoveryFacts(): List<Fact>
+    @Query("SELECT * FROM facts WHERE `key` LIKE :prefix ORDER BY `key` LIMIT :maximum") suspend fun facts(prefix: String, maximum: Int = 256): List<Fact>
     @Upsert suspend fun putFact(fact: Fact)
     @Query("DELETE FROM facts WHERE `key`=:key") suspend fun deleteFact(key: String)
 }
