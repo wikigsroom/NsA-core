@@ -13,7 +13,7 @@ DM = Path(__file__).resolve().parents[1] / 'nxnative/dm'
 
 class OverlayLayout(unittest.TestCase):
     def test_grid_and_toolbar(self):
-        cc = shutil.which('cc') or shutil.which('clang')
+        cc = shutil.which('cc') or shutil.which('gcc') or shutil.which('clang')
         if not cc:
             self.skipTest('a C compiler is needed for the layout geometry check')
         harness = r'''
@@ -114,9 +114,9 @@ int main(void) {
             c, exe = tmp / 'check.c', tmp / 'check'
             c.write_text(harness, encoding='utf-8')
             result = subprocess.run([cc, '-std=gnu11', '-Wall', '-Wextra', '-Werror', f'-I{tmp}',
-                                     f'-I{DM / "android"}', f'-I{DM / "host"}', str(c), '-lm', '-o', str(exe)], capture_output=True, text=True)
+                                     f'-I{DM / "android"}', f'-I{DM / "host"}', str(c), '-lm', '-o', str(exe)], capture_output=True, text=True, encoding='utf-8', errors='replace')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            result = subprocess.run([str(exe)], capture_output=True, text=True)
+            result = subprocess.run([str(exe)], capture_output=True, text=True, encoding='utf-8', errors='replace')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 

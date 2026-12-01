@@ -2,7 +2,7 @@
 
 Android is the primary deliverable. The current Android path is `android.yml` (internal original-demo candidate), `android-production.yml` (protected real signing/configuration), then `android-publish.yml` (the exact accepted CI artifact). Production inputs are isolated and the delivery/per-rule ledger must pass; see [v0.5.0 preparation](v0.5.0.md). The source/tool procedure below remains a companion process. 用户暂缓的真机与实际部署不因主机构建成功而放行。
 
-2026-12-01 status / 状态：v0.4.0 is a tag/preparation record, not proof of a published downloadable release. Android is the primary product; see [the current batch](../hall/development-round-2026-12-01.md) and [delivery gates](../hall/delivery-ledger.md). Device acceptance and actual deployment are user-deferred.
+2026-12-01 status / 状态：v0.4.0 is a tag/preparation record. The v0.5.0 attempt at `4045add` failed its Windows core test step; no normal release was published. Its tag and failed run are retained. A correction uses a new patch tag after branch checks, never a moved tag. Android is the primary product; see [the current batch](../hall/development-round-2026-12-01.md) and [delivery gates](../hall/delivery-ledger.md). Device acceptance and actual deployment are user-deferred.
 
 [Project](../../README.md) · [中文项目](../../README.zh-CN.md) · [v0.4.0 notes / 版本说明](v0.4.0.md)
 
@@ -23,7 +23,7 @@ The prepared v0.4.0 scope contains source and desktop authoring tools; a publish
 
 ## Automation detail
 
-The tag-triggered workflow calls Windows/macOS builds directly. A release created with `GITHUB_TOKEN` does not automatically trigger a second release-event workflow, so the pipeline must not depend on that event chain. See [GitHub's workflow-trigger rules](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow). Existing standalone platform workflows also remain manually runnable.
+The tag-triggered workflow calls Windows/macOS builds directly. A release created with `GITHUB_TOKEN` does not automatically trigger a second release-event workflow, so the pipeline must not depend on that event chain. See [GitHub's workflow-trigger rules](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow). The standalone platform workflows also check relevant `main` changes before another tag and remain manually runnable. They retain a structured test report on both success and failure, emit actual failure annotations, use explicit UTF-8 and JDK 21, and run the complete core suite. Native harnesses prefer the available GNU compiler before Clang; MSVC-target Clang does not supply the POSIX math/pthread environment used by those harnesses. No test failure is converted into a skip to release a bundle.
 
 A manual retry takes an existing annotated tag. If publication already exists, inspect it before replacing anything; the workflow fails closed rather than overwriting a public release. If artifact bytes/source need correction, issue a new patch version and tag. Do not move a published tag or upload locally assembled bundle ZIPs by hand.
 

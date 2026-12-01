@@ -114,13 +114,15 @@ def fragment(version=0x10300, extra=lambda i: [], builtins=((41, 'lane'), (36, '
 class OneLane(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cc = shutil.which('cc') or shutil.which('clang') or shutil.which('gcc')
+        cc = shutil.which('cc') or shutil.which('gcc') or shutil.which('clang')
         if not cc:
             raise unittest.SkipTest('a C compiler is needed for the one-invocation rewrite check')
         cls.tmp = tempfile.TemporaryDirectory(prefix='vk-one-lane-')
         cls.exe = Path(cls.tmp.name) / 'one_lane'
         (Path(cls.tmp.name) / 'harness.c').write_text(HARNESS)
-        subprocess.run([cc, '-std=gnu11', '-Wall', '-Werror', '-o', str(cls.exe), str(Path(cls.tmp.name) / 'harness.c'), str(SOURCE)], check=True)
+        result = subprocess.run([cc, '-std=gnu11', '-Wall', '-Werror', '-o', str(cls.exe), str(Path(cls.tmp.name) / 'harness.c'), str(SOURCE)], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if result.returncode:
+            raise RuntimeError(result.stdout + result.stderr)
         cls.val = os.environ.get('SPIRV_VAL') or shutil.which('spirv-val')
 
     @classmethod

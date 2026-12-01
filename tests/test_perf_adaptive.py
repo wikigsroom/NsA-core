@@ -11,7 +11,7 @@ SOURCE = Path(__file__).resolve().parents[1] / 'nxnative/dm/android/perf_android
 
 class AdaptiveFrameRate(unittest.TestCase):
     def test_downshift_veto_allows_median_recovery(self):
-        cc = shutil.which('cc') or shutil.which('clang')
+        cc = shutil.which('cc') or shutil.which('gcc') or shutil.which('clang')
         if not cc:
             self.skipTest('a C compiler is required')
         src = SOURCE.read_text(encoding='utf-8')
@@ -66,11 +66,11 @@ int main(int argc, char **argv) {
             c = Path(tmp) / 'check.c'
             exe = Path(tmp) / 'check'
             c.write_text(harness, encoding='utf-8')
-            result = subprocess.run([cc, '-std=gnu11', '-Wall', '-Wextra', '-Werror', str(c), '-o', str(exe)], capture_output=True, text=True)
+            result = subprocess.run([cc, '-std=gnu11', '-Wall', '-Wextra', '-Werror', str(c), '-o', str(exe)], capture_output=True, text=True, encoding='utf-8', errors='replace')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             for args in ([], ['median']):
                 with self.subTest(policy=args or 'default'):
-                    result = subprocess.run([str(exe), *args], capture_output=True, text=True)
+                    result = subprocess.run([str(exe), *args], capture_output=True, text=True, encoding='utf-8', errors='replace')
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 

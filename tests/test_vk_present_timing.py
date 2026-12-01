@@ -11,7 +11,7 @@ SOURCE = Path(__file__).resolve().parents[1] / 'nxnative/dm/android/gfx_vk_prese
 
 class PresentTiming(unittest.TestCase):
     def test_swapchain_recreated_on_window_resize(self):
-        cc = shutil.which('cc') or shutil.which('clang')
+        cc = shutil.which('cc') or shutil.which('gcc') or shutil.which('clang')
         if not cc:
             self.skipTest('a C compiler is needed for the resize check')
         src = SOURCE.read_text(encoding='utf-8')
@@ -48,13 +48,13 @@ int main(void) {
         with tempfile.TemporaryDirectory(prefix='nx2a_present_resize_') as tmp:
             c, exe = Path(tmp) / 'check.c', Path(tmp) / 'check'
             c.write_text(harness, encoding='utf-8')
-            result = subprocess.run([cc, '-std=c11', '-Wall', '-Wextra', '-Werror', str(c), '-o', str(exe)], capture_output=True, text=True)
+            result = subprocess.run([cc, '-std=c11', '-Wall', '-Wextra', '-Werror', str(c), '-o', str(exe)], capture_output=True, text=True, encoding='utf-8', errors='replace')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            result = subprocess.run([str(exe)], capture_output=True, text=True)
+            result = subprocess.run([str(exe)], capture_output=True, text=True, encoding='utf-8', errors='replace')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_ticket_history(self):
-        cc = shutil.which('cc') or shutil.which('clang')
+        cc = shutil.which('cc') or shutil.which('gcc') or shutil.which('clang')
         if not cc:
             self.skipTest('a C compiler is needed for the presentation history check')
         src = SOURCE.read_text(encoding='utf-8')
@@ -119,9 +119,9 @@ int main(void) {
             c = Path(tmp) / 'check.c'
             exe = Path(tmp) / 'check'
             c.write_text(harness, encoding='utf-8')
-            result = subprocess.run([cc, '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-pthread', str(c), '-o', str(exe)], capture_output=True, text=True)
+            result = subprocess.run([cc, '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-pthread', str(c), '-o', str(exe)], capture_output=True, text=True, encoding='utf-8', errors='replace')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            result = subprocess.run([str(exe)], capture_output=True, text=True)
+            result = subprocess.run([str(exe)], capture_output=True, text=True, encoding='utf-8', errors='replace')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
