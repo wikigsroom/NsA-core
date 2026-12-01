@@ -37,6 +37,8 @@
 
 **[v0.6.1](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.1) 对应本轮源码与 Windows/macOS x64 配套制作工具。** 统一工作流使用三平台依赖锁完成检查，生成实际依赖清单与 SBOM，核对两份 ZIP、标签文档/实拍文件及上传回读后发布；实际附件与摘要以发行页为准。Android 新候选与真机／部署门槛继续独立保留。
 
+已完成[公开独立回验](docs/hall/verification/release-v0.6.1.json)：4 个附件的摘要与版本正确，两包各 444 份标签文档／实拍文件全部一致，依赖清单及 SBOM 通过。
+
 [Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/nx2android-v0.6.1-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/nx2android-v0.6.1-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/SHA256SUMS.txt) · [发行清单](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/release-manifest.json)
 
 前一正式版本 v0.5.2 的[独立公开回验](docs/hall/verification/release-v0.5.2.json)保留原身份；本轮验证见[优化实施记录](docs/hall/verification/optimization-2026-12-02/implementation.json)。

@@ -92,3 +92,5 @@ Room **3→4** 给 transfers 增加 `errorCode`、`errorPhase`、`requestId` 三
 BotW 的 145 个原生源文件全部重新编译成功，3 槽位内部候选保持隔离；没有触碰原始游戏输入或实际手机。独立源码复核及反证覆盖 PKG-04、SAVE-04、NFR-02、NFR-10 共 16 条规则，余下 344 条没有在本轮逐条完成同等深度审计。[完整机器记录](verification/optimization-2026-12-02/implementation.json)保留首次失败、修正和所有边界。
 
 发行补丁：v0.6.0 的构建均通过，但发布前字节检查拒绝 Windows CRLF 依赖清单，没有上传正式附件。已固定 UTF-8/LF，新增实际生产写入函数到 ZIP 校验器的回归；补丁核心 **147 项、5 项跳过、0 失败**。原 v0.6.0 标签保留；[v0.6.1](../releases/v0.6.1.md)重新运行完整发行流程。
+
+最终发行：[v0.6.1 已正常公开](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.1)，[四附件独立回验](verification/release-v0.6.1.json)通过；每包 444 份标签文档／实拍文件及依赖清单均一致。正式附件包含源码／桌面配套工具，内部 Android 候选、真机和实际部署仍按原边界保留。

@@ -172,7 +172,7 @@
       "public_release_eligible": false
     }
   ],
-  "release_pipeline": "v0.6.1 source/desktop patch release preparation; actual remote results and anonymous read-back will be recorded after publication.",
+  "release_pipeline": "v0.6.1 published normally, four public assets independently downloaded and checked; no formal Android APK or new phone acceptance.",
   "dependency_resolution": {
     "resolver": "uv 0.13.11",
     "initial_rejected_targets": [
@@ -213,6 +213,26 @@
         "LF_required": true,
         "strict_comparison_passes": false
       }
+    },
+    {
+      "tag": "v0.6.1",
+      "source_revision": "89538d4b5d2c6815e3aa2ad53809f638f4acb6ce",
+      "workflow": "https://github.com/wikigsroom/NsA-core/actions/runs/46740412556",
+      "builds": {
+        "Windows": "success",
+        "macOS": "success",
+        "POSIX": "success"
+      },
+      "publish": "success",
+      "public_assets_uploaded": true,
+      "anonymous_public_readback": "passed",
+      "assets": 4,
+      "tracked_docs_media_per_archive": 444
     }
-  ]
+  ],
+  "public_companion_release": {
+    "tag": "v0.6.1",
+    "published": true,
+    "receipt": "docs/hall/verification/release-v0.6.1.json"
+  }
 }

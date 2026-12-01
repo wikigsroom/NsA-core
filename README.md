@@ -37,6 +37,8 @@ These are real USB captures from a Motorola edge plus, Android 12, Snapdragon 86
 
 **[v0.6.1](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.1) identifies this batch's source and Windows/macOS x64 companion authoring tools.** The unified workflow uses platform locks, generates actual dependency inventories/SBOMs, checks both ZIPs and tagged documentation/media, then verifies uploaded bytes before publication. Consult the release page for actual assets/checksums. Android candidates and phone/deployment gates remain separate.
 
+[Independent public read-back passed](docs/hall/verification/release-v0.6.1.json): all four assets match their hashes/version, both archives match all 444 tagged documentation/media files, and dependency inventories/SBOMs pass.
+
 [Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/nx2android-v0.6.1-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/nx2android-v0.6.1-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/SHA256SUMS.txt) · [Manifest](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/release-manifest.json)
 
 The prior v0.5.2 [independent public read-back](docs/hall/verification/release-v0.5.2.json) retains its original identity. This batch is tracked in the [optimization execution record](docs/hall/verification/optimization-2026-12-02/implementation.json).

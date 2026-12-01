@@ -1,0 +1,123 @@
+{
+  "public_readback_schema": 1,
+  "tag": "v0.6.1",
+  "source_revision": "89538d4b5d2c6815e3aa2ad53809f638f4acb6ce",
+  "release_url": "https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.1",
+  "draft": false,
+  "prerelease": false,
+  "authenticated": false,
+  "assets": [
+    {
+      "name": "nx2android-v0.6.1-macos-x64.zip",
+      "bytes": 165009419,
+      "sha256": "222d0f7e58c694c91913d48afbd285220067c3c074b95e3774ad86c349cef8b9",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/nx2android-v0.6.1-macos-x64.zip"
+    },
+    {
+      "name": "nx2android-v0.6.1-windows-x64.zip",
+      "bytes": 179544321,
+      "sha256": "7be6fedeec14aef973f738b11619dab7ccf907c42da53c950209997e6328375b",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/nx2android-v0.6.1-windows-x64.zip"
+    },
+    {
+      "name": "release-manifest.json",
+      "bytes": 588,
+      "sha256": "c9059e2d8b9d06bb6ba39fe0a0f3feb3bbb318c55c5bfc19cb886d6cd8632322",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/release-manifest.json"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 286,
+      "sha256": "e41753424f4618556455f3a4d524fb4339364b04800de6a328962b57069d2bab",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/SHA256SUMS.txt"
+    }
+  ],
+  "bundle_crc_version_documentation_exclusions": "passed",
+  "tracked_document_media_audits": [
+    {
+      "archive": "nx2android-v0.6.1-macos-x64.zip",
+      "files": 444,
+      "bytes": "exact tagged Git blobs",
+      "utf8_paths": "verified",
+      "dependencies_sbom_lock": "verified"
+    },
+    {
+      "archive": "nx2android-v0.6.1-windows-x64.zip",
+      "files": 444,
+      "bytes": "exact tagged Git blobs",
+      "utf8_paths": "verified",
+      "dependencies_sbom_lock": "verified"
+    }
+  ],
+  "checked_at_utc": "2026-12-01T20:48:00.585642+00:00",
+  "published_at_utc": "2026-12-01T20:46:33Z",
+  "scope": "Source and Windows/macOS x64 companion tools; Android candidates remain private and physical/deployment acceptance remains deferred.",
+  "workflow": {
+    "id": 46740412556,
+    "head_sha": "89538d4b5d2c6815e3aa2ad53809f638f4acb6ce",
+    "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46740412556",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "workflow_jobs": [
+    {
+      "name": "validate",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "macos / bundle",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "windows / bundle",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "posix / core",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "main_platform_checks": [
+    {
+      "id": 46740413426,
+      "name": "POSIX core verification",
+      "head_sha": "89538d4b5d2c6815e3aa2ad53809f638f4acb6ce",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46740413426"
+    },
+    {
+      "id": 46740413360,
+      "name": "macOS release",
+      "head_sha": "89538d4b5d2c6815e3aa2ad53809f638f4acb6ce",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46740413360"
+    },
+    {
+      "id": 46740413133,
+      "name": "Windows release",
+      "head_sha": "89538d4b5d2c6815e3aa2ad53809f638f4acb6ce",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46740413133"
+    }
+  ],
+  "android_application_ci": {
+    "id": 46735822980,
+    "name": "Android hall build",
+    "head_sha": "49070b6d01c10d1d3e50cad6485093aec8dc1ac1",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46735822980"
+  }
+}

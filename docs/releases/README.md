@@ -1,5 +1,7 @@
 # Release process / 版本发布流程
 
+2026-12-02 final / 最终状态：[v0.6.1](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.1) published normally. All four public assets were independently downloaded; hashes, CRC, exact VERSION, dependency inventory/SBOM and 444 tagged documents/media per archive passed. [Receipt / 回验记录](../hall/verification/release-v0.6.1.json).
+
 2026-12-02 · [v0.6.1](v0.6.1.md) is the current source/tool batch. Platform workflows use hashed locks and retain artifacts; only release.yml can publish them. New-candidate device/deployment gates remain deferred. 本轮默认两款原创，内部 BotW 单独保留；[完整实施与验证](../hall/optimization-round-2026-12-02.zh-CN.md)。
 
 Android is the primary deliverable. The current Android path is `android.yml` (internal two-original-game candidate), `android-production.yml` (protected real signing/configuration), then `android-publish.yml` (the exact accepted CI artifact). Production inputs are isolated and the delivery/per-rule ledger must pass; see [v0.6.1 notes](v0.6.1.md). The source/tool procedure below remains a companion process. 用户暂缓的真机与实际部署不因主机构建成功而放行。
