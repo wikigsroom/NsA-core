@@ -1035,5 +1035,33 @@
     "deployment": "not executed; user-deferred",
     "production_android_publication": "not executed",
     "formal_companion_release": "prepublication platform checks passed; exact tag builds and public read-back still required"
+  },
+  "archive_metadata_correction": {
+    "scope": "Packaging and document/media integrity only; existing Android native/APK identities unchanged",
+    "issue_record": "release-v0.5.1.json",
+    "new_patch": "v0.5.2",
+    "local_tests": {
+      "discovered": 144,
+      "executed": 139,
+      "skipped": 5,
+      "status": "passed",
+      "source_base_revision": "b3a058fe8c66b90e8eac390671b26cf3f89b6c89",
+      "tracked_tree_dirty": true,
+      "tracked_diff_sha256": "fa5f0bdbc4b0bc2340ab553cf1af74859648e6ee53aeccd22079ba4cd7c2af01"
+    },
+    "actual_mac_archive_experiment": {
+      "original_published_archive_unchanged": true,
+      "tracked_documents_and_media": 394,
+      "default_zip_filename_decoding": "passed",
+      "crc": "passed",
+      "unix_attributes": "all unchanged",
+      "symlinks_preserved": 84
+    },
+    "documentation_groups_passed": 8,
+    "raw_evidence": {
+      "core-archive-fix.json": "786c8be0f1df1036c55583f80ebbc728fad50363abd057c5039356e075775162",
+      "macos-archive-real-experiment.json": "9773eb2cbba4199e61cb9420f7e7491d71ecb23e02af9ab5911c125ae33d959a",
+      "baseline-archive-fix.json": "8d2ed4ff2c9e384f852bb07673b3da2c2c641e9a74bfe45f4a91300b5ddc6a1d"
+    }
   }
 }

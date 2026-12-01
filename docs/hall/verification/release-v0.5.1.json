@@ -1,0 +1,50 @@
+{
+  "public_readback_schema": 1,
+  "tag": "v0.5.1",
+  "source_revision": "b3a058fe8c66b90e8eac390671b26cf3f89b6c89",
+  "release_url": "https://github.com/wikigsroom/NsA-core/releases/tag/v0.5.1",
+  "draft": false,
+  "prerelease": false,
+  "authenticated": false,
+  "assets": [
+    {
+      "name": "nx2android-v0.5.1-macos-x64.zip",
+      "bytes": 164726765,
+      "sha256": "ec3786ee65d04410d5a08cde9e4030cba47f89f20210ebfa4b10eac7b4700722",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.5.1/nx2android-v0.5.1-macos-x64.zip"
+    },
+    {
+      "name": "nx2android-v0.5.1-windows-x64.zip",
+      "bytes": 179192720,
+      "sha256": "a3e460adfdfc78a00f47c87d7cf19522f63c9b30a19b1755b5d81a0e23d32d0e",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.5.1/nx2android-v0.5.1-windows-x64.zip"
+    },
+    {
+      "name": "release-manifest.json",
+      "bytes": 588,
+      "sha256": "4e089fb3d3fc70a3aafd146726ac5d271869c1fd84f114d9507257af4ab722ca",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.5.1/release-manifest.json"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 286,
+      "sha256": "84529af9f5b25ac3664c3333e6d866e438213d37886c1262683b1065e79a8587",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.5.1/SHA256SUMS.txt"
+    }
+  ],
+  "bundle_crc_version_documentation_exclusions": "passed",
+  "scope": "Source and Windows/macOS x64 companion tools; no Android APK or phone acceptance",
+  "published_at_utc": "2026-12-01T14:55:11Z",
+  "release_workflow": {
+    "run_id": 46671973176,
+    "url": "https://github.com/wikigsroom/NsA-core/actions/runs/46671973176",
+    "status": "success"
+  },
+  "full_document_audit": {
+    "tracked_files": 394,
+    "payload_bytes": "exact match to tagged Git blobs under explicit UTF-8 metadata decoding",
+    "windows_default_filename_decoding": "correct",
+    "macos_default_filename_decoding": "Chinese filenames misdecode: ditto did not set ZIP UTF-8 flag",
+    "status": "requires patch release; published tag and assets retained unchanged"
+  }
+}

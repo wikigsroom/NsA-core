@@ -165,3 +165,11 @@ macOS arm64 多次分配失败，GitHub 明确报告其容量不足。配套流�
 实际原生提交 `89df92b` 编译 BotW 全部 145 个源文件（无缓存/失败）、原创 2048 与 bootstrap。内部 debug/candidate 重新组装 4 分 56 秒，131 任务中 15 执行、116 复用；未改变输入的 JVM 31 项和 lint 0 错误/22 警告复用，不冒称新执行。回读检查两包签名、两模块真实编译身份、9 份选定原生库、两项精确 AndroidX 依赖及全部资源。debug 摘要前缀 `a2a0c2e9`，candidate 为 `06050f68`；旧私有 APK 字节及失败保留。既有游戏清单与未改变的资源绑定完全一致，继续复用，不复制或重打数据。
 
 `f01f57a` 的 [Windows](https://github.com/wikigsroom/NsA-core/actions/runs/46669995200)、[macOS Intel](https://github.com/wikigsroom/NsA-core/actions/runs/46669995163) 和[必须通过的原生 Linux](https://github.com/wikigsroom/NsA-core/actions/runs/46669994920) 已真实成功，包含两款实际制作工具命令行检查和七项必须真实执行的 Linux 案例。[干净环境原创演示 Android CI](https://github.com/wikigsroom/NsA-core/actions/runs/46668883720) 在 `89df92b` 通过；Mac 主机选择参照[官方镜像清单](https://github.com/actions/runner-images#available-images)。精确标签打包、公开和公开下载回验仍单独执行。以上不验收正式 Android 安装包，不代替暂缓的真机与生产部署。
+
+## v0.5.1 公开回读与 Mac 文件名修正
+
+`b3a058f` 的发行工作流 `46671973176` 已成功公开普通正式 v0.5.1，并在未登录情况下独立下载 4 份附件，SHA-256、CRC、VERSION 与必备文件检查通过。额外穷举检查发现范围明确的 Mac ZIP 元数据缺陷：ditto 将中文路径以 UTF-8 写入，但没有设置第 11 位，默认读取器会乱码；显式按 UTF-8 读取时，394 份标签文档/媒体字节均与 Git blob 完全一致，Windows 包已有标准标志。已公开的标签及附件保留不变。
+
+v0.5.2 以流式重写规范化 ditto 元数据，保留 Unix 链接、权限、压缩和文件字节。标签公开和公开回读新增硬性检查：默认 ZIP 读取器下，全部根 README、安装源文档、文档与实拍文件都必须逐项匹配标签。回归真实重现缺失编码标志，核对中文路径及 Qt 链接目标/权限，并拒绝标签内容变化。此批仅改打包，继续使用实际 `89df92b` 原生输出及已核对 APK，不重编或改写手机产物身份。
+
+压缩包修正完整核心套件为 144 项，执行通过 139 项，5 项 Linux 专用案例由必选 Linux CI 执行。本机对已公开的 164 MB Mac 包另建副本验证：全部 Unix 属性和 84 处符号链接保留，CRC 通过，默认 ZIP 读取器可正确读取 394 份标签文档/媒体的路径及精确字节；原始公开下载文件未改变。文档/契约 8 组通过。新补丁继续要求精确标签 CI 新产物及再次公开回读。

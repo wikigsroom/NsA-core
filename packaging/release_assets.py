@@ -88,6 +88,36 @@ def prepare(directory, tag):
     print(json.dumps(report, indent=2))
 
 
+def verify_tracked_documents(path, tag, root=ROOT):
+    """Bind all shipped documentation/media paths and bytes to the audited tag."""
+    if not re.fullmatch(r'v0\.\d+\.\d+', tag):
+        raise ValueError('Expected an audited release tag for document verification')
+    listing = subprocess.check_output(['git', 'ls-tree', '-rz', tag, '--', 'docs', 'README.md',
+                                      'README.zh-CN.md', 'packaging/INSTALL.md', 'packaging/INSTALL.zh-CN.md'], cwd=root)
+    expected = {}
+    for entry in listing.split(b'\0'):
+        if entry:
+            metadata, name = entry.split(b'\t', 1)
+            expected[name.decode('utf-8')] = metadata.split()[2].decode('ascii')
+    if not expected:
+        raise ValueError('Audited tag has no tracked documentation')
+    with zipfile.ZipFile(path) as source:
+        names = set(source.namelist())
+        for info in source.infolist():
+            if not info.filename.isascii() and not info.flag_bits & 0x800:
+                raise ValueError('Non-ASCII archive paths must declare UTF-8: ' + info.filename)
+        for name, expected_blob in expected.items():
+            entry = 'nx2android/' + name
+            if entry not in names:
+                raise ValueError('Missing or incorrectly encoded tracked document: ' + name)
+            data = source.read(entry)
+            blob = hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
+            if blob != expected_blob:
+                raise ValueError('Documentation/media differs from the audited tag: ' + name)
+    print(f'{path.name}: {len(expected)} tracked documentation/media files match {tag}')
+    return len(expected)
+
+
 def verify_download(directory):
     lines = (directory / 'SHA256SUMS.txt').read_text('utf-8').splitlines()
     seen = set()
@@ -118,8 +148,15 @@ def main():
     parser.add_argument('--directory', type=Path)
     args = parser.parse_args()
     if args.action == 'validate-tag': validate_tag(args.tag)
-    elif args.action == 'prepare': prepare(args.directory, args.tag)
-    else: verify_download(args.directory)
+    elif args.action == 'prepare':
+        prepare(args.directory, args.tag)
+        for path in args.directory.glob('*.zip'):
+            verify_tracked_documents(path, args.tag)
+    else:
+        verify_download(args.directory)
+        report = json.loads((args.directory / 'release-manifest.json').read_text('utf-8'))
+        for entry in report['assets']:
+            verify_tracked_documents(args.directory / entry['name'], report['tag'])
 
 
 if __name__ == '__main__':
