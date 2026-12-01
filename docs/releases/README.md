@@ -14,12 +14,12 @@ The user-selected destination is **`wikigsroom/NsA-core`**, branch **`main`**. E
 2. Increment `porter/__init__.py` as `0.MINOR.PATCH`: fixes/new games only increment patch; a new behavior/feature increments minor. Commit the version with `chore(release): version <version>`.
 3. Create an annotated `v<version>` tag at the completed clean source. Push `main` and the tag, preserving remote changes and existing tags.
 4. `.github/workflows/release.yml` validates the existing tag/version/notes, then invokes the reusable Windows and macOS release workflows.
-5. Both operating systems build their own desktop bundles from the exact tag and upload CI artifacts. The documentation packer includes both READMEs, all tracked docs, reviewed media and licenses; it does not copy private working directories.
+5. Both operating systems build their own desktop bundles from the exact tag, run the actual bundled CLI against its packaged profiles, then upload CI artifacts. The documentation packer includes both READMEs, all tracked docs, reviewed media and licenses; it does not copy private working directories. Generated work/dist paths must resolve inside the checkout before any clean/remove operation.
 6. The publication job requires both bundles, scans paths/content exclusions, validates archive CRC/version and creates `SHA256SUMS.txt` plus `release-manifest.json`.
 7. CI uploads to a draft, downloads all its assets again, verifies bytes and contents, then changes the completed draft to a normal published release. It does not set the prerelease flag.
 8. Check actual job completion, both downloadable bundles and their checksums. A source tag or an incomplete draft is not a completed release.
 
-The prepared v0.4.0 scope contains source and desktop authoring tools; a published downloadable release was not present in the 2026-12-01 audit. It does not publish the private two-game Android APK, commercial game programs, signing credentials or player saves. The internal Android app still reports its own `0.1.0-dev` version. A hosted public catalogue and production Android distribution have their own deployment/signing/content gates.
+The prepared v0.4.0 scope contains source and desktop authoring tools; a published downloadable release was not present in the 2026-12-01 audit. It does not publish the private two-game Android APK, commercial game programs, signing credentials or player saves. The historical installed app retains `0.1.0-dev`; the new host-built candidates are `0.2.0` / code 2 with their own verified hashes and no new device acceptance. A hosted public catalogue and production Android distribution have their own deployment/signing/content gates.
 
 ## Automation detail
 

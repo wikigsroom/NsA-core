@@ -34,6 +34,10 @@ jobs:
       - run: python packaging/build_bootloader.py
       - run: python -m unittest discover tests
       - run: python packaging/build_bundle.py
+      - name: Run the bundled CLI against its packaged game profiles
+        run: ./dist/nx2android/nx2android.exe -m porter profiles
+        env:
+          NX2A_HOME: ${{ github.workspace }}/build/smoke-state
       - if: github.event_name == 'release'
         run: gh release upload "${{ github.event.release.tag_name }}" dist/nx2android-*-windows-*.zip --clobber --repo wikigsroom/NsA-core
         env:

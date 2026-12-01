@@ -16,7 +16,7 @@
       "category": "正式 Android 包与发行范围",
       "title": "安卓产品发行主线",
       "acceptance": "将正式 Android 安装包列为主交付，桌面制作工具作为配套，不再替代手机产品。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_host_checked_release_pending",
       "acceptance_kind": "source",
       "status": "pending",
       "evidence": []
@@ -26,7 +26,7 @@
       "category": "正式 Android 包与发行范围",
       "title": "首发游戏、版本及交付范围",
       "acceptance": "列明首发游戏/版本、公开或内测范围；明确 BotW 实验状态与可交付内容。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_host_checked_release_pending",
       "acceptance_kind": "source",
       "status": "pending",
       "evidence": []
@@ -46,7 +46,7 @@
       "category": "正式 Android 包与发行范围",
       "title": "正式包身份与版本规则",
       "acceptance": "冻结 applicationId、名称/图标、签名连续性与递增 versionCode，分开记录仓库/App/内容版本。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_host_checked_release_pending",
       "acceptance_kind": "source",
       "status": "pending",
       "evidence": []
@@ -66,7 +66,7 @@
       "category": "正式 Android 包与发行范围",
       "title": "正式网络与信任配置",
       "acceptance": "连接真实 HTTPS 服务；正式包使用正确公钥信任，排除本地 CA、内测邀请及不应公开配置。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "tools_host_checked_deployment_deferred",
       "acceptance_kind": "deployment",
       "status": "deferred_by_user",
       "evidence": []
@@ -76,7 +76,7 @@
       "category": "正式 Android 包与发行范围",
       "title": "最终游戏模块与资源绑定",
       "acceptance": "正式 APK 的 slot、原生库、profile、驱动、资源版本及摘要逐项匹配，真实加载通过。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_host_checked_release_pending",
       "acceptance_kind": "source",
       "status": "pending",
       "evidence": []
@@ -86,7 +86,7 @@
       "category": "正式 Android 包与发行范围",
       "title": "可重现构建与产物清单",
       "acceptance": "补齐依赖/工具链版本和摘要锁、源码/输入溯源、SBOM 与组件许可记录。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_host_checked_release_pending",
       "acceptance_kind": "source",
       "status": "pending",
       "evidence": []
@@ -116,7 +116,7 @@
       "category": "公网目录、资源及运营服务",
       "title": "生产数据库与迁移",
       "acceptance": "配置生产数据库并验证初始化/迁移，保留既有记录，有失败恢复记录。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "tools_host_checked_deployment_deferred",
       "acceptance_kind": "deployment",
       "status": "deferred_by_user",
       "evidence": []
@@ -136,7 +136,7 @@
       "category": "公网目录、资源及运营服务",
       "title": "生产校验 worker",
       "acceptance": "真实对象上传后回读，验证归档/索引/摘要与任务归属，异常不会发布半成品。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "tools_host_checked_deployment_deferred",
       "acceptance_kind": "deployment",
       "status": "deferred_by_user",
       "evidence": []
@@ -146,7 +146,7 @@
       "category": "公网目录、资源及运营服务",
       "title": "运营身份、权限与独立审核",
       "acceptance": "真实登录、角色最小权限、作者/审核者分离及发布审计通过。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "tools_host_checked_deployment_deferred",
       "acceptance_kind": "deployment",
       "status": "deferred_by_user",
       "evidence": []
@@ -156,7 +156,7 @@
       "category": "公网目录、资源及运营服务",
       "title": "正式目录元数据",
       "acceptance": "提供真实首发条目、名称/封面、大小、操作、兼容与限制信息，明确匹配 APK 依赖。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "tools_host_checked_deployment_deferred",
       "acceptance_kind": "deployment",
       "status": "deferred_by_user",
       "evidence": []
@@ -186,7 +186,7 @@
       "category": "公网目录、资源及运营服务",
       "title": "撤回、阻断与签名策略",
       "acceptance": "演练精确下架/阻断、撤钥、epoch 防回退及已安装内容处理，不误删存档。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "tools_host_checked_deployment_deferred",
       "acceptance_kind": "deployment",
       "status": "deferred_by_user",
       "evidence": []
@@ -196,7 +196,7 @@
       "category": "公网目录、资源及运营服务",
       "title": "监控、日志与诊断保留",
       "acceptance": "区分目录、授权、下载、安装、运行失败；落实日志轮转、脱敏及诊断到期清理。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "tools_host_checked_deployment_deferred",
       "acceptance_kind": "deployment",
       "status": "deferred_by_user",
       "evidence": []
@@ -206,7 +206,7 @@
       "category": "公网目录、资源及运营服务",
       "title": "备份与真实恢复演练",
       "acceptance": "备份数据库/对象与必要信任配置，并在隔离位置真实恢复核对。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "tools_host_checked_deployment_deferred",
       "acceptance_kind": "deployment",
       "status": "deferred_by_user",
       "evidence": []
@@ -216,7 +216,7 @@
       "category": "公网目录、资源及运营服务",
       "title": "应急运行手册与责任",
       "acceptance": "明确服务故障、错误发行、签名风险、阻断/回退的负责人、动作与恢复验证。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "tools_host_checked_deployment_deferred",
       "acceptance_kind": "deployment",
       "status": "deferred_by_user",
       "evidence": []
@@ -276,7 +276,7 @@
       "category": "设计还原与界面验收",
       "title": "定稿布局还原",
       "acceptance": "修正主卡按钮排列、比例与首屏密度等已观察差异，并保留对照证据。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -286,7 +286,7 @@
       "category": "设计还原与界面验收",
       "title": "最终封面与展示内容",
       "acceptance": "使用发行范围内的正式素材和元数据，核对裁切/缺图兜底，不以占位图冒充完成。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -296,7 +296,7 @@
       "category": "设计还原与界面验收",
       "title": "完整页面与交互状态",
       "acceptance": "对照 32 页、73 典型状态、INT-01～10，补齐缺口并记录实际结果。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -306,7 +306,7 @@
       "category": "设计还原与界面验收",
       "title": "方向与返回来源恢复",
       "acceptance": "非游戏流程含准备保持竖屏；运行才横屏，取消/失败/退出正确恢复来源页面。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -316,7 +316,7 @@
       "category": "设计还原与界面验收",
       "title": "无障碍与屏幕适配",
       "acceptance": "验证字体放大、48dp 目标、读屏/焦点、IME/安全区，以及声明支持的小屏/平板布局。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -346,7 +346,7 @@
       "category": "同包多游戏与生命周期",
       "title": "受控大厅进程丢失后的存活重连",
       "acceptance": "只终止已确认大厅进程，游戏存活；认证重连同一会话/PID，无第二实例。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -356,7 +356,7 @@
       "category": "同包多游戏与生命周期",
       "title": "大厅重建与游戏退出竞争",
       "acceptance": "补受控时序覆盖：游戏退出后旧会话自动收口，可直接开下一局，无需手工重启大厅。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -366,7 +366,7 @@
       "category": "同包多游戏与生命周期",
       "title": "游戏崩溃、卡死与未知占用",
       "acceptance": "大厅存活，重试/确认退出可用；未知归属保持保护，不伪造保存或正常退出。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -376,7 +376,7 @@
       "category": "同包多游戏与生命周期",
       "title": "后台、锁屏与界面重建",
       "acceptance": "核对 Surface/Activity 重建、锁屏/来电/音频焦点变化及输入恢复。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -386,7 +386,7 @@
       "category": "同包多游戏与生命周期",
       "title": "退出后任务与状态恢复",
       "acceptance": "恢复竖屏、解除正确运行保护并唤醒允许任务，拒绝过期暂停/退出事件。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -396,7 +396,7 @@
       "category": "同包多游戏与生命周期",
       "title": "跨游戏数据与资源隔离",
       "acceptance": "反复核对存档/设置/缓存/路径及音频、输入、图形资源，不串用、不持续累积。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -476,7 +476,7 @@
       "category": "可靠性、兼容与验收账本",
       "title": "网络异常与网络切换",
       "acceptance": "断连/恢复、Wi-Fi/移动网络及计费同意变化后保持正确任务和用户意图。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -486,7 +486,7 @@
       "category": "可靠性、兼容与验收账本",
       "title": "断点、对象变化与授权过期",
       "acceptance": "验证分块复用、Range/ETag 变化、过期链接、摘要损坏及正确重试。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -496,7 +496,7 @@
       "category": "可靠性、兼容与验收账本",
       "title": "队列与操作竞争",
       "acceptance": "覆盖重复点击、暂停/取消/重试、失败预算和优先级，避免重复下载或错误自动恢复。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -506,7 +506,7 @@
       "category": "可靠性、兼容与验收账本",
       "title": "系统下载调度与权限",
       "acceptance": "按拟支持 API 验证 UIDT/FGS、通知拒绝、系统停止/超时与恢复。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -516,7 +516,7 @@
       "category": "可靠性、兼容与验收账本",
       "title": "安装中断与事务恢复",
       "acceptance": "覆盖解包/日志/READY/版本切换边界及物理中断，半包不激活、不破坏旧版本。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -526,7 +526,7 @@
       "category": "可靠性、兼容与验收账本",
       "title": "低空间、写满与临时清理",
       "acceptance": "验证空间复查、ENOSPC 和异常清理，已完成归档不长期遗留，存档不误删。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -546,7 +546,7 @@
       "category": "可靠性、兼容与验收账本",
       "title": "存档选择器与确认竞争",
       "acceptance": "验证取消/晚结果/进程重建的操作归属，重复确认不重复提交，不串游戏。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -556,7 +556,7 @@
       "category": "可靠性、兼容与验收账本",
       "title": "存档交换和备份恢复",
       "acceptance": "用隔离数据覆盖交换各边界、写满/中断、索引和备份恢复，保留正确已提交快照。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -566,7 +566,7 @@
       "category": "可靠性、兼容与验收账本",
       "title": "内容更新、回退与兼容",
       "acceptance": "保留旧版、会话版本和存档关系，拒绝不兼容回退，资源删除默认保留存档。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -576,7 +576,7 @@
       "category": "可靠性、兼容与验收账本",
       "title": "App 更新与系统安装结果",
       "acceptance": "核对错签名/包名/低版本、来源权限、取消和失败；保留旧 App 及仍需模块。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -586,7 +586,7 @@
       "category": "可靠性、兼容与验收账本",
       "title": "数据库迁移与恢复对账",
       "acceptance": "验证受支持旧库、目录/索引/任务状态对账及失败保护，不靠清数据通过。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -606,7 +606,7 @@
       "category": "可靠性、兼容与验收账本",
       "title": "大厅与目录响应指标",
       "acceptance": "至少 20 次测缓存冷启动 p95≤3s、目录首屏 p95≤2s，并报告失败与冷热差异。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -616,7 +616,7 @@
       "category": "可靠性、兼容与验收账本",
       "title": "最终安全与诊断边界",
       "acceptance": "验签/畸形包/路径/授权越界被拒绝，诊断主动选择并脱敏，不含私人游戏或凭据。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -636,7 +636,7 @@
       "category": "可靠性、兼容与验收账本",
       "title": "逐需求验收账本",
       "acceptance": "将 85 项 P0/340 条规则及关联案例逐项绑定最终候选、实际结果和证据，未覆盖保持开放。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_device_acceptance_deferred",
       "acceptance_kind": "device",
       "status": "deferred_by_user",
       "evidence": []
@@ -646,7 +646,7 @@
       "category": "文档、素材与正式 Release",
       "title": "纠正 README 发布状态",
       "acceptance": "区分“说明/标签已准备”和“Release 已发布”，移除尚无附件的完成式下载表述。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_host_checked_release_pending",
       "acceptance_kind": "source",
       "status": "pending",
       "evidence": []
@@ -656,7 +656,7 @@
       "category": "文档、素材与正式 Release",
       "title": "统一规范与历史状态入口",
       "acceptance": "修正旧快照的过期当前态表述，保留原始失败、旧包与新候选的身份边界。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_host_checked_release_pending",
       "acceptance_kind": "source",
       "status": "pending",
       "evidence": []
@@ -666,7 +666,7 @@
       "category": "文档、素材与正式 Release",
       "title": "双语正式版使用文档",
       "acceptance": "同步真正 APK 下载、联网准备、使用/升级/恢复与限制，开发配置不作为玩家步骤。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_host_checked_release_pending",
       "acceptance_kind": "source",
       "status": "pending",
       "evidence": []
@@ -696,7 +696,7 @@
       "category": "文档、素材与正式 Release",
       "title": "最终版本说明与许可附件",
       "acceptance": "写清实际变化、安装升级、测试/已知问题，附真实版本、许可与 SBOM/产物清单。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_host_checked_release_pending",
       "acceptance_kind": "source",
       "status": "pending",
       "evidence": []
@@ -706,7 +706,7 @@
       "category": "文档、素材与正式 Release",
       "title": "GitHub 构建执行前置",
       "acceptance": "使用有权限的发布身份启动实际工作流，取得日志；当前 0 次运行不能视为已跑通。",
-      "implementation": "existing_or_external",
+      "implementation": "remote_android_build_observed_success",
       "acceptance_kind": "publication",
       "status": "pending",
       "evidence": []
@@ -716,7 +716,7 @@
       "category": "文档、素材与正式 Release",
       "title": "Android 正式发行 CI",
       "acceptance": "自动构建/验证正式 Android 包并安全签名，产物进入发行流程。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_host_checked_release_pending",
       "acceptance_kind": "source",
       "status": "pending",
       "evidence": []
@@ -736,7 +736,7 @@
       "category": "文档、素材与正式 Release",
       "title": "发行附件与摘要清单",
       "acceptance": "上传实际附件，生成并核对 SHA256SUMS/release-manifest，草稿回读一致。",
-      "implementation": "batch_written_pending_verification",
+      "implementation": "source_built_host_checked_release_pending",
       "acceptance_kind": "source",
       "status": "pending",
       "evidence": []
@@ -809,5 +809,25 @@
       "范围": "原规范 P1，未默认纳入首版"
     }
   ],
-  "evidence_policy": "Only executed, artifact-bound observations may become accepted. Source, host, physical device, deployment and publication evidence are distinct."
+  "evidence_policy": "Only executed, artifact-bound observations may become accepted. Source, host, physical device, deployment and publication evidence are distinct.",
+  "host_verification_record": "docs/hall/verification/development-2026-12-01.json",
+  "host_verification_revision": "3837938d16e5d8e2e06aef8f172a9daebe5acf8d",
+  "internal_candidates": [
+    {
+      "application_id": "org.nsa.hall.debug",
+      "version_code": 2,
+      "version_name": "0.2.0-dev",
+      "apk_sha256": "951a377ed04478ff49cccacc1c97f460429dbbce42e10593c278c1e49d840ad3",
+      "apk_bytes": 82875641,
+      "source_revision": "3837938d16e5d8e2e06aef8f172a9daebe5acf8d"
+    },
+    {
+      "application_id": "org.nsa.hall.candidate",
+      "version_code": 2,
+      "version_name": "0.2.0-candidate",
+      "apk_sha256": "c59ae80dd745265563a3b32c5b81092ee6b2228e979ff99afa46d3f912efbe9d",
+      "apk_bytes": 80530987,
+      "source_revision": "3837938d16e5d8e2e06aef8f172a9daebe5acf8d"
+    }
+  ]
 }

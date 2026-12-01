@@ -17,6 +17,12 @@ def tracked(prefix):
 
 
 def main():
+    # PyInstaller's --clean/--noconfirm may remove generated outputs. Reject
+    # work/dist junctions that would lead outside the explicitly named checkout.
+    for generated in (DIST, WORK, APP):
+        resolved = generated.resolve()
+        if resolved == ROOT.resolve() or not resolved.is_relative_to(ROOT.resolve()):
+            raise ValueError('Bundle output and work directories must resolve inside this checkout')
     if os.name == 'nt':   # the prebuilt launcher is flagged by Windows antivirus engines only
         sys.path.insert(0, str(ROOT / 'packaging'))
         import build_bootloader

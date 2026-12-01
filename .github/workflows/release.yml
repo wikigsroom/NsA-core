@@ -64,7 +64,7 @@ jobs:
         with:
           ref: ${{ needs.validate.outputs.tag }}
           fetch-depth: 0
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: nx2android-*
           path: release-assets
@@ -78,7 +78,7 @@ jobs:
             exit 1
           fi
           gh release create "$RELEASE_TAG" release-assets/* --verify-tag --draft \
-            --title "NsA Core $RELEASE_TAG · Game hall and native porting tools" \
+            --title "NsA Core $RELEASE_TAG · Source and companion authoring tools" \
             --notes-file "docs/releases/$RELEASE_TAG.md" --repo wikigsroom/NsA-core
       - name: Verify uploaded bytes before publication
         run: |

@@ -1,6 +1,6 @@
 # NsA Core
 
-[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.4.0 release notes](docs/releases/v0.4.0.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
+[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.5.0 release notes](docs/releases/v0.5.0.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
 
 **One Android app: discover a supported game, download its resources, and play locally.** NsA adds a portrait game hall, content delivery, installation, saves and operations services to the native nx2android/nxnative runtime.
 
@@ -11,6 +11,8 @@ The interface follows the finalized **Obsidian** design: dark surfaces, restrain
 Android code 2 / 0.2.0 separates debug, candidate and production inputs. The batch covers transfer scheduling/recovery, pause/input boundaries, staff roles/artifact scope, diagnostic preview, update round trips, signing isolation, native deployment/backup tools and Android build/accepted-artifact publication workflows. Read the [complete implementation guide](docs/hall/development-round-2026-12-01.md) and [75-item delivery ledger](docs/hall/delivery-ledger.md).
 
 The real phone media below belongs to the 2026-11-07 historical APK. It does not accept this new candidate.
+
+Executed host checks, exact internal APK hashes and retained failures are in the [machine record](docs/hall/verification/development-2026-12-01.json); [scoped source review](docs/hall/source-review-2026-12-01.md) describes the corrected boundary paths. Device and deployment acceptance remains deferred.
 
 ## Actual gameplay on a physical phone
 
@@ -33,7 +35,7 @@ These are real USB captures from a Motorola edge plus, Android 12, Snapdragon 86
 
 ## Distribution preparation and deliverables
 
-**v0.4.0 has a tag and release preparation records; a tag or workflow is not a published downloadable release.** The 2026-12-01 audit found no published GitHub assets. Check actual Releases and read-back hashes for publication. The Android APK is the primary deliverable; Windows/macOS authoring tools are companions.
+**v0.5.0 covers source and Windows/macOS companion authoring tools.** Publication completes after both CI-built bundles are downloadable and read-back hashes match. The Android APK remains the primary deliverable; the private two-game APK is excluded from this companion release. See the [verification record](docs/hall/verification/development-2026-12-01.json) for actual publication and deferred phone/deployment gates.
 
 | Deliverable | Purpose | Prerequisites |
 |---|---|---|

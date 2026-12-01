@@ -28,6 +28,9 @@ def is_local():
 
 def main():
     ver = PyInstaller.__version__
+    resolved_work = WORK.resolve()
+    if resolved_work == ROOT.resolve() or not resolved_work.is_relative_to(ROOT.resolve()):
+        raise ValueError('Bootloader work directory must resolve inside this checkout')
     shutil.rmtree(WORK, ignore_errors=True); WORK.mkdir(parents=True)
     # the source of the installed version, from PyPI, checked against the sha256 PyPI gives
     rel = json.load(urllib.request.urlopen(f'https://pypi.org/pypi/pyinstaller/{ver}/json'))
