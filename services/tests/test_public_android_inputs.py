@@ -21,11 +21,14 @@ def test_missing_production_inputs_do_not_fall_back_to_generated_debug_assets(tm
     with pytest.raises(FileNotFoundError): validate_inputs(tmp_path, 'https://catalogue.operator.test', 2)
 
 
-@pytest.mark.parametrize('mutation', [None, 'tamper-framework', 'extra-game', 'extra-abi', 'missing-slot', 'missing-framework'])
+@pytest.mark.parametrize('mutation', [None, 'tamper-framework', 'tamper-selected', 'shadow-framework', 'extra-game', 'extra-abi', 'missing-slot', 'missing-framework'])
 def test_apk_native_scope_allows_only_selected_slots_and_exact_reviewed_framework_bytes(mutation):
     entries = {'lib/arm64-v8a/libnsa_demo.so': b'synthetic selected runtime', 'lib/arm64-v8a/libframework.so': b'synthetic reviewed framework'}
+    selected = {'libnsa_demo.so': hashlib.sha256(entries['lib/arm64-v8a/libnsa_demo.so']).hexdigest()}
     approved = [{'name': 'libframework.so', 'library_sha256': hashlib.sha256(entries['lib/arm64-v8a/libframework.so']).hexdigest()}]
     if mutation == 'tamper-framework': entries['lib/arm64-v8a/libframework.so'] += b'changed'
+    if mutation == 'tamper-selected': entries['lib/arm64-v8a/libnsa_demo.so'] += b'changed'
+    if mutation == 'shadow-framework': selected['libframework.so'] = approved[0]['library_sha256']
     if mutation == 'extra-game': entries['lib/arm64-v8a/libforeign_game.so'] = b'unselected game'
     if mutation == 'extra-abi': entries['lib/armeabi-v7a/libforeign_game.so'] = b'unapproved ABI'
     if mutation == 'missing-slot': entries.pop('lib/arm64-v8a/libnsa_demo.so')
@@ -34,9 +37,9 @@ def test_apk_native_scope_allows_only_selected_slots_and_exact_reviewed_framewor
     with zipfile.ZipFile(raw, 'w') as archive:
         for name, value in entries.items(): archive.writestr(name, value)
     with zipfile.ZipFile(io.BytesIO(raw.getvalue())) as archive:
-        if mutation is None: assert verify_native_inventory(archive, {'libnsa_demo.so'}, approved) == approved
+        if mutation is None: assert verify_native_inventory(archive, selected, approved) == approved
         else:
-            with pytest.raises(ValueError): verify_native_inventory(archive, {'libnsa_demo.so'}, approved)
+            with pytest.raises(ValueError): verify_native_inventory(archive, selected, approved)
 
 
 @pytest.mark.parametrize('mutation', [None, 'extra-private', 'changed', 'missing'])

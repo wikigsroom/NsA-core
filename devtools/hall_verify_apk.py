@@ -27,13 +27,17 @@ REQUIRED_CLASSES = (
 def verify_native_inventory(apk, selected, dependencies):
     """Approve framework code by exact digest, separately from game slots."""
     approved = {item['name']: item for item in dependencies}
-    if len(approved) != len(dependencies) or selected.intersection(approved):
+    selected_names = set(selected)
+    if len(approved) != len(dependencies) or selected_names.intersection(approved):
         raise ValueError('Native dependency identities are duplicated or shadowed')
     names = {name for name in apk.namelist() if name.startswith('lib/') and name.endswith('.so')}
     if any(not name.startswith('lib/arm64-v8a/') for name in names):
         raise ValueError('APK contains an unapproved native ABI')
     actual = {name.removeprefix('lib/arm64-v8a/') for name in names}
-    if actual != selected.union(approved): raise ValueError('APK contains a missing or unselected native library')
+    if actual != selected_names.union(approved): raise ValueError('APK contains a missing or unselected native library')
+    for name, expected in selected.items():
+        if hashlib.sha256(apk.read('lib/arm64-v8a/' + name)).hexdigest() != expected:
+            raise ValueError('APK selected native library differs from its collected bytes')
     for name, item in approved.items():
         if hashlib.sha256(apk.read('lib/arm64-v8a/' + name)).hexdigest() != item['library_sha256']:
             raise ValueError('APK framework native library differs from the reviewed dependency')
@@ -69,7 +73,10 @@ def verify(path: Path, inputs: Path | None = None, sdk: Path | None = None, appl
         if version_code is not None and registry['app_version_code'] != version_code: raise ValueError('APK registry version differs from app version')
         if apk.read('assets/trusted-keys.json') != (inputs / 'assets/trusted-keys.json').read_bytes(): raise ValueError('APK contains unexpected content trust')
         verify_asset_inventory(apk, inputs)
-        expected_libraries = {path.name for path in (inputs / 'jniLibs/arm64-v8a').glob('*.so')}
+        expected_libraries = {}
+        for library_path in (inputs / 'jniLibs/arm64-v8a').glob('*.so'):
+            with library_path.open('rb') as incoming:
+                expected_libraries[library_path.name] = hashlib.file_digest(incoming, 'sha256').hexdigest()
         dependencies = json.loads((ROOT / 'android/native-dependencies.json').read_text(encoding='utf-8'))
         if dependencies['schema'] != 1 or dependencies['abi'] != 'arm64-v8a': raise ValueError('Unsupported native dependency inventory')
         dependency_records = verify_native_inventory(apk, expected_libraries, dependencies['libraries'])
@@ -108,6 +115,7 @@ def verify(path: Path, inputs: Path | None = None, sdk: Path | None = None, appl
                   'apk_sha256': digest, 'apk_bytes': path.stat().st_size, 'public': public,
                   'runtime_registry_sha256': hashlib.sha256(raw).hexdigest(), 'runtime_slots': registry['slots'],
                   'native_dependencies': dependency_records,
+                  'selected_native_sha256': expected_libraries,
                   'catalogue_url': catalogue_url, **metadata}
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')

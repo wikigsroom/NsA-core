@@ -50,7 +50,12 @@ android {
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true; buildConfig = true }
-    packaging { jniLibs { useLegacyPackaging = true } }
+    packaging { jniLibs {
+        useLegacyPackaging = true
+        // Registry hashes name the exact collected ELF bytes. Packaging must
+        // not strip or rewrite them when a clean runner has an NDK available.
+        keepDebugSymbols += "**/*.so"
+    } }
     androidResources { noCompress += listOf("json", "pem") }
 }
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
