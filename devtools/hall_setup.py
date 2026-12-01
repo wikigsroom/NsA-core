@@ -39,13 +39,14 @@ def setup() -> None:
         with zipfile.ZipFile(archive) as source:
             source.extractall(TOOLS)
     sdk = TOOLS / 'android-sdk'
-    existing = Path(os.environ.get('NSA_SDK_SOURCE') or os.environ.get('ANDROID_SDK_ROOT') or str(Path(os.environ.get('LOCALAPPDATA', '')) / 'Android' / 'Sdk'))
+    existing = Path(os.environ.get('NSA_SDK_SOURCE') or os.environ.get('ANDROID_SDK_ROOT') or os.environ.get('ANDROID_HOME') or str(Path(os.environ.get('LOCALAPPDATA', '')) / 'Android' / 'Sdk'))
     for relative in ('platforms/android-36', 'build-tools/36.0.0', 'platform-tools', 'licenses'):
         source, target = existing / relative, sdk / relative
+        if target.exists():
+            continue
         if not source.exists():
             raise FileNotFoundError(f'Install Android SDK component first: {relative}')
-        if not target.exists():
-            shutil.copytree(source, target)
+        shutil.copytree(source, target)
     (ROOT / 'android' / 'local.properties').parent.mkdir(parents=True, exist_ok=True)
     (ROOT / 'android' / 'local.properties').write_text('sdk.dir=' + sdk.as_posix().replace(':', '\\:') + '\n', encoding='utf-8', newline='\n')
     ndk = ROOT / 'tools/player/toolchains/android-ndk-r27c'
@@ -59,4 +60,12 @@ def setup() -> None:
 
 if __name__ == '__main__':
     argparse.ArgumentParser(description=__doc__).parse_args()
-    setup()
+    try:
+        setup()
+    except Exception as error:
+        if os.environ.get('GITHUB_ACTIONS') == 'true':
+            # These two error classes are authored above with fixed package
+            # names; third-party errors can include private environment data.
+            detail = str(error) if isinstance(error, (FileNotFoundError, RuntimeError)) else type(error).__name__
+            print('::error title=Native Android prerequisites::' + detail.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+        raise

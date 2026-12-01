@@ -87,3 +87,31 @@ def test_concurrent_first_admin_bootstrap_creates_exactly_one_assignment(system)
     with ThreadPoolExecutor(max_workers=2) as pool:
         assert sorted(pool.map(attempt, ['oidc-a', 'oidc-b'])) == ['provisioned', 'rejected']
     with platform.sessions() as db: assert len([r for r in rows(db, 'roles') if 'admin' in r.data()['roles']]) == 1
+
+
+@pytest.mark.parametrize('staged', [False, True])
+def test_sdk_setup_supports_android_home_and_reuses_private_components(tmp_path, monkeypatch, staged):
+    import hashlib
+    import zipfile
+    import hall_setup
+    root = tmp_path / 'native SDK setup'
+    tools = root / 'tools/hall'
+    downloads = tools / 'downloads'; downloads.mkdir(parents=True)
+    archive = downloads / 'gradle-8.13-bin.zip'
+    with zipfile.ZipFile(archive, 'w') as zip: zip.writestr('gradle-8.13/fixture.txt', 'synthetic tool fixture')
+    archive.with_suffix('.sha256').write_text(hashlib.sha256(archive.read_bytes()).hexdigest())
+    monkeypatch.setattr(hall_setup, 'ROOT', root); monkeypatch.setattr(hall_setup, 'TOOLS', tools)
+    # No network or native executable is used by this filesystem regression.
+    monkeypatch.setattr(hall_setup, 'download', lambda url, target: None)
+    for key in ('NSA_SDK_SOURCE', 'ANDROID_SDK_ROOT', 'ANDROID_NDK_HOME', 'ANDROID_NDK_ROOT', 'NSA_NDK_SOURCE'):
+        monkeypatch.delenv(key, raising=False)
+    source = root / 'external-sdk'
+    private_sdk = tools / 'android-sdk'
+    selected = private_sdk if staged else source
+    for relative in ('platforms/android-36', 'build-tools/36.0.0', 'platform-tools', 'licenses'):
+        target = selected / relative; target.mkdir(parents=True); (target / 'fixture.txt').write_text(relative)
+    ndk = root / 'tools/player/toolchains/android-ndk-r27c'; ndk.mkdir(parents=True)
+    monkeypatch.setenv('ANDROID_HOME', str(source if not staged else root / 'absent-system-sdk'))
+    hall_setup.setup()
+    assert (private_sdk / 'platforms/android-36/fixture.txt').read_text() == 'platforms/android-36'
+    assert 'sdk.dir=' in (root / 'android/local.properties').read_text()

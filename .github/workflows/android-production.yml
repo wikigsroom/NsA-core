@@ -42,6 +42,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - name: Install pinned native Android SDK components
+        run: ./devtools/hall_ci_sdk.ps1
       - name: Require the actual deployment and signing inputs
         run: |
           foreach ($value in @($env:NSA_CATALOGUE_URL, $env:NSA_CERTIFICATE_SHA256, $env:NSA_PUBLIC_TRUST, $env:NSA_KEYSTORE_BASE64, $env:NSA_ANDROID_STORE_PASSWORD, $env:NSA_ANDROID_KEY_PASSWORD, $env:NSA_ANDROID_KEY_ALIAS)) {
