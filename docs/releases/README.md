@@ -1,14 +1,16 @@
 # Release process / 版本发布流程
 
-2026-12-02 · [v0.6.0](v0.6.0.md) is the current source/tool batch. Platform workflows use hashed locks and retain artifacts; only release.yml can publish them. New-candidate device/deployment gates remain deferred. 本轮默认两款原创，内部 BotW 单独保留；[完整实施与验证](../hall/optimization-round-2026-12-02.zh-CN.md)。
+2026-12-02 · [v0.6.1](v0.6.1.md) is the current source/tool batch. Platform workflows use hashed locks and retain artifacts; only release.yml can publish them. New-candidate device/deployment gates remain deferred. 本轮默认两款原创，内部 BotW 单独保留；[完整实施与验证](../hall/optimization-round-2026-12-02.zh-CN.md)。
 
-Android is the primary deliverable. The current Android path is `android.yml` (internal two-original-game candidate), `android-production.yml` (protected real signing/configuration), then `android-publish.yml` (the exact accepted CI artifact). Production inputs are isolated and the delivery/per-rule ledger must pass; see [v0.6.0 notes](v0.6.0.md). The source/tool procedure below remains a companion process. 用户暂缓的真机与实际部署不因主机构建成功而放行。
+Android is the primary deliverable. The current Android path is `android.yml` (internal two-original-game candidate), `android-production.yml` (protected real signing/configuration), then `android-publish.yml` (the exact accepted CI artifact). Production inputs are isolated and the delivery/per-rule ledger must pass; see [v0.6.1 notes](v0.6.1.md). The source/tool procedure below remains a companion process. 用户暂缓的真机与实际部署不因主机构建成功而放行。
 
 2026-12-01 status / 状态：[v0.5.2 is published normally](https://github.com/wikigsroom/NsA-core/releases/tag/v0.5.2). Exact-tag Windows/macOS builds, mandatory native Linux cases, draft read-back and independent anonymous public downloads passed. Each archive matches all 396 tagged document/media files, including real-device screenshots/GIFs/MP4s. [Receipt / 回验记录](../hall/verification/release-v0.5.2.json). v0.4.0 preparation, the failed v0.5.0 attempt and the v0.5.1 Mac metadata issue remain recorded; previous tags/assets are unchanged. Formal Android APK publication and user-deferred physical/deployment gates remain open.
 
-[Project](../../README.md) · [中文项目](../../README.zh-CN.md) · [v0.6.0 notes / 版本说明](v0.6.0.md)
+[Project](../../README.md) · [中文项目](../../README.zh-CN.md) · [v0.6.1 notes / 版本说明](v0.6.1.md)
 
 The user-selected destination is **`wikigsroom/NsA-core`**, branch **`main`**. Every `gh` operation explicitly selects that repository. Do not push a release to an inherited upstream destination.
+
+v0.6.0 built successfully on Windows/macOS/POSIX but stopped at pre-publication bundle validation. No formal assets were uploaded. Windows CRLF inventory output was reproduced with the production writer; v0.6.1 fixes canonical LF and adds a real writer-to-validator regression. The original v0.6.0 tag remains unchanged.
 
 ## Version and publication
 

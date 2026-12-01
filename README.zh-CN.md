@@ -1,6 +1,6 @@
 # NsA Core
 
-[English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.6.0 版本说明](docs/releases/v0.6.0.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
+[English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.6.1 版本说明](docs/releases/v0.6.1.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
 
 **一个 Android App：找到支持的游戏，下载资源，然后直接在本机游玩。** NsA 基于 nx2android/nxnative 原生运行能力，补齐竖屏大厅、内容交付、安装、存档与运营后台。
 
@@ -35,9 +35,9 @@
 
 ## 发行准备与实际交付范围
 
-**[v0.6.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.0) 对应本轮源码与 Windows/macOS x64 配套制作工具。** 统一工作流使用三平台依赖锁完成检查，生成实际依赖清单与 SBOM，核对两份 ZIP、标签文档/实拍文件及上传回读后发布；实际附件与摘要以发行页为准。Android 新候选与真机／部署门槛继续独立保留。
+**[v0.6.1](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.1) 对应本轮源码与 Windows/macOS x64 配套制作工具。** 统一工作流使用三平台依赖锁完成检查，生成实际依赖清单与 SBOM，核对两份 ZIP、标签文档/实拍文件及上传回读后发布；实际附件与摘要以发行页为准。Android 新候选与真机／部署门槛继续独立保留。
 
-[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.0/nx2android-v0.6.0-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.0/nx2android-v0.6.0-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.0/SHA256SUMS.txt) · [发行清单](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.0/release-manifest.json)
+[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/nx2android-v0.6.1-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/nx2android-v0.6.1-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/SHA256SUMS.txt) · [发行清单](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/release-manifest.json)
 
 前一正式版本 v0.5.2 的[独立公开回验](docs/hall/verification/release-v0.5.2.json)保留原身份；本轮验证见[优化实施记录](docs/hall/verification/optimization-2026-12-02/implementation.json)。
 
@@ -179,7 +179,7 @@ GitHub Release 用于固定软件版本，开放的游戏与生产门槛继续�
 | [开发手册](docs/development.zh-CN.md) | 构建、服务启动、内容准备、测试与新增游戏 |
 | [部署手册](docs/deployment.zh-CN.md) | 生产配置、签名信任、应用身份、存储及维护 |
 | [截图与录屏索引](docs/media/README.md) | 实机页面、游戏 GIF/MP4、后台截图及来源 |
-| [v0.6.0 版本说明](docs/releases/v0.6.0.md) | 交付物、变更、升级、验证与限制 |
+| [v0.6.1 版本说明](docs/releases/v0.6.1.md) | 交付物、变更、升级、验证与限制 |
 | [产品需求基线](docs/product/README.md) | 90 项需求、360 条细则、页面与验收定义 |
 | [技术开发约束](docs/engineering/README.md) | 架构、契约、运行/安装/存档/发行规则 |
 | [完整设计定稿](docs/design/obsidian-portrait/README.md) | 曜黑竖屏设计、页面、组件和原型 |

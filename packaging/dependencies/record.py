@@ -28,10 +28,10 @@ def inventory(destination, root=ROOT):
               'lock_path': lock.relative_to(root).as_posix(), 'lock_sha256': hashlib.sha256(lock.read_bytes()).hexdigest(),
               'packages': [{'name': c['name'], 'version': c['version']} for c in components]}
     destination = Path(destination)
-    (destination / 'DEPENDENCIES.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
-    (destination / 'DEPENDENCIES.txt').write_text(''.join(f'{name}=={version}\n' for name, version in pins), encoding='utf-8')
+    (destination / 'DEPENDENCIES.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8', newline='\n')
+    (destination / 'DEPENDENCIES.txt').write_text(''.join(f'{name}=={version}\n' for name, version in pins), encoding='utf-8', newline='\n')
     (destination / 'SBOM.cdx.json').write_text(json.dumps({'bomFormat': 'CycloneDX', 'specVersion': '1.6', 'version': 1,
         'metadata': {'properties': [{'name': 'nsa:dependency-lock-sha256', 'value': record['lock_sha256']},
                                     {'name': 'nsa:source-revision', 'value': record['source_revision']}]},
-        'components': components}, indent=2) + '\n', encoding='utf-8')
+        'components': components}, indent=2) + '\n', encoding='utf-8', newline='\n')
     return record

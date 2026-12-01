@@ -95,6 +95,15 @@
       "state": "passed",
       "sdk_package_signature_identity": "verified",
       "usb_used": false
+    },
+    {
+      "name": "core-inventory-patch",
+      "tests": 147,
+      "skipped": 5,
+      "failed": 0,
+      "duration_seconds": 121.62,
+      "real_writer_to_zip_validation": "passed",
+      "report": "core-patch-final.json"
     }
   ],
   "retained_initial_failures": [
@@ -103,7 +112,8 @@
     "Snapshot fixture assumed all creation timestamps tied; stable frozen metadata checked independently of position.",
     "Unclassified baseline rule kinds were accidentally frozen; public mandatory physical RUN/SAVE-02 kinds now have explicit policy while other rules require classification.",
     "Synthetic gate fixture needed explicit evidence classification before exercising acceptance-kind tampering.",
-    "First direct APK metadata check omitted --sdk and failed closed; rerun with the project SDK passed. The local build helper now explicitly verifies SDK/package/version/signature."
+    "First direct APK metadata check omitted --sdk and failed closed; rerun with the project SDK passed. The local build helper now explicitly verifies SDK/package/version/signature.",
+    "v0.6.0 release pipeline stopped before upload. Actual Windows inventory writer produced 19 CRLF lines while strict ZIP verification requires LF. Writer now emits explicit LF; the production-writer-to-ZIP regression passes."
   ],
   "initial_source_review_corrections": [
     "Android ZIP central-directory parity and classic 65535 boundary",
@@ -162,7 +172,7 @@
       "public_release_eligible": false
     }
   ],
-  "release_pipeline": "v0.6.0 source/desktop tool release prepared; actual remote results and anonymous read-back recorded separately after publication.",
+  "release_pipeline": "v0.6.1 source/desktop patch release preparation; actual remote results and anonymous read-back will be recorded after publication.",
   "dependency_resolution": {
     "resolver": "uv 0.13.11",
     "initial_rejected_targets": [
@@ -181,7 +191,28 @@
       "Windows": "success",
       "macOS": "success",
       "POSIX": "success",
-      "Android": "in_progress"
+      "Android": "success"
     }
-  }
+  },
+  "release_attempts": [
+    {
+      "tag": "v0.6.0",
+      "source_revision": "ecb20d52c09a0b5d167cbd2223b46a71299a2782",
+      "workflow": "https://github.com/wikigsroom/NsA-core/actions/runs/46737402273",
+      "builds": {
+        "Windows": "success",
+        "macOS": "success",
+        "POSIX": "success"
+      },
+      "publish": "failed_before_upload",
+      "failed_step": "Inspect both bundles and create checksums",
+      "public_assets_uploaded": false,
+      "original_tag_preserved": true,
+      "local_production_writer_probe": {
+        "CRLF_lines": 19,
+        "LF_required": true,
+        "strict_comparison_passes": false
+      }
+    }
+  ]
 }

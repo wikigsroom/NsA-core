@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+import sys
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -11,6 +12,9 @@ import zipfile
 SPEC = importlib.util.spec_from_file_location('nsa_release_assets', Path(__file__).resolve().parents[1] / 'packaging/release_assets.py')
 release = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(release)
+DEPENDENCIES = importlib.util.spec_from_file_location('nsa_dependency_inventory', Path(__file__).resolve().parents[1] / 'packaging/dependencies/record.py')
+inventory = importlib.util.module_from_spec(DEPENDENCIES)
+DEPENDENCIES.loader.exec_module(inventory)
 
 
 class ReleaseAssetsTest(unittest.TestCase):
@@ -83,6 +87,23 @@ class ReleaseAssetsTest(unittest.TestCase):
                 else:
                     with self.assertRaises(ValueError): release.inspect_bundle(path, 'v0.6.0', 'a' * 40)
                 path.unlink()
+
+    @unittest.skipUnless((sys.platform, sys.version_info[:2]) in [('win32', (3, 14)), ('darwin', (3, 13))], 'actual reviewed desktop build platform is required')
+    def test_actual_inventory_writer_round_trips_through_public_bundle_validation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            target = 'windows-py314' if sys.platform == 'win32' else 'macos-py313'
+            platform = 'windows-x64' if sys.platform == 'win32' else 'macos-x64'
+            lock_path = 'packaging/dependencies/requirements-' + target + '.lock'
+            lock = root / lock_path; lock.parent.mkdir(parents=True); lock.write_bytes(b'example==1.0\n')
+            produced = root / 'produced'; produced.mkdir()
+            with patch.object(inventory.importlib.metadata, 'version', return_value='1.0'), patch.object(inventory.subprocess, 'check_output', return_value='a' * 40):
+                inventory.inventory(produced, root)
+            self.assertEqual((produced / 'DEPENDENCIES.txt').read_bytes(), b'example==1.0\n')
+            extra = {path.name: path.read_bytes() for path in produced.iterdir()}
+            extra.update({lock_path: lock.read_bytes(), 'requirements.txt': 'example==1.0\n', 'docs/releases/v0.6.1.md': 'fixture'})
+            archive = self.bundle(root, platform=platform, version='v0.6.1', extra=extra).rename(root / ('nx2android-v0.6.1-' + platform + '.zip'))
+            release.inspect_bundle(archive, 'v0.6.1', 'a' * 40)
 
 
 if __name__ == '__main__': unittest.main()

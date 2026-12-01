@@ -9,10 +9,10 @@
 从 [NsA Core Releases](https://github.com/wikigsroom/NsA-core/releases) 下载 Windows x64 或架构匹配的 macOS 附件及同版 `SHA256SUMS.txt`，解压前比对 ZIP 摘要：
 
 ```powershell
-Get-FileHash ./nx2android-v0.6.0-windows-x64.zip -Algorithm SHA256
+Get-FileHash ./nx2android-v0.6.1-windows-x64.zip -Algorithm SHA256
 ```
 
-v0.6.0 的 macOS 配套目标是 macOS 15 / Intel x64。Apple Silicon 运行需要系统的 x64 兼容支持，不能把它当成 arm64 原生构建或验收。
+v0.6.1 的 macOS 配套目标是 macOS 15 / Intel x64。Apple Silicon 运行需要系统的 x64 兼容支持，不能把它当成 arm64 原生构建或验收。
 
 macOS 使用 `shasum -a 256 <压缩包.zip>`。目录内 `VERSION` 标明精确标签。保留整个文件夹，包含 `_internal`、`nxnative` 与文档。新工具、缓存和制作材料放在选定 `游戏移植/` 根下，预留解包/编译空间，无需 Docker、WSL 或模拟器。
 
@@ -45,4 +45,4 @@ Windows 启动 `nx2android.exe`；匹配架构的 Mac 启动 `./nx2android`。�
 
 macOS 将 `./nx2android.exe` 换成 `./nx2android`。实现“竖屏发现 → 下载准备 → 横屏运行”需要同标签源码，按[开发](../docs/development.zh-CN.md)、[部署](../docs/deployment.zh-CN.md)及[玩家手册](../docs/hall/README.zh-CN.md)操作。本包不含公共服务、私有双游戏 APK 或商业游戏程序。
 
-向 [Issues](https://github.com/wikigsroom/NsA-core/issues) 报错时保留错误行、精确 `VERSION`、profile、游戏版本、GPU 和 Android 版本，不附密钥、凭据、存档或游戏文件。图形支持取决于主机与驱动，本机没有验收 Mali/PowerVR 及其他未测组合。新版解压到独立目录，保留旧输入、输出、配置与进度。阅读[版本说明](../docs/releases/v0.6.0.md)；BotW 仍为实验状态，持续性能、设备覆盖和生产分发门槛尚未验收。
+向 [Issues](https://github.com/wikigsroom/NsA-core/issues) 报错时保留错误行、精确 `VERSION`、profile、游戏版本、GPU 和 Android 版本，不附密钥、凭据、存档或游戏文件。图形支持取决于主机与驱动，本机没有验收 Mali/PowerVR 及其他未测组合。新版解压到独立目录，保留旧输入、输出、配置与进度。阅读[版本说明](../docs/releases/v0.6.1.md)；BotW 仍为实验状态，持续性能、设备覆盖和生产分发门槛尚未验收。
