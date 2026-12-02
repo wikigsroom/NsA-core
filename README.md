@@ -1,6 +1,6 @@
 # NsA Core
 
-[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.7.0 release notes](docs/releases/v0.7.0.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
+[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.8.0 version notes](docs/releases/v0.8.0.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
 
 **One Android app: discover a supported game, download its resources, and play locally.** NsA adds a portrait game hall, content delivery, installation, saves and operations services to the native nx2android/nxnative runtime.
 
@@ -8,13 +8,13 @@ The interface follows the finalized **Obsidian** design: dark surfaces, restrain
 
 ## Current development batch
 
-Current source targets **Android 0.4.0 / code 4** and **0.7.0 source/desktop companions**, with original MIT **2048 + Fifteen** in the public reference build. The current batch adds locally confirmed healthy-version rollback, exact APK/runtime/driver compatibility, trusted-region admission, an isolated production signer, independently reviewed App updates, offline licenses, update cache ownership, opt-in operations metrics, bounded shared catalogue snapshots and reproducible performance-evidence tooling.
+Current source targets **Android 0.5.0 / code 5** and **0.8.0 source/desktop companions**, retaining original MIT **2048 + Fifteen** as the public reference modules. This batch implements all **25 OPT-32–56** follow-ups: exact-fact API/signer approval, fresh-evidence restoration, explicit version/save recovery, actual-save backup freshness, complete compatibility scope, redacted evidence, update/revocation handling, consent generations, trusted metrics/audits, cleanup receipts, background native integrity and released hall cover memory.
 
-See the [OPT-14–31 implementation and migration matrix](docs/hall/completion-round-2026-12-02.md), [bilingual operating and capture guide](docs/hall/completion-operations-2026-12-02.md), [0.7.0 version notes](docs/releases/v0.7.0.md) and [previous OPT-01–13 batch](docs/hall/optimization-round-2026-12-02.md). The [v0.7.0 unified workflow and independent public read-back](docs/hall/verification/release-v0.7.0.json) completed; prior v0.6.1 identities remain historical.
+Read the [implementation matrix](docs/hall/completion-v0.8.0-2026-12-02.md), [bilingual operating guide](docs/hall/operations-v0.8.0-2026-12-02.md), [0.8.0 notes](docs/releases/v0.8.0.md) and [execution record](docs/hall/verification/completion-v0.8.0-2026-12-02.json). The full source/contracts/docs/regression batch precedes consolidated testing. Source implementation does not establish device acceptance. The latest previously published companion is [v0.7.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0), with its own [public read-back](docs/hall/verification/release-v0.7.0.json); 0.8.0 publication follows the unified workflow.
 
-Phone acceptance and actual deployment remain deferred by the user. Both public games need their own G0 in the same exact APK; BotW retains a separate experimental target. The [75-item ledger](docs/hall/delivery-ledger.md) and 90 requirements / 360 rules do not become accepted through source or host checks. Media below belongs to the historical 2026-11-07 APK and cannot accept this candidate.
+Phone acceptance and actual deployment remain deferred by the user. Both public games need their own G0 in the same exact APK; BotW retains a separate experimental target. The [75-item ledger](docs/hall/delivery-ledger.md) and 90 requirements / 360 rules do not become accepted through source or host checks. Media below belongs to the historical 2026-11-07 APK and cannot accept a new candidate.
 
-The [post-v0.7.0 system review](docs/hall/post-release-review-v0.7.0-2026-12-02.md) follows 13 requirements / 52 rules, with independent challenges and follow-ups continuing at OPT-32. The remaining 77 requirements / 308 rules have not received the same-depth review at that snapshot. Source review does not accept the candidate. The [previous review](docs/hall/post-release-review-2026-12-02.md), [original review](docs/hall/optimization-review-2026-12-02.md), [previous execution record](docs/hall/verification/development-2026-12-01.json) and historical media retain their identities. New screenshots/GIF/video require actual new-candidate testing.
+The [post-v0.7.0 review](docs/hall/post-release-review-v0.7.0-2026-12-02.md) covers 13 requirements / 52 rules; this batch addresses its 25 follow-ups. The remaining 77 requirements / 308 rules have not received the same-depth review at that snapshot. Previous reviews and evidence remain immutable; new screenshots/GIF/video require actual new-candidate testing.
 
 ## Actual gameplay on a physical phone
 
@@ -37,7 +37,7 @@ These are real USB captures from a Motorola edge plus, Android 12, Snapdragon 86
 
 ## Distribution preparation and deliverables
 
-**[v0.7.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0) identifies this batch's source and Windows/macOS x64 companion authoring tools.** The unified workflow uses platform locks, generates actual dependency inventories/SBOMs, checks both ZIPs and tagged documentation/media, then verifies uploaded bytes before publication. Consult the release page for actual assets/checksums. Android candidates and phone/deployment gates remain separate.
+**[v0.7.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0) identifies the preceding batch's source and Windows/macOS x64 companion authoring tools.** The unified workflow uses platform locks, generates actual dependency inventories/SBOMs, checks both ZIPs and tagged documentation/media, then verifies uploaded bytes before publication. Consult the release page for actual assets/checksums. Android candidates and phone/deployment gates remain separate.
 
 [Independent public read-back passed](docs/hall/verification/release-v0.7.0.json): all four assets match their hashes/version, both archives match all 493 tagged documentation/media files, and dependency inventories/SBOMs pass.
 
@@ -64,7 +64,9 @@ The user deferred physical acceptance and will provide deployment details later.
 5. **Prepare resources.** The client checks signatures, blocks, archive hashes and every indexed file before activating the installation.
 6. **Play.** Tap Play/Continue after preparation. A fresh native game process opens in landscape; no second app is launched.
 7. **Save and return.** Save inside the game, press Back, then confirm return to the hall. Reopening starts a fresh process and reads the game's committed save.
-8. **Manage the library.** Export/import backups, repair resources, change per-game options or remove resources while retaining saves by default.
+8. **Manage the library.** Export/import backups, repair resources, select an older healthy version with an explicit compatible save/backup, or remove resources while retaining saves by default. Current committed progress is backed up before recovery; newer progress is not merged into an older backup.
+
+Tap the compatibility badge for evidence date/duration/scene and input/reload results. Known serious blocking is shown even when historical evidence passed. App update results identify the target and history. Optional statistics start off; withdrawal cancels registered uploads and clears queued samples. See the operating guide for exact recovery and migration conditions.
 
 The current app UI is Simplified Chinese. This repository's entry points and operating guides are bilingual; English documentation does not imply a fully localized English app.
 
@@ -162,7 +164,7 @@ The hall targets Android API 31+, arm64-v8a. The tested phone has 4096-byte page
 
 ## Verification and known limits
 
-Current host results: 141 service regressions, 147 core cases (five skipped), 40 JVM cases, eight contract groups and candidate artifact read-back. See the [execution record](docs/hall/verification/optimization-2026-12-02/implementation.json). The table below retains historical 2026-11-07 device identities and does not accept a new candidate.
+Current execution status, actual counts, failures and candidate identities are in the [0.8.0 verification record](docs/hall/verification/completion-v0.8.0-2026-12-02.json). Prior [0.7.0 host results](docs/hall/verification/completion-2026-12-02-host.json) remain historical. The table below retains historical 2026-11-07 device identities and does not accept a new candidate.
 
 | Evidence | Actual scope |
 |---|---|
@@ -185,7 +187,7 @@ A GitHub release records a software version; the open gameplay and production ga
 | [Development guide](docs/development.md) | Build, service startup, content preparation, testing and adding games |
 | [Deployment guide](docs/deployment.md) | Production configuration, signing/trust, identity, storage and maintenance |
 | [Media index](docs/media/README.md) | Real phone screenshots, game GIF/MP4, desktop captures and provenance |
-| [v0.6.1 release notes](docs/releases/v0.6.1.md) | Contents, changes, upgrade path, validation and limits |
+| [v0.8.0 version notes](docs/releases/v0.8.0.md) | Contents, changes, upgrade path, validation and limits |
 | [Product baseline](docs/product/README.md) | 90 requirements, 360 detailed rules and page/acceptance definitions |
 | [Engineering constraints](docs/engineering/README.md) | Architecture, contracts, runtime/install/save/release rules |
 | [Finalized design](docs/design/obsidian-portrait/README.md) | Portrait Obsidian design, screens, components and prototype |

@@ -1,6 +1,8 @@
 # NsA documentation
 
-Current implementation: [OPT-14–31 completion batch](hall/completion-round-2026-12-02.md), [bilingual operations/capture guide](hall/completion-operations-2026-12-02.md), [0.7.0 notes](releases/v0.7.0.md). Device/deployment acceptance remains deferred.
+Current source: [all 25 OPT-32–56 follow-ups](hall/completion-v0.8.0-2026-12-02.md), [bilingual operations](hall/operations-v0.8.0-2026-12-02.md), [0.8.0 notes](releases/v0.8.0.md) and [exact execution record](hall/verification/completion-v0.8.0-2026-12-02.json). Android 0.5.0 / code 5; older rounds below retain their own identities. Phone/deployment acceptance remains deferred.
+
+Previous implementation: [OPT-14–31 completion batch](hall/completion-round-2026-12-02.md), [bilingual operations/capture guide](hall/completion-operations-2026-12-02.md), [0.7.0 notes](releases/v0.7.0.md). Device/deployment acceptance remains deferred.
 
 Historical implementation and execution: the [OPT-01–13 batch](hall/optimization-round-2026-12-02.md) and [12-01 execution record](hall/development-round-2026-12-01.md) retain their identities. Actual acceptance status is in the [delivery ledger](hall/delivery-ledger.md).
 

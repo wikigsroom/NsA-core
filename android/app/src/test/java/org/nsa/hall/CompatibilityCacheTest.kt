@@ -29,4 +29,15 @@ class CompatibilityCacheTest {
         assertNotEquals(original, compatibilityCacheIdentity("a".repeat(64), "b".repeat(64), JSONObject(cap.toString()).put("gpu_driver_digest", "e".repeat(64)), binding))
         assertNotEquals(original, compatibilityCacheIdentity("a".repeat(64), "b".repeat(64), cap, JSONArray()))
     }
+    @Test fun applicabilityIncludesMeasurementsButNotFeatureOrderAndBlockingDoesNotRewriteOtherReleases() {
+        val cap = JSONObject().put("api_level", 31).put("abi", "arm64-v8a").put("ram_bytes", "8589934592")
+            .put("vulkan_api", "1.3.0").put("features", JSONArray(listOf("a", "b")))
+        val original = compatibilityCacheIdentity("app", "registry", cap, JSONArray())
+        assertEquals(original, compatibilityCacheIdentity("app", "registry", JSONObject(cap.toString()).put("features", JSONArray(listOf("b", "a"))), JSONArray()))
+        for (change in listOf(JSONObject(cap.toString()).put("ram_bytes", "4294967296"), JSONObject(cap.toString()).put("vulkan_api", "1.2.0"), JSONObject(cap.toString()).put("features", JSONArray())))
+            assertNotEquals(original, compatibilityCacheIdentity("app", "registry", change, JSONArray()))
+        val blocked = summary().put("known_blocked", true)
+        assertEquals("blocked", cardSupportState(blocked, "new-release"))
+        assertEquals("unverified", cardSupportState(blocked, "old-release"))
+    }
 }

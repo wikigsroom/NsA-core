@@ -2,6 +2,7 @@ package org.nsa.hall.transfer
 
 import android.net.Uri
 import android.system.Os
+import androidx.room.withTransaction
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
@@ -22,7 +23,24 @@ class SaveManager(private val repository: HallRepository) {
     private fun swap(game: String) = SaveSwap(repository.saveRoot(game).parentFile!!, ::syncDirectory,
         { from, to -> Os.rename(from.absolutePath, to.absolutePath) }, ::atomicJson,
         { repository.dao.fact("save-index:$game")?.value?.let(::JSONObject) },
-        { value -> if (value == null) repository.dao.deleteFact("save-index:$game") else repository.dao.putFact(Fact("save-index:$game", value.toString())) })
+        { value ->
+            val journal = File(repository.saveRoot(game).parentFile, "import-journal.json")
+            val swapIndex = journal.takeIf { it.isFile }?.readBytes()?.let(::strictObject)?.optJSONObject("index")
+            repository.database.withTransaction {
+                if (swapIndex?.has("rollback_target_release_id") == true) {
+                    val from = safeId(swapIndex.getString("rollback_from_release_id"))
+                    val target = safeId(swapIndex.getString("rollback_target_release_id"))
+                    val active = repository.dao.game(game)?.activeRelease ?: error("游戏记录缺失")
+                    require(active in setOf(from, target)) { "回退归属已变化，恢复记录与文件保留" }
+                    val next = if (value?.optString("import_id") == swapIndex.getString("import_id")) target else from
+                    val record = repository.dao.install(game, next) ?: error("回退版本记录缺失")
+                    val expected = swapIndex.getString(if (next == target) "rollback_target_manifest_sha256" else "rollback_from_manifest_sha256")
+                    require(JSONObject(record.manifest).getString("_verified_sha256") == expected)
+                    repository.dao.gameRelease(game, next)
+                }
+                if (value == null) repository.dao.deleteFact("save-index:$game") else repository.dao.putFact(Fact("save-index:$game", value.toString()))
+            }
+        })
 
     internal suspend fun recoverUnderOperationLock(game: String): String? {
         val result = swap(safeId(game)).recover()
@@ -49,6 +67,20 @@ class SaveManager(private val repository: HallRepository) {
         // The compiled demo owns state.dat. Its historical state.new was a
         // private staging file, never an authoritative committed save.
         return if (manifest.getJSONObject("runtime").getString("runtime_slot_id") in listOf("nsa-2048-v1", "nsa-fifteen-v1")) all.filter { it.relativeTo(root).invariantSeparatorsPath == "state.dat" } else all
+    }
+    internal suspend fun snapshotIdentityUnderOperationLock(game: String): String {
+        val (_, manifest) = installed(game)
+        val root = repository.saveRoot(game)
+        val entries = JSONArray(); var total = 0L
+        val sources = files(game, manifest).sortedBy { it.relativeTo(root).invariantSeparatorsPath }
+        require(sources.size <= 10000)
+        sources.forEach { file ->
+            total = Math.addExact(total, file.length()); require(total <= SaveFormat.MAXIMUM)
+            entries.put(JSONObject().put("path", file.relativeTo(root).invariantSeparatorsPath)
+                .put("bytes", file.length().toString()).put("sha256", sha256Checked(file)))
+        }
+        return sha256(canonicalIndexBytes(JSONObject().put("files", entries)
+            .put("save_index", repository.dao.fact("save-index:$game")?.value?.let(::JSONObject) ?: JSONObject.NULL)))
     }
     suspend fun createExport(game: String, draftId: String? = null): File = repository.operationLock.withLock { createExportUnderOperationLock(game, draftId) }
     private suspend fun createExportUnderOperationLock(game: String, draftId: String? = null): File {
@@ -120,7 +152,7 @@ class SaveManager(private val repository: HallRepository) {
             Os.rename(temporary.absolutePath, target.absolutePath); syncDirectory(exchangeRoot)
         } finally { temporary.delete() }
     }
-    suspend fun inspect(game: String, archive: File): JSONObject {
+    suspend fun inspect(game: String, archive: File, targetManifest: JSONObject? = null): JSONObject {
         repository.requireIdle(game)
         require(archive.isFile && archive.length() in 1..SaveFormat.MAXIMUM)
         rejectLinksAndSpecialEntries(archive)
@@ -133,7 +165,7 @@ class SaveManager(private val repository: HallRepository) {
         }
         val entries = SaveFormat.validate(metadata)
         require(metadata.getString("game_id") == game && metadata.getString("local_player_id") == "local") { "备份属于其他游戏或玩家" }
-        val manifest = installed(game).second
+        val manifest = targetManifest ?: installed(game).second
         require(metadata.getString("compatibility_group") == manifest.getJSONObject("save").getString("compatibility_group")) { "存档格式与当前游戏不兼容" }
         if (manifest.getJSONObject("runtime").getString("runtime_slot_id") in listOf("nsa-2048-v1", "nsa-fifteen-v1")) require(entries.map { it.path } == listOf("state.dat")) { "此游戏仅接受已提交的 state.dat" }
         ZipFile(archive).use { zip ->
@@ -149,9 +181,13 @@ class SaveManager(private val repository: HallRepository) {
         return metadata
     }
     suspend fun importVerified(game: String, archive: File, operationId: String): Unit = repository.operationLock.withLock {
+        importUnderOperationLock(game, archive, operationId)
+    }
+    internal suspend fun importUnderOperationLock(game: String, archive: File, operationId: String, target: org.nsa.hall.data.InstallRecord? = null) {
         repository.requireIdle(game); recoverUnderOperationLock(game)
-        if (repository.dao.fact("save-index:$game")?.value?.let(::JSONObject)?.optString("import_id") == operationId) return@withLock
-        val metadata = inspect(game, archive); val entries = SaveFormat.validate(metadata)
+        if (repository.dao.fact("save-index:$game")?.value?.let(::JSONObject)?.optString("import_id") == operationId) return
+        val from = installed(game)
+        val metadata = inspect(game, archive, target?.manifest?.let(::JSONObject)); val entries = SaveFormat.validate(metadata)
         val parent = repository.saveRoot(game).parentFile!!.also { durableMkdirs(it, ::syncDirectory); syncAncestors(it, repository.context.filesDir, ::syncDirectory) }
         val oldBytes = repository.saveRoot(game).walkTopDown().filter { it.isFile }.fold(0L) { sum, file -> Math.addExact(sum, file.length()) }
         val required = Math.addExact(checkedBytes(metadata.getString("total_bytes")), Math.addExact(oldBytes, 128L * 1024 * 1024))
@@ -176,6 +212,12 @@ class SaveManager(private val repository: HallRepository) {
                 .put("source_release_id", metadata.getString("source_release_id")).put("compatibility_group", metadata.getString("compatibility_group"))
                 .put("archive_sha256", sha256(archive)).put("origin_commit_seq", metadata.getLong("commit_seq")).put("origin_created_at", metadata.getString("created_at"))
                 .put("committed_at", Instant.now().toString()).put("total_bytes", metadata.getString("total_bytes")).put("files", metadata.getJSONArray("files"))
+            if (target != null) {
+                index.put("rollback_from_release_id", from.first).put("rollback_target_release_id", target.releaseId)
+                    .put("rollback_from_manifest_sha256", from.second.getString("_verified_sha256"))
+                    .put("rollback_target_manifest_sha256", JSONObject(target.manifest).getString("_verified_sha256"))
+                repository.validateInstalledUnderOperationLock(target, full = true)
+            }
             swap(game).publish(staging, metadata, index)
         } catch (error: Exception) {
             val completed = swap(game).recover() ?: repository.dao.fact("save-index:$game")?.value?.let(::JSONObject)?.optString("import_id")

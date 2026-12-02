@@ -358,6 +358,9 @@
         },
         "draft_reclaimed": {
           "type": "boolean"
+        },
+        "save_backup_fingerprint": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
         }
       },
       "required": [
@@ -534,6 +537,121 @@
     },
     "UsageObservationOutbox": {
       "$ref": "operations-extension.schema.json#/$defs/UsageObservation"
+    },
+    "AndroidReadyMarker": {
+      "type": "object",
+      "description": "Android private READY adapter v1; additional normative identities come from the owned installation journal, immutable manifest/index and fixed private path. See ADR0015.",
+      "properties": {
+        "release_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "manifest_sha256": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "file_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "release_id",
+        "manifest_sha256",
+        "file_count"
+      ],
+      "additionalProperties": false
+    },
+    "AndroidSaveImportIndexV1": {
+      "type": "object",
+      "description": "Private import index; rollback adds both immutable manifest bindings so the Room index/active pointer transaction can be recovered together.",
+      "properties": {
+        "kind": {
+          "const": "import"
+        },
+        "import_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "revision": {
+          "$ref": "domain.schema.json#/$defs/Revision"
+        },
+        "source_release_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "compatibility_group": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "archive_sha256": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "origin_commit_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "origin_created_at": {
+          "$ref": "domain.schema.json#/$defs/UtcTime"
+        },
+        "committed_at": {
+          "$ref": "domain.schema.json#/$defs/UtcTime"
+        },
+        "total_bytes": {
+          "$ref": "domain.schema.json#/$defs/ByteCount"
+        },
+        "files": {
+          "$ref": "save-backup.schema.json#/properties/files"
+        },
+        "rollback_from_release_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "rollback_target_release_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "rollback_from_manifest_sha256": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "rollback_target_manifest_sha256": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "import_id",
+        "revision",
+        "source_release_id",
+        "compatibility_group",
+        "archive_sha256",
+        "origin_commit_seq",
+        "origin_created_at",
+        "committed_at",
+        "total_bytes",
+        "files"
+      ],
+      "dependentRequired": {
+        "rollback_from_release_id": [
+          "rollback_from_release_id",
+          "rollback_target_release_id",
+          "rollback_from_manifest_sha256",
+          "rollback_target_manifest_sha256"
+        ],
+        "rollback_target_release_id": [
+          "rollback_from_release_id",
+          "rollback_target_release_id",
+          "rollback_from_manifest_sha256",
+          "rollback_target_manifest_sha256"
+        ],
+        "rollback_from_manifest_sha256": [
+          "rollback_from_release_id",
+          "rollback_target_release_id",
+          "rollback_from_manifest_sha256",
+          "rollback_target_manifest_sha256"
+        ],
+        "rollback_target_manifest_sha256": [
+          "rollback_from_release_id",
+          "rollback_target_release_id",
+          "rollback_from_manifest_sha256",
+          "rollback_target_manifest_sha256"
+        ]
+      }
     }
   },
   "oneOf": [
@@ -557,6 +675,12 @@
     },
     {
       "$ref": "#/$defs/AndroidSaveImportOwnerV1"
+    },
+    {
+      "$ref": "#/$defs/AndroidReadyMarker"
+    },
+    {
+      "$ref": "#/$defs/AndroidSaveImportIndexV1"
     }
   ]
 }

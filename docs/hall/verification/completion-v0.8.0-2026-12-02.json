@@ -1,0 +1,185 @@
+{
+  "verification_schema": 1,
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "source_base": "838399eeb7577a65c4af39ddd34de2474ad69d2d",
+  "scope": "All 25 OPT-32–56 implementation follow-ups; native Windows host verification, not phone/deployment acceptance",
+  "versions": {
+    "source_tools": "0.8.0",
+    "android": "0.5.0",
+    "android_code": 5,
+    "room": 4,
+    "projection": 3,
+    "extensions": "1.4.0",
+    "runtime_abi": 1
+  },
+  "checks": {
+    "status": "passed",
+    "service": {
+      "tests": 173,
+      "failures": 0,
+      "errors": 0,
+      "log": "service-third.log",
+      "deprecation_warnings": 1
+    },
+    "jvm": {
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "lint": {
+      "Warning": 23
+    },
+    "core": {
+      "tests_run": 148,
+      "successful": true,
+      "skipped": [
+        {
+          "test": "test_dmsv.HostReader.test_both_versions",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_dmsv.HostReader.test_damage",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_dmsv.HostReader.test_refused",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_vk_copy_back.CopyBack.test_protected_pools",
+          "reason": "Linux signal/mprotect/barrier harness; required Ubuntu CI executes this case"
+        },
+        {
+          "test": "test_vk_memory_diagnostics.MemoryDiagnostics.test_failure_stages_and_cleanup",
+          "reason": "Linux socket/mmap flags; required Ubuntu CI executes this case"
+        }
+      ],
+      "log": "core-final.log",
+      "posix_cases": "Required native Linux CI; no local virtualization."
+    },
+    "contracts": {
+      "groups": 8,
+      "passed": true,
+      "report": "contracts-final.json"
+    },
+    "admin_javascript": "node --check passed",
+    "android_instrumentation": {
+      "compiled": true,
+      "executed_on_device": false
+    },
+    "log_directory": "output/hall/completion-v080-2026-12-02",
+    "initial_failures": [
+      {
+        "check": "service collection",
+        "result": "One unused nonexistent helper import; removed. Initial XML/log retained."
+      },
+      {
+        "check": "service second",
+        "result": "13 failures / 160 passes: synthetic catalogue metadata, explicit re-review after rights changes, old conflict expectation and UTC fixture; production performance snapshot had inconsistent Windows stat/fstat legacy ctime and an open-lock unlink. Fixed; full suite rerun."
+      },
+      {
+        "check": "core initial",
+        "result": "One native executable failed with Windows DLL-not-found; corrected native compiler runtime PATH, then all 148 rerun successfully with five local POSIX skips."
+      },
+      {
+        "check": "Android initial",
+        "result": "49/50 JVM passed. PreparedNativeLibrary assumed non-null fileKey; optional platform key handled. Test APK/lint completed; corrected full command rerun."
+      }
+    ]
+  },
+  "candidates": {
+    "status": "pending_build"
+  },
+  "publication": {
+    "status": "pending_unified_workflow"
+  },
+  "physical_acceptance": "deferred_by_user",
+  "production_deployment": "deferred_by_user",
+  "prior_media": "Historical 2026-11-07 exact APK only; not inherited",
+  "ledgers": "Preserve original four ledger files and their acceptance states.",
+  "recorded_at_utc": "2026-12-02T10:39:53.666383+00:00",
+  "source_basis": {
+    "base_revision": "838399eeb7577a65c4af39ddd34de2474ad69d2d",
+    "working_tree_files_sha256": {
+      "README.md": "c148ef1348c8c19759c7f359c01779f7fcc945055b753b5b1422b8b05dae5227",
+      "README.zh-CN.md": "ddb06d3fa7254dae2396a83ddf1afd34f02c5fd32c6e8b26e18f3880df53b691",
+      "android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt": "4a55b8c7a28f642ec9f792d7d9c3655626981cbdd5042336d45c129fdc804ef7",
+      "android/app/src/main/java/org/nsa/hall/data/Api.kt": "e7dd15d0a6b03b188c4908d8d3a54f84bebd86b4e05f433733db679f18fdcf16",
+      "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt": "41f5fbc8ca35954cf3845a05233a3c4cc56d4c8fb8a4b685ef667576f10f72fc",
+      "android/app/src/main/java/org/nsa/hall/data/ObservationUploadGate.kt": "dba17e9fcb6155c2fb3ffa6dd772f7a2673f660e3d64fddf1d2adea35d510d59",
+      "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt": "dfc82df382cfd04f2f17cdeebec89f1193fd112e6c2b9102c9e06c86f503d944",
+      "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt": "fe00124e1b2d897032709cec1fc5da63fe8967473c9a50aec3d02100d844583c",
+      "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt": "f9386dd9a270a777fd56ce9469dc8e450b27f30f4cad438b96596e389edd4483",
+      "android/app/src/main/java/org/nsa/hall/runtime/PreparedNativeLibrary.kt": "218669bb371dae58a4e7a346c3ff7aeb98d0ad951be2571c9f7ffcbf5bf0d5d6",
+      "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt": "d90230dee1f01400fbc893d2dde9dd1a74928cd7b12a93e709e9967ae1e51a0a",
+      "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt": "4c7dd33a5fe34a3419f319b221b3577446c5272fa3f86cdd919a1124cb625f81",
+      "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt": "8c2082296f95b219039216a3301d2010b83953b2c7c5d9987647f95c5ccb23f8",
+      "android/app/src/main/java/org/nsa/hall/security/Trust.kt": "cba2dd3b3329ba635b7a919f722b5a571033ad824b6d8a4266e4066e0132fdc1",
+      "android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt": "094b237cc06e801b2130b7ba9d8ac58e640704377eba06e96b6e8e3d8f434fdf",
+      "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt": "52e3da3c191bf047320b675f1b79b6d54de350554a511bb6f94b424704039089",
+      "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt": "d05c214eb5e96ceaad48021d6138fa6e82bbd87b376d24975d97540bc218b358",
+      "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt": "092167c6eea51d7b4423a02c744442b6aa2f1c05af904491c89761d6121b0160",
+      "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt": "b31fed4db78ac4e87a7b9291b86d2bc58f477211e6b9515060e482103c69009e",
+      "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt": "fc64648412bf97da9302882c9277d0787be66ee78acbdd71cb4cce6569dba761",
+      "android/app/src/main/java/org/nsa/hall/transfer/SessionLogRetention.kt": "cae3fbecf5600deb0e0ea2d4391bcc236c0b9953b2a7cb2bca2924d00acf131f",
+      "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt": "3719261ff498e2357df40cb5f528151164ff0792ec4f009efdbfb38ffda49bf6",
+      "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt": "bf3adb240d5dc340bce16c1206708dd12a0230fa369f47480ae9b70b4ac441b6",
+      "android/app/src/test/java/org/nsa/hall/CompatibilityCacheTest.kt": "854f884ef48706dcdb2b443c11c14d780220c789c802e394f1250635e5f47932",
+      "android/app/src/test/java/org/nsa/hall/RecoveryBoundaryTest.kt": "97152b396e247f3d3d6d3852d5d37187e8f54263c7a87942cc11d2dde08dcfa6",
+      "android/app/src/test/java/org/nsa/hall/RecoveryResourceBoundaryTest.kt": "e255259a6c60bfd57e1dbbc1b3dc4d0335083c7749de941d9ce150fdde1873e0",
+      "android/version.properties": "18b213745c5896851ccf1e72d77304c1e9490bad4819132b8dbbc945dbba8fce",
+      "devtools/hall_perf.py": "f546d7b7cffd1d8fff6fae7ab8d420b3bd15b50816f56d5f81bf45926ce9c286",
+      "docs/README.md": "7897f0de3d933ba8f9a6c886951a81513f030329d53e879c29eed85f94fb1e73",
+      "docs/README.zh-CN.md": "c75fce59e4696449fdffb80e4e2fb8ef45ea39b6faf87f41551e4e8528dbc40e",
+      "docs/deployment.md": "e6ba1aa16694bb89b8b1fca6548881bdda30726dca83442ceaacba612782ad4a",
+      "docs/deployment.zh-CN.md": "f7f9be5879dd354c6c42e8fc8b04b5483211e4a84d79fd0f4457c89e62ed9a92",
+      "docs/development.md": "ba740b7cbf59041d684b6caecd33d20fa23c90ad78ba1bfaba851bdebac2228b",
+      "docs/development.zh-CN.md": "dce3f44ab28dacbcf3c1e77842e5c93b8d3520e5be2a443684fa600b8b6025f0",
+      "docs/engineering/04-transfer-install-save.md": "39928b9494dd5c6c6f6e543c8384e01c936dee3a8d3db90e9834d5acfead0972",
+      "docs/engineering/08-quality-governance.md": "3ac4379d8bb0af8a71a3ba50c22664a29b18a8fa3b21d2f004e588300b56f20a",
+      "docs/engineering/README.md": "f11104fc5f42a82e8001ab5221b4a9dcc2505d2835d4ef4999dd32ef12f34187",
+      "docs/engineering/contracts/README.md": "50aa5a0a2edfeca0092685c25cfad8a353d60522bc91445451771262219821b0",
+      "docs/engineering/contracts/domain.schema.json": "981958bb20c8dc8ba584892a03cd51c9710962f5ce65aa3ec661ca87c58266b4",
+      "docs/engineering/contracts/extensions-v1.1.json": "7bc21429871f4388f3e9cee6ae8f3f346bef4524e5ab2dca132e165abce20675",
+      "docs/engineering/contracts/local-records.schema.json": "9c54825c50348f526b20686a5211de841e4db6e0e970c9bbcc8005b69f73fea5",
+      "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md": "27bd9b22f95337dd8403e5220949cbb6a4f1246ace54b5b1c9f5980baedb21e5",
+      "docs/hall/README.md": "e8aac1680c28b3bba2cc6f27b57d407bfad86ca6e279d35b7db444cfb9067c56",
+      "docs/hall/README.zh-CN.md": "8dd02261e927172d98b491e518ccff75aa8e4b9c67f5cc0a9ee2958fa8271bd1",
+      "docs/hall/completion-v0.8.0-2026-12-02.md": "0abf5c05360a7beb3dae8460d8488b20d75cba995f7cb0c6d0c8cb83c23e953b",
+      "docs/hall/completion-v0.8.0-2026-12-02.zh-CN.md": "df1c8803db285e910d00e2a94c667b906bb1dcef53c6d4092f52e0b01372db5a",
+      "docs/hall/implementation-status.md": "45d75cf412cc70bce16aa0b60bb46a8acb1a376ade18fbc7e7d909338e6c5c94",
+      "docs/hall/operations-v0.8.0-2026-12-02.md": "02e67487ea47332db227edf6c8eeeba57c4286ab9d807d04660858fa1ff1b70c",
+      "docs/product/README.md": "6707b7800f40caec80982544fe258e8021676ec30905a4e040b531c801c63ba1",
+      "docs/product/data/requirements.json": "8b25fede0f0c4cb7860df3976d4857d2ef3907e209d015f50d48cbcd743741fc",
+      "docs/product/产品与技术开发基线.html": "4294220c8e2024241c3fc6a4e8988c72b5a8e3241f2d4ca8030a776d0fcb0258",
+      "docs/product/产品需求细则.md": "790206d545c1386e87f0adfde099c455103e678f99597da25adeb0fb971878bd",
+      "docs/product/页面与交互验收规格.md": "276f5cb16101bdc94c240a053f6ed86eab05e0601ffeaf799d394e780cdb2525",
+      "docs/releases/v0.8.0.md": "1d753ccf6cf65caff839c179087c693940bb763604c315d606e10c47eee4bc1d",
+      "porter/__init__.py": "1dedb98199a2f50f1ad0544ba90e2589e6d41c864a897e49a370cfa0c3ce2529",
+      "services/admin/app.js": "465f893066f6d950b30d37a9dc909759fb3d8f6c4f494494a42f7629392c4238",
+      "services/catalog/app.py": "c8992f82433ed7a9409bc09a7f3617b09f31c5e3c7c8e26d7d6315a9f773a88c",
+      "services/catalog/approvals.py": "99e6b56ad1ae3bc49fe88a595f5e32086ff6618fbca0eb7e4a82edca0b2e833e",
+      "services/catalog/catalogue_query.py": "ae445b99ae89f6fe2caee6dbfd524a40ddf68f489477fa540eff1295449b0fd5",
+      "services/catalog/compatibility.py": "71db28c3b8b2fa8c3f2d9d74f3e3c93c63c16ff6baac71dba82db44b27be83d2",
+      "services/catalog/metrics.py": "de972f04f6ad7023851d3f7b8c7745b3ef0d09d4ad72c7e2d9180da61b5fc22f",
+      "services/signing/main.py": "94cab7b2a63673ce69a05bc04af19ea6df2394c13b8472716a187a7a04cf57dc",
+      "services/signing/postgresql-boundary.sql": "7b1f8cc8cf6dec76df39dcb6b540a6680e01b995f21d76efd2149ede5118b3a0",
+      "services/tests/test_bounded_delivery_round.py": "8ac116a238dd67a1739042116889b61065f2141b66d325c45e6276ed00311043",
+      "services/tests/test_completion_round.py": "017c2d2e10dfe926a910c8f39d340d7c985c4cfe66af465495a1640d218f92aa",
+      "services/tests/test_consistent_recovery_round.py": "ac09d57983462156c99bee12b9e6e8120333ce296db38305f1d7a11a12cd103b"
+    },
+    "note": "Checks executed before the clean source commit. Raw file hashes identify tested changed inputs; verification/result documents are excluded to avoid self-reference. Native collection follows on committed source."
+  },
+  "ledger_guard": {
+    "files": {
+      "docs/hall/data/requirement-acceptance.internal-botw.json": "17198c0ac01bbb032ee668fca8f4e15787ecffb5622beb02bb21baac22c45355",
+      "docs/hall/data/requirement-acceptance.json": "729a2e0fe097f63def27dbea333a5faf4382d0ddca3153e6e12e241e2053d7a8",
+      "docs/hall/data/requirement-acceptance.public-originals.json": "3ee1826bc9d1987767e3f3a96b60359f85c292d35321cf1bea43ca5bf6de5bee",
+      "docs/hall/data/delivery-ledger.json": "12d7c74955f48f95c22c328161dd5908f3dd08bb15bacb91bae8cdfc7eae0f85"
+    },
+    "unchanged": true,
+    "state_promotion": false
+  }
+}

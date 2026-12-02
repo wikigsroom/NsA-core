@@ -1,5 +1,7 @@
 # Development and reproducible local setup
 
+[0.8.0 current changes / 当前约束](hall/operations-v0.8.0-2026-12-02.md): coordinated API/worker/signer upgrade, exact approval, fresh restoration evidence, explicit version/save recovery, consent generations and frozen performance inputs. Android 0.5.0 / code 5, Room 4, projections 3, extensions 1.4.0; actual phone/deployment remains user-deferred.
+
 [Latest development constraints: two original slots, Room 4, server projections, streamed indexes and dependency locks](hall/optimization-round-2026-12-02.md).
 
 Current Android build types, native identities, locks and verification: [2026-12-01 implementation](hall/development-round-2026-12-01.md).
@@ -136,6 +138,6 @@ The [release procedure](releases/README.md) fixes the source tag, builds desktop
 
 ## Subsequent development constraints
 
-Keep 90 requirement IDs, 360 rules and acceptance identities stable. Update affected normative documents, contracts and verification with behavior changes. Runtime ABI is 1, Room schema is 2; incompatible changes require an explicit migration/ADR. The operation mutex and actual kernel lease, not an old row or missing PID alone, govern recovery. Preserve the original events/save counters and game bytes during session reconciliation.
+Keep 90 requirement IDs, 360 rules and acceptance identities stable. Update affected normative documents, contracts and verification with behavior changes. Runtime ABI is 1, Room schema is 4; incompatible changes require an explicit migration/ADR. The operation mutex and actual kernel lease, not an old row or missing PID alone, govern recovery. Preserve the original events/save counters and game bytes during session reconciliation.
 
 [Engineering baseline](engineering/README.md) · [ADR 0009](engineering/decisions/0009-compiled-slot-identity-and-unicode-builds.md) · [ADR 0010](engineering/decisions/0010-stopped-session-reconciliation.md) · [Current evidence](hall/implementation-status.md)

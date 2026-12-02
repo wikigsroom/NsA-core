@@ -1,12 +1,10 @@
 # Implementation and verification record
 
-[当前源码与待验收边界见补全开发批次；下列已有执行结果保留各自旧源码/APK 身份](completion-round-2026-12-02.zh-CN.md).
+Current source: **Android 0.5.0 / code 5**, **source/tools 0.8.0**. All 25 OPT-32–56 follow-ups have source/contracts/docs/regression definitions in this batch. Actual tests, failures, exact candidate identities and publication status belong in the [new execution record](verification/completion-v0.8.0-2026-12-02.json), [implementation](completion-v0.8.0-2026-12-02.md) and [operating guide](operations-v0.8.0-2026-12-02.md).
 
-Current source: **Android 0.4.0 / code 4**, **v0.7.0 source/desktop companions**, two public original modules with a separate internal BotW target. See the [completion batch](completion-round-2026-12-02.md), [host record](verification/completion-2026-12-02-host.json), [exact private candidate identities](verification/completion-2026-12-02-candidates.json), [public companion read-back](verification/release-v0.7.0.json) and [delivery ledger](delivery-ledger.md). New physical acceptance and actual deployment are user-deferred; historical phone evidence below retains its exact APK.
+当前批次完整实施不等于真机或生产验收；原 [75 项账本](delivery-ledger.md)与三份逐规则账本保留。用户暂缓新包真机与实际部署；下方历史手机记录及媒体保留其准确 APK 身份。
 
-Latest [post-v0.7.0 review](post-release-review-v0.7.0-2026-12-02.md) / [中文详报](post-release-review-v0.7.0-2026-12-02.zh-CN.md): 13 requirements / 52 rules, independent code/specification challenges and bounded synthetic host probes; follow-ups continue at OPT-32. The remaining 77 requirements / 308 rules have not received the same-depth audit. This changes documentation, not application code or acceptance. The [previous review](post-release-review-2026-12-02.md) and [original optimization review](optimization-review-2026-12-02.md) retain their earlier scopes.
-
-[v0.6.1 companion publication](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.1) and [four-asset / 444-file-per-archive public read-back](verification/release-v0.6.1.json) passed in their recorded round. U-070/U-072 retain their actual CI/desktop scope; Android publication/install gates remain open. The [v0.5.2 receipt](verification/release-v0.5.2.json) remains historical.
+The preceding [0.7.0 host](verification/completion-2026-12-02-host.json), [private candidates](verification/completion-2026-12-02-candidates.json) and [published companion read-back](verification/release-v0.7.0.json) retain their own source/artifact identities. The [post-v0.7.0 review](post-release-review-v0.7.0-2026-12-02.md) covered 13 requirements / 52 rules; the other 77 / 308 were not given the same-depth audit at that snapshot.
 
 ## Historical 2026-12-01 host build / 历史电脑构建
 

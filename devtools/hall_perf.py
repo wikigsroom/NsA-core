@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
+import stat
 
 SHA = re.compile(r'[0-9a-f]{64}')
 SOURCES = {'android-frame-timeline', 'vulkan-display-timing', 'software-buffer-handover'}
@@ -151,7 +152,7 @@ def frame_metrics(points, window, exclusions, origin):
             'frame_p95_ms': ordered[math.ceil(len(ordered) * .95) - 1], 'low1_fps': 1000 / (sum(worst) / len(worst))}
 
 
-def assemble(plan_path, capture_path, frames_path, logic_path, thermal_path, output):
+def _assemble_snapshot(plan_path, capture_path, frames_path, logic_path, thermal_path, output):
     document, capture = read_json(plan_path), read_json(capture_path)
     plan = document['plan']
     if document.get('plan_schema') != 1 or document['plan_sha256'] != digest(canonical(plan)): raise ValueError('Frozen scene plan changed')
@@ -216,6 +217,64 @@ def assemble(plan_path, capture_path, frames_path, logic_path, thermal_path, out
     (output/'report.json').write_bytes(canonical(report)+b'\n')
     (output/'README.md').write_text('# Performance evidence / 性能证据\n\nStatus / 状态: pending human review / 待人工审核\n\n'+json.dumps(metrics,ensure_ascii=False,indent=2)+'\n\nThe report does not approve a game or APK. 此报告不会自动批准游戏或 APK。\n','utf-8')
     return report
+
+
+def _snapshot_input(source, target, maximum):
+    source = Path(source)
+    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+    if source.is_symlink(): raise ValueError('Evidence inputs must be regular files, not links')
+    with os.fdopen(os.open(source, flags), 'rb') as incoming, target.open('xb') as out:
+        before = os.fstat(incoming.fileno())
+        if not stat.S_ISREG(before.st_mode) or before.st_size > maximum: raise ValueError('Evidence input exceeds the regular-file budget')
+        count = 0
+        while block := incoming.read(65536):
+            count += len(block)
+            if count > maximum or count > before.st_size: raise ValueError('Evidence input changed during snapshot')
+            out.write(block)
+        out.flush(); os.fsync(out.fileno())
+        after = os.fstat(incoming.fileno())
+        if source.is_symlink(): raise ValueError('Evidence input changed into a link during snapshot')
+        # Windows 3.13 stat/fstat expose different legacy ctime semantics.
+        # Compare handle metadata on both sides, retaining inode/size/time checks.
+        with os.fdopen(os.open(source, flags), 'rb') as current:
+            named = os.fstat(current.fileno())
+        identity = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+        if count != before.st_size or identity(before) != identity(after) or identity(after) != identity(named):
+            raise ValueError('Evidence input changed during snapshot; stop capture writers and retry')
+
+
+def assemble(plan_path, capture_path, frames_path, logic_path, thermal_path, output):
+    """Freeze first, then validate/calculate/hash the same privately retained bytes."""
+    output = Path(output)
+    if output.exists(): raise ValueError('Never overwrite an existing evidence bundle')
+    output.parent.mkdir(parents=True, exist_ok=True)
+    lock = output.with_name(output.name + '.publish-lock')
+    # Cooperative publishers for the same destination cannot race each other.
+    with lock.open('x') as publication_lock:
+        try:
+            with tempfile.TemporaryDirectory(prefix='.nsa-perf-', dir=output.parent) as name:
+                staging = Path(name)
+                assert staging.resolve().parent == output.parent.resolve()
+                inputs = staging / 'inputs'; inputs.mkdir()
+                sources = [('frozen-plan.json', plan_path, 1024 * 1024), ('capture.json', capture_path, 1024 * 1024),
+                           ('frames.csv', frames_path, 256 * 1024 * 1024), ('logic.csv', logic_path, 128 * 1024 * 1024),
+                           ('thermal.csv', thermal_path, 128 * 1024 * 1024)]
+                for filename, source, maximum in sources: _snapshot_input(source, inputs / filename, maximum)
+                bundle = staging / 'bundle'
+                report = _assemble_snapshot(*(inputs / filename for filename, _, _ in sources), bundle)
+                for path in bundle.iterdir():
+                    with path.open('r+b') as stream: stream.flush(); os.fsync(stream.fileno())
+                if output.exists(): raise ValueError('Never overwrite an existing evidence bundle')
+                os.rename(bundle, output)
+                if os.name == 'posix':
+                    descriptor = os.open(output.parent, os.O_RDONLY)
+                    try: os.fsync(descriptor)
+                    finally: os.close(descriptor)
+                return report
+        finally:
+            # Windows does not allow unlinking a still-open publication lock.
+            publication_lock.close()
+            lock.unlink(missing_ok=True)
 
 
 def main():

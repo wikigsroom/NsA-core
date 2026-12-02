@@ -3397,7 +3397,7 @@ article{margin-top:76px;padding-top:20px;border-top:1px solid var(--line);min-wi
 <tbody>
 <tr>
 <td>SAVE-05.01</td>
-<td>App/内容升级前按兼容规则保留可恢复的旧存档快照及来源版本。</td>
+<td>App/内容升级前按兼容规则保留最终激活前最新已提交存档快照及来源版本；暂停后新增提交需重验并刷新快照。</td>
 </tr>
 <tr>
 <td>SAVE-05.02</td>
@@ -5374,7 +5374,7 @@ article{margin-top:76px;padding-top:20px;border-top:1px solid var(--line);min-wi
 </tr>
 <tr>
 <td>返回与恢复</td>
-<td>新版失败保留有效旧版和备份；不兼容回退明确拒绝或选择恢复点</td>
+<td>新版失败保留有效旧版和备份；S26 提供旧版本与匹配备份选择，说明影响并再次确认；没有合格恢复点时明确拒绝，保留当前进度</td>
 </tr>
 <tr>
 <td>典型状态</td>
@@ -7121,6 +7121,7 @@ files/nsa/sessions/&lt;session&gt;/...
 <p>回大厅只移除game_running阻断，保留手动、系统、网络/空间阻断。游戏失败页只承诺已提交进度保留，提供主动重试、返回和反馈。</p>
 <h2 id="doc-eng03-7">7. 必须证明的集成结果</h2>
 <p>双模块加载/符号、构造器和路径初始化；真实4/16KiB页面及W^X；启动取消；旋转不重复start；锁屏/来电；正常/强制/崩溃退出；大厅和游戏分别回收；A/B独立存读档与设置；活动版本不被更新或删除。对应RUN、SAVE与AC-R/AC-S，未有证据不得标已实现。</p><a class="backtop" href="#top">返回目录 ↑</a></article><article id="doc-eng04"><p class="source">规范源文件 · <a href="../engineering/04-transfer-install-save.md">04-transfer-install-save.md</a></p><h1 id="doc-eng04-04">04 · 传输、安装、空间、更新与存档事务</h1>
+<p>2026-12-02 补充约束：<a href="../engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md">ADR 0013</a> 与<a href="../hall/optimization-round-2026-12-02.zh-CN.md">完整实施细则</a>规定本轮流式处理、恢复归属、Room 4、显式服务迁移及独立工件门禁；此前记录保留历史身份。</p>
 <p>新增实施约束见 <a href="../engineering/decisions/0008-transfer-ownership-and-install-recovery.md">ADR 0008</a>：任务所有权持续至完成/取消清理确认；条件 SQL 隔离用户意图与进度；稳定排序和持久接续；完整候选验证、逐目录同步及保留日志的安装清理。Room schema 2 与 Android journal_schema 2 是各自独立的本地版本，保留旧版迁移/路径适配。原规范和验收编号不变；实际结果见<a href="../hall/transfer-round-2026-11-07.md">修正轮次</a>。</p>
 <p>实施补充见 <a href="../engineering/decisions/0007-policy-runtime-save-recovery.md">ADR 0007</a>：后台下载先等待初始化，安装恢复与写入同锁；存档入口访问或创建提交目录前先恢复交换记录。草稿归属持久保存，导入前校验完整元数据、合计与空间，每次写入前执行展开预算；目录交换与本地索引可幂等恢复。确认导入后全程禁取消/重复提交并显示进度。统一大厅构建关闭原生旁路交换入口，独立构建保留。原规则与验收编号不变，新增实现不代表真机验收通过。</p>
 <h2 id="doc-eng04-1">1. 执行器与持久化</h2>
@@ -7231,7 +7232,7 @@ missing = max(0, additional_peak - available_for_this)
 <p>提交最短临界区不任意取消。用户取消持久记录，待临界区结束按记录决定回退/完成；不在DB激活前删资源，也不留下可启动半包。清理引用：active、pending、session、rollback、唯一备份分别检查。</p>
 <h2 id="doc-eng04-6">6. 更新与健康</h2>
 <p>下载完整新版到新release目录，运行钉住旧版。激活前取得同游戏修改锁，活动会话未结束则等待。新版本健康至少有进入真实可操作场景、无阻断运行错误和存档兼容记录；首帧只表示呈现，不自动释放回退资源。</p>
-<p>回退同时要求旧内容、内置模块/驱动和兼容存档/备份；条件不足保留数据并提示选择，不能静默降级新版存档。首版完整包更新/修复，不宣称二进制差分。普通下架不删安装；阻断按可信策略限制下一次启动。</p>
+<p>回退同时要求较早安装的旧内容、内置模块/驱动和兼容存档/备份。S26 明确选择目标和匹配备份，先保留当前进度，再按存档交换日志与 Room 事务共同切换存档索引及 active_release；条件不足保留数据并拒绝，不能静默降级新版存档。最终激活前按实际已提交文件快照与索引身份重验备份，暂停游玩后新增提交必须刷新。首版完整包更新/修复，不宣称二进制差分。普通下架不删安装；阻断按可信策略限制下一次启动。</p>
 <h2 id="doc-eng04-7">7. 存档事务</h2>
 <p>提交真相是native保存事务/磁盘标记。保存身份player+game+compatibility_group，commit_seq、来源release、摘要、大小与提交时间有记录。不要从Activity.finish或退出按钮推导保存成功。</p>
 <p>导出：取得一致已提交快照→复制/校验到导出临时→SAF选择位置→流式写并确认成功。若提交在快照期间变化，重试或使用运行器的明确快照握手；不能读save.work。目标取消/不可写/空间不足不删除原档。参见 <a href="https://developer.android.com/guide/topics/providers/document-provider">SAF官方文档</a>。</p>
@@ -7239,6 +7240,7 @@ missing = max(0, additional_peak - available_for_this)
 <p>交换阶段保存old/new路径归属与commit；每边界中断重启都能取回原档或已验证新档。恢复前不清唯一旧副本。导入成功不自动启动游戏。重置设置/删除存档需要各自确认，不由修复或资源删除隐式触发。</p>
 <h2 id="doc-eng04-8">8. 缓存与清理</h2>
 <p>cache key=release+runtime/profile+shader+driver+GPU+OS；变更只失效对应缓存。clear-cache不动save/settings/package。GC仅操作归属目录且无有效引用；删除失败记录待清理及真实残留字节。私有backup不抵抗卸载，用户持久备份走SAF；App数据不把十几GiB资源混入系统自动备份。</p><a class="backtop" href="#top">返回目录 ↑</a></article><article id="doc-eng05"><p class="source">规范源文件 · <a href="../engineering/05-data-state.md">05-data-state.md</a></p><h1 id="doc-eng05-05">05 · 数据模型、状态与一致性</h1>
+<p>2026-12-02 补充约束：<a href="../engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md">ADR 0013</a> 与<a href="../hall/optimization-round-2026-12-02.zh-CN.md">完整实施细则</a>规定本轮流式处理、恢复归属、Room 4、显式服务迁移及独立工件门禁；此前记录保留历史身份。</p>
 <p>新增实施约束见 <a href="../engineering/decisions/0008-transfer-ownership-and-install-recovery.md">ADR 0008</a>：任务所有权持续至完成/取消清理确认；条件 SQL 隔离用户意图与进度；稳定排序和持久接续；完整候选验证、逐目录同步及保留日志的安装清理。Room schema 2 与 Android journal_schema 2 是各自独立的本地版本，保留旧版迁移/路径适配。原规范和验收编号不变；实际结果见<a href="../hall/transfer-round-2026-11-07.md">修正轮次</a>。</p>
 <p>基线 v2.0 · 2026-11-06。关联 NFR-07、CAT-07、DL-01～14、PKG-04～09、RUN-01～11、SAVE-01～08、UPD-01～07。字段类型与线上 DTO 见 <a href="../engineering/contracts/domain.schema.json">domain.schema.json</a>，持久化记录见 <a href="../engineering/contracts/local-records.schema.json">local-records.schema.json</a>。本章是建库约束，不表示数据库已经实现。</p>
 <h2 id="doc-eng05-1">1. 身份、数值与时间</h2>
@@ -7524,6 +7526,7 @@ CREATE UNIQUE INDEX one_active_release ON active_release(game_id);
 <h2 id="doc-eng05-7">7. 数据保留与清理</h2>
 <p>缓存、临时传输、已安装资源、设置、存档、私有备份、外部导出分别计量。清理操作生成声明清单和预计可释放实际占用，执行时再验证所有权与活会话；取消/重复执行幂等。不能从 <code>filesDir</code> 整根递归删除来实现“清缓存”。</p>
 <p>本地日志默认 50 MiB/7 天先到者滚动，单次诊断最多 10 MiB。未关联的诊断暂存与失败上传由清理作业按 TTL 清算；诊断默认服务端保留 30 天，最终地区与保留由 DEC-09 决策。清理成功需记录完成时间；数据库行删除不代表对象字节已清除，服务端通过对象删除结果对账。</p><a class="backtop" href="#top">返回目录 ↑</a></article><article id="doc-eng06"><p class="source">规范源文件 · <a href="../engineering/06-services-api.md">06-services-api.md</a></p><h1 id="doc-eng06-06-api">06 · 服务端、API 与运营管理</h1>
+<p>2026-12-02 补充约束：<a href="../engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md">ADR 0013</a> 与<a href="../hall/optimization-round-2026-12-02.zh-CN.md">完整实施细则</a>规定本轮流式处理、恢复归属、Room 4、显式服务迁移及独立工件门禁；此前记录保留历史身份。</p>
 <p>基线 v2.0 · 2026-11-06。关联 CAT、DL、UPD、OPS、NFR。HTTP 方法、路径、请求/响应、身份方式、角色与需求关联以 <a href="../engineering/contracts/openapi.json">OpenAPI 3.1.1</a> 为机器契约；本章补充 Schema 无法表达的授权、事务和时序规则。当前包含 40 个路径、43 个操作，均为待实现契约。</p>
 <h2 id="doc-eng06-1">1. 部署与服务边界</h2>
 <p>公开 API、管理 API 可共用代码与数据库，但使用不同鉴权依赖、网络入口策略和速率配额；不把管理权限加在玩家安装凭据上。大对象上传/下载走私有对象存储及受控 CDN，API 不代理十几 GiB 文件，也不在请求线程运行 porter/编译器。</p>
@@ -7976,6 +7979,7 @@ CREATE UNIQUE INDEX one_active_release ON active_release(game_id);
 </tr>
 </tbody>
 </table></div><a class="backtop" href="#top">返回目录 ↑</a></article><article id="doc-eng07"><p class="source">规范源文件 · <a href="../engineering/07-build-release-operations.md">07-build-release-operations.md</a></p><h1 id="doc-eng07-07">07 · 内容制作、签名、发行与运行保障</h1>
+<p>2026-12-02 补充约束：<a href="../engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md">ADR 0013</a> 与<a href="../hall/optimization-round-2026-12-02.zh-CN.md">完整实施细则</a>规定本轮流式处理、恢复归属、Room 4、显式服务迁移及独立工件门禁；此前记录保留历史身份。</p>
 <p>基线 v2.0 · 2026-11-06。关联 PKG、UPD、OPS、NFR-01/03/06/09/10。所有步骤是后续工程约束，未代表当前已有线上环境、生产签名或首发内容。</p>
 <h2 id="doc-eng07-1-windows">1. Windows 原生工作约束</h2>
 <p>仓库固定为 <code>E:\dev\sandbox\游戏移植\nx2android</code>，远端 <code>git@github.com:wikigsroom/NsA-core.git</code>。开发分支、依赖缓存、临时文件、下载、构建、真机诊断全部在 <code>E:\dev\sandbox\游戏移植</code> 内；原始游戏仅放仓库已忽略的 <code>.gamedump/&lt;App&gt;</code> 等受控目录，不能提交。不要把私人游戏数据当成测试 fixture。</p>
@@ -8333,11 +8337,11 @@ envelope = schema/purpose/key_id/algorithm/payload_sha256/payload_base64/signatu
 <tbody>
 <tr>
 <td>缓存冷启动</td>
-<td>进程未运行、已有有效本地缓存；点桌面至首个可交互大厅，不等待慢 GPU 探测；至少 20 次，p95≤3 秒</td>
+<td>进程未运行、已有有效本地缓存；点桌面至首个可交互大厅，不等待慢 GPU 探测；至少 30 次独立采样，p95≤3 秒</td>
 </tr>
 <tr>
 <td>首屏目录</td>
-<td>参考网络与冷/热缓存分列；请求发出至可操作首屏，至少 20 次 p95≤2 秒；另报无缓存首次安装与失败率</td>
+<td>参考网络与冷/热缓存分列；请求发出至可操作首屏，至少 30 次独立采样 p95≤2 秒；另报无缓存首次安装与失败率</td>
 </tr>
 <tr>
 <td>目录可用性</td>
@@ -8374,6 +8378,9 @@ envelope = schema/purpose/key_id/algorithm/payload_sha256/payload_base64/signatu
 <p>每条结果保存：case_id、requirement_ids/subrule_ids、App commit/version/cert/build、slot/core/profile/driver/content、设备匿名测试编号/OS/能力、前置数据、网络/空间、操作步骤、expected/actual、pass/fail/blocked/not_run、时间/执行人、脱敏证据 URI、缺陷和重测关联。记录可用 JSON/Markdown，不能只写“测试通过”一句。</p>
 <p>签名/契约示例仅使用虚构内容和临时测试密钥，私钥不落库。大文件测试数据可本机生成并忽略；实际游戏/密钥/玩家存档不加入测试仓库。运行报告和日志遵守路径、隐私及浏览器清理要求。</p>
 <p>本套文档提供 <a href="../engineering/verify_baseline.py">只读基线校验器</a> 和 <a href="../engineering/data/baseline-review.json">校验记录</a>，检验规范引用、需求追踪、Schema/OpenAPI、样例与负例。后续实现需另跑与改动有关的测试和真机案例，不能引用本次文档校验代替 G0～G3。</p><a class="backtop" href="#top">返回目录 ↑</a></article><article id="doc-contracts"><p class="source">规范源文件 · <a href="../engineering/contracts/README.md">README.md</a></p><h1 id="doc-contracts-_1">可执行契约与验证说明</h1>
+<p>本批扩展 1.3.0：基线 43 操作保持编号，合并后 57 操作／51 路径；新增 App 更新候选／独立审核及主动同意的运行统计，补充可信地区头、精确 APK／驱动身份、审计 created_at、共享快照预算错误，以及本地健康／更新／统计记录。见 <a href="../engineering/decisions/0014-health-admission-signing-and-operations.md">ADR 0014</a> 与<a href="../hall/completion-round-2026-12-02.zh-CN.md">实施说明</a>。原 ABI 1 和既有稳定需求编号不变。</p>
+<p><a href="../engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md">2026-12-02 兼容扩展：signed-int64 字节格式、import-owner 持久记录、诊断 schema 2 白名单与独立清理健康；Room 4 / C ABI v1 保持各自版本</a>.</p>
+<p>2026-12-01 实现扩展保存在 <a href="../engineering/contracts/extensions-v1.1.json">extensions-v1.1.json</a>，其 info 版本已增至 1.2.0；历史文件名保留以兼容加载入口。服务将其与规范 OpenAPI 合并。新增独立运营身份、精确版本 App 更新授权、角色范围、签名永久撤销、按工单读取诊断、证据读取和 App 更新管理入口；请求仍使用明确认证和幂等约束。<code>operations-extension.schema.json</code> 增加严格诊断白名单。Room schema 3 的下载指令代号是本地迁移，不改变 C ABI v1。完整行为和兼容说明见<a href="../hall/development-round-2026-12-01.zh-CN.md">本轮手册</a>。</p>
 <p><a href="../engineering/decisions/0009-compiled-slot-identity-and-unicode-builds.md">ADR 0009</a> 新增编译产物身份 schema 1。它是构建检查，不改变运行 ABI、注册表 schema 或存档格式；原生构建、收集和最终 APK 检查必须同时遵守。</p>
 <p>新增 <a href="../engineering/decisions/0008-transfer-ownership-and-install-recovery.md">ADR 0008</a> 明确 Room schema 2 及 Android <code>journal_schema:2</code> 的私有持久化映射。local-records 新增 AndroidInstallJournalV2 分支，原 record_schema:1 DTO 和既有示例保持兼容；这不表示全部命令 revision/receipt 规则已实现。</p>
 <p>契约 v1 · 文档基线 v2.0 · 2026-11-06。这里保存开发必须遵守的协议；契约和示例本身不是服务、安装器或运行模块的实现，也不是验收证据。后续程序与已执行结果见<a href="../hall/README.zh-CN.md">实施手册</a>和<a href="../hall/implementation-status.md">验证记录</a>，剩余下载/安装缺口见<a href="../hall/transfer-install-review-2026-11-07.md">定向核对</a>。示例均为虚构协议数据，不包含可玩的游戏、真实资源、密钥或生产信任根。</p>
@@ -8444,7 +8451,7 @@ envelope = schema/purpose/key_id/algorithm/payload_sha256/payload_base64/signatu
 </tr>
 <tr>
 <td><a href="../engineering/contracts/errors.json">errors.json</a></td>
-<td>50 错误码、HTTP 状态、重试/恢复与玩家文案</td>
+<td>51 错误码、HTTP 状态、重试/恢复与玩家文案</td>
 </tr>
 <tr>
 <td><a href="../engineering/contracts/runtime-api-v1.h">runtime-api-v1.h</a></td>
@@ -8481,4 +8488,10 @@ python -m venv 'E:\dev\sandbox\游戏移植\tools\doc-venv'
 &amp; 'E:\dev\sandbox\游戏移植\tools\doc-venv\Scripts\python.exe' -X utf8 docs/engineering/verify_baseline.py --report 'E:\dev\sandbox\游戏移植\doc-review.json'
 </code></pre>
 <p>先创建对应 TEMP/cache 父目录，必要时为已有 Python 传入任务内 <code>--deps</code> 目录。校验器只读规范，报告仅写显式路径，默认 stdout。内容包含需求/页面/验收追踪、离线 Schema/OpenAPI、示例语义、签名和负例、状态和本地链接。报告不包含游戏/服务已运行的结论。</p>
-<p>离线阅读手册由 <a href="../engineering/build_handbook.py">build_handbook.py</a> 从 14 份规范 Markdown 生成；使用同一文档工具环境运行，修改源后同步重建。正文中的 Mermaid 源以代码块保留供研发查看，不依赖远程渲染服务。</p><a class="backtop" href="#top">返回目录 ↑</a></article></main></body></html>
+<p>离线阅读手册由 <a href="../engineering/build_handbook.py">build_handbook.py</a> 从 14 份规范 Markdown 生成；使用同一文档工具环境运行，修改源后同步重建。正文中的 Mermaid 源以代码块保留供研发查看，不依赖远程渲染服务。</p>
+<p>2026-12-01 兼容修正：<code>DiagnosticRequest.content_type</code> 允许客户端实际使用的 <code>application/zip</code> 与旧版 <code>application/gzip</code>；两种格式都只容纳 ≤1 MiB、相同白名单 JSON 诊断报告，ZIP 仅允许 <code>diagnostic.json</code> 一项。<code>DiagnosticAccess</code> 返回实际媒体类型，后台下载按类型命名。离线校验同时验证原始 43 个操作及合并后的 53 个操作（48 路径），扩展引用同样禁止网络解析。</p>
+<h2 id="doc-contracts-080-additive-consistency-rules">0.8.0 additive consistency rules / 一致性补充</h2>
+<p><a href="../engineering/decisions/0015-recovery-approval-and-evidence-consistency.md">ADR 0015</a> freezes OPT-32–56. Extensions are <strong>1.4.0</strong>, with the same 57 operations/51 paths. <code>ReleaseApproval</code> binds affirmative review to exact committed facts; blocking invalidates it and restoration stays blocked until independent review plus new applicable evidence. <code>EvidenceSummary</code> exposes a redacted date/range, and browse DTOs include runtime/minimum metadata for local action overrides. Operator-only raw evidence remains private.</p>
+<p><code>AndroidReadyMarker</code> explicitly maps the private <code>.ready.json</code> three-field adapter. <code>release_id</code>, <code>manifest_sha256</code> and <code>file_count</code> are serialized. <code>game_id</code>, installed directory, selected index, byte count, file hashes, slot and transaction owner are resolved from the validated immutable manifest/index, owned journal and fixed private paths. The adapter schema does not authorize activation: full index/file verification, publication barriers and Room activation still apply. The normative eleven-field <code>ReadyMarker</code> remains unchanged for other consumers.</p>
+<p><code>AndroidInstallJournalV2.save_backup_fingerprint</code> binds the latest actual committed-save snapshot. <code>AndroidSaveImportIndexV1</code> carries optional from/target release and manifest identities together for rollback; the save index and active release update in one Room transaction. No Room column migration or ABI change is required. Old markers/journals stay readable; a missing old fingerprint triggers a fresh backup.</p>
+<p>Audit revision references distinguish mutations from read-only signing. Consent-generation event IDs prevent legitimate regeneration conflicts, and the server discards only conflicting observations while accounting for the entire batch. These are source/contracts, not device or deployment acceptance.</p><a class="backtop" href="#top">返回目录 ↑</a></article></main></body></html>

@@ -18,7 +18,6 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import org.json.JSONObject
 import org.nsa.hall.security.safeId
-import org.nsa.hall.security.sha256
 import java.io.File
 
 class GameActivity : NativeActivity() {
@@ -58,7 +57,7 @@ class GameActivity : NativeActivity() {
         }
         val library = config.getString("library_name")
         require(library.matches(Regex("libnsa_[a-z0-9_]+\\.so")))
-        require(sha256(File(applicationInfo.nativeLibraryDir, library)) == config.getString("library_sha256"))
+        require(GameProcess.verifiedLibrary?.matches(File(applicationInfo.nativeLibraryDir), library, config.getString("library_sha256")) == true)
         // Register JNI commands with this class loader before NativeActivity's dlopen.
         System.loadLibrary("nsa_bootstrap")
         GameProcess.activity = this

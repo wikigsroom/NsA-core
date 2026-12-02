@@ -26,6 +26,8 @@ class SessionController(private val repository: HallRepository, private val scop
     val protectedRuntime = MutableStateFlow(false)
     val connectingExisting = MutableStateFlow(false)
     val cancellationEpoch = MutableStateFlow(0L)
+    val hallCoversReleased = MutableStateFlow(false)
+    private var handoffAcknowledged = false
     private var game: Messenger? = null
     private var session: SessionRecord? = null
     private var nonce = ""
@@ -43,6 +45,8 @@ class SessionController(private val repository: HallRepository, private val scop
     private var watchdogWarned = false
     private var timeout: Job? = null
     private var pendingContext: JSONObject? = null
+    private var attemptGameId = ""
+    private var attemptReleaseId = ""
     private val events = Channel<Pair<Int, Bundle>>(256)
     private val incoming = Messenger(Handler(Looper.getMainLooper()) { event -> events.trySend(event.what to Bundle(event.data)); true })
     init { scope.launch { for ((kind, data) in events) {
@@ -144,7 +148,8 @@ class SessionController(private val repository: HallRepository, private val scop
         val suppliedNonce = bundle.getString("nonce") ?: json.optString("nonce")
         if (bundle.getString("session_id") != active.id || bundle.getInt("generation", -1) != active.generation || suppliedNonce != nonce) return
         pid = bundle.getInt("pid")
-        finish("crashed", "原游戏会话已结束；存档以上次真实写入为准", active.id)
+        if (bundle.getBoolean("preparation_failed")) finish("failed", "运行组件未通过准备校验，请更新 App 或重新检查组件", active.id)
+        else finish("crashed", "原游戏会话已结束；存档以上次真实写入为准", active.id)
     }
     private fun belongsToSession(data: Bundle): Boolean = session?.let {
         !finishing && data.getString("session_id") == it.id && data.getInt("generation", -1) == it.generation && data.getInt("pid") == pid
@@ -152,11 +157,16 @@ class SessionController(private val repository: HallRepository, private val scop
     fun launch(source: Activity, gameId: String) {
         if (launching.value || finishing || recovering) return
         session?.let { active ->
-            if (active.gameId == gameId && pid > 0) source.startActivity(Intent(source, GameActivity::class.java).putExtra("session_id", active.id).putExtra("nonce", nonce))
+            if (active.gameId == gameId && pid > 0) {
+                activity = WeakReference(source); preparedForActivity = true; enterGameRequested = true
+                launching.value = true; handoffAcknowledged = hallCoversReleased.value
+                startPreparedActivity()
+            }
             else message.value = "请先返回或结束当前游戏，再开始另一款游戏"
             return
         }
         val id = UUID.randomUUID().toString(); launchToken = id; cancelled = false
+        attemptGameId = gameId; attemptReleaseId = ""
         cancellationEpoch.value = ++connectionEpoch
         enterGameRequested = true
         activity = WeakReference(source)
@@ -165,9 +175,11 @@ class SessionController(private val repository: HallRepository, private val scop
     }
     private suspend fun beginLaunch(id: String, gameId: String) {
         try {
-            repository.recordSessionDiagnostic(id, gameId, phase = "launch_requested")
             val (selection, pendingSession) = withContext(Dispatchers.IO) { repository.operationLock.withLock {
-                repository.recordSessionDiagnostic(id, gameId, phase = "checking_resources")
+                val active = repository.dao.game(gameId)?.activeRelease.orEmpty()
+                attemptReleaseId = active.takeIf { it.isNotBlank() && repository.dao.install(gameId, it) != null }.orEmpty()
+                repository.recordSessionDiagnostic(id, gameId, attemptReleaseId, "launch_requested")
+                repository.recordSessionDiagnostic(id, gameId, attemptReleaseId, "checking_resources")
                 val selection = repository.preflightUnderOperationLock(gameId)
                 if (cancelled || launchToken != id) throw CancellationException("Launch cancelled")
                 SaveManager(repository).recoverUnderOperationLock(gameId)
@@ -180,7 +192,7 @@ class SessionController(private val repository: HallRepository, private val scop
             val (record, install) = selection
             // Retain 8 MiB of old logs plus the native writer's 40 MiB active
             // budget, leaving 2 MiB for bounded structured session histories.
-            withContext(Dispatchers.IO) { repository.trimSessionLogs(8L * 1024 * 1024) }
+            withContext(Dispatchers.IO) { require(repository.trimSessionLogs(8L * 1024 * 1024).budgetSatisfied) { "旧日志空间尚未回收，请检查可用空间后重试；已有游戏与存档保留" } }
             if (cancelled || launchToken != id || finishing) return
             withContext(Dispatchers.IO) {
             val manifest = JSONObject(install.manifest); val slot = repository.trust.slot(manifest)
@@ -210,11 +222,19 @@ class SessionController(private val repository: HallRepository, private val scop
           catch (error: Exception) { finish("failed", error.message ?: "无法启动游戏", id) }
     }
     fun attach(source: Activity) { activity = WeakReference(source); startPreparedActivity() }
+    fun completeHallHandoff(source: Activity) {
+        if (!hallCoversReleased.value || source != activity.get()) return
+        handoffAcknowledged = true
+        startPreparedActivity()
+    }
     private fun startPreparedActivity() {
         val source = activity.get() ?: return
         val active = session ?: return
         if (cancelled || finishing || !preparedForActivity || !launching.value || source.isFinishing || source.isDestroyed || (source as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) != true) return
-        source.startActivity(Intent(source, GameActivity::class.java).putExtra("session_id", active.id).putExtra("nonce", nonce))
+        if (!hallCoversReleased.value) { hallCoversReleased.value = true; return }
+        if (!handoffAcknowledged) return
+        try { source.startActivity(Intent(source, GameActivity::class.java).putExtra("session_id", active.id).putExtra("nonce", nonce)) }
+        catch (_: Exception) { scope.launch { finish("failed", "系统未能打开游戏窗口，请重试", active.id) }; return }
         preparedForActivity = false; enterGameRequested = false; launching.value = false; message.value = ""
     }
     private suspend fun prepared(bundle: Bundle) {
@@ -317,14 +337,15 @@ class SessionController(private val repository: HallRepository, private val scop
                 val saved = repository.dao.session(expectedId) ?: current
                 if (saved != null) repository.dao.putSession(saved.copy(state = state, error = error, updated = System.currentTimeMillis()))
                 val phase = when (state) { "ended" -> "return_to_hall"; "cancelled" -> "cancelled"; "crashed" -> "crashed"; else -> if (saved?.state == "fatal_error") "crashed" else "launch_failed" }
-                repository.recordSessionDiagnostic(expectedId, saved?.gameId.orEmpty(), saved?.releaseId.orEmpty(), phase, diagnosticContext)
+                repository.recordSessionDiagnostic(expectedId, saved?.gameId ?: attemptGameId, saved?.releaseId ?: attemptReleaseId, phase, diagnosticContext)
                 if (saved != null && state == "ended") org.nsa.hall.transfer.ContentHealth(repository).stageUnderOperationLock(saved.copy(state = state, error = error))
                 repository.dao.deleteFact("runtime-context:$expectedId")
                 repository.trimSessionLogs()
             } }
             repository.scheduleDownloads()
         } finally {
-            launchToken = ""; launching.value = false; message.value = error; finishing = false
+            launchToken = ""; attemptGameId = ""; attemptReleaseId = ""; handoffAcknowledged = false
+            hallCoversReleased.value = false; launching.value = false; message.value = error; finishing = false
         }
     }
 }

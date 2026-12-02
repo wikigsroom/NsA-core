@@ -77,7 +77,7 @@ suspend fun HallRepository.recordSessionDiagnostic(id: String, game: String = ""
         dao.expireSessionDiagnostics(now - 7L * 86400000); dao.trimSessionDiagnostics()
     }
     val observation = when (phase) {
-        "runtime_prepared" -> "launch" to "started"
+        "launch_requested" -> "launch" to "started"
         "first_frame" -> "launch" to "succeeded"
         "runtime_entered" -> "runtime" to "started"
         "return_to_hall" -> "runtime" to "succeeded"

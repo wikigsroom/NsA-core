@@ -13,19 +13,29 @@ import org.nsa.hall.BuildConfig
 import org.nsa.hall.security.sha256
 import java.time.Instant
 import java.util.concurrent.TimeUnit
+import java.util.UUID
 
 /** Separate, explicit opt-in. Errors in optional observations never fail gameplay. */
 class UsageObservations(private val repository: HallRepository) {
-    companion object { private val consentLock = Mutex() }
+    companion object {
+        private val consentLock = Mutex()
+        private val uploads = ObservationUploadGate()
+    }
+    private suspend fun epoch(): String = repository.dao.fact("usage-generation")?.value ?: UUID.randomUUID().toString().also {
+        repository.dao.putFact(Fact("usage-generation", it))
+    }
     suspend fun consent(enabled: Boolean) = consentLock.withLock {
         repository.preferences.boolean("usageMetrics", enabled)
         if (!enabled) {
+            uploads.withdraw()
             WorkManager.getInstance(repository.context).cancelUniqueWork("usage-observations")
             WorkManager.getInstance(repository.context).cancelUniqueWork("usage-observations-periodic")
             repository.dao.deleteFacts("usage-%")
-        } else schedule()
+        } else { uploads.activate(epoch()); schedule() }
     }
-    suspend fun resume() = consentLock.withLock { if (repository.preferences.get().usageMetrics) schedule() }
+    suspend fun resume() = consentLock.withLock {
+        if (repository.preferences.get().usageMetrics) { uploads.activate(epoch()); schedule() }
+    }
     private fun schedule() {
         val request = OneTimeWorkRequestBuilder<UsageObservationWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS).build()
@@ -39,14 +49,15 @@ class UsageObservations(private val repository: HallRepository) {
     suspend fun record(attempt: String, game: String, release: String, category: String, outcome: String, code: String = "") {
         try { consentLock.withLock {
             if (!repository.preferences.get().usageMetrics || release.isBlank()) return
-            val id = sha256("usage-v1:$attempt:$category:$outcome:$code".toByteArray()).take(32)
+            val generation = epoch()
+            val id = sha256("usage-v2:$generation:$attempt:$category:$outcome:$code".toByteArray()).take(32)
             if (repository.dao.fact("usage-seen:$id") != null) return
             val capability = repository.capability()
             val gpu = capability.optString("gpu_family").lowercase().let { when { "adreno" in it -> "adreno"; "mali" in it -> "mali"; it.isBlank() -> "unknown"; else -> "other" } }
             val ram = capability.optString("ram_bytes").toLongOrNull()?.let { when { it < 6L * 1024 * 1024 * 1024 -> "under6"; it <= 8L * 1024 * 1024 * 1024 -> "6to8"; else -> "8plus" } } ?: "unknown"
             val page = when (capability.optString("page_size_bytes")) { "4096" -> "4k"; "16384" -> "16k"; "" -> "unknown"; else -> "other" }
             val api = when (Build.VERSION.SDK_INT) { in 31..32 -> "31-32"; in 33..34 -> "33-34"; else -> "35plus" }
-            val event = JSONObject().put("event_id", id).put("attempt_id", sha256(attempt.toByteArray()).take(32))
+            val event = JSONObject().put("event_id", id).put("attempt_id", sha256("$generation:$attempt".toByteArray()).take(32))
                 .put("game_id", game).put("release_id", release).put("category", category).put("outcome", outcome)
                 .put("app_version_code", BuildConfig.VERSION_CODE).put("app_build_id", repository.trust.appBuildId)
                 .put("device_bucket", "$api:$gpu:$ram:$page").put("occurred_at", Instant.now().toString())
@@ -69,16 +80,31 @@ class UsageObservations(private val repository: HallRepository) {
             record("${row.id}:${row.commandGeneration}:${row.failures}", row.gameId, row.releaseId, category, outcome, code)
         } catch (error: CancellationException) { throw error } catch (_: Exception) { /* Optional observation only. */ }
     }
-    suspend fun flush(): Boolean = consentLock.withLock {
-        if (!repository.preferences.get().usageMetrics) return true
-        val queue = repository.dao.facts("usage-outbox:%", 50)
-        val events = queue.filter { Instant.parse(JSONObject(it.value).getString("occurred_at")).toEpochMilli() >= System.currentTimeMillis() - 7L * 86400000 }
-        (queue - events.toSet()).forEach { repository.dao.deleteFact(it.key) }
-        if (events.isEmpty()) return true
-        val response = repository.api.request("/v1/observations", JSONObject().put("consent", true).put("consent_version", "usage-v1").put("events", JSONArray(events.map { JSONObject(it.value) })))
-        require(response.getInt("accepted") + response.getInt("duplicates") + response.getInt("discarded") == events.size)
-        events.forEach { repository.dao.deleteFact(it.key) }
-        repository.dao.facts("usage-outbox:%", 1).isEmpty()
+    suspend fun flush(): Boolean {
+        val batch = consentLock.withLock {
+            if (!repository.preferences.get().usageMetrics) return true
+            val generation = epoch()
+            val queue = repository.dao.facts("usage-outbox:%", 50)
+            val events = queue.filter { Instant.parse(JSONObject(it.value).getString("occurred_at")).toEpochMilli() >= System.currentTimeMillis() - 7L * 86400000 }
+            (queue - events.toSet()).forEach { repository.dao.deleteFact(it.key) }
+            if (events.isEmpty()) return true
+            uploads.activate(generation)
+            generation to events
+        }
+        val (generation, events) = batch
+        val flight = UUID.randomUUID().toString()
+        try {
+            val response = repository.api.request("/v1/observations", JSONObject().put("consent", true).put("consent_version", "usage-v1")
+                .put("events", JSONArray(events.map { JSONObject(it.value) })), beforeCall = { call ->
+                    uploads.register(flight, generation, call::cancel)
+                })
+            require(response.getInt("accepted") + response.getInt("duplicates") + response.getInt("discarded") == events.size)
+            return consentLock.withLock {
+                if (!repository.preferences.get().usageMetrics || repository.dao.fact("usage-generation")?.value != generation) return@withLock true
+                events.forEach { if (repository.dao.fact(it.key)?.value == it.value) repository.dao.deleteFact(it.key) }
+                repository.dao.facts("usage-outbox:%", 1).isEmpty()
+            }
+        } finally { uploads.finish(flight) }
     }
 }
 

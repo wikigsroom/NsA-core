@@ -236,6 +236,8 @@ class TransferPersistenceTest {
         assertNotNull(StorageReconciliation(r).installationProblem(record, stage, true))
         Installation(r).recover()
         assertEquals("failed", r.dao.transfer(row.id)!!.state)
+        assertEquals("INSTALL_COMMIT_FAILED", r.dao.transfer(row.id)!!.errorCode)
+        assertEquals("installing", r.dao.transfer(row.id)!!.errorPhase)
         assertEquals("BAD", File(target, "RomFS/nested/data").readText())
         assertTrue(File(r.context.filesDir, "install-journals/${row.id}.json").exists())
     } }

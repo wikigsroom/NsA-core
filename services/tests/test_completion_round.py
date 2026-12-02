@@ -56,7 +56,7 @@ def test_manifest_admission_and_existing_unlisted_grant(system, tmp_path):
 
 
 def test_region_is_an_authenticated_edge_fact_and_existing_urls_recheck_it(system,tmp_path):
-    platform,client,_=system;manifest,_=release(system,tmp_path)
+    platform,client,tokens=system;manifest,_=release(system,tmp_path)
     platform.settings=replace(platform.settings,region_assertion_secret=b'region-test-secret-'*3)
     token=bootstrap(platform,client,True); other=bootstrap(platform,client,True)
     with platform.sessions.begin() as db:
@@ -64,6 +64,14 @@ def test_region_is_an_authenticated_edge_fact_and_existing_urls_recheck_it(syste
     assert client.get('/v1/catalogue',headers=auth(token)).json()['items']==[]
     signed=assertion(platform.settings.region_assertion_secret,'Bearer '+token,'TW')
     headers=auth(token,**{'X-NSA-Region-Assertion':signed})
+    # A changed rights revision needs an explicit new exact-fact review/publication.
+    assert client.get('/v1/releases/test-release/manifest',headers=headers).status_code==403
+    current=call(client,tokens['reviewer'],'/admin/v1/releases/test-release').json()
+    reviewed=call(client,tokens['reviewer'],'/admin/v1/releases/test-release/reviews',
+        {'expected_revision':current['revision'],'verdict':'approve','reason':'Independently review the changed region restriction.','evidence_ids':[]})
+    assert reviewed.is_success,reviewed.text
+    assert call(client,tokens['editor'],'/admin/v1/releases/test-release/publish',
+        {'expected_revision':reviewed.json()['revision'],'reason':'Republish the independently reviewed restricted region.'}).is_success
     assert len(client.get('/v1/catalogue',headers=headers).json()['items'])==1
     assert client.get('/v1/catalogue',headers=auth(other,**{'X-NSA-Region-Assertion':signed})).status_code==403
     assert client.get('/v1/catalogue',headers=auth(token,**{'X-NSA-Region-Assertion':signed+'tampered'})).status_code==403
@@ -159,7 +167,8 @@ def test_consent_dedup_retention_grouped_metrics_and_counter_scope(system,tmp_pa
     first=call(client,token,'/v1/observations',batch);assert first.is_success,first.text
     assert first.json()['accepted']==1
     second=call(client,token,'/v1/observations',batch);assert second.json()['duplicates']==1
-    assert call(client,token,'/v1/observations',{**batch,'events':[{**event,'outcome':'succeeded'}]}).status_code==422
+    conflict=call(client,token,'/v1/observations',{**batch,'events':[{**event,'outcome':'succeeded'}]})
+    assert conflict.is_success and conflict.json()['discarded']==1 and conflict.json()['accepted']==0
     with platform.sessions.begin() as db:
         actor=Actor('operator',{'oncall'},set(),all_games=True)
         result=summary(db,actor)

@@ -142,7 +142,6 @@ class TransferRunner(
         if (result.code in listOf(404, 410)) {
             try { repository.updatePolicies(network) } catch (error: CancellationException) { result.close(); throw error } catch (_: Exception) { }
         }
-        if (range != null) UsageObservations(repository).transfer(id, "range", if (result.code == 206) "succeeded" else "failed")
         return result to grant
     }
     private suspend fun auxiliary(id: String, manifest: JSONObject, key: String, limit: Long, root: File): File {
@@ -206,11 +205,21 @@ class TransferRunner(
                     var complete = false
                     opened.first.use {
                         if (it.code == 416) {
-                            if (!TransferProtocol.completeAfter416Checked(it, archive, manifest.getJSONObject("archive"), grant.getString("etag")) { checkpoint(id) }) throw TransferProtocolException("范围不可满足，本地文件尚未通过完整校验；已保留可信分块", code = "HTTP_RANGE_MISMATCH")
+                            if (!TransferProtocol.completeAfter416Checked(it, archive, manifest.getJSONObject("archive"), grant.getString("etag")) { checkpoint(id) }) {
+                                UsageObservations(repository).transfer(id, "range", "failed", "HTTP_RANGE_MISMATCH")
+                                throw TransferProtocolException("范围不可满足，本地文件尚未通过完整校验；已保留可信分块", code = "HTTP_RANGE_MISMATCH")
+                            }
+                            UsageObservations(repository).transfer(id, "range", "succeeded")
                             complete = true
                         } else {
-                            if (it.code != 206) throw TransferProtocol.failure(it)
-                            TransferProtocol.range(it, offset, bytes, row.total, grant.getString("etag"))
+                            try {
+                                if (it.code != 206) throw TransferProtocol.failure(it)
+                                TransferProtocol.range(it, offset, bytes, row.total, grant.getString("etag"))
+                            } catch (error: Exception) {
+                                UsageObservations(repository).transfer(id, "range", "failed", TransferFailure.from(error, "downloading").code)
+                                throw error
+                            }
+                            UsageObservations(repository).transfer(id, "range", "succeeded")
                             val temporary = File(root, "chunk.partial")
                             try {
                                 val digest = MessageDigest.getInstance("SHA-256"); var received = 0L

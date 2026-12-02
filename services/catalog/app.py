@@ -37,7 +37,8 @@ from .receipts import ReceiptCipher
 from .artifact_access import require_artifact_read, require_reference_access
 from .diagnostics import verify_diagnostic
 from .record_access import can_read_record, require_record_access, can_read_audit
-from .compatibility import evidence_for, runtime_fingerprint, validate_verified_identity
+from .compatibility import evidence_for, runtime_fingerprint, validate_verified_identity, admission_metadata, public_evidence
+from .approvals import approval_record, require_release_approval
 from .metrics import accept as accept_observations, summary as metrics_summary, counter as metric_counter
 
 logger = logging.getLogger('nsa.contracts')
@@ -103,8 +104,20 @@ class Platform:
 
     def audit(self, db, actor, action, target, request_id, data):
         # Store references and reasons, never bearer tokens or private material contents.
+        kinds = (('app_update', 'app_update_candidate') if action == 'publishAppUpdate' else
+                 ('app_update_candidate',) if 'AppUpdateCandidate' in action else
+                 ('revoked_key',) if action == 'revokeSigningKey' else
+                 ('roles',) if action in ('changeSubjectRoles', 'setPrincipalRoles') else
+                 ('rights',) if 'Rights' in action else ('release',) if 'Release' in action else
+                 ('evidence',) if 'CompatibilityEvidence' in action else ('build',) if 'Build' in action else
+                 ('game',) if 'Game' in action else ('artifact',) if 'ArtifactUpload' in action else
+                 ('feedback',) if 'Feedback' in action else ())
+        matches = list(db.scalars(select(Record).where(Record.identity == target, Record.kind.in_(kinds))))
+        revisions = [{'kind': row.kind, 'revision': row.revision} for row in matches]
         db.add(Audit(identity=identity(), actor=actor.identity, action=action, target=target, request_id=request_id,
-                     occurred=int(time.time()), payload=json.dumps({'reason': data.get('reason', ''), 'expected_revision': data.get('expected_revision')})))
+                     occurred=int(time.time()), payload=json.dumps({'reason': data.get('reason', ''), 'expected_revision': data.get('expected_revision'),
+                         'before_revision': data.get('expected_revision', 0 if action.startswith('create') or action in ('publishAppUpdate', 'registerBuild', 'revokeSigningKey') else None),
+                         'before_revisions': data.get('_audit_before', []), 'after_revisions': revisions})))
 
     def admin_result(self, db, row, request_id, operation=None):
         operation_id = operation or identity('op-')
@@ -145,10 +158,13 @@ class Platform:
             status, reason = 'unsupported', 'release_blocked'
         else:
             verified = evidence_for(db, release, manifest, capability, app_version, app_build_id, registry_sha, runtime_bindings or [])
-            status, reason = ('verified', 'device_evidence') if verified else ('unverified', 'current_combination_not_verified')
-            result = {'status': status, 'reason_code': reason, 'evaluated_at': utc(), 'known_limitations': [] if verified else ['Actual gameplay and save/reload are not verified for this device.']}
+            status = verified.data()['result'] if verified else 'unverified'
+            reason = 'device_evidence' if status == 'verified' else 'experimental_evidence' if verified else 'current_combination_not_verified'
+            result = {'status': status, 'reason_code': reason, 'evaluated_at': utc(), 'known_limitations':
+                verified.data().get('known_limitations', []) if status == 'verified' else ['Actual gameplay and save/reload are not formally verified for this device.']}
             if verified:
                 result['evidence_id'] = verified.identity
+                result['evidence_summary'] = public_evidence(verified)
             return result
         return {'status': status, 'reason_code': reason, 'evaluated_at': utc(), 'required_app_version_code': manifest['required_app_version_code'], 'known_limitations': []}
 
@@ -158,7 +174,7 @@ class Platform:
         return {'game_id': game['game_id'], 'name': game['name'], 'aliases': game.get('aliases', []), 'genre': game['genre'],
                 **({'cover_url': game['cover_url']} if game.get('cover_url') else {}),
                 'release_id': release.identity, 'published_at': release.data().get('published_at', utc(release.updated)),
-                'compatibility': self.compatibility(db, release), 'download_bytes': manifest['archive']['bytes']}
+                'compatibility': self.compatibility(db, release), 'download_bytes': manifest['archive']['bytes'], **admission_metadata(manifest)}
 
     def page(self, db, kind, query, transform=view, predicate=lambda row: True, actor=None):
         limit = min(max(int(query.get('limit', 24)), 1), 50)
@@ -245,7 +261,8 @@ class Platform:
             return {'game': self.summary(db, release), 'game_version': release.data()['game_version'], 'manifest_sha256': digest(canonical(manifest)),
                     'languages': game['languages'], 'input_modes': game['input_modes'], 'description': game['description'],
                     'download_bytes': manifest['archive']['bytes'], 'unpacked_bytes': manifest['unpacked_bytes'], 'working_bytes': manifest['working_bytes'], 'file_index_bytes': manifest['file_index']['bytes'], 'chunk_index_bytes': manifest['chunk_index']['bytes'],
-                    'runtime_slot_id': manifest['runtime']['runtime_slot_id'], 'offline_permitted': manifest['offline_permitted'], 'release_state': release.state}
+                    'runtime_slot_id': manifest['runtime']['runtime_slot_id'], 'offline_permitted': manifest['offline_permitted'], 'release_state': release.state,
+                    **admission_metadata(manifest)}
         if op == 'evaluateCompatibility':
             context = identity('cap-')
             data = {**body, 'expires': int(time.time()) + 3600}
@@ -261,10 +278,12 @@ class Platform:
             release = needed(db, 'release', path['release_id'])
             if not (self.visible(db, release, actor) or self.held_grant(db, release, actor)):
                 raise ApiError('NOT_FOUND', 'The requested manifest is not available to this installation', 404)
+            require_release_approval(db, release)
             return self.signer.envelope('release', self.manifest(db, release))
         if op == 'createDownloadSession':
             release = needed(db, 'release', body['release_id'])
             if not self.visible(db, release, actor): raise ApiError('RELEASE_BLOCKED', 'Release cannot be downloaded', 403)
+            require_release_approval(db, release)
             manifest = self.manifest(db, release)
             if body['manifest_sha256'] != digest(canonical(manifest)): raise Conflict('Manifest identity differs')
             context = needed(db, 'capability', body['capability_context_id'])
@@ -440,9 +459,10 @@ class Platform:
             apk = needed(db, 'artifact', metadata['apk']['object_id'])
             require_artifact_read(db, actor, apk)
             if apk.state != 'verified' or apk.data()['kind'] != 'app_apk' or any(apk.data()[key] != metadata['apk'][key] for key in ('bytes', 'sha256')): raise Conflict('App update APK is not verified')
+            before = [{'kind': 'app_update', 'revision': 0}, {'kind': 'app_update_candidate', 'revision': candidate.revision}]
             row = create(db, 'app_update', target, metadata, actor.identity, 'published')
             change(db, candidate, candidate.revision, candidate.data(), 'published')
-            self.audit(db, actor, op, row.identity, request_id, body)
+            self.audit(db, actor, op, row.identity, request_id, {**body, '_audit_before': before})
             return self.admin_result(db, row, request_id)
         reads = {'listAdminGames': 'game', 'listAdminReleases': 'release', 'listFeedbackTickets': 'feedback'}
         singles = {'getAdminGame': ('game', 'game_id'), 'getAdminRelease': ('release', 'release_id'), 'getRightsRecord': ('rights', 'rights_record_id'), 'getBuildRecord': ('build', 'build_id'), 'getAdminOperation': ('operation', 'operation_id')}
@@ -593,11 +613,17 @@ class Platform:
             row = needed(db, kind, path[key])
             require_record_access(db, actor, row)
             if row.owner == actor.identity: raise PermissionError('A different reviewer must approve this record')
-            if kind == 'release' and row.state not in ('verified', 'rejected'): raise Conflict('Release must pass artifact verification before review')
+            if kind == 'release' and row.state not in ('verified', 'rejected', 'blocked', 'published', 'unlisted'):
+                raise Conflict('Release must pass artifact verification before review')
             if kind == 'rights':
                 for obj in row.data()['material_object_ids']:
                     if needed(db, 'artifact', obj).state != 'verified': raise Conflict('Rights document is not verified')
-            row = change(db, row, body['expected_revision'], {**row.data(), 'reviewer_id': actor.identity, 'review_reason': body['reason']}, 'approved' if body['verdict'] == 'approve' else 'rejected')
+            data = {**row.data(), 'reviewer_id': actor.identity, 'review_reason': body['reason']}
+            if kind == 'release':
+                if body.get('evidence_ids'): data['evidence_ids'] = body['evidence_ids']
+                data['approval'] = approval_record(db, row, actor.identity, body['verdict'], data, restoration=row.state == 'blocked')
+            state = row.state if kind == 'release' and row.state == 'blocked' else 'approved' if body['verdict'] == 'approve' else 'rejected'
+            row = change(db, row, body['expected_revision'], data, state)
         elif op == 'verifyReleaseArtifacts':
             require(actor, 'verify')
             row = needed(db, 'release', path['release_id'])
@@ -618,10 +644,14 @@ class Platform:
             if action == 'publish' and row.state != 'approved': raise Conflict('Release needs independent approval before publication')
             if action == 'unblock' and row.state != 'blocked': raise Conflict('Release is not blocked')
             if action in ('publish', 'unblock'):
+                require_release_approval(db, row, restoration=action == 'unblock')
                 if rights.state != 'approved' or rights.data().get('valid_until', '9999') < utc() or rights.data()['valid_from'] > utc(): raise Conflict('Rights are not valid')
                 if not self.manifest(db, row): raise Conflict('Verified manifest is missing')
                 evidence = [needed(db, 'evidence', e).data() for e in data.get('evidence_ids', [])]
                 if data['channel'] == 'official' and not any(e['result'] == 'verified' for e in evidence): raise Conflict('Official publication requires verified device evidence')
+            if action == 'block':
+                data = {**data, 'approval': None, 'blocked_revision': row.revision + 1,
+                        'blocked_by': actor.identity, 'blocked_at': utc(), 'blocked_evidence_ids': data.get('evidence_ids', [])}
             row = change(db, row, body['expected_revision'], {**data, 'published_at': data.get('published_at', utc()), 'policy_reason': body['reason']}, state)
         else:
             raise ApiError('NOT_FOUND', 'Unknown operation', 404)
@@ -688,6 +718,16 @@ def create_app(settings=None):
                             actor.region = request_region(platform.settings.region_assertion_secret, request.headers.get('Authorization', ''),
                                                           request.headers.get('X-NSA-Region-Assertion', ''))
                         if admin: require_contract_roles(actor, operation)
+                        # Assign only server-resolved, attributable identities,
+                        # before dispatch can reject an owned renewal on policy.
+                        if operation['operationId'] == 'renewDownloadSession':
+                            held = db.get(Record, ('download', request.path_params['download_session_id']))
+                            if held is not None and held.owner == actor.identity:
+                                release = db.get(Record, ('release', held.data()['release_id']))
+                                if release is not None: request.state.metric_release = release.identity
+                        elif operation['operationId'] == 'createDownloadSession':
+                            release = db.get(Record, ('release', body['release_id']))
+                            if release is not None and platform.visible(db, release, actor): request.state.metric_release = release.identity
                         now = time.monotonic()
                         rate_key = (actor.identity if not public else (request.client.host if request.client else 'local'), operation['operationId'])
                         with platform.rate_lock:

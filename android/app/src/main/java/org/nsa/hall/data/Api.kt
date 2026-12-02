@@ -103,11 +103,11 @@ class Api(private val context: Context, private val preferences: Preferences) {
         val body = pending.getJSONObject("bootstrap_body")
         return send("/v1/bootstrap", body, null, pending.getString("bootstrap_key"), network = network)
     }
-    suspend fun request(path: String, body: JSONObject? = null, network: android.net.Network? = null): JSONObject {
+    suspend fun request(path: String, body: JSONObject? = null, network: android.net.Network? = null, beforeCall: ((Call) -> Unit)? = null): JSONObject {
         val auth = credentials(network = network)
-        try { return send(path, body, auth.getString("access_token"), network = network) } catch (error: ApiException) {
+        try { return send(path, body, auth.getString("access_token"), network = network, beforeCall = beforeCall) } catch (error: ApiException) {
             if (error.status != 401 || error.code != "AUTH_EXPIRED") throw error
-            return send(path, body, credentials(true, auth.getString("access_token"), network).getString("access_token"), network = network)
+            return send(path, body, credentials(true, auth.getString("access_token"), network).getString("access_token"), network = network, beforeCall = beforeCall)
         }
     }
     suspend fun policyResponse(network: android.net.Network? = null): PolicyResponse {
@@ -127,13 +127,16 @@ class Api(private val context: Context, private val preferences: Preferences) {
             override fun lookup(hostname: String) = network.getAllByName(hostname).toList()
         }).build()
     }
-    private suspend fun send(path: String, body: JSONObject?, token: String?, idempotencyKey: String? = null, baseEndpoint: String? = null, network: android.net.Network? = null): JSONObject = withContext(Dispatchers.IO) {
+    private suspend fun send(path: String, body: JSONObject?, token: String?, idempotencyKey: String? = null, baseEndpoint: String? = null, network: android.net.Network? = null, beforeCall: ((Call) -> Unit)? = null): JSONObject = withContext(Dispatchers.IO) {
         val began = android.os.SystemClock.elapsedRealtime()
         val url = (baseEndpoint ?: endpoint()) + path
         val request = Request.Builder().url(url).header("Accept", "application/json")
         if (token != null) request.header("Authorization", "Bearer $token")
         if (body != null) request.header("Idempotency-Key", idempotencyKey ?: UUID.randomUUID().toString()).post(body.toString().toRequestBody("application/json".toMediaType()))
-        networkClient(url, network).newCall(request.build()).execute().use { response ->
+        val client = networkClient(url, network).let { if (beforeCall == null) it else it.newBuilder().callTimeout(20, TimeUnit.SECONDS).build() }
+        val call = client.newCall(request.build())
+        beforeCall?.invoke(call)
+        call.execute().use { response ->
             val data = response.body?.byteStream()?.use { it.readBounded(3 * 1024 * 1024 + 1) } ?: ByteArray(0)
             require(data.size <= 3 * 1024 * 1024) { "服务响应过大" }
             if (path.startsWith("/v1/catalogue")) {

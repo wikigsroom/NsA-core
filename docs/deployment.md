@@ -1,5 +1,7 @@
 # Deployment and content operations
 
+[0.8.0 current changes / 当前约束](hall/operations-v0.8.0-2026-12-02.md): coordinated API/worker/signer upgrade, exact approval, fresh restoration evidence, explicit version/save recovery, consent generations and frozen performance inputs. Android 0.5.0 / code 5, Room 4, projections 3, extensions 1.4.0; actual phone/deployment remains user-deferred.
+
 [Before deployment: projection schema 2 migration, retention policy/health, restore budgets and public two-game acceptance; actual location remains user-deferred](hall/optimization-round-2026-12-02.md).
 
 Native process control, preflight, encrypted backup, isolated extraction and protected Android CI are now implemented; see the [2026-12-01 operating guide](hall/development-round-2026-12-01.md). Actual deployment remains user-deferred.

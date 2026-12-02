@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,6 +45,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import coil.imageLoader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -69,6 +72,13 @@ private val Secondary = Color(0xFF9EAAB5)
 private val Border = Color(0xFF303943)
 private val Warning = Color(0xFFE8C47E)
 private val Error = Color(0xFFF0A6A6)
+private val LocalCoversEnabled = staticCompositionLocalOf { true }
+private val LocalBlockedVersions = staticCompositionLocalOf<Set<String>> { emptySet() }
+@Composable private fun HallTheme(covers: Boolean, blocked: Set<String>, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalCoversEnabled provides covers, LocalBlockedVersions provides blocked) {
+        MaterialTheme(colorScheme = Palette, content = content)
+    }
+}
 private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF102226), primaryContainer = Color(0xFF28434A), onPrimaryContainer = Accent, secondary = Accent, onSecondary = Bg, secondaryContainer = Color(0xFF28434A), onSecondaryContainer = Accent, background = Bg, onBackground = Color(0xFFF0F4F7), surface = Surface, onSurface = Color(0xFFF0F4F7), surfaceVariant = Raised, onSurfaceVariant = Secondary, surfaceTint = Color.Transparent, surfaceDim = Bg, surfaceBright = Raised, surfaceContainerLowest = Bg, surfaceContainerLow = Surface, surfaceContainer = Surface, surfaceContainerHigh = Raised, surfaceContainerHighest = Raised, outline = Color(0xFF647888), outlineVariant = Border, error = Error)
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,6 +106,15 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
     val connectingExisting by model.controller.connectingExisting.collectAsStateWithLifecycle()
     val cancellationEpoch by model.controller.cancellationEpoch.collectAsStateWithLifecycle()
     val protectedRuntime by model.controller.protectedRuntime.collectAsStateWithLifecycle()
+    val coversReleased by model.controller.hallCoversReleased.collectAsStateWithLifecycle()
+    val blockedVersions by repository.blockedVersions.collectAsStateWithLifecycle()
+    LaunchedEffect(coversReleased, activity) {
+        if (coversReleased) {
+            withFrameNanos { }
+            activity.imageLoader.memoryCache?.clear()
+            model.controller.completeHallHandoff(activity)
+        }
+    }
     val latest by model.session.collectAsStateWithLifecycle()
     val transferNavigation by activity.transferNavigation.collectAsStateWithLifecycle()
     val transferCancelRequest by activity.transferCancelRequest.collectAsStateWithLifecycle()
@@ -166,7 +185,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
         }
     }
     val roots = listOf("discover", "library", "downloads", "settings")
-    MaterialTheme(colorScheme = Palette) {
+    HallTheme(covers = !coversReleased, blocked = blockedVersions) {
         BackHandler(enabled = route != "root" || tab != "discover") { if (route != "root") back() else tab = "discover" }
         Scaffold(containerColor = Bg, bottomBar = {
             if (ready && settings.welcomed && route == "root") NavigationBar(containerColor = Bg, tonalElevation = 0.dp, modifier = Modifier.border(BorderStroke(1.dp, Border))) {
@@ -260,7 +279,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                                 if (currentDetail.optBoolean("cached")) Notice("当前显示缓存资料；下载与更新需要重新连接目录。")
                                 Group("游戏信息") { InfoRow("下载大小", formatBytes(currentDetail.getString("download_bytes").toLong())); InfoRow("展开大小", formatBytes(currentDetail.getString("unpacked_bytes").toLong())); InfoRow("语言", currentDetail.getJSONArray("languages").strings().joinToString("、") { languageLabel(it) }); InfoRow("操作方式", currentDetail.getJSONArray("input_modes").strings().joinToString("、") { inputLabel(it) }); InfoRow("离线游玩", if (currentDetail.getBoolean("offline_permitted")) "首次准备完成后支持" else "需要联网验证") }
                                 Notice("本次完整准备至少需要 " + formatBytes(detailSpace(repository, currentDetail)) + " 可用空间（包含下载、展开、索引、工作空间与安全预留）。已有下载任务以任务中的实际进度为准。")
-                                if (selectedRecord?.activeRelease?.isNotEmpty() == true) { PrimaryButton(if (selectedInstall?.state == "ready") "继续游戏" else "资源需要修复", Icons.Outlined.PlayArrow) { startGame() }; SecondaryButton("管理游戏") { go("manage") } }
+                                if (selectedRecord?.activeRelease?.isNotEmpty() == true) { if (selectedRecord.activeRelease in blockedVersions) Notice("已安装版本已暂停运行；资源、存档与历史适配记录仍保留。") else PrimaryButton(if (selectedInstall?.state == "ready") "继续游戏" else "资源需要修复", Icons.Outlined.PlayArrow) { startGame() }; SecondaryButton("管理游戏") { go("manage") } }
                                 if (selectedRecord?.activeRelease != summary.getString("release_id")) when (summary.optJSONObject("compatibility")?.optString("status")) {
                                     "app_update_required" -> PrimaryButton("需要更新 App", Icons.Outlined.SystemUpdate) { go("app-update") }
                                     "unsupported", "blocked" -> Notice("当前设备或版本暂不支持下载，请查看适配说明。")
@@ -281,9 +300,10 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                             Group("游戏与数据") { SettingRow("存档与备份", "导出、导入与查看本地备份", Icons.Outlined.Save) { go("saves") }; SettingRow("操作与画面", "此游戏独立的操作偏好", Icons.Outlined.Tune) { go("game-settings") }; SettingRow("检查游戏更新", "保留存档并检查目录版本", Icons.Outlined.Update) { openGame(selected, "game-update") }; SettingRow("校验与修复", "检查文件完整性", Icons.Outlined.Build) { go("repair") } }
                             SecondaryButton("确认当前版本在本机可用") { dialog = "confirm-local-health" }
                             SecondaryButton("清理不再引用的旧版本") { model.perform { val bytes = ContentHealth(repository).collect(selected); model.notice.value = "已清理旧资源 " + formatBytes(bytes) + "；保留当前版本、可回退版本和存档引用" } }
-                            SecondaryButton("回退到本地可用的旧版本") { model.perform { repository.rollback(selected); model.notice.value = "已切换旧版本；启动前仍会检查存档兼容性" } }
+                            SecondaryButton("选择旧版本与存档恢复方案") { go("rollback") }
                             TextButton(onClick = { keepSaves = true; dialog = "delete" }, colors = ButtonDefaults.textButtonColors(contentColor = Error)) { Icon(Icons.Outlined.DeleteOutline, null); Text("删除游戏资源", Modifier.padding(start = 8.dp)) }
                         }
+                        "rollback" -> RollbackPage(repository, model, selected) { back() }
                         "storage" -> ScrollPage {
                             PageHeading("存储空间", "保留进度，合理安排下载空间")
                             Group("设备空间") { InfoRow("当前可用", formatBytes(repository.availableBytes())); InfoRow("下载安全预留", "至少 2 GB，或展开大小的 5%") }
@@ -452,13 +472,15 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
 @Composable private fun Notice(text: String) { Surface(shape = RoundedCornerShape(14.dp), color = Accent.copy(alpha = .07f)) { Text(text, Modifier.padding(16.dp), fontSize = 14.sp, color = Secondary, lineHeight = 23.sp) } }
 @Composable private fun Empty(title: String, message: String, icon: ImageVector, action: String, onClick: () -> Unit) { Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) { Surface(shape = RoundedCornerShape(24.dp), color = Raised) { Icon(icon, null, Modifier.padding(22.dp).size(40.dp), tint = Accent) }; Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold); Text(message, color = Secondary, fontSize = 14.sp, lineHeight = 24.sp); OutlinedButton(onClick, shape = RoundedCornerShape(14.dp)) { Text(action) } } }
 @Composable private fun MessageCard(title: String, description: String, icon: ImageVector, action: String, onClick: () -> Unit) { Surface(shape = RoundedCornerShape(16.dp), color = Raised) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Row { Icon(icon, null, tint = Warning); Text(title, Modifier.padding(start = 10.dp), fontWeight = FontWeight.SemiBold) }; Text(description, color = Secondary, fontSize = 14.sp); TextButton(onClick) { Text(action) } } } }
-@Composable private fun SearchField(query: String, onChange: (String) -> Unit, onSearch: () -> Unit) { OutlinedTextField(query, { onChange(it.take(64)) }, Modifier.fillMaxWidth().heightIn(min = 56.dp), placeholder = { Text("搜索游戏") }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, trailingIcon = { IconButton(onSearch) { Icon(Icons.Outlined.ArrowForward, "搜索") } }, shape = RoundedCornerShape(12.dp), singleLine = true) }
+@Composable private fun SearchField(query: String, onChange: (String) -> Unit, onSearch: () -> Unit) { OutlinedTextField(query, { onChange(it.take(64)) }, Modifier.fillMaxWidth().heightIn(min = 56.dp), label = { Text("搜索游戏") }, placeholder = { Text("输入名称或别名") }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { onSearch() }), leadingIcon = { Icon(Icons.Outlined.Search, null) }, trailingIcon = { IconButton(onSearch) { Icon(Icons.Outlined.ArrowForward, "搜索") } }, shape = RoundedCornerShape(12.dp), singleLine = true) }
 @Composable private fun GenreChips(selected: String, onSelect: (String) -> Unit) { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("" to "全部类型", "adventure" to "冒险", "action" to "动作", "puzzle" to "益智", "role_playing" to "角色扮演").forEach { (key, label) -> FilterChip(selected == key, { onSelect(key) }, label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp)) } } }
 @Composable private fun CatalogueFilters(selected: String, onSelect: (String) -> Unit) { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("verified" to "本机可玩", "installed" to "已安装", "experimental" to "待验证", "all" to "全部状态").forEach { (key, label) -> FilterChip(selected == key, { onSelect(key) }, label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp)) } } }
 @Composable private fun Cover(summary: JSONObject, height: Int) {
     val url = summary.optString("cover_url")
     Box(Modifier.fillMaxWidth().height(height.dp).clip(RoundedCornerShape(12.dp)).background(Raised), contentAlignment = Alignment.Center) {
-        if (url.startsWith("https://")) {
+        if (!LocalCoversEnabled.current) {
+            Icon(Icons.Outlined.SportsEsports, null, tint = Secondary, modifier = Modifier.size(32.dp))
+        } else if (url.startsWith("https://")) {
             val fallback = painterResource(R.drawable.cover_placeholder)
             AsyncImage(url, summary.optString("name"), Modifier.fillMaxSize(), placeholder = fallback, error = fallback, contentScale = ContentScale.Crop)
         } else if (summary.optString("game_id") == "nsa-2048") {
@@ -522,8 +544,9 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
 }
 @Composable private fun GameRow(summary: JSONObject, game: GameRecord?, showInstalledVersion: Boolean = false, onClick: () -> Unit) { Surface(onClick, shape = RoundedCornerShape(16.dp), color = Surface, border = BorderStroke(1.dp, Border)) { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.width(82.dp)) { Cover(summary, 82) }; Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(summary.optString("name"), fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis); CardSupport(summary, if (showInstalledVersion) game?.activeRelease.orEmpty() else ""); Text(if (game?.activeRelease?.isNotEmpty() == true) "已安装" else summary.optString("download_bytes").toLongOrNull()?.let(::formatBytes) ?: "查看游戏", color = Accent, fontSize = 12.sp) }; Icon(Icons.Outlined.ChevronRight, null, tint = Secondary) } } }
 @Composable private fun CardSupport(summary: JSONObject, activeRelease: String = "") {
-    val state = org.nsa.hall.security.cardSupportState(summary, activeRelease)
-    val label = if (activeRelease.isNotBlank() && activeRelease != summary.optString("release_id")) "已安装版本尚未验证" else supportLabel(state)
+    val target = activeRelease.ifBlank { summary.optString("release_id") }
+    val state = if (target in LocalBlockedVersions.current) "blocked" else org.nsa.hall.security.cardSupportState(summary, activeRelease)
+    val label = if (state == "blocked") supportLabel(state) else if (activeRelease.isNotBlank() && activeRelease != summary.optString("release_id")) "已安装版本尚未验证" else supportLabel(state)
     Text(listOf(genreLabel(summary.optString("genre")), label).filter { it.isNotBlank() }.joinToString(" · "),
         color = if (state == "verified") Accent else Secondary, fontSize = 12.sp, lineHeight = 18.sp)
 }
@@ -536,7 +559,33 @@ private fun languageLabel(value: String) = when (value) { "zh-CN", "zh-Hans" -> 
 private fun inputLabel(value: String) = mapOf("touch" to "触屏", "gamepad" to "手柄", "controller" to "手柄", "keyboard" to "键盘", "keyboard_mouse" to "键鼠")[value] ?: value
 private fun detailSpace(repository: HallRepository, value: JSONObject) = repository.additionalBytes(JSONObject().put("archive", JSONObject().put("bytes", value.getString("download_bytes"))).put("unpacked_bytes", value.getString("unpacked_bytes")).put("working_bytes", value.getString("working_bytes"))
     .put("file_index", JSONObject().put("bytes", value.optString("file_index_bytes", "67108864"))).put("chunk_index", JSONObject().put("bytes", value.optString("chunk_index_bytes", "16777216"))), 0, 0)
-@Composable private fun Compatibility(value: JSONObject?) { val status = value?.optString("status") ?: "experimental"; val label = mapOf("verified" to "已验证适配", "experimental" to "实验适配", "unsupported" to "设备暂不支持", "app_update_required" to "需要更新 App", "blocked" to "版本已暂停")[status] ?: "适配待确认"; AssistChip({}, label = { Text(label) }, leadingIcon = { Icon(Icons.Outlined.Info, null, Modifier.size(16.dp)) }); value?.optJSONArray("known_limitations")?.let { array -> repeat(array.length()) { val text = array.getString(it); Text(if (text == "Actual gameplay and save/reload are not verified for this device.") "此设备尚未完成完整试玩及存档重读验收。" else text, color = Warning, fontSize = 13.sp) } } }
+@Composable private fun Compatibility(value: JSONObject?) {
+    val evidence = value?.optJSONObject("evidence_summary")
+    var expanded by rememberSaveable(value?.optString("evidence_id")) { mutableStateOf(false) }
+    val status = value?.optString("status") ?: "unverified"
+    AssistChip(onClick = { expanded = !expanded }, label = { Text(supportLabel(status)) }, leadingIcon = { Icon(Icons.Outlined.Info, "查看适配说明", Modifier.size(16.dp)) })
+    value?.optJSONArray("known_limitations")?.let { array -> repeat(array.length()) {
+        val text = array.getString(it)
+        Text(if (text.startsWith("Actual gameplay and save/reload are not ")) "此设备尚未完成正式试玩及存档重读验收。" else text, color = Warning, fontSize = 13.sp)
+    } }
+    if (expanded) Group("验证范围") {
+        if (evidence == null) Text("当前组合没有可查看的适用验证记录。实验结果与正式可玩验收分别标注。", color = Secondary)
+        else {
+            val recorded = runCatching { java.time.Instant.parse(evidence.getString("recorded_at")).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")) }.getOrDefault(evidence.optString("recorded_at"))
+            InfoRow("记录时间（本地）", recorded)
+            val seconds = evidence.optLong("duration_seconds")
+            InfoRow("测试时长", "${seconds / 60} 分 ${seconds % 60} 秒")
+            Text(evidence.optString("scene_description").ifBlank { "只覆盖记录中的测试场景，不代表全部关卡或所有游玩情况。" }, color = Secondary)
+            evidence.optJSONObject("capability")?.optString("gpu_family")?.takeIf { it.isNotBlank() }?.let { InfoRow("测试图形设备", it) }
+            if (evidence.has("average_fps")) InfoRow("平均帧率", "%.1f FPS".format(evidence.getDouble("average_fps")))
+            InfoRow("输入操作", if (evidence.optBoolean("input_passed")) "已通过" else "尚未通过")
+            InfoRow("存档重读", if (evidence.optBoolean("save_reload_passed")) "已通过" else "尚未通过")
+            Text("记录适用于对应的 App、运行组件、驱动与设备条件；条件变化后需要重新判断。", color = Secondary, fontSize = 13.sp)
+            Text("验证记录：" + evidence.getString("evidence_id"), color = Secondary, fontSize = 12.sp)
+        }
+    }
+}
+
 @Composable private fun Downloads(tasks: List<TransferRecord>, games: List<GameRecord>, action: (String, String) -> Unit, open: (String) -> Unit, discover: () -> Unit, target: String = "") {
     val active = orderedTransfers(tasks.filter { it.state !in listOf("completed", "cancelled") })
     val runnable = active.filter { it.intent == "run" && it.ownerGameId == it.gameId && it.state != "failed" }
@@ -663,18 +712,98 @@ private suspend fun uploadDiagnostic(repository: HallRepository, attachment: Dia
 }
 
 @Composable private fun UpdatePage(repository: HallRepository, model: HallViewModel, activity: MainActivity) {
-    var update by remember { mutableStateOf<JSONObject?>(null) }; var checked by remember { mutableStateOf(false) }
+    var update by remember { mutableStateOf<JSONObject?>(null) }
+    var preview by remember { mutableStateOf<JSONObject?>(null) }
+    var previewError by remember { mutableStateOf("") }
+    var checked by remember { mutableStateOf(false) }
+    val revocation by repository.trust.revocationRevision.collectAsStateWithLifecycle()
     val attempt by repository.dao.observeFact("app-update-attempt").collectAsStateWithLifecycle(null)
     val returnResult by repository.dao.observeFact("app-update-result").collectAsStateWithLifecycle(null)
-    ScrollPage { PageHeading("App 更新", "更新会保留游戏与本地进度")
-        Group("当前版本") { Text(BuildConfig.VERSION_NAME, fontSize = 24.sp, fontWeight = FontWeight.Bold); Text(if (BuildConfig.DEBUG) "内部开发构建" else "正式应用构建", color = Secondary) }
-        returnResult?.let { Notice(it.value) }
-        attempt?.value?.let(::JSONObject)?.takeIf { it.optString("stage") in setOf("ready", "permission_denied", "not_installed", "downloading") }?.let { pending ->
-            Group("待安装更新") { Text(pending.getJSONObject("metadata").getString("version_name")); PrimaryButton("继续安装", Icons.Outlined.SystemUpdate) { model.perform { AppUpdater(repository).retry(activity) } } }
-        }
-        PrimaryButton("检查更新", Icons.Outlined.Refresh) { model.perform { val updater = AppUpdater(repository); val envelope = repository.api.request("/v1/app-update" + updater.query()); val result = if (envelope.length() == 0) null else repository.trust.verify(envelope.toString().toByteArray(), "app_update"); require(result == null || result.getLong("version_code") > BuildConfig.VERSION_CODE && result.getString("application_id") == activity.packageName); withContext(Dispatchers.Main) { update = if (result == null) null else envelope; checked = true } } }
-        if (checked && update == null) Notice("当前服务没有可用的新版本。")
-        SecondaryButton("清理旧应用更新缓存") { model.perform { model.notice.value = "已清理 " + formatBytes(AppUpdater(repository).collect()) + "；待安装与系统正在使用的文件已保留" } }
-        update?.let { envelope -> val value = repository.trust.verify(envelope.toString().toByteArray(), "app_update"); Group("可用版本") { Text(value.getString("version_name"), fontWeight = FontWeight.Bold); Text(formatBytes(value.getJSONObject("apk").getString("bytes").toLong()), color = Secondary); Text(value.getString("release_notes"), color = Secondary); Notice("下载完成后会核对文件摘要、包名、版本与当前安装签名，再交由系统确认更新。游戏资源与存档保留。"); PrimaryButton("下载并安装更新", Icons.Outlined.SystemUpdate) { model.perform { val updater = AppUpdater(repository); val file = updater.prepare(envelope); withContext(Dispatchers.Main) { updater.install(activity, file) } } } } }
+    LaunchedEffect(update, revocation) {
+        preview = null; previewError = ""
+        val envelope = update ?: return@LaunchedEffect
+        try {
+            preview = withContext(Dispatchers.IO) {
+                repository.trust.verify(envelope.toString().toByteArray(), "app_update").also {
+                    require(it.getLong("version_code") > BuildConfig.VERSION_CODE && it.getString("application_id") == activity.packageName)
+                }
+            }
+        } catch (error: kotlinx.coroutines.CancellationException) { throw error }
+          catch (_: Exception) { previewError = "更新说明已失效或未通过校验，请重新检查更新。当前 App、游戏与进度保留。" }
     }
+    ScrollPage {
+        PageHeading("App 更新", "更新会保留游戏与本地进度")
+        Group("当前版本") {
+            Text(BuildConfig.VERSION_NAME, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(if (BuildConfig.DEBUG) "内部开发构建" else "正式应用构建", color = Secondary)
+        }
+        returnResult?.let { Notice("上次系统安装结果（历史记录）：" + it.value) }
+        attempt?.value?.let(::JSONObject)?.takeIf { it.optString("stage") in setOf("ready", "permission_denied", "not_installed", "downloading") }?.let { pending ->
+            Group("待安装更新") {
+                Text(pending.getJSONObject("metadata").getString("version_name"))
+                PrimaryButton("继续安装", Icons.Outlined.SystemUpdate) { model.perform { AppUpdater(repository).retry(activity) } }
+            }
+        }
+        PrimaryButton("检查更新", Icons.Outlined.Refresh) { model.perform {
+            withContext(Dispatchers.Main) { update = null; checked = false; previewError = "" }
+            val envelope = repository.api.request("/v1/app-update" + AppUpdater(repository).query())
+            withContext(Dispatchers.Main) { update = envelope.takeIf { it.length() > 0 }; checked = true }
+        } }
+        if (checked && update == null) Notice("当前服务没有可用的新版本。")
+        if (previewError.isNotBlank()) Notice(previewError)
+        else if (update != null && preview == null) Notice("正在核对更新说明，请稍候。")
+        SecondaryButton("清理旧应用更新缓存") { model.perform {
+            model.notice.value = "已清理 " + formatBytes(AppUpdater(repository).collect()) + "；待安装与系统正在使用的文件已保留"
+        } }
+        val envelope = update
+        preview?.let { value -> if (envelope != null) Group("可用版本") {
+            Text(value.getString("version_name"), fontWeight = FontWeight.Bold)
+            Text(formatBytes(value.getJSONObject("apk").getString("bytes").toLong()), color = Secondary)
+            Text(value.getString("release_notes"), color = Secondary)
+            Notice("下载后会重新核对授权、摘要、包名、版本与安装签名，再交由系统确认。游戏资源与存档保留。")
+            PrimaryButton("下载并安装更新", Icons.Outlined.SystemUpdate) { model.perform {
+                val updater = AppUpdater(repository); val file = updater.prepare(envelope)
+                withContext(Dispatchers.Main) { updater.install(activity, file) }
+            } }
+        } }
+    }
+}
+
+@Composable private fun RollbackPage(repository: HallRepository, model: HallViewModel, game: String, done: () -> Unit) {
+    var options by remember(game) { mutableStateOf<List<RollbackOption>?>(null) }
+    var choice by remember(game) { mutableStateOf<Pair<RollbackOption, RollbackBackup?>?>(null) }
+    val working by model.working.collectAsStateWithLifecycle()
+    fun load() { model.perform {
+        val available = ContentRollback(repository).options(game)
+        withContext(Dispatchers.Main) { options = available }
+    } }
+    LaunchedEffect(game) { load() }
+    ScrollPage {
+        PageHeading("回退游戏版本", "选择本地版本和要保留的进度")
+        Notice("只提供已在本机确认可用、资源完整且允许运行的较早版本。切换前会重新检查；当前进度会先备份。")
+        val available = options
+        if (available == null) Text("正在查找可恢复版本与备份…", color = Secondary)
+        else if (available.isEmpty()) Notice("没有符合条件的本地旧版本。当前资源与进度保留，可稍后重试或前往存档页导出。")
+        else available.forEach { option -> Group("版本 " + option.version) {
+            if (option.useCurrentSave) SecondaryButton("保留当前进度并切换") { choice = option to null }
+            else Text("当前进度格式不兼容；请选择此版本的匹配备份，或保留当前版本。", color = Warning)
+            option.backups.forEach { backup ->
+                SecondaryButton("使用备份：" + backup.createdAt + " · " + formatBytes(backup.bytes)) { choice = option to backup }
+            }
+            if (!option.useCurrentSave && option.backups.isEmpty()) Text("暂无匹配备份，已停止切换。", color = Secondary)
+        } }
+        SecondaryButton("重新检查可用方案") { load() }
+        SecondaryButton("保留当前版本并返回") { done() }
+    }
+    choice?.let { selected -> AlertDialog(
+        onDismissRequest = { if (!working) choice = null },
+        title = { Text("确认回退到版本 " + selected.first.version + "？") },
+        text = { Text(if (selected.second == null) "将备份当前进度，再切换到兼容的较早版本。启动游戏仍由你手动操作。"
+            else "将先备份当前进度，再恢复所选备份并切换版本。备份之后的新进度不会自动合并；当前进度的恢复副本会保留。") },
+        confirmButton = { TextButton(enabled = !working, onClick = { model.perform {
+            ContentRollback(repository).restore(game, selected.first, selected.second)
+            withContext(Dispatchers.Main) { choice = null; model.notice.value = "已切换版本并保留恢复备份，请手动启动游戏"; done() }
+        } }) { Text(if (working) "正在恢复…" else "确认恢复") } },
+        dismissButton = { TextButton(enabled = !working, onClick = { choice = null }) { Text("保留当前版本") } }
+    ) }
 }

@@ -89,14 +89,18 @@ class Installation(private val repository: HallRepository) {
     }
     private suspend fun prepareActivation(file: File, journal: JSONObject) {
         val gameId = journal.getString("game_id"); val releaseId = journal.getString("release_id")
+        SaveManager(repository).recoverUnderOperationLock(gameId)
         val current = repository.dao.game(gameId) ?: error("游戏资料不存在")
         if (current.activeRelease.isEmpty() || current.activeRelease == releaseId || !repository.saveRoot(gameId).walkTopDown().any { it.isFile }) return
         val old = repository.dao.install(gameId, current.activeRelease) ?: error("旧版本记录不完整")
         val oldSave = JSONObject(old.manifest).getJSONObject("save"); val newSave = journal.getJSONObject("manifest").getJSONObject("save")
         require(oldSave.getString("compatibility_group") == newSave.getString("compatibility_group") || current.activeRelease in newSave.getJSONArray("compatible_previous_releases").strings()) { "更新未声明存档兼容，请保留原版本" }
-        if (journal.optString("save_backup_for") != current.activeRelease) {
-            SaveManager(repository).backupUnderOperationLock(gameId, "before-upgrade")
-            atomicJson(file, journal.put("save_backup_for", current.activeRelease))
+        val saves = SaveManager(repository)
+        val snapshot = saves.snapshotIdentityUnderOperationLock(gameId)
+        if (journal.optString("save_backup_for") != current.activeRelease || journal.optString("save_backup_fingerprint") != snapshot) {
+            saves.backupUnderOperationLock(gameId, "before-upgrade")
+            atomicJson(file, journal.put("save_backup_for", current.activeRelease)
+                .put("save_backup_fingerprint", saves.snapshotIdentityUnderOperationLock(gameId)))
         }
     }
     private suspend fun finish(file: File, journal: JSONObject, allowActivation: Boolean, recordFailure: Boolean = true): Boolean = try {
@@ -114,7 +118,8 @@ class Installation(private val repository: HallRepository) {
         val id = journal.getString("transfer_id")
         val message = if (journal.getString("phase") in listOf("DB_ACTIVATED", "CLEANED")) "已安装；临时文件待清理，请重试" else error.message ?: "此游戏资源待恢复，请重试"
         warning(id, message)
-        if (recordFailure && journal.getString("phase") !in listOf("DB_ACTIVATED", "CLEANED")) repository.dao.transferFailure(id, message, true)
+        if (recordFailure && journal.getString("phase") !in listOf("DB_ACTIVATED", "CLEANED"))
+            repository.dao.transferFailure(id, message, true, code = "INSTALL_COMMIT_FAILED", phase = "installing")
         false
     }
 
@@ -131,7 +136,10 @@ class Installation(private val repository: HallRepository) {
         if (file.exists()) {
             previous = runCatching { strictObject(file.readBytes()).also { validateJournal(it, record.id) } }.getOrNull()
             if (previous != null && !previous.optBoolean("abandoned") && finish(file, previous, true, false)) return
-            if (previous?.getString("phase") in listOf("DB_ACTIVATED", "CLEANED")) return
+            if (previous?.getString("phase") in listOf("DB_ACTIVATED", "CLEANED")) {
+                if (repository.dao.transfer(record.id)?.state == "completed") return
+                throw TransferProtocolException("已安装；提交记录或清理仍待恢复，请重试", code = "INSTALL_COMMIT_FAILED")
+            }
             // An explicit retry may replace its own unfinished draft, retaining
             // the previous recovery record and all target/replaced directories.
             val history = File(journals, safeId(record.id) + ".previous")
@@ -194,7 +202,8 @@ class Installation(private val repository: HallRepository) {
         repository.dao.install(record.gameId, record.releaseId)?.let { old ->
             require(JSONObject(old.manifest).getString("_verified_sha256") == manifest.getString("_verified_sha256")) { "禁止覆盖同版本的不同资源" }
         }
-        finish(file, journal, true)
+        if (!finish(file, journal, true) && repository.dao.transfer(record.id)?.state != "completed")
+            throw TransferProtocolException("安装提交未完成，原有资源与存档已保留，请重试", code = "INSTALL_COMMIT_FAILED")
     }
     private suspend fun activate(gameId: String, releaseId: String, manifest: JSONObject) {
         require(StorageReconciliation(repository).installationProblem(InstallRecord(gameId, releaseId, manifest.toString())) == null)

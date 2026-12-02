@@ -171,7 +171,10 @@ def seed_catalogue(db, count=100):
         create(db, 'game', game, {'game_id': game, 'name': game, 'genre': 'puzzle'})
         create(db, 'rights', 'rights-' + game, {'game_id': game, 'valid_from': '2026-01-01T08:00:00+08:00'}, state='approved')
         create(db, 'release', release, {'game_id': game, 'release_id': release, 'channel': 'official', 'rights_record_id': 'rights-' + game, 'build_id': 'build-' + game}, state='published')
-        create(db, 'manifest', release, {'required_app_version_code': 1, 'archive': {'bytes': '100'}})
+        create(db, 'manifest', release, {'required_app_version_code': 1, 'archive': {'bytes': '100'},
+            'runtime': {'runtime_api_version': 1, 'runtime_slot_id': 'synthetic-slot', 'profile_digest': 'a' * 64,
+                'module_build_ids': ['b' * 64], 'shader_chain_id': 'synthetic-chain', 'shader_bundle_version': 1, 'approved_driver_ids': ['system']},
+            'minimum_capability': {'api_level': 31, 'abi': 'arm64-v8a'}})
 
 
 def test_snapshot_is_frozen_with_bounded_page_queries_and_scoped_admin(system):

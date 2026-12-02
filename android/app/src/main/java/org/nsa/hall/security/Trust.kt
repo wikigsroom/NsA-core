@@ -83,7 +83,9 @@ internal fun verifySignedPayload(raw: ByteArray, keys: JSONArray, revokedKeys: S
 }
 
 class Trust(private val context: Context) {
+    val revocationRevision = kotlinx.coroutines.flow.MutableStateFlow(0L)
     @Volatile var revokedKeys: Set<String> = emptySet()
+        set(value) { if (field != value) { field = value.toSet(); revocationRevision.value += 1 } }
     val registry: JSONObject by lazy { JSONObject(context.assets.open("runtime-registry.json").bufferedReader().use { it.readText() }) }
     val registryHash: String by lazy { sha256(context.assets.open("runtime-registry.json").use { it.readBytes() }) }
     val appBuildId: String by lazy { sha256(File(context.applicationInfo.sourceDir)) }
@@ -111,7 +113,7 @@ class Trust(private val context: Context) {
     }
     fun verify(raw: ByteArray, purpose: String, expected: String? = null, installedPayload: Boolean = false): JSONObject =
         verifySignedPayload(raw, keys, revokedKeys, purpose, expected, installedPayload)
-    fun slot(manifest: JSONObject): JSONObject {
+    fun slot(manifest: JSONObject, verifyFile: Boolean = true): JSONObject {
         val runtime = manifest.getJSONObject("runtime")
         val slots = registry.getJSONArray("slots")
         val slot = (0 until slots.length()).map { slots.getJSONObject(it) }.singleOrNull { it.getString("runtime_slot_id") == runtime.getString("runtime_slot_id") } ?: error("需要更新 App 才能运行此游戏")
@@ -123,7 +125,7 @@ class Trust(private val context: Context) {
         require(slot.getJSONArray("approved_driver_ids").strings().intersect(runtime.getJSONArray("approved_driver_ids").strings().toSet()).isNotEmpty()) { "运行组件缺少已批准的图形驱动" }
         val lib = slot.getString("library_name")
         require(lib.matches(Regex("libnsa_[a-z0-9_]+\\.so")))
-        require(sha256(File(context.applicationInfo.nativeLibraryDir, lib)) == slot.getString("library_sha256")) { "内置运行组件校验失败" }
+        if (verifyFile) require(sha256(File(context.applicationInfo.nativeLibraryDir, lib)) == slot.getString("library_sha256")) { "内置运行组件校验失败" }
         return slot
     }
 }

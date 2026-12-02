@@ -1,9 +1,11 @@
 # NsA player and operating guide
 
+Current Android **0.5.0 / code 5**: [25-item implementation](completion-v0.8.0-2026-12-02.md), [complete operations/migration](operations-v0.8.0-2026-12-02.md), [execution record](verification/completion-v0.8.0-2026-12-02.json). Management offers explicit version/save recovery; details expand redacted evidence, updates label historical targets, and initially disabled observations cancel registered calls on withdrawal. The 0.4.0, release and phone records below retain their historical scopes.
+
 [v0.7.0 source/companion release / 源码与配套工具正式版](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0) · [Public read-back / 公开回验](verification/release-v0.7.0.json): four assets verified, both archives match 493 tagged documentation/media files; Android phone/deployment acceptance remains deferred.
 
 
-[Current source 0.4.0 / code 4: health/rollback, exact compatibility, isolated signing, offline notices and operations](completion-round-2026-12-02.md). [Concrete operator/capture commands](completion-operations-2026-12-02.md). [Previous 0.3.0 batch](optimization-round-2026-12-02.md) retains its historical scope.
+[Previous source 0.4.0 / code 4: health/rollback, exact compatibility, isolated signing, offline notices and operations](completion-round-2026-12-02.md). [Concrete operator/capture commands](completion-operations-2026-12-02.md). [Previous 0.3.0 batch](optimization-round-2026-12-02.md) retains its historical scope.
 
 The user deferred new-device acceptance and actual deployment; existing media identifies its historical APK.
 
@@ -87,6 +89,7 @@ If the hall is reconstructed while a game still owns the save lease, it must pro
 | Delete saves/backups | Separate explicit destructive action; export important progress first |
 | Update game content | Prepare a new immutable release, check save compatibility and retain the required previous installation |
 | Update App | Verify package, digest, increasing version and installed signing certificate before system confirmation |
+| Select older version/save | Explicitly choose an older locally healthy installation and compatible progress or a verified matching backup; protect current committed saves before switching |
 
 A first frame does not mark an installation healthy. Rollback requires a previously healthy, compatible version. App updates back up installed-game saves before handing the APK to the system installer; backup failure prevents the hand-off. Android uninstall/clear-data can delete all private progress, so they are not routine troubleshooting steps.
 

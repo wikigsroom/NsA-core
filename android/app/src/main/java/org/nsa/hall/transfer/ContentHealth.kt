@@ -15,6 +15,11 @@ import java.time.Instant
 import java.util.zip.ZipFile
 import kotlin.coroutines.coroutineContext
 
+internal fun priorInstallations(records: List<InstallRecord>, active: InstallRecord): List<InstallRecord> {
+    val order = compareBy<InstallRecord> { it.installed }.thenBy { it.releaseId }
+    return records.filter { it.gameId == active.gameId && order.compare(it, active) < 0 }.sortedWith(order.reversed())
+}
+
 /** Local rollback confidence; never a catalogue compatibility or QA approval. */
 class ContentHealth(private val repository: HallRepository) {
     private val dao = repository.dao
@@ -73,11 +78,15 @@ class ContentHealth(private val repository: HallRepository) {
         return fact.optBoolean("player_confirmed_operable") && fact.optString("manifest_sha256") == manifest.getString("_verified_sha256") && fact.optString("app_build_id") == repository.trust.appBuildId && fact.optString("registry_sha256") == repository.trust.registryHash
     }
 
+    internal suspend fun olderInstallations(game: String): List<InstallRecord> {
+        val active = dao.game(game)?.activeRelease?.let { dao.install(game, it) } ?: return emptyList()
+        return priorInstallations(dao.installs(game), active)
+    }
     internal suspend fun rollbackCandidate(game: String): InstallRecord? {
         val active = dao.game(game)?.activeRelease ?: return null
         val save = dao.fact("save-index:$game")?.value?.let(::JSONObject)
         val group = save?.optString("compatibility_group") ?: dao.install(game, active)?.manifest?.let(::JSONObject)?.getJSONObject("save")?.getString("compatibility_group")
-        for (record in dao.installs(game).sortedByDescending { it.installed }) {
+        for (record in olderInstallations(game)) {
             if (record.releaseId == active || !healthy(record) || JSONObject(record.manifest).getJSONObject("save").getString("compatibility_group") != group) continue
             try { repository.validateInstalledUnderOperationLock(record, full = true); return record }
             catch (error: CancellationException) { throw error }
@@ -98,7 +107,7 @@ class ContentHealth(private val repository: HallRepository) {
         val retained = mutableSetOf(active)
         val previous = rollbackCandidate(game)
         if (previous != null) retained.add(previous.releaseId)
-        else if (dao.installs(game).any { it.releaseId != active && it.healthy }) {
+        else if (olderInstallations(game).any { it.healthy }) {
             error("旧版本的运行条件暂未确认，已保留供恢复检查")
         }
         dao.fact("save-index:$game")?.value?.let(::JSONObject)?.optString("source_release_id")?.let(retained::add)

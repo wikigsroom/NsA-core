@@ -1,5 +1,7 @@
 # 开发与本地复现手册
 
+[0.8.0 current changes / 当前约束](hall/operations-v0.8.0-2026-12-02.md): coordinated API/worker/signer upgrade, exact approval, fresh restoration evidence, explicit version/save recovery, consent generations and frozen performance inputs. Android 0.5.0 / code 5, Room 4, projections 3, extensions 1.4.0; actual phone/deployment remains user-deferred.
+
 [最新开发约束：两原创模块、Room 4、服务端投影迁移、流式索引及依赖锁](hall/optimization-round-2026-12-02.zh-CN.md).
 
 当前 Android 构建变体、原生身份、依赖锁和验证约束见[2026-12-01 完整批次](hall/development-round-2026-12-01.zh-CN.md)。
@@ -136,6 +138,6 @@ services/.venv/Scripts/python.exe devtools/hall_verify_apk.py
 
 ## 后续研发约束
 
-保留 90 个需求编号、360 条规则与验收身份。行为变化同步规范、契约与验证。运行 ABI 为 1、Room 为 2，不兼容修改需迁移和 ADR。会话恢复以操作互斥与实际内核锁决定，不能只看旧记录或 PID 缺失；对账保留原事件/存档序号和游戏字节。
+保留 90 个需求编号、360 条规则与验收身份。行为变化同步规范、契约与验证。运行 ABI 为 1、Room 为 4，不兼容修改需迁移和 ADR。会话恢复以操作互斥与实际内核锁决定，不能只看旧记录或 PID 缺失；对账保留原事件/存档序号和游戏字节。
 
 [技术基线](engineering/README.md) · [ADR 0009](engineering/decisions/0009-compiled-slot-identity-and-unicode-builds.md) · [ADR 0010](engineering/decisions/0010-stopped-session-reconciliation.md) · [当前证据](hall/implementation-status.md)

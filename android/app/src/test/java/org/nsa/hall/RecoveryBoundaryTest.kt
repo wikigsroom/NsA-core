@@ -92,14 +92,19 @@ class RecoveryBoundaryTest {
             val root = temporary.newFolder(); File(root, "committed/nested").mkdirs(); File(root, "committed/nested/state.dat").writeText("old")
             val staging = File(root, "import-operation-1"); File(staging, "nested").mkdirs(); File(staging, "nested/state.dat").writeText("new")
             var index: JSONObject? = JSONObject().put("kind", "native").put("revision", 7)
+            var activeRelease = "new-release"
             var writes = 0
             fun swap(fail: Boolean) = SaveSwap(root, {}, { from, to -> Files.move(from.toPath(), to.toPath(), StandardCopyOption.ATOMIC_MOVE) },
                 { target, value -> val draft = File(root, target.name + ".new"); draft.writeText(value.toString()); Files.move(draft.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING) },
-                { index }, { value -> index = value; writes++ }, { point -> if (fail && point == boundary) throw PowerLoss() })
-            try { swap(true).publish(staging, metadata(), JSONObject().put("import_id", "operation-1").put("revision", 8)) } catch (_: PowerLoss) { }
+                { index }, { value -> index = value; activeRelease = if (value?.optString("import_id") == "operation-1") "old-release" else "new-release"; writes++ }, { point -> if (fail && point == boundary) throw PowerLoss() })
+            val replacement = JSONObject().put("import_id", "operation-1").put("revision", 8)
+                .put("rollback_from_release_id", "new-release").put("rollback_target_release_id", "old-release")
+                .put("rollback_from_manifest_sha256", "a".repeat(64)).put("rollback_target_manifest_sha256", "b".repeat(64))
+            try { swap(true).publish(staging, metadata(), replacement) } catch (_: PowerLoss) { }
             swap(false).recover(); swap(false).recover()
             val committed = File(root, "committed/nested/state.dat").readText()
             assertEquals(boundary, if (index?.optString("import_id") == "operation-1") "new" else "old", committed)
+            assertEquals(boundary, if (committed == "new") "old-release" else "new-release", activeRelease)
             assertTrue(boundary, writes <= 1); assertFalse(File(root, "before-import").exists()); assertFalse(File(root, "import-journal.json").exists())
         }
     }

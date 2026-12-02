@@ -63,7 +63,11 @@ def accept(platform, db, actor, body):
         old = db.get(Record, ('observation', key))
         fingerprint = digest(canonical(event))
         if old:
-            if old.data()['event_sha256'] != fingerprint: raise ValueError('Observation identity was reused for different input')
+            if old.data()['event_sha256'] != fingerprint:
+                # A malformed replay cannot poison unrelated valid samples.
+                counter(db, 'observation_conflict', 'discarded', release=event['release_id'], now=now)
+                discarded += 1
+                continue
             duplicates += 1; continue
         if count + accepted >= 100000:
             counter(db, 'observation_capacity', 'discarded', now=now)

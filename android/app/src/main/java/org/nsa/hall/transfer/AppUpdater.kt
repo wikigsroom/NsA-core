@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
+import androidx.room.withTransaction
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.ensureActive
@@ -34,10 +35,10 @@ class AppUpdater(private val repository: HallRepository) {
         saves.recoverAllUnderOperationLock()
         val backedUp = attempt.optJSONObject("save_revisions") ?: JSONObject()
         repository.dao.allGames().filter { it.activeRelease.isNotEmpty() }.forEach { game ->
-            val revision = sha256(repository.dao.fact("save-index:${game.id}")?.value.orEmpty().toByteArray())
+            val revision = saves.snapshotIdentityUnderOperationLock(game.id)
             if (backedUp.optString(game.id) != revision && repository.saveRoot(game.id).walkTopDown().any { it.isFile }) {
                 saves.backupUnderOperationLock(game.id, "before-app-update")
-                backedUp.put(game.id, revision)
+                backedUp.put(game.id, saves.snapshotIdentityUnderOperationLock(game.id))
             }
         }
         attempt.put("save_revisions", backedUp)
@@ -56,7 +57,14 @@ class AppUpdater(private val repository: HallRepository) {
         val file = File(directory, artifact.getString("sha256") + ".apk")
         require(artifact.getString("sha256").matches(Regex("[0-9a-f]{64}")) && !Files.isSymbolicLink(file.toPath()))
         val attempt = JSONObject().put("metadata", metadata).put("envelope", envelope).put("stage", "downloading").put("updated", System.currentTimeMillis())
-        repository.dao.putFact(Fact("app-update-attempt", attempt.toString()))
+        val previous = repository.dao.fact("app-update-attempt")?.value?.let(::JSONObject)
+        if (previous?.optJSONObject("metadata")?.optJSONObject("apk")?.optString("sha256") == artifact.getString("sha256"))
+            previous?.optJSONObject("save_revisions")?.let { attempt.put("save_revisions", it) }
+        attempt.put("attempt_id", java.util.UUID.randomUUID().toString())
+        repository.database.withTransaction {
+            repository.dao.deleteFact("app-update-result")
+            repository.dao.putFact(Fact("app-update-attempt", attempt.toString()))
+        }
         collectUnderLock()
         val total = checkedBytes(artifact.getString("bytes"))
         require(total in 1..(2L * 1024 * 1024 * 1024))
@@ -136,7 +144,8 @@ class AppUpdater(private val repository: HallRepository) {
             else -> "not_installed"
         }
         repository.dao.putFact(Fact("app-update-attempt", attempt.put("stage", next).toString()))
-        when (next) { "installed" -> "应用更新已由系统安装"; "ready" -> "安装权限已开启，请返回 App 更新页继续安装"; "permission_denied" -> "尚未允许安装；现有应用、游戏与存档保留"; else -> "系统尚未安装新版本；可在 App 更新页重试" }
+        val result = when (next) { "installed" -> "应用更新已由系统安装"; "ready" -> "安装权限已开启，请返回 App 更新页继续安装"; "permission_denied" -> "尚未允许安装；现有应用、游戏与存档保留"; else -> "系统尚未安装新版本；可在 App 更新页重试" }
+        "${metadata.getString("version_name")} · code ${metadata.getLong("version_code")}：$result"
     }
     suspend fun retry(activity: MainActivity) {
         val attempt = repository.dao.fact("app-update-attempt")?.value?.let(::JSONObject) ?: error("没有待安装更新")

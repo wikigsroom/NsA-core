@@ -75,3 +75,14 @@ python -m venv 'E:\dev\sandbox\游戏移植\tools\doc-venv'
 离线阅读手册由 [build_handbook.py](../build_handbook.py) 从 14 份规范 Markdown 生成；使用同一文档工具环境运行，修改源后同步重建。正文中的 Mermaid 源以代码块保留供研发查看，不依赖远程渲染服务。
 
 2026-12-01 兼容修正：`DiagnosticRequest.content_type` 允许客户端实际使用的 `application/zip` 与旧版 `application/gzip`；两种格式都只容纳 ≤1 MiB、相同白名单 JSON 诊断报告，ZIP 仅允许 `diagnostic.json` 一项。`DiagnosticAccess` 返回实际媒体类型，后台下载按类型命名。离线校验同时验证原始 43 个操作及合并后的 53 个操作（48 路径），扩展引用同样禁止网络解析。
+
+
+## 0.8.0 additive consistency rules / 一致性补充
+
+[ADR 0015](../decisions/0015-recovery-approval-and-evidence-consistency.md) freezes OPT-32–56. Extensions are **1.4.0**, with the same 57 operations/51 paths. `ReleaseApproval` binds affirmative review to exact committed facts; blocking invalidates it and restoration stays blocked until independent review plus new applicable evidence. `EvidenceSummary` exposes a redacted date/range, and browse DTOs include runtime/minimum metadata for local action overrides. Operator-only raw evidence remains private.
+
+`AndroidReadyMarker` explicitly maps the private `.ready.json` three-field adapter. `release_id`, `manifest_sha256` and `file_count` are serialized. `game_id`, installed directory, selected index, byte count, file hashes, slot and transaction owner are resolved from the validated immutable manifest/index, owned journal and fixed private paths. The adapter schema does not authorize activation: full index/file verification, publication barriers and Room activation still apply. The normative eleven-field `ReadyMarker` remains unchanged for other consumers.
+
+`AndroidInstallJournalV2.save_backup_fingerprint` binds the latest actual committed-save snapshot. `AndroidSaveImportIndexV1` carries optional from/target release and manifest identities together for rollback; the save index and active release update in one Room transaction. No Room column migration or ABI change is required. Old markers/journals stay readable; a missing old fingerprint triggers a fresh backup.
+
+Audit revision references distinguish mutations from read-only signing. Consent-generation event IDs prevent legitimate regeneration conflicts, and the server discards only conflicting observations while accounting for the entire batch. These are source/contracts, not device or deployment acceptance.

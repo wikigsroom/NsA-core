@@ -113,12 +113,14 @@ def page_entries(db, snapshot_id, offset, limit):
 
 
 def frozen_summary(entry, evaluated_at, utc):
+    from .compatibility import admission_metadata
     game, release, manifest = (json.loads(raw) for raw in (entry.game_payload, entry.release_payload, entry.manifest_payload))
     compatibility = {'status': 'unverified', 'reason_code': 'capability_context_required',
                      'evaluated_at': evaluated_at, 'known_limitations': ['Actual gameplay and save/reload are not verified for this device.']}
     return {'game_id': game['game_id'], 'name': game['name'], 'aliases': game.get('aliases', []), 'genre': game['genre'],
             **({'cover_url': game['cover_url']} if game.get('cover_url') else {}), 'release_id': entry.release_id,
-            'published_at': release.get('published_at', utc(entry.release_updated)), 'compatibility': compatibility, 'download_bytes': manifest['archive']['bytes']}
+            'published_at': release.get('published_at', utc(entry.release_updated)), 'compatibility': compatibility, 'download_bytes': manifest['archive']['bytes'],
+            **admission_metadata(manifest)}
 
 
 def admin_scope(db, actor):

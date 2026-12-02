@@ -56,6 +56,8 @@ class HallRepository(val context: Context) {
     private val policyLock = Mutex()
     private val catalogueCommitLock = Mutex()
     private val transferCommandLock = Mutex()
+    val blockedVersions = MutableStateFlow<Set<String>>(emptySet())
+    private val blockedReleases get() = blockedVersions.value
     private var initialized = false
     private val scheduledTransfers = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private var coldTransfersReconciled = false
@@ -148,10 +150,11 @@ class HallRepository(val context: Context) {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork("local-maintenance", ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<org.nsa.hall.transfer.MaintenanceWorker>(12, java.util.concurrent.TimeUnit.HOURS).build())
         try { UsageObservations(this@HallRepository).resume() } catch (error: CancellationException) { throw error } catch (_: Exception) { /* Optional observations cannot prevent local recovery. */ }
         currentPolicy()?.let { policy -> trust.revokedKeys = policy.getJSONArray("revoked_key_ids").strings().toSet() + (dao.fact("policy-revoked:${endpointKey()}")?.value?.let(::JSONArray)?.strings().orEmpty()) }
+        reconcileKnownBlocks()
         when (reconcileStoppedSessionsUnderOperationLock()) {
             is SessionReconciliation.Idle -> {
-                Installation(this@HallRepository).recover()
                 SaveManager(this@HallRepository).recoverAllUnderOperationLock()
+                Installation(this@HallRepository).recover()
             }
             SessionReconciliation.Owned -> Unit
             SessionReconciliation.Unknown -> error("无法确认游戏进程状态，继续保护资源与存档；请稍后重试")
@@ -192,6 +195,7 @@ class HallRepository(val context: Context) {
                 val byRelease = evaluated.getJSONArray("evaluations").objects().associateBy { it.getString("release_id") }
                 items.forEach { item -> byRelease[item.getString("release_id")]?.getJSONObject("compatibility")?.let { item.put("compatibility", it) } }
             }
+            items.forEach(::localSupport)
             if (revision != catalogueRevision.get()) return@withContext
             val resultItems = if (more) (catalog.value + items).distinctBy { it.getString("game_id") } else items
             val updated = page.optString("updated_at")
@@ -219,18 +223,62 @@ class HallRepository(val context: Context) {
             val detail = api.request("/v1/games/${safeId(id)}")
             val evaluation = api.request("/v1/compatibility/evaluate", compatibilityContext().put("release_ids", JSONArray().put(detail.getJSONObject("game").getString("release_id"))))
             evaluation.getJSONArray("evaluations").objects().firstOrNull()?.optJSONObject("compatibility")?.let { detail.getJSONObject("game").put("compatibility", it) }
-            if (trust.registry.getJSONArray("slots").objects().none { it.getString("runtime_slot_id") == detail.getString("runtime_slot_id") }) {
-                detail.getJSONObject("game").put("compatibility", JSONObject().put("status", "app_update_required").put("reason_code", "compiled_slot_missing"))
-            }
+            localSupport(detail.getJSONObject("game"))
             database.withTransaction {
                 // Network waits must not restore a pre-install active pointer.
                 val latest = dao.game(id) ?: GameRecord(id, detail.getJSONObject("game").toString())
-                dao.putGame(latest.copy(detail = detail.toString()))
+                dao.putGame(latest.copy(summary = detail.getJSONObject("game").toString(), detail = detail.toString()))
             }
             detail
         }
         catch (error: CancellationException) { throw error }
-        catch (error: Exception) { if (game?.detail?.isNotEmpty() == true) JSONObject(game.detail).put("cached", true) else throw error }
+        catch (error: Exception) {
+            // Authoritative refusal is not a network-success cache fallback.
+            if (error is ApiException && error.status in listOf(401, 403, 404, 410)) {
+                runCatching { updatePolicies() }
+                throw error
+            }
+            if (game?.detail?.isNotEmpty() == true) JSONObject(game.detail).apply { localSupport(getJSONObject("game")); put("cached", true) } else throw error
+        }
+    }
+    internal fun localSupport(summary: JSONObject): JSONObject {
+        val blocked = summary.optString("release_id") in blockedReleases
+        if (blocked) {
+            if (!summary.optBoolean("known_blocked")) summary.optJSONObject("compatibility")?.let { summary.put("historical_compatibility", it) }
+            summary.put("known_blocked", true)
+        } else if (summary.optBoolean("known_blocked")) {
+            summary.remove("known_blocked"); summary.remove("historical_compatibility")
+            summary.put("compatibility", invalidateCachedCompatibility(summary).getJSONObject("compatibility"))
+        }
+        fun setSupport(status: String, reason: String) {
+            summary.put("compatibility", JSONObject().put("status", status).put("reason_code", reason)
+                .put("evaluated_at", java.time.Instant.now().toString()).put("known_limitations", JSONArray()))
+        }
+        if (blocked) { setSupport("blocked", "release_blocked"); return summary }
+        val runtime = summary.optJSONObject("runtime")
+        if (runtime != null) {
+            try { trust.slot(summary, verifyFile = false) }
+            catch (_: Exception) { setSupport("app_update_required", "compiled_runtime_mismatch"); return summary }
+            summary.optJSONObject("minimum_capability")?.let { if (!meetsMinimum(capability(), it)) setSupport("unsupported", "minimum_capability") }
+        } else if (summary.optJSONObject("compatibility")?.optString("status") == "verified") setSupport("unverified", "local_admission_metadata_missing")
+        return summary
+    }
+    private suspend fun reconcileKnownBlocks() = catalogueCommitLock.withLock {
+        val policy = dao.fact("policy-releases:${endpointKey()}")?.value?.let(::JSONArray) ?: currentPolicy()?.optJSONArray("releases") ?: JSONArray()
+        blockedVersions.value = policy.objects().filter { it.optString("state") == "blocked" }.map { it.getString("release_id") }.toSet()
+        database.withTransaction {
+            dao.allGames().forEach { old ->
+                val detail = old.detail.takeIf(String::isNotBlank)?.let(::JSONObject)?.apply { localSupport(getJSONObject("game")) }
+                dao.putGame(old.copy(summary = localSupport(JSONObject(old.summary)).toString(), detail = detail?.toString().orEmpty()))
+            }
+            dao.fact("catalogue")?.value?.let(::JSONArray)?.let { dao.putFact(Fact("catalogue", JSONArray(it.objects().map(::localSupport)).toString())) }
+            dao.fact("catalogue-context")?.value?.let(::JSONObject)?.let { snapshot ->
+                snapshot.optJSONArray("items")?.let { snapshot.put("items", JSONArray(it.objects().map(::localSupport))) }
+                dao.putFact(Fact("catalogue-context", snapshot.toString()))
+            }
+        }
+        catalog.value = catalog.value.map { localSupport(JSONObject(it.toString())) }
+        catalogueContext.value = JSONObject(catalogueContext.value.toString()).apply { optJSONArray("items")?.let { put("items", JSONArray(it.objects().map(::localSupport))) } }
     }
     fun compatibilityContext(): JSONObject {
         val measured = capability()
@@ -322,6 +370,7 @@ class HallRepository(val context: Context) {
             dao.putFact(Fact("policy-revoked:$key", JSONArray(revoked.toList()).toString()))
             if (response.endpoint == api.endpoint()) trust.revokedKeys = revoked
         } }
+        reconcileKnownBlocks()
     }
     suspend fun requireIdle(gameId: String? = null) {
         require(dao.unfinished().none { gameId == null || it.gameId == gameId } && !RuntimeLease.held(context.filesDir)) { "请先返回并结束正在运行的游戏" }
@@ -373,6 +422,7 @@ class HallRepository(val context: Context) {
     }
     suspend fun deleteResources(gameId: String, keepSaves: Boolean) = operationLock.withLock {
         requireIdle(gameId)
+        SaveManager(this).recoverUnderOperationLock(gameId)
         require(dao.fact("pending-save")?.value?.let(::JSONObject)?.optString("game_id") != gameId) { "请先完成或取消此游戏的存档操作" }
         require(dao.activeTransfer(gameId) == null) { "请先取消下载任务并等待清理完成" }
         require(!Installation(this).hasPending(gameId)) { "资源恢复或清理尚未完成，请先在下载中心重试" }
@@ -396,15 +446,21 @@ class HallRepository(val context: Context) {
         val root = File(context.filesDir, "runtime-cache/${safeId(gameId)}")
         require(!root.exists() || root.deleteRecursively()) { "缓存未能完全清理，请重试" }
     }
-    fun trimSessionLogs(maximum: Long = 48L * 1024 * 1024) {
-        val root = File(context.filesDir, "sessions")
-        val logs = root.listFiles().orEmpty().flatMap { File(it, "logs").listFiles().orEmpty().toList() }.filter { it.isFile && !java.nio.file.Files.isSymbolicLink(it.toPath()) }.sortedBy { it.lastModified() }
-        var total = logs.sumOf { it.length() }
-        val oldest = System.currentTimeMillis() - 7L * 86400000
-        for (file in logs) if (file.lastModified() < oldest || total > maximum) {
-            val size = file.length()
-            if (file.delete()) total -= size
+    suspend fun trimSessionLogs(maximum: Long = 48L * 1024 * 1024): org.nsa.hall.transfer.LogCollectionResult {
+        val result = org.nsa.hall.transfer.collectSessionLogs(File(context.filesDir, "sessions"), maximum)
+        val receipt = JSONObject().put("completed_at", result.completedAt).put("deleted_files", result.deletedFiles)
+            .put("deleted_bytes", result.deletedBytes.toString()).put("remaining_bytes", result.remainingBytes.toString())
+            .put("expired_files", result.expiredFiles).put("failed_files", result.failedFiles)
+            .put("maximum_bytes", result.maximumBytes.toString()).put("complete", result.complete).toString()
+        database.withTransaction {
+            dao.putFact(Fact("local-cleanup:${result.completedAt}-${UUID.randomUUID()}", receipt))
+            dao.putFact(Fact("local-cleanup-latest", receipt))
+            dao.facts("local-cleanup:%", 129).sortedByDescending { it.key }.forEachIndexed { index, fact ->
+                val at = runCatching { JSONObject(fact.value).getLong("completed_at") }.getOrDefault(0)
+                if (index >= 100 || at < result.completedAt - 7L * 86400000) dao.deleteFact(fact.key)
+            }
         }
+        return result
     }
     suspend fun resetSettings(gameId: String) = operationLock.withLock {
         requireIdle(gameId)

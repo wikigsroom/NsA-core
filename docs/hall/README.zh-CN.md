@@ -1,8 +1,10 @@
 # NsA 玩家与操作手册
 
+当前 Android **0.5.0 / code 5**：[25 项实施对照](completion-v0.8.0-2026-12-02.zh-CN.md)、[完整操作与迁移](operations-v0.8.0-2026-12-02.md)、[执行记录](verification/completion-v0.8.0-2026-12-02.json)。管理游戏中明确选择旧版本和存档，详情可展开脱敏证据，更新结果区分历史目标，可选统计默认关闭且撤回取消登记请求。下列 0.4.0 与发布/实拍记录为历史范围。
+
 [v0.7.0 source/companion release / 源码与配套工具正式版](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0) · [Public read-back / 公开回验](verification/release-v0.7.0.json): four assets verified, both archives match 493 tagged documentation/media files; Android phone/deployment acceptance remains deferred.
 
-[当前源码 0.4.0 / code 4：本地可用回退、精确适配、独立签名、离线许可与运维统计](completion-round-2026-12-02.zh-CN.md)；[具体操作与采集步骤](completion-operations-2026-12-02.md)。[前一批 0.3.0 记录](optimization-round-2026-12-02.zh-CN.md)保留原范围。用户已暂缓新包真机验收和实际部署；既有素材保留历史包身份。
+[前一批源码 0.4.0 / code 4：本地可用回退、精确适配、独立签名、离线许可与运维统计](completion-round-2026-12-02.zh-CN.md)；[具体操作与采集步骤](completion-operations-2026-12-02.md)。[前一批 0.3.0 记录](optimization-round-2026-12-02.zh-CN.md)保留原范围。用户已暂缓新包真机验收和实际部署；既有素材保留历史包身份。
 
 [v0.7.0 后续系统复查](post-release-review-v0.7.0-2026-12-02.zh-CN.md)包含 13 项需求／52 条规则的调用链、独立反证与从 OPT-32 续接的后续工作；其余 77 项／308 条未完成同等深度复查。[上一轮报告](post-release-review-2026-12-02.zh-CN.md)保留原源码范围。
 
@@ -84,8 +86,9 @@
 | 删除存档/备份 | 单独确认的破坏性动作，先导出重要进度 |
 | 更新游戏内容 | 准备新不可变版本、检查存档兼容并保留所需旧安装 |
 | 更新 App | 核对包名、摘要、递增版本号和当前签名，再交系统确认 |
+| 选择旧版本与存档 | 明确选择更早的本地可用安装，保留兼容进度或恢复经过校验的匹配备份；先保护当前最新已提交进度 |
 
-游戏首帧不能直接标记安装健康，回退要求已有健康且兼容的版本。App 更新交给系统安装器前，会备份已安装游戏存档；备份失败则不继续安装。卸载/清除应用数据可能删掉所有私有进度，不属于常规修复方法。
+游戏首帧不能直接标记安装健康。回退要求本地可用的旧版本；存档组不兼容时必须明确选择匹配备份，没有备份则保留当前状态并拒绝切换。App 更新交给系统安装器前，按实际已提交文件刷新备份；备份失败则不继续安装。卸载/清除应用数据可能删掉所有私有进度，不属于常规修复方法。
 
 ## 导出和导入存档
 

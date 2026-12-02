@@ -1,5 +1,7 @@
 # 部署与内容运营手册
 
+[0.8.0 current changes / 当前约束](hall/operations-v0.8.0-2026-12-02.md): coordinated API/worker/signer upgrade, exact approval, fresh restoration evidence, explicit version/save recovery, consent generations and frozen performance inputs. Android 0.5.0 / code 5, Room 4, projections 3, extensions 1.4.0; actual phone/deployment remains user-deferred.
+
 [部署前必须阅读：服务投影 schema 2 迁移、清理策略/健康、恢复预算和公开双游戏验收范围；实际部署待用户提供位置](hall/optimization-round-2026-12-02.zh-CN.md).
 
 已补入原生主机启停、预检、加密备份、隔离恢复和受保护 Android 流水线，见[本轮运维说明](hall/development-round-2026-12-01.zh-CN.md)。实际部署仍按用户指示暂缓。

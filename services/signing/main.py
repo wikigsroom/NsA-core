@@ -17,6 +17,7 @@ from catalog.crypto import Signer, canonical, digest
 from catalog.contracts import strict_json
 from catalog.db import Audit, Record, connect, require_schema, utc_bound
 from catalog.policy import policy_snapshot, write_fence
+from catalog.approvals import require_release_approval
 
 ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,159}')
 PURPOSES = {'public_key', 'release', 'app_update', 'policy:official', 'policy:internal'}
@@ -49,8 +50,7 @@ def approved_payload(db, purpose, target):
         release = db.get(Record, ('release', target))
         if release is None or release.state not in ('published', 'unlisted'):
             raise PermissionError()
-        reviewer = release.data().get('reviewer_id')
-        if not reviewer or reviewer == release.owner: raise PermissionError()
+        require_release_approval(db, release)
         rights = db.get(Record, ('rights', release.data()['rights_record_id']))
         now = utc_bound(datetime.now(timezone.utc).isoformat(), '')
         if (rights is None or rights.state != 'approved' or rights.valid_from > now or rights.valid_until < now
@@ -93,10 +93,17 @@ def create_signer_app(settings=None):
             if len(raw) > 16384: raise ValueError()
         return strict_json(bytes(raw), 16384)
 
-    def audit(db, actor, purpose, target, request_id, envelope):
+    def audit(db, actor, purpose, target, request_id, envelope, before=None):
+        kinds = ('release', 'manifest') if purpose == 'release' else ('app_update', 'app_update_candidate') if purpose == 'app_update' else ('policy_snapshot', 'policy_sequence')
+        references = []
+        for kind in kinds:
+            row = db.get(Record, (kind, 'global' if kind == 'policy_sequence' else target))
+            if row is not None: references.append({'kind': kind, 'identity': row.identity, 'revision': row.revision})
         db.add(Audit(identity=uuid.uuid4().hex, actor=actor, action='sign_' + purpose, target=target,
             request_id=request_id, occurred=int(time.time()), payload=json.dumps({'reason': 'Controlled signing of committed approved facts',
-                'expected_revision': None, 'payload_sha256': envelope['payload_sha256'], 'key_id': envelope['key_id']})))
+                'expected_revision': None, 'revision_semantics': 'created_or_observed_policy' if purpose == 'policy' else 'read_only_committed_facts',
+                'before_revisions': before, 'revisions': references,
+                'payload_sha256': envelope['payload_sha256'], 'key_id': envelope['key_id']})))
 
     @app.get('/v1/public-key')
     def public_key(request: Request):
@@ -142,8 +149,14 @@ def create_signer_app(settings=None):
             def execute():
                 with sessions.begin() as db:
                     if db.get(Record, ('revoked_key', settings.key_id)): raise PermissionError()
+                    write_fence(db)
+                    scope = 'internal' if data['internal'] else 'official'
+                    before = []
+                    for kind, target in (('policy_snapshot', scope), ('policy_sequence', 'global')):
+                        row = db.get(Record, (kind, target))
+                        before.append({'kind': kind, 'identity': target, 'revision': row.revision if row else 0})
                     envelope = policy_snapshot(db, signer, data['internal'])
-                    audit(db, actor, 'policy', 'internal' if data['internal'] else 'official', data['request_id'], envelope)
+                    audit(db, actor, 'policy', scope, data['request_id'], envelope, before)
                     return envelope
             return await run_in_threadpool(execute)
         except PermissionError: return JSONResponse({'code': 'SIGNER_DENIED'}, status_code=403)

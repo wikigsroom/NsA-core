@@ -277,6 +277,9 @@
           },
           "minItems": 0,
           "maxItems": 20
+        },
+        "evidence_summary": {
+          "$ref": "#/$defs/EvidenceSummary"
         }
       },
       "required": [
@@ -327,6 +330,15 @@
         },
         "download_bytes": {
           "$ref": "#/$defs/ByteCount"
+        },
+        "runtime": {
+          "$ref": "release-manifest.schema.json#/properties/runtime"
+        },
+        "minimum_capability": {
+          "$ref": "release-manifest.schema.json#/properties/minimum_capability"
+        },
+        "required_app_version_code": {
+          "$ref": "release-manifest.schema.json#/properties/required_app_version_code"
         }
       },
       "required": [
@@ -406,6 +418,15 @@
         },
         "chunk_index_bytes": {
           "$ref": "#/$defs/ByteCount"
+        },
+        "runtime": {
+          "$ref": "release-manifest.schema.json#/properties/runtime"
+        },
+        "minimum_capability": {
+          "$ref": "release-manifest.schema.json#/properties/minimum_capability"
+        },
+        "required_app_version_code": {
+          "$ref": "release-manifest.schema.json#/properties/required_app_version_code"
         }
       },
       "required": [
@@ -1230,6 +1251,21 @@
         },
         "scene_plan_sha256": {
           "$ref": "#/$defs/Sha256"
+        },
+        "known_limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "scene_description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
         }
       },
       "required": [
@@ -1406,6 +1442,91 @@
                 "$ref": "#/$defs/UtcTime",
                 "deprecated": true,
                 "description": "Compatibility alias for created_at; event time is preserved."
+              },
+              "before_revision": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "before_revisions": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "revision"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "identity": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "after_revisions": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "revision"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "identity": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "revisions": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "revision"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "identity": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
               }
             },
             "required": [
@@ -2144,6 +2265,32 @@
           },
           "minItems": 0,
           "maxItems": 100
+        },
+        "approval": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ReleaseApproval"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "blocked_revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "blocked_by": {
+          "$ref": "#/$defs/Id"
+        },
+        "blocked_at": {
+          "$ref": "#/$defs/UtcTime"
+        },
+        "blocked_evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "maxItems": 10000
         }
       },
       "required": [
@@ -2859,6 +3006,123 @@
         "driver_id",
         "driver_digest"
       ]
+    },
+    "EvidenceSummary": {
+      "type": "object",
+      "required": [
+        "evidence_id",
+        "result",
+        "recorded_at",
+        "duration_seconds",
+        "input_passed",
+        "save_reload_passed",
+        "applicability",
+        "capability"
+      ],
+      "properties": {
+        "evidence_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "experimental",
+            "failed"
+          ]
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "target_fps": {
+          "enum": [
+            30,
+            60
+          ]
+        },
+        "average_fps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "frame_p95_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "low1_fps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "game_speed_ratio": {
+          "type": "number",
+          "minimum": 0
+        },
+        "input_passed": {
+          "type": "boolean"
+        },
+        "save_reload_passed": {
+          "type": "boolean"
+        },
+        "scene_plan_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "app_version_code": {
+          "$ref": "#/$defs/Revision"
+        },
+        "capability": {
+          "$ref": "#/$defs/Capability"
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/UtcTime"
+        },
+        "applicability": {
+          "const": "exact_declared_capability_v1"
+        },
+        "scene_description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "additionalProperties": false
+    },
+    "ReleaseApproval": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        },
+        "reviewer_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "reviewed_revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "facts_sha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "scope": {
+          "enum": [
+            "publication",
+            "restoration"
+          ]
+        },
+        "reviewed_at": {
+          "$ref": "#/$defs/UtcTime"
+        }
+      },
+      "required": [
+        "verdict",
+        "reviewer_id",
+        "reviewed_revision",
+        "facts_sha256",
+        "scope",
+        "reviewed_at"
+      ],
+      "additionalProperties": false
     }
   }
 }

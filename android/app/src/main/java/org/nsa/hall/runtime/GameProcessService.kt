@@ -13,6 +13,7 @@ object GameProcess {
     var activity: GameActivity? = null
     var consumed = false
     var lease: RuntimeLease? = null
+    var verifiedLibrary: PreparedNativeLibrary? = null
     private var lastPhase: String? = null
     private var lastSave: String? = null
     @Synchronized fun send(what: Int, json: String = "") {
@@ -26,22 +27,47 @@ object GameProcess {
 object Protocol { const val PREPARE = 1; const val PREPARED = 2; const val EVENT = 3; const val COMMAND = 4; const val HEARTBEAT = 5; const val CLOSED = 6; const val RECONNECT = 7; const val UNAVAILABLE = 8 }
 
 class GameProcessService : Service() {
+    private var preparing = false
+    @Volatile private var destroyed = false
+    private var preparation: Thread? = null
     private var hostBinder: IBinder? = null
     private val hostDeath = IBinder.DeathRecipient { Handler(Looper.getMainLooper()).post { GameProcess.activity?.requestCommand(1) } }
     private fun attach(host: Messenger) {
         runCatching { hostBinder?.unlinkToDeath(hostDeath, 0) }
         hostBinder = host.binder; host.binder.linkToDeath(hostDeath, 0); GameProcess.host = host
     }
-    private val handler = Handler(Looper.getMainLooper()) { message ->
+    private val handler: Handler = Handler(Looper.getMainLooper()) { message ->
         when (message.what) {
             Protocol.PREPARE -> {
-                if (GameProcess.context != null || GameProcess.consumed) return@Handler true
+                if (GameProcess.context != null || GameProcess.consumed || preparing) return@Handler true
                 if (message.replyTo?.binder?.isBinderAlive != true) return@Handler true
                 val json = JSONObject(message.data.getString("json") ?: return@Handler true)
                 GameProcess.lease = RuntimeLease.acquire(filesDir) ?: return@Handler true
-                GameProcess.context = json
-                attach(message.replyTo)
-                GameProcess.send(Protocol.PREPARED, JSONObject().put("session_id", json.getString("session_id")).put("generation", json.getInt("generation")).put("nonce", json.getString("nonce")).toString())
+                val host = message.replyTo
+                preparing = true
+                preparation = Thread({
+                    val verified = runCatching { PreparedNativeLibrary.prepare(java.io.File(applicationInfo.nativeLibraryDir), json.getString("library_name"), json.getString("library_sha256")) }
+                    handler.post {
+                        preparing = false
+                        if (!destroyed) {
+                            verified.mapCatching { library ->
+                                check(host.binder.isBinderAlive) { "Runtime host is unavailable" }
+                                attach(host)
+                                GameProcess.verifiedLibrary = library; GameProcess.context = json
+                                GameProcess.send(Protocol.PREPARED, JSONObject().put("session_id", json.getString("session_id")).put("generation", json.getInt("generation")).put("nonce", json.getString("nonce")).toString())
+                            }.onFailure {
+                                GameProcess.context = null; GameProcess.verifiedLibrary = null
+                                GameProcess.host = null
+                                runCatching { hostBinder?.unlinkToDeath(hostDeath, 0) }; hostBinder = null
+                                GameProcess.lease?.close(); GameProcess.lease = null
+                                runCatching { host.send(Message.obtain(null, Protocol.UNAVAILABLE).apply { data = Bundle().apply {
+                                    putString("session_id", json.getString("session_id")); putInt("generation", json.getInt("generation"))
+                                    putString("nonce", json.getString("nonce")); putInt("pid", Process.myPid()); putBoolean("preparation_failed", true)
+                                } }) }
+                            }
+                        }
+                    }
+                }, "nsa-runtime-integrity").also { it.start() }
             }
             Protocol.RECONNECT -> {
                 val expected = JSONObject(message.data.getString("json") ?: return@Handler true)
@@ -70,6 +96,7 @@ class GameProcessService : Service() {
     override fun onCreate() { super.onCreate(); handler.post(heartbeat) }
     override fun onBind(intent: Intent?): IBinder = messenger.binder
     override fun onDestroy() {
+        destroyed = true; preparation?.interrupt()
         handler.removeCallbacksAndMessages(null); runCatching { hostBinder?.unlinkToDeath(hostDeath, 0) }; super.onDestroy()
         // A still-running NativeActivity retains the process lease across an
         // unbind/main-process death. An unused prepared process owns no save.

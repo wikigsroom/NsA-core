@@ -1,5 +1,7 @@
 # NsA · 产品与技术开发基线 v2.0
 
+2026-12-02 最新实施约束：[ADR 0015](../engineering/decisions/0015-recovery-approval-and-evidence-consistency.md)、[OPT-32～56 完整补全](../hall/completion-v0.8.0-2026-12-02.zh-CN.md)、[操作迁移手册](../hall/operations-v0.8.0-2026-12-02.md)。Android 0.5.0 / code 5、Room 4、服务投影 3、扩展 1.4.0。以下旧轮次保留原身份；代码与电脑检查不提升用户暂缓的真机/部署验收。
+
 当前实现和验收状态以[2026-12-02 完整批次](../hall/optimization-round-2026-12-02.zh-CN.md)与[交付账本](../hall/delivery-ledger.md)为准。[后续系统复查](../hall/post-release-review-2026-12-02.zh-CN.md)另列 18 项工作，不改需求或验收状态。用户明确暂缓真机和实际部署；以下 2026-11 的基线与核对记录保留其原始时点。
 
 2026-11-06 · 用户目标：**安装一个 App，在游戏列表找到目标，下载后在同一个 App 内真实游玩。**
