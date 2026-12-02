@@ -1,0 +1,157 @@
+{
+  "candidate_verification_schema": 1,
+  "recorded_at": "2026-12-02T06:55:15.732733+00:00",
+  "source_version": "0.7.0",
+  "scope": "Native compilation and exact internal candidate identity checks. No phone, production deployment or public APK release.",
+  "candidates": [
+    {
+      "target": "originals",
+      "source_revision": "52703bf9e886d8eef49aaf8dd992ae80d5ec2908",
+      "apk_sha256": "d6ee59ff974a7c6a0a8b01d92f58838c6485deee66956006bba58b47fb591f11",
+      "apk_bytes": 70491346,
+      "application_id": "org.nsa.hall.candidate",
+      "version_code": 4,
+      "version_name": "0.4.0-candidate",
+      "runtime_registry_sha256": "d331cd229b38bb2cc85df5d232f50050e2373369a6484eb99b9bde6f433fd9d4",
+      "signing_certificate_sha256": "f9f28c419ae8393a062f2e9b72b60f0abec84c46511c161f96f398f61f1f69de",
+      "slots": [
+        {
+          "runtime_slot_id": "nsa-2048-v1",
+          "library_sha256": "b21c10432db7fcdc2deea29eab00b3fdb2b2a6ae9e4a9a2802ebf7887d98fa9e",
+          "compiled_source_revision": "52703bf9e886d8eef49aaf8dd992ae80d5ec2908"
+        },
+        {
+          "runtime_slot_id": "nsa-fifteen-v1",
+          "library_sha256": "1d419cdadbed56cdf7aadc2c002853cb3a9cdcf4e9b403306fbf6c831ffc90f0",
+          "compiled_source_revision": "52703bf9e886d8eef49aaf8dd992ae80d5ec2908"
+        }
+      ],
+      "drivers": [],
+      "offline_notice_index_sha256": "1b63e184629bb98781534b5547e4ee7a3cf43c18786c3c0feed9b8d43f2e41fb",
+      "local_apk_path": ".gamedump/Hall/candidates/completion-2026-12-02/52703bf9e886d8eef49aaf8dd992ae80d5ec2908/originals/app-candidate.apk",
+      "local_verification_path": ".gamedump/Hall/candidates/completion-2026-12-02/52703bf9e886d8eef49aaf8dd992ae80d5ec2908/originals/verification.json",
+      "apk_identity_check": "passed: package/code/certificate, compiled ELF identity and SONAME, exact native dependency and full asset inventory",
+      "phone_execution": "deferred_by_user",
+      "publicly_uploaded": false
+    },
+    {
+      "target": "with-botw",
+      "source_revision": "52703bf9e886d8eef49aaf8dd992ae80d5ec2908",
+      "apk_sha256": "faf8ce5f77169497eb41106b3271fb5b1e77e7df7abe875cd207c25ee0d5505c",
+      "apk_bytes": 78057521,
+      "application_id": "org.nsa.hall.candidate",
+      "version_code": 4,
+      "version_name": "0.4.0-candidate",
+      "runtime_registry_sha256": "9bfa30649426a612a4be19ff014de5cfce0335d2fc7e421acf3de5980487454f",
+      "signing_certificate_sha256": "f9f28c419ae8393a062f2e9b72b60f0abec84c46511c161f96f398f61f1f69de",
+      "slots": [
+        {
+          "runtime_slot_id": "nsa-2048-v1",
+          "library_sha256": "b21c10432db7fcdc2deea29eab00b3fdb2b2a6ae9e4a9a2802ebf7887d98fa9e",
+          "compiled_source_revision": "52703bf9e886d8eef49aaf8dd992ae80d5ec2908"
+        },
+        {
+          "runtime_slot_id": "nsa-fifteen-v1",
+          "library_sha256": "1d419cdadbed56cdf7aadc2c002853cb3a9cdcf4e9b403306fbf6c831ffc90f0",
+          "compiled_source_revision": "52703bf9e886d8eef49aaf8dd992ae80d5ec2908"
+        },
+        {
+          "runtime_slot_id": "botw-190-arm64-v1",
+          "library_sha256": "c78edc9b06bfbe9227ed00051c19a9dfec3397611228ea1f8803cceb4f412181",
+          "compiled_source_revision": "52703bf9e886d8eef49aaf8dd992ae80d5ec2908"
+        }
+      ],
+      "drivers": [
+        {
+          "driver_id": "turnip26-sysmem-adreno650",
+          "library_name": "libnsa_driver_ad07xx.so",
+          "sha256": "4f6db0bc489123882d5c07d36b716b28388989c4e7a033dd8fde38b5b21d491b"
+        }
+      ],
+      "offline_notice_index_sha256": "3792d97c2849e5c462bdf173e98a5ac544c6735fc9f1cb20fa47b905a2f5b384",
+      "local_apk_path": ".gamedump/Hall/candidates/completion-2026-12-02/52703bf9e886d8eef49aaf8dd992ae80d5ec2908/with-botw/app-candidate.apk",
+      "local_verification_path": ".gamedump/Hall/candidates/completion-2026-12-02/52703bf9e886d8eef49aaf8dd992ae80d5ec2908/with-botw/verification.json",
+      "apk_identity_check": "passed: package/code/certificate, compiled ELF identity and SONAME, exact native dependency and full asset inventory",
+      "phone_execution": "deferred_by_user",
+      "publicly_uploaded": false
+    }
+  ],
+  "native_botw_build": {
+    "sources_checked": 145,
+    "compiled": 145,
+    "cached": 0,
+    "failed": 0,
+    "source_revision": "52703bf9e886d8eef49aaf8dd992ae80d5ec2908",
+    "log_sha256": "fa304b3cadc369ce5739cb8916a0380fd00f502123982cbf82804d4bdc7572ce"
+  },
+  "public_input_validation": {
+    "validation_schema": 1,
+    "source_revision": "52703bf9e886d8eef49aaf8dd992ae80d5ec2908",
+    "scope": "Public input validation only, ephemeral public trust generated in memory; not deployment trust, a release APK or phone acceptance.",
+    "input_directory": ".gamedump/Hall/distribution/completion-2026-12-02-52703bf9-validation-only",
+    "runtime_slots": [
+      "nsa-2048-v1",
+      "nsa-fifteen-v1"
+    ],
+    "positive_passed": true,
+    "extra_asset_rejected": true,
+    "restored_positive_passed": true,
+    "notice_assets": 7,
+    "distribution_sha256": "95ce0fda8f90da033b5b0d4e2345d4e231e0972332c4c5c52a5668ba79ce398f"
+  },
+  "remote_ci": [
+    {
+      "id": 46826540179,
+      "name": "Windows release",
+      "head_sha": "d0f71d55332b7eaa653ae4373b5906641fb34256",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46826540179"
+    },
+    {
+      "id": 46826540232,
+      "name": "macOS release",
+      "head_sha": "d0f71d55332b7eaa653ae4373b5906641fb34256",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46826540232"
+    },
+    {
+      "id": 46826539984,
+      "name": "POSIX core verification",
+      "head_sha": "d0f71d55332b7eaa653ae4373b5906641fb34256",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46826539984"
+    },
+    {
+      "id": 46827146012,
+      "name": "Android hall build",
+      "head_sha": "52703bf9e886d8eef49aaf8dd992ae80d5ec2908",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46827146012"
+    }
+  ],
+  "remote_ci_identity_note": "Windows/macOS/POSIX completed at d0f71d5; the subsequent .gitignore/workflow-only commit 52703bf9 passed the Android workflow. The release workflow separately verifies its exact tag source.",
+  "pending_acceptance": [
+    "Exact-APK two-game G0, actual input/audio/save-reload/performance/fault recovery",
+    "Independent private BotW experiment",
+    "Actual deployment/region/signing-role/alerts/restore drills",
+    "New-candidate screenshots/GIF/video"
+  ],
+  "retained_local_directories": [
+    {
+      "path": ".gamedump/Hall/build/52703bf9e886d8eef49aaf8dd992ae80d5ec2908",
+      "reason": "New original/native BotW compiled bytes and dependency stamps, retained for exact-artifact reproduction."
+    },
+    {
+      "path": ".gamedump/Hall/candidates/completion-2026-12-02/52703bf9e886d8eef49aaf8dd992ae80d5ec2908",
+      "reason": "Both immutable private APK/input/identity snapshots retained for later user-authorized phone acceptance."
+    },
+    {
+      "path": ".gamedump/Hall/distribution/completion-2026-12-02-52703bf9-validation-only",
+      "reason": "Public-scope positive/negative validation input, contains only ephemeral public validation trust; no deployment or phone acceptance."
+    }
+  ]
+}

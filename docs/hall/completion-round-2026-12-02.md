@@ -74,4 +74,8 @@ Local consolidated checks completed: 159 service tests; 11 affected signer/evide
 
 The complete source/contracts/migrations/regression/doc batch precedes consolidated service, contract, core, JVM, lint, native and candidate/test-APK builds. Preserve original failure output and record final exact source/artifact identities in verification records. Compiling Android tests is not executing them.
 
+
+
+Native and candidate verification is [recorded separately](verification/completion-2026-12-02-candidates.json): originals APK approximately 67.2 MiB, SHA-256 `d6ee59ff…b591f11`; originals plus private experimental BotW approximately 74.4 MiB, SHA-256 `faf8ce5f…d5505c`. Both are code 4 at source `52703bf9`; all 145 BotW sources compiled. Actual compiled identities, native dependencies, full assets, package/version/certificate checks passed. Remote Windows/macOS/POSIX companion workflows and the Android workflow succeeded at the exact source identities linked in the record. Public input positive, extra-asset rejection and restored positive controls passed with ephemeral validation trust, not deployment trust.
+
 No USB, virtual machine, WSL, Docker or public deployment is used in this batch. The 75-item ledger remains 2 accepted / 12 pending / 61 deferred_by_user, and all three current 360-rule ledgers retain their evidence states. New-candidate screenshots/GIF/video and exact-APK two-game G0 remain deferred. BotW has a separate experimental target and cannot borrow acceptance from either public original game.
