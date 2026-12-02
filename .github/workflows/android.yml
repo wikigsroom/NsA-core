@@ -2,7 +2,7 @@ name: Android hall build
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'nxnative/dm/android/**', 'devtools/hall_*.py', 'devtools/hall_*.ps1', 'services/**', 'docs/engineering/contracts/**', '.github/workflows/android.yml']
+    paths: ['android/**', 'nxnative/dm/android/**', 'nxnative/dm/gfx/**', 'devtools/hall_*.py', 'devtools/hall_*.ps1', 'services/**', 'docs/engineering/contracts/**', '.gitignore', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read
