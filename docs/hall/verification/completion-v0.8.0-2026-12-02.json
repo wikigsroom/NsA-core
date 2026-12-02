@@ -175,7 +175,13 @@
     }
   },
   "publication": {
-    "status": "pending_unified_workflow"
+    "status": "published_and_independently_read_back",
+    "source_revision": "bbd2b6859cb350488a041892ae269958fa32a781",
+    "tag": "v0.8.0",
+    "release_url": "https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0",
+    "receipt": "release-v0.8.0.json",
+    "assets": 4,
+    "android_apk_attached": false
   },
   "physical_acceptance": "deferred_by_user",
   "production_deployment": "deferred_by_user",
@@ -277,12 +283,12 @@
   "implementation_commit": "4dc837cc5cdf3644d05a9feb4e2e963b85c083f7",
   "remote_android_ci": [
     {
-      "id": 46863509865,
+      "id": 46864899808,
       "name": "Android hall build",
-      "head_sha": "4dc837cc5cdf3644d05a9feb4e2e963b85c083f7",
+      "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
       "status": "in_progress",
       "conclusion": null,
-      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46863509865"
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899808"
     }
   ],
   "retained_local_directories": [
@@ -308,5 +314,47 @@
     }
   ],
   "candidate_recorded_at_utc": "2026-12-02T10:43:58.938575+00:00",
-  "final_host_recorded_at_utc": "2026-12-02T10:48:06.339911+00:00"
+  "final_host_recorded_at_utc": "2026-12-02T10:48:06.339911+00:00",
+  "remote_ci": [
+    {
+      "id": 46864899894,
+      "name": "macOS release",
+      "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899894"
+    },
+    {
+      "id": 46864899777,
+      "name": "Windows release",
+      "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899777"
+    },
+    {
+      "id": 46864899808,
+      "name": "Android hall build",
+      "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899808"
+    },
+    {
+      "id": 46864899721,
+      "name": "POSIX core verification",
+      "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899721"
+    },
+    {
+      "id": 46864899950,
+      "name": "NsA release",
+      "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899950"
+    }
+  ]
 }

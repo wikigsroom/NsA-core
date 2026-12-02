@@ -1,0 +1,64 @@
+{
+  "public_readback_schema": 1,
+  "tag": "v0.8.0",
+  "source_revision": "bbd2b6859cb350488a041892ae269958fa32a781",
+  "release_url": "https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0",
+  "draft": false,
+  "prerelease": false,
+  "authenticated": false,
+  "download_transport": "GitHub public release asset API with application/octet-stream",
+  "assets": [
+    {
+      "name": "nx2android-v0.8.0-macos-x64.zip",
+      "bytes": 165809283,
+      "sha256": "33d8298270f50dd6522648fd828e337da999476207348f85ffa741959849a934",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/nx2android-v0.8.0-macos-x64.zip"
+    },
+    {
+      "name": "nx2android-v0.8.0-windows-x64.zip",
+      "bytes": 180352385,
+      "sha256": "cc3ed9a0bf24251f54a19637821741dd618c6b78eae166f8b65567c57af310a1",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/nx2android-v0.8.0-windows-x64.zip"
+    },
+    {
+      "name": "release-manifest.json",
+      "bytes": 588,
+      "sha256": "b3674ccf2d0891c93f3adb92b2385ecbe38e82f75e3046f83f4e25cad5176548",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/release-manifest.json"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 286,
+      "sha256": "451a3bbc2a36482b0e8ef81509c5cef0f1fffab76d4c607a02a7d77578bccea4",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/SHA256SUMS.txt"
+    }
+  ],
+  "bundle_crc_version_documentation_exclusions": "passed",
+  "tracked_document_media_audits": [
+    {
+      "archive": "nx2android-v0.8.0-macos-x64.zip",
+      "files": 561,
+      "bytes": "exact tagged Git blobs",
+      "utf8_paths": "verified",
+      "dependencies_sbom_lock": "verified"
+    },
+    {
+      "archive": "nx2android-v0.8.0-windows-x64.zip",
+      "files": 561,
+      "bytes": "exact tagged Git blobs",
+      "utf8_paths": "verified",
+      "dependencies_sbom_lock": "verified"
+    }
+  ],
+  "checked_at_utc": "2026-12-02T10:54:41.371528+00:00",
+  "published_at_utc": "2026-12-02T10:53:05Z",
+  "scope": "Source and Windows/macOS x64 companion tools. Android candidates remain private; phone/deployment acceptance remains deferred.",
+  "unified_workflow": {
+    "id": 46864899950,
+    "name": "NsA release",
+    "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899950"
+  }
+}
