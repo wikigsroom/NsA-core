@@ -86,3 +86,5 @@ python -m venv 'E:\dev\sandbox\游戏移植\tools\doc-venv'
 `AndroidInstallJournalV2.save_backup_fingerprint` binds the latest actual committed-save snapshot. `AndroidSaveImportIndexV1` carries optional from/target release and manifest identities together for rollback; the save index and active release update in one Room transaction. No Room column migration or ABI change is required. Old markers/journals stay readable; a missing old fingerprint triggers a fresh backup.
 
 Audit revision references distinguish mutations from read-only signing. Consent-generation event IDs prevent legitimate regeneration conflicts, and the server discards only conflicting observations while accounting for the entire batch. These are source/contracts, not device or deployment acceptance.
+
+`StaffSubject` represents an opaque authenticated reviewer/blocker identity (1–200 characters), including OIDC subjects containing uppercase or punctuation. It does not use the lower-case content-ID pattern. Rights and release review/block fields share this definition; role/scope and independent-review checks remain server responsibilities.

@@ -8,7 +8,7 @@ import uuid
 import pytest
 from sqlalchemy import select
 from catalog.approvals import require_release_approval
-from catalog.crypto import canonical, digest
+from catalog.crypto import canonical, digest, token_hash
 from catalog.db import Audit, Record, change
 from catalog.contracts import validate
 from test_distribution import bootstrap, call, release, upload
@@ -45,13 +45,21 @@ def test_shared_approval_resolver_rejects_inconsistent_committed_facts(system, t
         with pytest.raises(PermissionError): require_release_approval(db, row)
 
 
-def test_block_restoration_remains_blocked_until_independent_review_and_publication(system, tmp_path):
+@pytest.mark.parametrize('opaque_subjects', [False, True])
+def test_block_restoration_remains_blocked_until_independent_review_and_publication(system, tmp_path, opaque_subjects):
     platform, client, tokens = system
     release(system, tmp_path)
+    if opaque_subjects:
+        with platform.sessions.begin() as db:
+            for role in ('editor', 'reviewer'):
+                row = db.get(Record, ('dev_admin', token_hash(tokens[role])))
+                change(db, row, row.revision, {**row.data(), 'subject': 'urn:fixture:Staff-' + role.title()})
     current = call(client, tokens['editor'], '/admin/v1/releases/test-release').json()
     blocked = call(client, tokens['editor'], '/admin/v1/releases/test-release/block',
         {'expected_revision': current['revision'], 'reason': 'Controlled block for the recovery approval regression.'})
     assert blocked.is_success, blocked.text
+    blocked_view = call(client, tokens['editor'], '/admin/v1/releases/test-release').json()
+    validate(blocked_view, 'domain.schema.json#/$defs/AdminReleaseView')
     denied = call(client, tokens['editor'], '/admin/v1/releases/test-release/unblock',
         {'expected_revision': blocked.json()['revision'], 'reason': 'Restoration requires a new independent decision.'})
     assert denied.status_code == 403
@@ -65,6 +73,9 @@ def test_block_restoration_remains_blocked_until_independent_review_and_publicat
     assert recorded.is_success, recorded.text
     reviewed = review_again(client, tokens)
     assert reviewed['state'] == 'blocked'
+    reviewed_view = call(client, tokens['reviewer'], '/admin/v1/releases/test-release').json()
+    validate(reviewed_view, 'domain.schema.json#/$defs/AdminReleaseView')
+    validate(reviewed_view['approval'], 'domain.schema.json#/$defs/ReleaseApproval')
     restored = call(client, tokens['editor'], '/admin/v1/releases/test-release/unblock',
         {'expected_revision': reviewed['revision'], 'reason': 'Restore after the independent exact-fact review.'})
     assert restored.is_success, restored.text

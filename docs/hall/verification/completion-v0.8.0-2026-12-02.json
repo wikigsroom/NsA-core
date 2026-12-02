@@ -16,10 +16,10 @@
   "checks": {
     "status": "passed",
     "service": {
-      "tests": 173,
+      "tests": 174,
       "failures": 0,
       "errors": 0,
-      "log": "service-third.log",
+      "log": "service-final.log",
       "deprecation_warnings": 1
     },
     "jvm": {
@@ -62,7 +62,7 @@
     "contracts": {
       "groups": 8,
       "passed": true,
-      "report": "contracts-final.json"
+      "report": "contracts-subject.json"
     },
     "admin_javascript": "node --check passed",
     "android_instrumentation": {
@@ -87,7 +87,14 @@
         "check": "Android initial",
         "result": "49/50 JVM passed. PreparedNativeLibrary assumed non-null fileKey; optional platform key handled. Test APK/lint completed; corrected full command rerun."
       }
-    ]
+    ],
+    "service_before_subject_compatibility": {
+      "tests": 173,
+      "failures": 0,
+      "errors": 0,
+      "log": "service-third.log",
+      "deprecation_warnings": 1
+    }
   },
   "candidates": {
     "status": "built_and_verified",
@@ -245,7 +252,17 @@
       "services/tests/test_completion_round.py": "017c2d2e10dfe926a910c8f39d340d7c985c4cfe66af465495a1640d218f92aa",
       "services/tests/test_consistent_recovery_round.py": "ac09d57983462156c99bee12b9e6e8120333ce296db38305f1d7a11a12cd103b"
     },
-    "note": "Checks executed before the clean source commit. Raw file hashes identify tested changed inputs; verification/result documents are excluded to avoid self-reference. Native collection follows on committed source."
+    "note": "Checks executed before the clean source commit. Raw file hashes identify tested changed inputs; verification/result documents are excluded to avoid self-reference. Native collection follows on committed source.",
+    "subject_compatibility_amendment": {
+      "base_revision": "e3c2486d8053bae33528a4af1437c0de31ddea9e",
+      "files_sha256": {
+        "docs/engineering/contracts/README.md": "fa33c8b87c9741ea12a4966ee8930801cf01343d940440a8bef5057f2086584b",
+        "docs/engineering/contracts/domain.schema.json": "6fcb484fa05c7c1dbb9440cc68c2207067bd2762b6d646ee54cb273bcd6491ba",
+        "docs/product/产品与技术开发基线.html": "f1561d1c55b1242de8dd802f87641605ded8f8fcb3230dfb934ad592e37d97f7",
+        "services/tests/test_consistent_recovery_round.py": "5f5e8d16427328b9bd3546493bd126279112018f153dc377fa9e83175e7a1231"
+      },
+      "note": "Opaque authenticated staff/OIDC subjects are separate from content IDs. Full 174-case service suite and eight doc/contract groups rerun; Android/native source unchanged, so existing exact candidate/JVM/lint results are retained."
+    }
   },
   "ledger_guard": {
     "files": {
@@ -290,5 +307,6 @@
       "reason": "Existing native toolchains/caches and workspace-local temporary files; avoid downloading toolchains again."
     }
   ],
-  "candidate_recorded_at_utc": "2026-12-02T10:43:58.938575+00:00"
+  "candidate_recorded_at_utc": "2026-12-02T10:43:58.938575+00:00",
+  "final_host_recorded_at_utc": "2026-12-02T10:48:06.339911+00:00"
 }

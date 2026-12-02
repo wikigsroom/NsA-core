@@ -6,6 +6,12 @@
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
     },
+    "StaffSubject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Opaque authenticated staff/OIDC subject; not a content identifier."
+    },
     "Sha256": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
@@ -2280,7 +2286,7 @@
           "$ref": "#/$defs/Revision"
         },
         "blocked_by": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/StaffSubject"
         },
         "blocked_at": {
           "$ref": "#/$defs/UtcTime"
@@ -2588,7 +2594,7 @@
           ]
         },
         "reviewer_id": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/StaffSubject"
         }
       },
       "required": [
@@ -3096,7 +3102,7 @@
           ]
         },
         "reviewer_id": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/StaffSubject"
         },
         "reviewed_revision": {
           "$ref": "#/$defs/Revision"
