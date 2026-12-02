@@ -167,6 +167,7 @@ enum { OVE_SMALLER, OVE_BIGGER, OVE_RESET, OVE_CANCEL, OVE_SAVE, OVE_GRID, OVE_N
 #define OVE_ST 0x20000
 #define OVE_GRID_ON 4
 #define OVE_SAVE_FAILED 8
+#define OVE_DISCARD_FAILED (1u << 20)
 #define OVE_GRID_ROWS 20   // Snap to grid's rows; its cells are square
 #define OVE_SCALE_MIN 0.5f   // a control's size factor
 #define OVE_SCALE_MAX 2.0f

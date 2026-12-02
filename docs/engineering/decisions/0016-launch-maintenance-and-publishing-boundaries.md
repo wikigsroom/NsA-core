@@ -26,6 +26,8 @@ Each original game owns a gesture by pointer ID. Owner lift, cancellation, pause
 
 Paused original loops wait for an event; lifecycle/window/input-queue/exit changes wake them. AAudio stop/close/reopen remains on the game control thread and pauses release the stream. This is an optimization without measured battery/performance claims. Legacy layout editing persists and checks draft write/flush/fsync/close/rename/directory sync before promotion; failure retains the open draft and error/retry/cancel affordance.
 
+If layout replacement succeeds but its parent directory sync fails, the on-disk outcome is uncertain. Before reporting cancelled/discarded edits, restore and sync the committed layout. If that restoration fails, retain the editor/draft and show restoration failure instead of falsely closing it. Failures before replacement allow ordinary cancellation without another write.
+
 ## Storage and saves
 
 Same-game/same-release/same-manifest reentry returns the existing task ID without resuming a manual pause or fetching another grant. A different active target is rejected. Cellular consent changes only the consent fact; a manual pause remains paused. Final installation checks remaining space before preparation, after full candidate validation and before DB activation. Credit completed archive/expanded/index allocations, retain working space and reserve `max(2 GiB, ceil(expanded/20))` plus metadata overhead, and preserve a verified candidate on insufficient space. A resumed verified candidate is not charged its expanded allocation again. These checks cannot eliminate a concurrent external ENOSPC; durable recovery still handles write failures.

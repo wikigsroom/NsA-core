@@ -78,7 +78,15 @@
         "check": "native syntax",
         "result": "Fifteen palette declaration was omitted while replacing render geometry. Restored original palette; final Fifteen NDK syntax passed. Other five source checks passed initially."
       }
-    ]
+    ],
+    "post_consolidated_layout_fix": {
+      "reason": "After rename succeeds but parent sync fails, cancellation must restore/sync the committed layout before reporting discard. Failed restoration retains the draft and a distinct error.",
+      "native_syntax_sources": 6,
+      "native_syntax_passed": true,
+      "actual_overlay_geometry_regression": "passed",
+      "device_io_fault_execution": "deferred_by_user",
+      "previous_candidates": "Pre-fix source 50b6f269a577fd28da4e084b32545ea4be2d93f2 was built and verified, now superseded for final delivery; initial logs/context retained in pre-discard-guard."
+    }
   },
   "phone_acceptance": "deferred_by_user",
   "deployment": "deferred_by_user",
@@ -380,10 +388,10 @@
       "docs/engineering/contracts/runtime-registry.schema.json": "2b4ca57d7ccc7c41eddde1f47272e68f57958c4129d66d850fc226c4f3dc121f",
       "docs/engineering/contracts/state-machines.json": "f84f7d32eeef013f879a19bc8ab57786b84624f911f2ac78b019946db268d9c4",
       "docs/engineering/verify_baseline.py": "84a5eec37a0386dfaae443109f43225d741dfbfeb8aa4f7982e18521d08ba354",
-      "nxnative/dm/android/front_android.c": "bd1c14fcf9224256fe62b687dc71e12b837486816005e67efa8473fa8a35d29e",
-      "nxnative/dm/android/gfx_vk_present.c": "bf13ddc8aacb4399d56d88504d7a6a4c78154a3c07c9efb9469e1f652cfcfbc2",
+      "nxnative/dm/android/front_android.c": "d14c1cd1fca09ca152455dcdb83b80af4a78f2a5b378133864d2e7ae14c865f1",
+      "nxnative/dm/android/gfx_vk_present.c": "2814564b11ea73dbd3117dbff4017160aae879728c692d7e20b1292fb6400a84",
       "nxnative/dm/android/hall_adapter.c": "c76af5d5c4bca758ea1cde39243f2498b00a9027d603b293151942a07e0aea44",
-      "nxnative/dm/android/overlay_layout.h": "a329610f8da3632844a72f38cde00d3ada89e81d52e6972fb58255b1f0a88fa2",
+      "nxnative/dm/android/overlay_layout.h": "962db6d2216ed270f488929fa2c937c578f38186519f17f7f561a0d9c4e3fb8c",
       "services/admin/app.js": "379e770f93ff586eb0c20fb3888d628c2edf40daf784edbde6631911f886fc9b",
       "services/catalog/app.py": "4abeaabfdc7e50fac61d43db6504d9410dbe1c4a19895a6e7af082a99e61e1a2",
       "services/catalog/approvals.py": "0657fb78f41ed7693588f1e4806862ff1f8c4553314de7d38f949884f42fb0d1",

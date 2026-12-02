@@ -52,3 +52,6 @@
 
 
 实际集中结果 / Consolidated host results: **186 service; 55 JVM (0 skipped); 149 core (5 local POSIX skips); 8 contract groups; lint 0 errors/29 warnings; instrumentation compiled only.** 原始日志和两项初次修正均留存。Ledger hashes unchanged; no phone/deployment acceptance. Exact-source native/APK build and remote workflow results are recorded separately as completed.
+
+
+Final layout boundary: cancellation after an uncertain rename now restores/syncs the committed layout; a failed restoration retains the draft and reports failure. Six native sources and the actual geometry regression passed again. 保存替换结果不确定时，取消须先恢复并确认原布局；恢复失败继续保留草稿。私有候选将按这次修正后的提交重新构建，不沿用初次候选身份。

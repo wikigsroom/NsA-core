@@ -112,6 +112,7 @@ static void settings_load(void) {
     }
     fclose(f);
 }
+static _Atomic int g_settings_uncertain;
 static int settings_save_layout(int layout_set) {
     char p[600], tmp[610]; snprintf(p, sizeof p, "%s/settings.txt", g_root); snprintf(tmp, sizeof tmp, "%s.new", p);
     FILE *f = fopen(tmp, "w"); if (!f) { LOG("[RED] settings write unavailable; retry before leaving the editor"); return 0; }
@@ -124,9 +125,12 @@ static int settings_save_layout(int layout_set) {
     int failed = ferror(f) || fflush(f) || fsync(fileno(f));
     if (fclose(f)) failed = 1;
     if (failed || rename(tmp, p)) { unlink(tmp); LOG("[RED] settings were not committed; retry saving"); return 0; }
+    atomic_store(&g_settings_uncertain, 1);
     int dir = open(g_root, O_RDONLY | O_DIRECTORY);
     if (dir < 0) return 0;
-    int synced = fsync(dir); close(dir); return synced == 0;
+    int synced = fsync(dir); close(dir);
+    if (!synced) atomic_store(&g_settings_uncertain, 0);
+    return synced == 0;
 }
 static int settings_save(void) { return settings_save_layout(0); }
 void dm_haptics_android_start(ANativeActivity *act, int on); void dm_haptics_android_tap(void); void dm_haptics_android_device(int id); void dm_haptics_android_set(int on);
@@ -675,7 +679,7 @@ int dm_save_rows(ov_srow rows[OVM_ROWS]) {   // (gfx_vk_present.c ov_save_panel)
 // Save keeps the editor's layout (settings.txt, the next start too) and Cancel throws it away, asking first when something changed. Either goes back to the
 // menu. A controller: + saves, B cancels; in the prompt A throws away and B goes back to editing. It edits the layout in use (tablet or phone) ----
 static struct { int ptr, ptr2, sel, held, prompt, dirty, bdown, bar, save_error; float gx, gy, d0, s0; } g_ed = {-1, -1, -1, -1};   // bar: ptr went down on the toolbar or prompt
-static void ed_publish(void) { atomic_store(&g_ed_st, g_ed.prompt | g_ed.dirty << 1 | (g_ed.save_error ? OVE_SAVE_FAILED : 0) | (atomic_load(&g_set_grid) ? OVE_GRID_ON : 0) | (g_ed.held + 1) << 4 | (g_ed.sel + 1) << 8); dm_overlay_redraw(); }
+static void ed_publish(void) { atomic_store(&g_ed_st, g_ed.prompt | g_ed.dirty << 1 | (g_ed.save_error ? OVE_SAVE_FAILED : 0) | (g_ed.save_error == 2 ? OVE_DISCARD_FAILED : 0) | (atomic_load(&g_set_grid) ? OVE_GRID_ON : 0) | (g_ed.held + 1) << 4 | (g_ed.sel + 1) << 8); dm_overlay_redraw(); }
 static void ed_open(void) {
     for (int l = 0; l < 2; l++) for (int i = 0; i < OV_N; i++) for (int k = 0; k < 3; k++) atomic_store(&g_cust[1][l][i][k], atomic_load(&g_cust[0][l][i][k]));
     g_ed.ptr = g_ed.ptr2 = g_ed.sel = g_ed.held = g_ed.bdown = -1; g_ed.prompt = g_ed.dirty = g_ed.bar = g_ed.save_error = 0; g_menu_ptr = -1;
@@ -684,6 +688,9 @@ static void ed_open(void) {
 }
 static void ed_close(int save) {
     if (save && !settings_save_layout(1)) { g_ed.save_error = 1; ed_publish(); return; }
+    // A rename followed by failed directory sync has an uncertain disk result.
+    // Cancel must restore the committed layout before claiming it discarded edits.
+    if (!save && atomic_load(&g_settings_uncertain) && !settings_save_layout(0)) { g_ed.save_error = 2; ed_publish(); return; }
     if (save) for (int l = 0; l < 2; l++) for (int i = 0; i < OV_N; i++) for (int k = 0; k < 3; k++) atomic_store(&g_cust[0][l][i][k], atomic_load(&g_cust[1][l][i][k]));
     atomic_store(&g_edit, 0); atomic_fetch_add(&g_cust_ver, 1); g_menu_ptr = -1; atomic_store(&g_menu_hi, -1);
     dm_haptics_android_tap(); dm_overlay_redraw();
