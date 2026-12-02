@@ -1,6 +1,9 @@
 # Release process / 版本发布流程
 
-2026-12-02 current / 当前正式版：[v0.7.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0). Exact-tag Windows/macOS/POSIX jobs and the unified publisher succeeded. Four public assets independently read back; hashes, CRC, exact VERSION, dependency inventory/SBOM and all 493 tagged documentation/media files per archive passed. [Receipt / 回验记录](../hall/verification/release-v0.7.0.json). Android candidates remain private; phone/deployment gates stay user-deferred.
+2026-12-02 current / 当前正式版：[v0.8.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0). Exact-tag unified Windows/macOS/POSIX publication and Android CI succeeded. Four public assets independently read back; exact VERSION, hashes, CRC, dependencies/SBOM and all 561 tagged docs/media per archive passed. [Receipt / 回验](../hall/verification/release-v0.8.0.json). Private Android candidates and deferred phone/deployment gates remain separate.
+
+
+2026-12-02 previous / 前一正式版：[v0.7.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0). Exact-tag Windows/macOS/POSIX jobs and the unified publisher succeeded. Four public assets independently read back; hashes, CRC, exact VERSION, dependency inventory/SBOM and all 493 tagged documentation/media files per archive passed. [Receipt / 回验记录](../hall/verification/release-v0.7.0.json). Android candidates remain private; phone/deployment gates stay user-deferred.
 
 
 2026-12-02 previous / 前一版状态：[v0.6.1](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.1) published normally. All four public assets were independently downloaded; hashes, CRC, exact VERSION, dependency inventory/SBOM and 444 tagged documents/media per archive passed. [Receipt / 回验记录](../hall/verification/release-v0.6.1.json).

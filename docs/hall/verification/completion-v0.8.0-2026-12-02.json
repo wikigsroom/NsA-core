@@ -94,6 +94,12 @@
       "errors": 0,
       "log": "service-third.log",
       "deprecation_warnings": 1
+    },
+    "post_publication_documentation": {
+      "groups": 8,
+      "passed": true,
+      "report": "contracts-published.json",
+      "scope": "Updated publication links/receipts; does not promote device or deployment acceptance."
     }
   },
   "candidates": {
@@ -187,7 +193,7 @@
   "production_deployment": "deferred_by_user",
   "prior_media": "Historical 2026-11-07 exact APK only; not inherited",
   "ledgers": "Preserve original four ledger files and their acceptance states.",
-  "recorded_at_utc": "2026-12-02T10:39:53.666383+00:00",
+  "recorded_at_utc": "2026-12-02T11:00:27.945762+00:00",
   "source_basis": {
     "base_revision": "838399eeb7577a65c4af39ddd34de2474ad69d2d",
     "working_tree_files_sha256": {
@@ -286,19 +292,21 @@
       "id": 46864899808,
       "name": "Android hall build",
       "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899808"
     }
   ],
   "retained_local_directories": [
     {
       "path": ".gamedump/Hall/build/4dc837cc5cdf3644d05a9feb4e2e963b85c083f7",
-      "reason": "Actual original and BotW compiled identities/dependency stamps; retained for reproduction."
+      "reason": "Actual original and BotW compiled identities/dependency stamps; retained for reproduction.",
+      "retained_file_bytes": 39538510
     },
     {
       "path": ".gamedump/Hall/candidates/completion-v080-2026-12-02/4dc837cc5cdf3644d05a9feb4e2e963b85c083f7",
-      "reason": "Both exact private APKs/input snapshots and verification reports for later user-authorized phone checks."
+      "reason": "Both exact private APKs/input snapshots and verification reports for later user-authorized phone checks.",
+      "retained_file_bytes": 176451089
     },
     {
       "path": "output/hall/completion-v080-2026-12-02",
@@ -311,6 +319,11 @@
     {
       "path": "tools/hall",
       "reason": "Existing native toolchains/caches and workspace-local temporary files; avoid downloading toolchains again."
+    },
+    {
+      "path": ".gamedump/Hall/releases/v0.8.0/public-readback",
+      "reason": "Independent anonymous read-back copies of both public CI-built archives and checksums.",
+      "retained_file_bytes": 346162542
     }
   ],
   "candidate_recorded_at_utc": "2026-12-02T10:43:58.938575+00:00",
@@ -333,14 +346,6 @@
       "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899777"
     },
     {
-      "id": 46864899808,
-      "name": "Android hall build",
-      "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
-      "status": "in_progress",
-      "conclusion": null,
-      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899808"
-    },
-    {
       "id": 46864899721,
       "name": "POSIX core verification",
       "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
@@ -355,6 +360,29 @@
       "status": "completed",
       "conclusion": "success",
       "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899950"
+    },
+    {
+      "id": 46864899808,
+      "name": "Android hall build",
+      "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899808"
     }
-  ]
+  ],
+  "earlier_android_ci": {
+    "id": 46863509865,
+    "name": "Android hall build",
+    "head_sha": "4dc837cc5cdf3644d05a9feb4e2e963b85c083f7",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46863509865",
+    "note": "Earlier source snapshot; the exact final source/tag workflow is recorded separately."
+  },
+  "source_tools_release_revision": "bbd2b6859cb350488a041892ae269958fa32a781",
+  "workspace_storage": {
+    "checked_at_utc": "2026-12-02T11:02:20.447251+00:00",
+    "available_bytes": 106060673024,
+    "note": "Retained paths are listed for reproduction and user-deferred exact-candidate phone acceptance; no game archive was recopied this round."
+  }
 }

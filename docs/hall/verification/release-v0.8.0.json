@@ -60,5 +60,42 @@
     "status": "completed",
     "conclusion": "success",
     "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899950"
-  }
+  },
+  "unified_jobs": [
+    {
+      "name": "validate",
+      "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899950/job/143403563426"
+    },
+    {
+      "name": "posix / core",
+      "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899950/job/143403649672"
+    },
+    {
+      "name": "windows / bundle",
+      "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899950/job/143403649829"
+    },
+    {
+      "name": "macos / bundle",
+      "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899950/job/143403649910"
+    },
+    {
+      "name": "publish",
+      "head_sha": "bbd2b6859cb350488a041892ae269958fa32a781",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46864899950/job/143405706981"
+    }
+  ]
 }

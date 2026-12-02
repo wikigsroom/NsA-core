@@ -10,7 +10,7 @@
 
 当前源码面向 **Android 0.5.0 / code 5**、**0.8.0 源码／桌面配套工具**；公开参考模块继续为原创 MIT **2048 + Fifteen 滑块拼图**。本批实现 **OPT-32～56 全部 25 项开发工作**：API／signer 精确事实审批、新证据恢复阻断、明确选择旧版本与存档、按实际文件刷新备份、完整兼容范围、脱敏证据、更新撤销处理、统计同意代次、可信指标／审计、清理回执、后台原生完整性检查与大厅封面内存释放。
 
-完整方案见[实施对照](docs/hall/completion-v0.8.0-2026-12-02.zh-CN.md)、[中英操作手册](docs/hall/operations-v0.8.0-2026-12-02.md)、[0.8.0 版本说明](docs/releases/v0.8.0.md)和[执行记录](docs/hall/verification/completion-v0.8.0-2026-12-02.json)。整批源码、契约、文档、回归定义完成后集中验证，写完程序不等于真机验收。此前已发布配套工具为 [v0.7.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0)，[公开回验](docs/hall/verification/release-v0.7.0.json)保留原身份；0.8.0 发行以统一工作流实际结果为准。
+完整方案见[实施对照](docs/hall/completion-v0.8.0-2026-12-02.zh-CN.md)、[中英操作手册](docs/hall/operations-v0.8.0-2026-12-02.md)、[0.8.0 版本说明](docs/releases/v0.8.0.md)和[执行记录](docs/hall/verification/completion-v0.8.0-2026-12-02.json)。整批源码、契约、文档、回归定义完成后集中验证，写完程序不等于真机验收。[v0.8.0 已正式发布](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0)，统一构建与[独立公开回验](docs/hall/verification/release-v0.8.0.json)均通过。v0.7.0 的历史身份保留。
 
 真机验收和实际部署按你的安排暂缓。两款公开游戏必须在同一精确 APK 完成自身 G0，BotW 另保留实验目标；[75 项账本](docs/hall/delivery-ledger.md)和 90 项需求／360 条规则不会因代码或电脑测试自动通过。下方实拍来自 2026-11-07 旧包，不能作为新候选验收。
 
@@ -37,13 +37,11 @@
 
 ## 发行准备与实际交付范围
 
-**[v0.7.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0) 对应前一批源码与 Windows/macOS x64 配套制作工具。** 统一工作流使用三平台依赖锁完成检查，生成实际依赖清单与 SBOM，核对两份 ZIP、标签文档/实拍文件及上传回读后发布；实际附件与摘要以发行页为准。Android 新候选与真机／部署门槛继续独立保留。
+**[v0.8.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0) 已作为源码与 Windows/macOS x64 配套制作工具正式发布。** 标签源码 `bbd2b685`；统一发行以及 Windows、macOS、原生 Linux、Android 工作流均通过。[独立公开回验](docs/hall/verification/release-v0.8.0.json)确认 4 个附件、摘要、版本、CRC、依赖/SBOM，以及每份压缩包全部 561 个标签文档/媒体文件。
 
-已完成[公开独立回验](docs/hall/verification/release-v0.7.0.json)：4 个附件的摘要与版本正确，两包各 493 份标签文档／实拍文件全部一致，依赖清单及 SBOM 通过。
+[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/nx2android-v0.8.0-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/nx2android-v0.8.0-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/SHA256SUMS.txt) · [发行清单](https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/release-manifest.json)
 
-[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.7.0/nx2android-v0.7.0-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.7.0/nx2android-v0.7.0-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.7.0/SHA256SUMS.txt) · [发行清单](https://github.com/wikigsroom/NsA-core/releases/download/v0.7.0/release-manifest.json)
-
-此前 v0.6.1 的[独立回验](docs/hall/verification/release-v0.6.1.json)保留原身份。前一批[电脑检查](docs/hall/verification/completion-2026-12-02-host.json)及[原生／候选核验](docs/hall/verification/completion-2026-12-02-candidates.json)分别保留准确范围。0.7.0 工具包包含打标签时的完整文档；随后完成的公开发布与独立回验结果记录在 main。
+Android 两份私有 0.5.0 / code 5 候选的真实编译提交为 `4dc837cc`，与工具标签身份分别记录。完整[主机/候选/工作流结果](docs/hall/verification/completion-v0.8.0-2026-12-02.json)保留初次失败与修正；真机和部署继续暂缓。工具包保留打标签时的文档，随后完成的公开回验在当前 main。前一版 [v0.7.0 回验](docs/hall/verification/release-v0.7.0.json)保持原记录。
 
 | 交付内容 | 用途 | 使用前提 |
 |---|---|---|

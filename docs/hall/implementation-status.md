@@ -114,3 +114,6 @@ Resolved findings include stale DEX capability wire types (packaged verification
 No original requirement/acceptance ID is accepted merely by this document. Machine statuses remain unchanged until complete specified evidence exists. Private raw reports and game progress stay in `.gamedump/Hall/device-evidence/`; execution logs stay in `output/hall/`. Public clips have no audio track and cannot establish sound or sustained playability. Earlier failed attempts remain private and are not relabeled as successful runs.
 
 中文说明：已将完整源码合并并推送到 main，保留远端更新。主分支构建、六项单元测试、静态检查和两项真机仪器测试通过；原有核心共 131 项，其中 92 项通过、39 项跳过；服务端 32 项通过。前一 APK 的完整大厅和 2048 操作、保存、正常退出、新进程重读及竖屏恢复通过。main APK 已将《旷野之息》原始存档读入复苏神庙；另一项真机测试主动结束 NsA，后续移动、新写档重读、声音、双游戏切换与长期性能尚未完成。按用户要求保留该测试并先完成文档，未把中断写成通过。
+
+
+[v0.8.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0) source/companion publication and [independent public read-back](verification/release-v0.8.0.json) completed: four assets, 561 exact tagged docs/media per archive, dependency/SBOM/version/hash checks passed. All final-source Windows/macOS/POSIX/Android workflows succeeded. 正式源码／桌面配套工具发行与公开回验已完成；精确候选、真机／部署暂缓及历史媒体身份继续分别保留。

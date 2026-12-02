@@ -2,7 +2,7 @@
 
 Current Android **0.5.0 / code 5**: [25-item implementation](completion-v0.8.0-2026-12-02.md), [complete operations/migration](operations-v0.8.0-2026-12-02.md), [execution record](verification/completion-v0.8.0-2026-12-02.json). Management offers explicit version/save recovery; details expand redacted evidence, updates label historical targets, and initially disabled observations cancel registered calls on withdrawal. The 0.4.0, release and phone records below retain their historical scopes.
 
-[v0.7.0 source/companion release / 源码与配套工具正式版](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0) · [Public read-back / 公开回验](verification/release-v0.7.0.json): four assets verified, both archives match 493 tagged documentation/media files; Android phone/deployment acceptance remains deferred.
+[v0.8.0 source/companion release / 源码与配套工具正式版](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0) · [Public read-back / 公开回验](verification/release-v0.8.0.json): four assets verified; both archives match 561 tagged documentation/media files. Android phone/deployment acceptance remains user-deferred.
 
 
 [Previous source 0.4.0 / code 4: health/rollback, exact compatibility, isolated signing, offline notices and operations](completion-round-2026-12-02.md). [Concrete operator/capture commands](completion-operations-2026-12-02.md). [Previous 0.3.0 batch](optimization-round-2026-12-02.md) retains its historical scope.
@@ -13,7 +13,7 @@ The [post-v0.7.0 system review](post-release-review-v0.7.0-2026-12-02.md) follow
 
 [简体中文](README.zh-CN.md) · [Project README](../../README.md) · [All documentation](../README.md) · [Actual media](../media/README.md)
 
-NsA's intended flow is **install → find → download → prepare → play → save → return** in one Android app. This guide describes implemented behavior. A catalogue operator prepares supported content and a matching app beforehand. [v0.7.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0) covers source and Windows/macOS companion authoring tools; formal assets pass the unified CI build and read-back process before publication. The local two-game APK and a hosted public catalogue are not included.
+NsA's intended flow is **install → find → download → prepare → play → save → return** in one Android app. This guide describes implemented behavior. A catalogue operator prepares supported content and a matching app beforehand. [v0.8.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0) covers source and Windows/macOS companion authoring tools; formal assets pass the unified CI build and read-back process before publication. The local two-game APK and a hosted public catalogue are not included.
 
 ## Orientation and navigation
 

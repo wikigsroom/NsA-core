@@ -8,7 +8,7 @@ Historical implementation and execution: the [OPT-01–13 batch](hall/optimizati
 
 Latest review: [system review after v0.7.0](hall/post-release-review-v0.7.0-2026-12-02.md), covering 13 requirements / 52 rules, independent challenges and follow-ups continuing at OPT-32. The remaining 77 requirements / 308 rules have not received the same-depth review at that snapshot. The [previous review](hall/post-release-review-2026-12-02.md) and [original optimization review](hall/optimization-review-2026-12-02.md) retain their older scopes; the current candidate remains unaccepted.
 
-[简体中文](README.zh-CN.md) · [Project home](../README.md) · [Release notes](releases/v0.7.0.md)
+[简体中文](README.zh-CN.md) · [Project home](../README.md) · [Release notes](releases/v0.8.0.md)
 
 This documentation describes the unified Android game hall and its native content-production pipeline. Player behavior, development setup, deployment, design and actual verification have separate entry points.
 
@@ -17,7 +17,7 @@ This documentation describes the unified Android game hall and its native conten
 | Player or reviewer | [Player guide](hall/README.md) | [Screenshots and gameplay](media/README.md), [known limits](hall/implementation-status.md) |
 | Android/native developer | [Development](development.md) | [Runtime constraints](engineering/03-runtime-integration.md), [architecture](engineering/01-architecture.md) |
 | Service developer | [Development](development.md) | [API contracts](engineering/contracts/README.md), [service architecture](engineering/06-services-api.md) |
-| Operator/release maintainer | [Deployment](deployment.md) | [v0.5.2 notes](releases/v0.5.2.md), [release process](releases/README.md) |
+| Operator/release maintainer | [Deployment](deployment.md) | [v0.8.0 notes](releases/v0.8.0.md), [release process](releases/README.md) |
 | Product/design | [Product baseline](product/README.md) | [Detailed requirements](product/产品需求细则.md), [finalized design](design/obsidian-portrait/README.md) |
 | Tester | [Device procedure](hall/device-validation.md) | [Requirement map](hall/requirement-coverage.md), [current host verification](hall/verification/development-2026-12-01.json), [historical device results](hall/session-recovery-round-2026-11-07.md) |
 | Standalone port author | [Desktop installation](../packaging/INSTALL.md) | [Original engine architecture](ARCHITECTURE.md), [porter development](DEVELOPMENT_GUIDE.md) |
@@ -38,3 +38,6 @@ The source tree is authoritative for implementation. Specifications define requi
 - `design/obsidian-portrait/`: accepted dark portrait design and prototype, clearly identified as design material.
 
 [English project README](../README.md) · [中文项目说明](../README.zh-CN.md)
+
+
+[v0.8.0 formal publication / 正式发行](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0) · [Independent public read-back / 独立公开回验](hall/verification/release-v0.8.0.json). All platform workflows passed; actual Android phone/deployment gates remain deferred.
