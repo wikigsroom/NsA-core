@@ -320,6 +320,8 @@ def main():
         mapping = {"release-manifest": "release-manifest", "release-envelope": "signed-envelope", "file-index": "file-index", "chunk-index": "chunk-index", "runtime-registry": "runtime-registry", "compiled-slot-identity": "compiled-slot-identity", "save-backup": "save-backup", "ready-marker": "local-records", "install-journal": "local-records", "runtime-event": "runtime-event", "policy": "policy", "app-update": "app-update", "transfer-record": "local-records", "save-commit": "local-records"}
         for name, schema in mapping.items():
             validate(schema + ".schema.json", read(examples / (name + ".json")))
+        validate("client-state.schema.json", read(examples / "runtime-cache-observation.json"), "RuntimeCacheObservation")
+        validate("client-state.schema.json", read(examples / "feedback-draft-state.json"), "FeedbackDraftState")
         api_examples = read(examples / "api-examples.json")
         for example in api_examples["examples"]:
             validate("domain.schema.json", example["value"], example["definition"])
@@ -352,7 +354,7 @@ def main():
         key = read(examples / "fixture-public-key.json")
         require(key["production_trust_root"] is False, "fixture key must not be production")
         require(verify_envelope(read(examples / "release-envelope.json"), key) == release, "signed manifest mismatch")
-        return {"schema_valid_examples": len(mapping) + len(api_examples["examples"]), "cross_object_bindings": "passed", "signature": "real Ed25519 test vector; no private key saved", "game_archive": "absent by design"}
+        return {"schema_valid_examples": len(mapping) + len(api_examples["examples"]) + 2, "cross_object_bindings": "passed", "signature": "real Ed25519 test vector; no private key saved", "game_archive": "absent by design"}
 
     check("positive_examples_and_signed_byte_bindings", examples_check)
 

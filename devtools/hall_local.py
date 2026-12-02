@@ -79,7 +79,7 @@ def prepare_slots(with_botw=False):
         identity = {'runtime_slot_id': slot_id, 'library_name': game['library_name'], 'runtime_api_version': 1, 'core_revision': revision,
                     'profile_digest': sha, 'supported_module_build_ids': [sha], 'shader_chain_id': 'software-rgba-v1',
                     'shader_bundle_versions': [1], 'approved_driver_ids': ['system'], 'settings_schema_version': 1,
-                    'touch_pad': False, 'critical_startup_paths': game['critical_startup_paths']}
+                    'touch_pad': False, 'performance_overlay': False, 'live_settings': True, 'cache_observations': True, 'critical_startup_paths': game['critical_startup_paths']}
         write_json(local / (game['slug'] + '-identity.json'), identity)
         generated = ROOT / '.gamedump/Hall/build' / revision / game['slug']; generated.mkdir(parents=True, exist_ok=True)
         write_identity_header(generated / 'hall_identity.h', identity)
@@ -99,7 +99,7 @@ def prepare_slots(with_botw=False):
             file.seek(0x40); module_ids.append(file.read(32).hex())
     botw = {'runtime_slot_id': 'botw-190-arm64-v1', 'library_name': 'libnsa_botw.so', 'runtime_api_version': 1, 'core_revision': revision,
             'profile_digest': profile_digest(profile), 'supported_module_build_ids': module_ids, 'shader_chain_id': 'nx2a-dmsv-v1',
-            'shader_bundle_versions': [1], 'approved_driver_ids': ['turnip26-sysmem-adreno650'], 'settings_schema_version': 1, 'touch_pad': True,
+            'shader_bundle_versions': [1], 'approved_driver_ids': ['turnip26-sysmem-adreno650'], 'settings_schema_version': 1, 'touch_pad': True, 'performance_overlay': True, 'live_settings': True, 'cache_observations': True,
             'runtime_env': {'DM_LANG': 'en-US', 'DM_FPS_TARGET': '30', 'DM_SHARED_FONT_EXT': '${PACKAGE_ROOT}/nintendo_ext.ttf', 'DM_VK_DRIVER': 'libnsa_driver_ad07xx.so', 'DM_VK_NOPREWARM': '1', 'DM_VK_UBWC': '3', 'DM_VK_VALIDATE': '0', 'DM_VK_RP': '0', 'DM_RENDER_SCALE': '0.6'}}
     write_json(local / 'botw-identity.json', botw)
     dependencies = [ROOT / '.gamedump/BOTW/host' / name for name in ('libadrenotools.so', 'libhook_impl.so', 'libmain_hook.so', 'libfile_redirect_hook.so', 'libgsl_alloc_hook.so')]

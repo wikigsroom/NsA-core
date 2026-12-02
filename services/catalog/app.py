@@ -96,8 +96,8 @@ class Platform:
     def signed_url(self, object_id, owner, method='GET', seconds=900, part=None, region=None):
         if self.objects.s3:
             if part:
-                return self.objects.presign('upload_part', object_id, UploadId=part['upload_id'], PartNumber=part['number'])
-            return self.objects.presign('get_object' if method == 'GET' else 'put_object', object_id)
+                return self.objects.presign('upload_part', self.objects.upload_key(object_id), UploadId=part['upload_id'], PartNumber=part['number'])
+            return self.objects.presign('get_object' if method == 'GET' else 'put_object', object_id if method == 'GET' else self.objects.upload_key(object_id))
         grant = seal(self.settings.secret, {'object': object_id, 'owner': owner, 'method': method,
                                           'exp': int(time.time()) + seconds, 'part': part['number'] if part else None, 'region': region})
         return f'{self.settings.public_url}/objects/{object_id}?grant={grant}'
@@ -300,13 +300,15 @@ class Platform:
         if op == 'evaluateCompatibility':
             context = identity('cap-')
             data = {**body, 'expires': int(time.time()) + 3600}
-            create(db, 'capability', context, data, actor.identity, 'active')
             evaluations = []
             for key in body['release_ids']:
                 release = needed(db, 'release', key)
                 if not self.visible(db, release, actor): continue
                 evaluations.append({'release_id': key, 'compatibility': self.compatibility(db, release, body['capability'], body['app_version_code'],
                     body.get('app_build_id'), body.get('runtime_registry_sha256'), body.get('runtime_bindings'))})
+            if not evaluations:
+                raise ApiError('NOT_FOUND', 'No requested release is currently available; refresh the catalogue', 404)
+            create(db, 'capability', context, data, actor.identity, 'active')
             return {'evaluations': evaluations, 'capability_context_id': context, 'expires_at': utc(data['expires'])}
         if op == 'getReleaseManifest':
             release = needed(db, 'release', path['release_id'])
@@ -436,7 +438,9 @@ class Platform:
             row = needed(db, 'evidence', path['evidence_id'])
             release = needed(db, 'release', row.data()['release_id'])
             require_record_access(db, actor, row)
-            return view(row)
+            result = view(row)
+            result.pop('recorded_release_revision', None)  # Private approval binding, outside EvidenceView.
+            return result
         if op == 'getDiagnosticAccess':
             require(actor, 'feedback')
             ticket = needed(db, 'feedback', path['ticket_id'])
@@ -568,6 +572,10 @@ class Platform:
             if kind == 'evidence':
                 release = needed(db, 'release', body['release_id'])
                 require_record_access(db, actor, release)
+                tested = body.get('input_modes_tested', [])
+                declared = needed(db, 'game', release.data()['game_id']).data().get('input_modes', [])
+                if set(tested) - set(declared) or tested and body.get('input_passed') is not True:
+                    raise ValueError('Tested input modes require passing input evidence and declared modes')
                 for obj in body['evidence_object_ids']:
                     if needed(db, 'artifact', obj).state != 'verified': raise Conflict('Evidence artifact is not verified')
                 if body['result'] == 'verified':
@@ -599,10 +607,11 @@ class Platform:
             key = identity('object-')
             mode = 'multipart' if int(body['bytes']) >= 64 * 1024 * 1024 else 'single'
             data = {**body, 'object_id': key, 'mode': mode, 'expires': int(time.time()) + 86400}
+            if self.objects.s3: data['upload_storage_key'] = self.objects.upload_key(key)
             if mode == 'multipart':
                 data.update(part_bytes=64 * 1024 * 1024, part_count=math.ceil(int(body['bytes']) / (64 * 1024 * 1024)))
                 if data['part_count'] > 10000: raise ValueError('Multipart upload exceeds 10000 parts')
-                if self.objects.s3: data['upload_id'] = self.objects.s3.create_multipart_upload(Bucket=self.settings.s3_bucket, Key=key)['UploadId']
+                if self.objects.s3: data['upload_id'] = self.objects.s3.create_multipart_upload(Bucket=self.settings.s3_bucket, Key=self.objects.upload_key(key))['UploadId']
             row = create(db, 'artifact', key, data, actor.identity, 'uploading')
             self.audit(db, actor, op, key, request_id, body)
             grant = {'object_id': key, 'revision': 1, 'mode': mode, 'upload_session_expires_at': utc(data['expires'])}
@@ -611,6 +620,7 @@ class Platform:
             require(actor, 'upload')
             row = needed(db, 'artifact', path['object_id']); data = row.data()
             if row.owner != actor.identity or row.state != 'uploading' or row.revision != body['expected_revision'] or data['expires'] < time.time(): raise Conflict('Upload is not active at the expected revision')
+            if self.objects.s3 and data.get('upload_storage_key') != self.objects.upload_key(row.identity): raise Conflict('Legacy upload must be aborted and uploaded again')
             if data['mode'] != 'multipart' or len(set(body['part_numbers'])) != len(body['part_numbers']) or any(n < 1 or n > data['part_count'] for n in body['part_numbers']): raise ValueError('Invalid part numbers')
             return {'object_id': row.identity, 'parts': [{'part_number': n, 'upload_url': self.signed_url(row.identity, actor.identity, 'PUT', part={'number': n, 'upload_id': data.get('upload_id')}), 'expires_at': utc(time.time() + 900)} for n in body['part_numbers']]}
         elif op in ('completeArtifactUpload', 'abortArtifactUpload'):
@@ -619,16 +629,21 @@ class Platform:
             if row.owner != actor.identity or row.state != 'uploading' or data['expires'] < time.time(): raise Conflict('Upload is not active')
             if row.revision != body['expected_revision']: raise Conflict('Upload revision differs')
             if op == 'abortArtifactUpload':
-                if self.objects.s3 and data.get('upload_id'): self.objects.s3.abort_multipart_upload(Bucket=self.settings.s3_bucket, Key=row.identity, UploadId=data['upload_id'])
+                if self.objects.s3 and data.get('upload_id'): self.objects.s3.abort_multipart_upload(Bucket=self.settings.s3_bucket, Key=data.get('upload_storage_key', row.identity), UploadId=data['upload_id'])
                 for part in self.objects.root.glob(row.identity + '.part-*'): part.unlink(missing_ok=True)
                 self.objects.temporary(row.identity).unlink(missing_ok=True)
                 row = change(db, row, row.revision, data, 'aborted')
             else:
+                if self.objects.s3:
+                    if data.get('upload_storage_key') != self.objects.upload_key(row.identity): raise Conflict('Legacy upload must be aborted and uploaded again')
+                    # CAS before any final-key write. A concurrent completer
+                    # cannot overwrite an already verified object after waiting.
+                    row = change(db, row, body['expected_revision'], data)
                 if data['mode'] == 'multipart':
                     parts = body.get('parts', [])
                     if [p['part_number'] for p in parts] != list(range(1, data['part_count'] + 1)): raise ValueError('Completion must contain every part in order')
                     if self.objects.s3:
-                        self.objects.s3.complete_multipart_upload(Bucket=self.settings.s3_bucket, Key=row.identity, UploadId=data['upload_id'], MultipartUpload={'Parts': [{'PartNumber': p['part_number'], 'ETag': p['etag']} for p in parts]})
+                        self.objects.complete_staged_multipart(row.identity, data['upload_id'], [{'PartNumber': p['part_number'], 'ETag': p['etag']} for p in parts])
                     else:
                         with self.objects.temporary(row.identity).open('wb') as out:
                             for part in parts:
@@ -640,11 +655,13 @@ class Platform:
                                     if part['etag'].strip('"') != part_sha.hexdigest(): raise ValueError('Part ETag differs')
                             out.flush(); os.fsync(out.fileno())
                         self.objects.temporary(row.identity).replace(self.objects.path(row.identity))
+                if self.objects.s3: self.objects.seal_upload(row.identity)
                 size, sha = self.objects.size_hash(row.identity)
                 if size != int(data['bytes']) or sha != data['sha256']: raise ValueError('Object read-back hash or size differs')
                 from .media import KINDS, MAX_BYTES, inspect_image
                 if data.get('kind') in KINDS: data['image_admission'] = inspect_image(self.objects.read(row.identity, MAX_BYTES))
                 data['etag'] = self.objects.s3.head_object(Bucket=self.settings.s3_bucket, Key=row.identity)['ETag'] if self.objects.s3 else '"' + sha + '"'
+                if self.objects.s3: data['storage_seal'] = 1
                 row = change(db, row, row.revision, data, 'verified')
                 for part in self.objects.root.glob(row.identity + '.part-*'): part.unlink(missing_ok=True)
         elif op in ('reviewRightsRecord', 'reviewRelease'):

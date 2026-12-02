@@ -15,7 +15,7 @@
         </activity>
         <activity android:name=".runtime.GameActivity" android:exported="false" android:process=":game"
             android:screenOrientation="portrait" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|density|uiMode"
-            android:theme="@style/GameTheme" android:launchMode="singleTask">
+            android:theme="@style/GameTheme" android:launchMode="singleTop">
             <meta-data android:name="android.app.lib_name" android:value="nsa_bootstrap" />
         </activity>
         <service android:name=".runtime.GameProcessService" android:exported="false" android:process=":game" />

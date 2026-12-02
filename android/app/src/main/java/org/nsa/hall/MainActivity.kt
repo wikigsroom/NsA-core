@@ -41,7 +41,16 @@ class HallViewModel(val repository: HallRepository, val controller: SessionContr
     val session = repository.dao.latestSession().catch { recordReadFailure(); emit(null) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val notice = MutableStateFlow("")
     val working = MutableStateFlow(false)
-    init { initialize() }
+    init {
+        initialize()
+        viewModelScope.launch(Dispatchers.IO) {
+            kotlinx.coroutines.flow.combine(repository.ready, DeviceCapabilities.probeState) { ready, probe -> ready && probe in setOf("complete", "failed") }
+                .collect { completed -> if (completed && repository.refreshCapabilityPresentation()) {
+                    val binding = repository.catalogueContext.value
+                    repository.refresh(binding.optString("query"), binding.optString("genre"))
+                } }
+        }
+    }
     fun initialize() = perform {
         repository.initialize(); repository.saveExchange.recover()
         val recoveredStoppedSession = withContext(Dispatchers.Main) { controller.recover() }

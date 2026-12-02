@@ -25,6 +25,9 @@ struct dm_audio_unit {
     _Atomic int held, in_cb;   // held: stopped, the stream calls back with silence and never into the host (AudioOutputUnitStop); in_cb: data callbacks running
     uint64_t held_frames;  // silence played since the stop: past HOLD_MAX the stream stops itself
 };
+static _Atomic int g_hall_mute;
+void dm_aaudio_hall_mute(int mute) { atomic_store(&g_hall_mute, mute != 0); }
+int dm_aaudio_hall_muted(void) { return atomic_load(&g_hall_mute); }
 static struct dm_audio_component g_output;
 static _Atomic int32_t g_output_device;
 void dm_aaudio_set_device(int32_t id) { atomic_store(&g_output_device, id); }
@@ -66,6 +69,7 @@ static aaudio_data_callback_result_t on_data(AAudioStream *st, void *ud, void *a
     struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
     AudioTimeStamp ts = {.mSampleTime = (Float64)atomic_fetch_add(&u->sample_time, (uint64_t)frames), .mHostTime = (UInt64)t.tv_sec * 1000000000ull + (UInt64)t.tv_nsec};
     if (u->cb.inputProc(u->cb.inputProcRefCon, &fl, &ts, 0, (UInt32)frames, &bl)) memset(audio, 0, (size_t)frames * u->fmt.mBytesPerFrame);
+    if (atomic_load(&g_hall_mute)) memset(audio, 0, (size_t)frames * u->fmt.mBytesPerFrame);
     atomic_fetch_sub(&u->in_cb, 1); (void)st; return AAUDIO_CALLBACK_RESULT_CONTINUE;
 }
 static void on_error(AAudioStream *st, void *ud, aaudio_result_t err) {

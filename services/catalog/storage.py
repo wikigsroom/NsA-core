@@ -33,6 +33,35 @@ class Objects:
     def temporary(self, object_id):
         return self.path(object_id + '.partial')
 
+    def upload_key(self, object_id):
+        if not ID.fullmatch(object_id):
+            raise ValueError('Invalid object identity')
+        return 'uploads/' + object_id
+
+    def complete_staged_multipart(self, object_id, upload_id, parts):
+        try:
+            self.s3.complete_multipart_upload(Bucket=self.settings.s3_bucket, Key=self.upload_key(object_id),
+                                              UploadId=upload_id, MultipartUpload={'Parts': parts})
+        except Exception as error:
+            # Completion may have succeeded before a response/copy failure.
+            # Only an extant staging object permits retry; final hash validation
+            # still runs and never trusts this existence check as integrity.
+            if getattr(error, 'response', {}).get('Error', {}).get('Code') != 'NoSuchUpload':
+                raise
+            self.s3.head_object(Bucket=self.settings.s3_bucket, Key=self.upload_key(object_id))
+
+    def seal_upload(self, object_id):
+        """Only the service can write the final key; client grants name staging.
+
+        The caller must first claim the artifact revision in its transaction.
+        Multipart server-side copy also handles objects larger than 5 GiB.
+        Final bytes are read back before the artifact becomes verified.
+        """
+        from boto3.s3.transfer import TransferConfig
+        self.s3.copy({'Bucket': self.settings.s3_bucket, 'Key': self.upload_key(object_id)},
+                     self.settings.s3_bucket, object_id,
+                     Config=TransferConfig(multipart_threshold=64 * 1024 * 1024, max_concurrency=2))
+
     def size_hash(self, object_id):
         if self.s3:
             response = self.s3.get_object(Bucket=self.settings.s3_bucket, Key=object_id)

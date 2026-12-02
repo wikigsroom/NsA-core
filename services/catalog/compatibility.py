@@ -24,7 +24,7 @@ def admission_metadata(manifest):
 def public_evidence(row):
     data = row.data()
     names = ('evidence_id', 'result', 'duration_seconds', 'target_fps', 'average_fps', 'frame_p95_ms',
-             'low1_fps', 'game_speed_ratio', 'input_passed', 'save_reload_passed', 'scene_plan_id', 'scene_description', 'app_version_code')
+             'low1_fps', 'game_speed_ratio', 'input_modes_tested', 'input_passed', 'save_reload_passed', 'scene_plan_id', 'scene_description', 'app_version_code')
     from datetime import datetime, timezone
     return {**{key: data[key] for key in names if key in data},
             'recorded_at': datetime.fromtimestamp(row.created, timezone.utc).isoformat().replace('+00:00', 'Z'),

@@ -1,5 +1,7 @@
 # 05 · 数据模型、状态与一致性
 
+2026-12-03 实施约束：[ADR 0017](decisions/0017-staged-uploads-and-paused-runtime-settings.md) 补齐 OPT-92～109：S17 竖屏运行中设置与原会话返回、任务/通知真实阶段、旧版本清理确认、反馈草稿修订、逐输入模式证据、能力探测重评与独立本机缓存观测。沿用 Obsidian 定稿、32 页及所有需求/规则编号。Android 0.7.0/code 7，HTTP 扩展 1.6.0（59 操作/52 路径），Room 4 / 投影 4 / ABI 1 不变。源码和主机检查不提升暂缓的真机/部署验收。
+
 2026-12-02 补充约束：[ADR 0013](decisions/0013-scoped-public-delivery-and-bounded-io.md) 与[完整实施细则](../hall/optimization-round-2026-12-02.zh-CN.md)规定本轮流式处理、恢复归属、Room 4、显式服务迁移及独立工件门禁；此前记录保留历史身份。
 
 新增实施约束见 [ADR 0008](decisions/0008-transfer-ownership-and-install-recovery.md)：任务所有权持续至完成/取消清理确认；条件 SQL 隔离用户意图与进度；稳定排序和持久接续；完整候选验证、逐目录同步及保留日志的安装清理。Room schema 2 与 Android journal_schema 2 是各自独立的本地版本，保留旧版迁移/路径适配。原规范和验收编号不变；实际结果见[修正轮次](../hall/transfer-round-2026-11-07.md)。

@@ -5,6 +5,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
@@ -20,7 +21,7 @@ import java.security.MessageDigest
 class TransferRunner(
     private val repository: HallRepository,
     private val stopped: () -> Boolean,
-    private val notify: suspend (String, Long, String) -> Unit,
+    private val notify: suspend (String, Long, TransferNotice) -> Unit,
     private val network: Network? = null
 ) {
     private class Interrupted : Exception()
@@ -42,7 +43,7 @@ class TransferRunner(
                 try {
                     if (candidate.commandGeneration == expectedGeneration) {
                         if (candidate.intent == "cancel") cancel(candidate.id)
-                        else { UsageObservations(repository).transfer(candidate.id, "transfer", "started"); notify(candidate.id, expectedGeneration, "正在准备游戏资源"); perform(candidate.id); UsageObservations(repository).transfer(candidate.id, "transfer", "succeeded") }
+                        else { UsageObservations(repository).transfer(candidate.id, "transfer", "started"); TerminalNotices(repository).begin(candidate); postNotice(candidate.id); perform(candidate.id); UsageObservations(repository).transfer(candidate.id, "transfer", "succeeded") }
                     }
                 } catch (_: Interrupted) {
                     val row = repository.dao.transfer(candidate.id)
@@ -50,7 +51,7 @@ class TransferRunner(
                 } catch (error: CancellationException) { throw error }
                 catch (error: Exception) {
                     val failure = TransferFailure.from(error, phase)
-                    UsageObservations(repository).transfer(candidate.id, when (phase) { "verifying" -> "hash"; "installing" -> "install"; else -> "transfer" }, "failed", failure.code)
+                    UsageObservations(repository).transfer(candidate.id, transferFailureCategory(phase, failure.code), "failed", failure.code)
                     UsageObservations(repository).transfer(candidate.id, "retry", "waiting", failure.code)
                     val wait = (error as? TransferProtocolException)?.retryAfter ?: (error as? ApiException)?.retryAfter ?: 0
                     val reclaimed = try { Installation(repository).reclaimFailed(candidate.id) } catch (cancelled: CancellationException) { throw cancelled }
@@ -59,6 +60,8 @@ class TransferRunner(
                         if (wait > 0) System.currentTimeMillis() + wait.coerceAtMost(3600) * 1000 else 0, expectedGeneration, failure.code, failure.phase, failure.requestId)
                     val row = repository.dao.transfer(candidate.id)
                     if (row?.let { it.commandGeneration == expectedGeneration && it.intent == "run" && it.state !in listOf("failed", "completed", "cancelled") } == true) retry = true
+                } finally {
+                    withContext(NonCancellable) { runCatching { postNotice(candidate.id) }; runCatching { TerminalNotices(repository).publish(candidate.id) } }
                 }
                 if (repository.dao.transfer(candidate.id)?.let { it.intent == "cancel" && it.state !in listOf("completed", "cancelled") } == true) {
                     try { cancel(candidate.id) } catch (error: CancellationException) { throw error }
@@ -78,6 +81,12 @@ class TransferRunner(
             }
             retry
         }
+    }
+    private suspend fun postNotice(id: String) {
+        val row = repository.dao.transfer(id) ?: return
+        if (row.commandGeneration != expectedGeneration && row.state !in setOf("completed", "failed")) return
+        val name = repository.dao.game(row.gameId)?.summary?.let { JSONObject(it).optString("name") }.orEmpty()
+        notify(id, row.commandGeneration, transferNotice(row, name))
     }
     private suspend fun eligibleAhead(row: TransferRecord): Boolean {
         val manager = repository.context.getSystemService(ConnectivityManager::class.java)
@@ -242,20 +251,20 @@ class TransferRunner(
                 }
                 offset = Math.addExact(offset, bytes)
                 if (repository.dao.transferProgress(id, "downloading", offset, generation = expectedGeneration) != 1) throw Interrupted()
-                notify(id, expectedGeneration, "已下载 ${formatBytes(offset)} / ${formatBytes(row.total)}")
+                postNotice(id)
                 true
             }
             require(offset == row.total); output.setLength(offset); output.fd.sync()
         }
         row = checkpoint(id)
         if (repository.dao.transferProgress(id, "verifying", row.total, generation = expectedGeneration) != 1) throw Interrupted()
-        phase = "verifying"
+        phase = "verifying"; postNotice(id)
         if (sha256Checked(archive) { checkpoint(id) } != manifest.getJSONObject("archive").getString("sha256")) throw TransferProtocolException("完整文件校验失败，可信分块保留", code = "PACKAGE_HASH_MISMATCH")
         repository.operationLock.withLock {
             repository.requireIdle(); checkpoint(id)
             UsageObservations(repository).transfer(id, "hash", "succeeded")
             UsageObservations(repository).transfer(id, "install", "started")
-            phase = "installing"; Installation(repository).install(row, archive, files) { checkpoint(id) }
+            phase = "installing"; repository.dao.transferProgress(id, "installing", row.total, generation = expectedGeneration); postNotice(id); Installation(repository).install(row, archive, files) { checkpoint(id) }
             UsageObservations(repository).transfer(id, "install", "succeeded")
         }
         } }

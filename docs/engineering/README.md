@@ -1,5 +1,7 @@
 # NsA · 技术开发约束基线 v2.0
 
+2026-12-03 实施约束：[ADR 0017](decisions/0017-staged-uploads-and-paused-runtime-settings.md) 补齐 OPT-92～109：S17 竖屏运行中设置与原会话返回、任务/通知真实阶段、旧版本清理确认、反馈草稿修订、逐输入模式证据、能力探测重评与独立本机缓存观测。沿用 Obsidian 定稿、32 页及所有需求/规则编号。Android 0.7.0/code 7，HTTP 扩展 1.6.0（59 操作/52 路径），Room 4 / 投影 4 / ABI 1 不变。源码和主机检查不提升暂缓的真机/部署验收。
+
 2026-12-02 本批实施：[ADR 0016](decisions/0016-launch-maintenance-and-publishing-boundaries.md)、[OPT-57～91 全部 35 项](../hall/completion-v0.9.0-2026-12-02.zh-CN.md)、[中英操作/迁移](../hall/operations-v0.9.0-2026-12-02.md)。Android 0.6.0/code 6，Room 4，服务投影 4，接口扩展 1.5.0（59 操作/52 路径），ABI 1。源码与集中电脑检查不提升用户暂缓的真机、G0、性能或实际部署验收。下方记录保留各自历史范围。
 2026-12-02 最新实施约束：[ADR 0015](../engineering/decisions/0015-recovery-approval-and-evidence-consistency.md)、[OPT-32～56 完整补全](../hall/completion-v0.8.0-2026-12-02.zh-CN.md)、[操作迁移手册](../hall/operations-v0.8.0-2026-12-02.md)。Android 0.5.0 / code 5、Room 4、服务投影 3、扩展 1.4.0。以下旧轮次保留原身份；代码与电脑检查不提升用户暂缓的真机/部署验收。
 

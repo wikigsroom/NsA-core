@@ -88,13 +88,24 @@ class TransferScheduling(private val repository: HallRepository) {
     }
 }
 
-fun transferNotification(context: Context, taskId: String, text: String): Notification {
+data class TransferNotice(val taskId: String, val state: String, val intent: String, val title: String, val text: String)
+fun transferNotice(row: TransferRecord, gameName: String): TransferNotice {
+    val phase = taskPresentation(row.state, row.intent)
+    val version = runCatching { JSONObject(row.manifest).optString("game_version") }.getOrDefault("")
+    val identity = listOf(gameName, version).filter(String::isNotBlank).joinToString(" · ")
+    val bytes = if (row.state == "downloading") " · ${formatBytes(row.bytes)} / ${formatBytes(row.total)}" else ""
+    return TransferNotice(row.id, row.state, row.intent, identity.ifBlank { "游戏资源" }, phase.label + bytes)
+}
+fun transferNotification(context: Context, taskId: String, text: String): Notification = transferNotification(context, TransferNotice(taskId, "queued", "run", "游戏资源", text))
+fun transferNotification(context: Context, notice: TransferNotice): Notification {
+    val taskId = notice.taskId
+    val phase = taskPresentation(notice.state, notice.intent)
     val open = Intent(context, MainActivity::class.java).setAction("org.nsa.hall.OPEN_TRANSFER").setData(android.net.Uri.parse("nsa://transfer/$taskId"))
-        .putExtra("transfer_id", taskId).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        .putExtra("transfer_id", taskId).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
     val content = PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     val builder = NotificationCompat.Builder(context, "downloads").setSmallIcon(R.drawable.ic_launcher)
-        .setContentTitle("NsA · 游戏下载").setContentText(text).setContentIntent(content).setOngoing(true).setOnlyAlertOnce(true)
-    if (taskId.isNotEmpty()) listOf("pause" to "暂停", "cancel" to "取消").forEach { (command, title) ->
+        .setContentTitle("NsA · " + notice.title).setContentText(notice.text).setStyle(NotificationCompat.BigTextStyle().bigText(notice.text)).setContentIntent(content).setOngoing(!phase.terminal).setAutoCancel(phase.terminal).setOnlyAlertOnce(true)
+    if (taskId.isNotEmpty()) buildList { if (phase.pause) add("pause" to "暂停"); if (phase.cancel) add("cancel" to "取消") }.forEach { (command, title) ->
         val pending = if (command == "cancel") {
             val confirmation = Intent(open).setData(android.net.Uri.parse("nsa://transfer/$taskId/cancel")).putExtra("transfer_action", "cancel")
             PendingIntent.getActivity(context, 0, confirmation, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

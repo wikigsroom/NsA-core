@@ -115,6 +115,26 @@ NSA_RUNTIME_EXPORT int32_t nsa_runtime_get_info_v1(NsaRuntimeInfoV1 *info) {
     *info = (NsaRuntimeInfoV1){sizeof *info, 1, NSA_SLOT_ID, NSA_CORE_REVISION, NSA_PROFILE_SHA256, NSA_MODULE_IDS, NSA_SHADER_CHAIN, 1, 0};
     return 0;
 }
+extern void dm_aaudio_hall_mute(int); extern int dm_aaudio_hall_muted(void);
+extern void dm_front_hall_settings(int, int, int); extern void dm_front_hall_settings_snapshot(int *, int *, int *);
+extern int dm_vk_cache_observation(char *, size_t);
+NSA_RUNTIME_EXPORT int32_t nsa_runtime_apply_settings_v1(const char *session, uint32_t generation, const char *json, size_t bytes) {
+    if (!session || strcmp(session, context.session_id) || generation != context.generation || !json || !bytes || bytes > 2048) return NSA_RUNTIME_INVALID_ARGUMENT;
+    dm_aaudio_hall_mute(strstr(json, "\"audio\":false") != NULL);
+    dm_front_hall_settings(!strstr(json, "\"touch_controls\":false"), !strstr(json, "\"haptics\":false"), strstr(json, "\"show_performance\":true") != NULL);
+    return 0;
+}
+NSA_RUNTIME_EXPORT const char *nsa_runtime_settings_snapshot_v1(const char *session, uint32_t generation) {
+    static char json[192]; int pad, rumble, fps;
+    if (!session || strcmp(session, context.session_id) || generation != context.generation) return NULL;
+    dm_front_hall_settings_snapshot(&pad, &rumble, &fps);
+    snprintf(json, sizeof json, "{\"audio\":%s,\"touch_controls\":%s,\"haptics\":%s,\"show_performance\":%s}", dm_aaudio_hall_muted() ? "false" : "true", pad ? "true" : "false", rumble ? "true" : "false", fps ? "true" : "false"); return json;
+}
+NSA_RUNTIME_EXPORT const char *nsa_runtime_cache_snapshot_v1(const char *session, uint32_t generation) {
+    static char json[256];
+    if (!session || strcmp(session, context.session_id) || generation != context.generation) return NULL;
+    dm_vk_cache_observation(json, sizeof json); return json;
+}
 NSA_RUNTIME_EXPORT int32_t nsa_runtime_start_v1(const NsaRuntimeContextV1 *value) {
     if (!value || value->struct_size < sizeof *value || value->runtime_api_version != 1 || !value->activity || !value->host) return NSA_RUNTIME_INVALID_ARGUMENT;
     if (strcmp(value->runtime_slot_id, NSA_SLOT_ID)) return NSA_RUNTIME_IDENTITY_MISMATCH;
@@ -125,7 +145,7 @@ NSA_RUNTIME_EXPORT int32_t nsa_runtime_start_v1(const NsaRuntimeContextV1 *value
     setenv("DM_ROMFS", value->romfs_root, 1); setenv("DM_SAVE", value->save_root, 1); setenv("DM_TEMP", value->temp_root, 1);
     setenv("DM_HALL_LOG_ROOT", value->log_root, 1);
     setenv("DM_HALL_CACHE_ROOT", value->cache_root, 1);
-    setenv("DM_AUDIO_MUTE", strstr(value->settings_json, "\"audio\":false") ? "1" : "0", 1);
+    setenv("DM_AUDIO_MUTE", "0", 1); dm_aaudio_hall_mute(strstr(value->settings_json, "\"audio\":false") != NULL);
     for (unsigned i = 0; i < NSA_ENV_COUNT; i++) {
         const char *setting = NSA_ENV_VALUES[i]; char resolved[4096];
         if (!strncmp(setting, "${PACKAGE_ROOT}/", 16)) { snprintf(resolved, sizeof resolved, "%s/%s", value->package_root, setting + 16); setting = resolved; }
@@ -136,6 +156,7 @@ NSA_RUNTIME_EXPORT int32_t nsa_runtime_start_v1(const NsaRuntimeContextV1 *value
     shadow = *value->activity; shadow.callbacks = &callbacks;
     event("loading_modules", 0);
     dm_front_hall_on_create(&shadow, NULL, 0);
+    nsa_runtime_apply_settings_v1(context.session_id, context.generation, value->settings_json, strlen(value->settings_json));
     /* The legacy frontend receives a private Activity copy and callback table;
        it never replaces bootstrap's table on the actual Android Activity. */
     if (host.install_activity_callbacks(host.host_user, &callbacks)) return NSA_RUNTIME_INTERNAL_ERROR;

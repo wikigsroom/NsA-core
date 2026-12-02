@@ -1,10 +1,12 @@
 # NsA Core
 
-当前源码与桌面工具正式版 **v0.9.1**：[下载与说明](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1)。公开工件回验和全部发行/Android 工作流通过；Android 真机与部署保持暂缓。
+当前开发批次已补齐 **OPT-92～109 共 18 项源码工作**，目标 Android **0.7.0/code 7**、HTTP 扩展 **1.6.0**。包括暂存上传封存、暂停设置原会话返回、输入切换复位、真实缓存状态、终态通知、旧版本清理预览及反馈草稿修订保护。见[完整实施](docs/hall/completion-v0.10.0-2026-12-03.zh-CN.md)、[中英使用与迁移](docs/hall/operations-v0.10.0-2026-12-03.md)、[实际执行与候选身份](docs/hall/verification/completion-v0.10.0-2026-12-03.json)。本批电脑检查通过：**服务 202、JVM 68、核心 149 项（5 项本机 POSIX 跳过由必需 Linux CI 执行）、契约 8 组、原生语法 9 个入口**；lint 0 错误/29 警告，instrumentation 仅编译。精确源码私有候选与源码/桌面工具发行另行登记。真机验收和部署继续按用户要求暂缓，下方旧版本及媒体记录保留历史范围。
+
+上一正式源码与桌面工具版 **v0.9.1**：[下载与说明](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1)。公开工件回验和全部发行/Android 工作流通过；Android 真机与部署保持暂缓。
 
 修正版 **v0.9.1** 补齐独立 signer 对新增游戏限制声明的只读权限，提供增量 RLS 脚本；声明不可见或类型不明确时拒绝签发。详细见[迁移说明](docs/hall/operations-v0.9.1-2026-12-03.md)和[修正版执行记录](docs/hall/verification/completion-v0.9.1-2026-12-03.json)。Android 程序及私有候选编译身份保持不变。 修正版服务 **192 项测试通过**，契约 **8 组通过**；实际 PostgreSQL 策略与真机部署未执行。
 
-当前开发批次已补齐 **OPT-57～91 全部 35 项源码工作**，面向 **Android 0.6.0/code 6**。主要包括严重阻断恢复、竖屏准备与可取消后台装载、任务/版本事实、空间提交复核、清理预览/回执、存档兼容、受控图片、反馈重试和本地恢复保全。见 [35 项实施对照](docs/hall/completion-v0.9.0-2026-12-02.zh-CN.md)、[中英使用/迁移手册](docs/hall/operations-v0.9.0-2026-12-02.md)、[ADR 0016](docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md)及[实际验证记录](docs/hall/verification/completion-v0.9.0-2026-12-02.json)。集中检查与发行回验已登记；真机与实际部署继续暂缓，旧实拍保留其原有身份。
+上一开发批次已补齐 **OPT-57～91 全部 35 项源码工作**，面向 **Android 0.6.0/code 6**。主要包括严重阻断恢复、竖屏准备与可取消后台装载、任务/版本事实、空间提交复核、清理预览/回执、存档兼容、受控图片、反馈重试和本地恢复保全。见 [35 项实施对照](docs/hall/completion-v0.9.0-2026-12-02.zh-CN.md)、[中英使用/迁移手册](docs/hall/operations-v0.9.0-2026-12-02.md)、[ADR 0016](docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md)及[实际验证记录](docs/hall/verification/completion-v0.9.0-2026-12-02.json)。集中检查与发行回验已登记；真机与实际部署继续暂缓，旧实拍保留其原有身份。
 
 [English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.9.1 版本说明](docs/releases/v0.9.1.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
 

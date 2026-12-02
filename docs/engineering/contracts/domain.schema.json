@@ -1310,6 +1310,18 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 2000
+        },
+        "input_modes_tested": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "minItems": 0,
+          "maxItems": 8,
+          "description": "Modes actually exercised by this exact evidence record. Absence never confirms every declared mode.",
+          "uniqueItems": true
         }
       },
       "required": [
@@ -2976,6 +2988,33 @@
         },
         "scene_plan_sha256": {
           "$ref": "#/$defs/Sha256"
+        },
+        "input_modes_tested": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "minItems": 0,
+          "maxItems": 8,
+          "description": "Modes actually exercised by this exact evidence record. Absence never confirms every declared mode.",
+          "uniqueItems": true
+        },
+        "scene_description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "known_limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "minItems": 0,
+          "maxItems": 20
         }
       },
       "required": [
@@ -3173,6 +3212,18 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 2000
+        },
+        "input_modes_tested": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "minItems": 0,
+          "maxItems": 8,
+          "description": "Modes actually exercised by this exact evidence record. Absence never confirms every declared mode.",
+          "uniqueItems": true
         }
       },
       "additionalProperties": false

@@ -99,6 +99,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
     val catalogueErrorCode by repository.catalogueErrorCode.collectAsStateWithLifecycle()
     val cleanupReceipt by repository.cleanupReceipt.collectAsStateWithLifecycle()
     val probeState by DeviceCapabilities.probeState.collectAsStateWithLifecycle()
+    val compatibilityRevision by repository.compatibilityRevision.collectAsStateWithLifecycle()
     var notificationRevision by remember { mutableIntStateOf(0) }
     val notificationStatus = rememberNotificationStatus(activity, notificationRevision)
     val catalogueUpdated by repository.catalogueUpdated.collectAsStateWithLifecycle()
@@ -114,6 +115,8 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
     val launchMessage by model.controller.message.collectAsStateWithLifecycle()
     val launching by model.controller.launching.collectAsStateWithLifecycle()
     val stageTimedOut by model.controller.stageTimedOut.collectAsStateWithLifecycle()
+    val runtimeSettingsRequest by model.controller.runtimeSettings.collectAsStateWithLifecycle()
+    val runtimeCacheObservation by model.controller.runtimeCache.collectAsStateWithLifecycle()
     val connectingExisting by model.controller.connectingExisting.collectAsStateWithLifecycle()
     val cancellationEpoch by model.controller.cancellationEpoch.collectAsStateWithLifecycle()
     val protectedRuntime by model.controller.protectedRuntime.collectAsStateWithLifecycle()
@@ -141,6 +144,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
     var cancelTransfer by rememberSaveable { mutableStateOf("") }
     var detail by remember { mutableStateOf<JSONObject?>(null) }
     var detailRequest by remember { mutableIntStateOf(0) }
+    LaunchedEffect(compatibilityRevision) { if (compatibilityRevision > 0) { detail = null; detailRequest++ } }
     var dialog by rememberSaveable { mutableStateOf("") }
     var cellular by rememberSaveable { mutableStateOf(false) }
     var experimental by rememberSaveable { mutableStateOf(false) }
@@ -161,23 +165,36 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
         }
     }
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { enabled -> notificationRevision++; model.perform { repository.preferences.boolean("notifications", enabled) } }
-    fun go(next: String) { if (next != route) { backStack = ArrayList(if (route == "root") listOf("root") else (backStack + route).takeLast(16)); route = next } }
-    fun back() { route = backStack.lastOrNull() ?: "root"; backStack = ArrayList(backStack.dropLast(1)) }
-    fun openGame(id: String, next: String = "detail") { selected = id; detail = null; go(next); detailRequest++ }
+    var feedbackGuard by remember { mutableStateOf<FeedbackLeaveGuard?>(null) }
+    var feedbackNavigation by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var savingFeedback by remember { mutableStateOf(false) }
+    var settingsNavigation by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val feedbackScope = rememberCoroutineScope()
+    fun navigate(action: () -> Unit) { if (route == "runtime-settings" && runtimeSettingsRequest != null) settingsNavigation = action else if (route == "feedback" && feedbackGuard?.dirty?.invoke() == true) feedbackNavigation = action else action() }
+    fun goDirect(next: String) { if (next != route) { backStack = ArrayList(if (route == "root") listOf("root") else (backStack + route).takeLast(16)); route = next } }
+    fun go(next: String) = navigate { goDirect(next) }
+    fun back() { if (route == "runtime-settings" && runtimeSettingsRequest != null) dialog = "runtime-settings-back" else navigate { route = backStack.lastOrNull() ?: "root"; backStack = ArrayList(backStack.dropLast(1)) } }
+    fun openGame(id: String, next: String = "detail") = navigate { selected = id; detail = null; goDirect(next); detailRequest++ }
     fun startGame() {
         val game = games.firstOrNull { it.id == selected }
         if (installs.none { it.gameId == selected && it.releaseId == game?.activeRelease && it.state == "ready" }) go("repair") else model.launch(activity, selected)
+    }
+    LaunchedEffect(runtimeSettingsRequest) {
+        runtimeSettingsRequest?.let { request -> if (route != "runtime-settings") navigate { selected = request.gameId; detail = null; goDirect("runtime-settings") } }
+        if (runtimeSettingsRequest == null && route == "runtime-settings") { settingsNavigation = null; if (dialog == "runtime-settings-back") dialog = ""; route = backStack.lastOrNull() ?: "root"; backStack = ArrayList(backStack.dropLast(1)) }
     }
     fun transferAction(id: String, action: String) { if (action == "cancel") { cancelTransfer = id; dialog = "cancel-transfer" } else model.perform { repository.transferAction(id, action, activity) } }
     fun previewMaintenance(action: String, game: String = selected, keep: Boolean = true) { model.perform {
         val plan = repository.maintenancePlan(action, game, keep)
         withContext(Dispatchers.Main) { maintenance = plan }
     } }
-    LaunchedEffect(transferNavigation.first, ready) { if (ready && transferNavigation.first > 0) { tab = "downloads"; route = "root"; backStack = arrayListOf() } }
+    LaunchedEffect(transferNavigation.first, ready) { if (ready && transferNavigation.first > 0) navigate { tab = "downloads"; route = "root"; backStack = arrayListOf() } }
     LaunchedEffect(transferCancelRequest, transfers) {
         if (transferCancelRequest.isNotEmpty() && transfers.isNotEmpty()) {
-            if (transfers.any { it.id == transferCancelRequest && it.state !in setOf("completed", "cancelled") }) { cancelTransfer = transferCancelRequest; dialog = "cancel-transfer" }
-            activity.transferCancelRequest.value = ""
+            if (transfers.any { it.id == transferCancelRequest && it.state !in setOf("completed", "cancelled") }) navigate {
+                tab = "downloads"; route = "root"; backStack = arrayListOf(); cancelTransfer = transferCancelRequest; dialog = "cancel-transfer"
+                activity.transferCancelRequest.value = ""
+            } else activity.transferCancelRequest.value = ""
         }
     }
     LaunchedEffect(ready, catalogueContext.optString("endpoint")) {
@@ -259,7 +276,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                                     item { PageHeading("我的游戏", "搜索本机安装、准备任务与收藏") }
                                     item { SearchField(libraryQuery, { libraryQuery = it }, {}) }
                                     if (installed.isEmpty() && pendingGames.isEmpty()) item { Empty(if (libraryQuery.isBlank()) "游戏库等待你的第一款游戏" else "没有找到相关游戏", "前往发现游戏，选择内容并完成下载，便可在这里继续游玩。", Icons.Outlined.SportsEsports, "发现游戏") { tab = "discover" } }
-                                    installed.firstOrNull()?.let { game -> item { val usable = installs.any { it.gameId == game.id && it.releaseId == game.activeRelease && it.state == "ready" }; Featured(JSONObject(game.summary), game, { selected = game.id; startGame() }, { openGame(game.id, "manage") }, { openGame(game.id) }, if (usable) "继续游戏" else "资源需要修复") } }
+                                    installed.firstOrNull()?.let { game -> item { val installed = installs.firstOrNull { it.gameId == game.id && it.releaseId == game.activeRelease }; val action = installedAction(game.activeRelease, installed?.state, game.activeRelease in blockedVersions, moduleAvailable(repository, installed)); Featured(JSONObject(game.summary), game, { selected = game.id; if (action.action == "play") startGame() else openGame(game.id, action.action) }, { openGame(game.id, "manage") }, { openGame(game.id) }, action.label) } }
                                     items(installed.drop(1).chunked(columns)) { row ->
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             row.forEach { game ->
@@ -283,15 +300,18 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                                 Group("支持与说明") { SettingRow("帮助与反馈", "遇到问题时获取帮助", Icons.Outlined.HelpOutline) { go("feedback") }; SettingRow("App 更新", "当前版本 " + BuildConfig.VERSION_NAME, Icons.Outlined.SystemUpdate) { go("app-update") }; SettingRow("隐私与诊断", "由你选择是否上传诊断", Icons.Outlined.PrivacyTip) { go("privacy") }; SettingRow("关于与协议", "NsA 与开源许可", Icons.Outlined.Info) { go("about") } }
                             }
                         }
-                        "search" -> ScrollPage {
+                        "search" -> LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+                            item {
                                 PageHeading("搜索游戏", "搜索全目录 · 名称、别名与类型")
                             SearchField(query, { query = it }, { model.refresh(query, genre) })
                             GenreChips(genre) { genre = it; model.refresh(query, it) }
                             CatalogueFilters(catalogueFilter) { catalogueFilter = it }
                             if (networkError.isNotBlank()) MessageCard(if (catalogueErrorCode == "CURSOR_EXPIRED") "搜索列表已更新" else "搜索暂未完成", if (catalogueErrorCode == "CURSOR_EXPIRED") "游标已失效，已显示的条目和输入仍保留。请重新获取本次搜索。" else networkError, Icons.Outlined.CloudOff, if (catalogueErrorCode == "CURSOR_EXPIRED") "重新搜索" else "重试") { model.refresh(query, genre, catalogueErrorCode != "CURSOR_EXPIRED" && catalogueContext.optString("next_cursor").isNotBlank()) }
                             if (visibleCatalogue.isEmpty() && !loading && networkError.isBlank()) Empty("当前筛选暂无结果", "试试其他名称，或清除类型与状态筛选。", Icons.Outlined.Search, "清除筛选") { genre = ""; query = ""; catalogueFilter = "all"; model.refresh() }
-                            visibleCatalogue.forEach { summary -> GameRow(summary, games.firstOrNull { it.id == summary.getString("game_id") }) { openGame(summary.getString("game_id")) } }
-                            if (catalogue.isNotEmpty() && catalogueContext.optString("next_cursor").let { it.isNotBlank() && it != "null" }) SecondaryButton("加载更多") { model.refresh(query, genre, true) }
+                            if (hasCache && (restoredCache || networkError.isNotBlank())) Notice("当前显示缓存结果 · 更新于 " + catalogueUpdated.ifBlank { "时间未记录" })
+                            }
+                            items(visibleCatalogue, key = { it.getString("game_id") }, contentType = { "game" }) { summary -> GameRow(summary, games.firstOrNull { it.id == summary.getString("game_id") }) { openGame(summary.getString("game_id")) } }
+                            if (catalogue.isNotEmpty() && catalogueContext.optString("next_cursor").let { it.isNotBlank() && it != "null" }) item { SecondaryButton("加载更多") { model.refresh(query, genre, true) } }
                         }
                         "detail", "game-update" -> {
                             val currentDetail = detail
@@ -303,11 +323,13 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                                 Compatibility(summary.optJSONObject("compatibility"))
                                 Text(currentDetail.getString("description"), color = Secondary, lineHeight = 26.sp)
                                 if (currentDetail.optBoolean("cached")) Notice("当前显示缓存资料；下载与更新需要重新连接目录。")
-                                Group("游戏信息") { InfoRow("下载大小", formatBytes(currentDetail.getString("download_bytes").toLong())); InfoRow("展开大小", formatBytes(currentDetail.getString("unpacked_bytes").toLong())); InfoRow("语言", currentDetail.getJSONArray("languages").strings().joinToString("、") { languageLabel(it) }); InfoRow("操作方式", currentDetail.getJSONArray("input_modes").strings().joinToString("、") { inputLabel(it) }); InfoRow("离线游玩", if (currentDetail.getBoolean("offline_permitted")) "首次准备完成后支持" else "需要联网验证") }
+                                Group("游戏信息") { InfoRow("下载大小", formatBytes(currentDetail.getString("download_bytes").toLong())); InfoRow("展开大小", formatBytes(currentDetail.getString("unpacked_bytes").toLong())); InfoRow("语言", currentDetail.getJSONArray("languages").strings().joinToString("、") { languageLabel(it) }); InfoRow("声明的操作方式", currentDetail.getJSONArray("input_modes").strings().joinToString("、") { inputLabel(it) }); InfoRow("离线游玩", if (currentDetail.getBoolean("offline_permitted")) "首次准备完成后支持" else "需要联网验证") }
+                                InputEvidence(currentDetail, summary.optJSONObject("compatibility"))
                                 VersionFacts(selectedRecord, selectedInstall, selectedTransfer, currentDetail)
+                                CacheFacts(repository, selected, selectedRecord?.activeRelease.orEmpty(), cleanupReceipt)
                                 currentDetail.optJSONArray("screenshots")?.let { screenshots -> screenshots.strings().forEach { url -> AsyncImage(url, "游戏截图", modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp, max = 260.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Fit) } }
                                 Notice("本次完整准备至少需要 " + formatBytes(detailSpace(repository, currentDetail)) + " 可用空间（包含下载、展开、索引、工作空间与安全预留）。已有下载任务以任务中的实际进度为准。")
-                                if (selectedRecord?.activeRelease?.isNotEmpty() == true) { if (selectedRecord.activeRelease in blockedVersions) Notice("已安装版本已暂停运行；资源、存档与历史适配记录仍保留。") else PrimaryButton(if (selectedInstall?.state == "ready") "继续游戏" else "资源需要修复", Icons.Outlined.PlayArrow) { startGame() }; SecondaryButton("管理游戏") { go("manage") } }
+                                if (selectedRecord?.activeRelease?.isNotEmpty() == true) { val action = installedAction(selectedRecord.activeRelease, selectedInstall?.state, selectedRecord.activeRelease in blockedVersions, moduleAvailable(repository, selectedInstall)); PrimaryButton(action.label, Icons.Outlined.PlayArrow) { if (action.action == "play") startGame() else go(action.action) }; SecondaryButton("管理游戏") { go("manage") } }
                                 if (selectedRecord?.activeRelease != summary.getString("release_id")) when (summary.optJSONObject("compatibility")?.optString("status")) {
                                     "app_update_required" -> PrimaryButton("需要更新 App", Icons.Outlined.SystemUpdate) { go("app-update") }
                                     "unsupported", "blocked" -> Notice("当前设备或版本暂不支持下载，请查看适配说明。")
@@ -327,7 +349,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                             PageHeading("管理游戏", selectedRecord?.let { JSONObject(it.summary).optString("name") } ?: selected)
                             Group("游戏与数据") { SettingRow("存档与备份", "导出、导入与查看本地备份", Icons.Outlined.Save) { go("saves") }; SettingRow("操作与画面", "此游戏独立的操作偏好", Icons.Outlined.Tune) { go("game-settings") }; SettingRow("检查游戏更新", "保留存档并检查目录版本", Icons.Outlined.Update) { openGame(selected, "game-update") }; SettingRow("校验与修复", "检查文件完整性", Icons.Outlined.Build) { go("repair") } }
                             SecondaryButton("确认当前版本在本机可用") { dialog = "confirm-local-health" }
-                            SecondaryButton("清理不再引用的旧版本") { model.perform { val bytes = ContentHealth(repository).collect(selected); model.notice.value = "已清理旧资源 " + formatBytes(bytes) + "；保留当前版本、可回退版本和存档引用" } }
+                            SecondaryButton("清理不再引用的旧版本") { previewMaintenance("old-versions") }
                             SecondaryButton("选择旧版本与存档恢复方案") { go("rollback") }
                             TextButton(onClick = { previewMaintenance("resources") }, colors = ButtonDefaults.textButtonColors(contentColor = Error)) { Icon(Icons.Outlined.DeleteOutline, null); Text("删除游戏资源", Modifier.padding(start = 8.dp)) }
                         }
@@ -355,6 +377,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                             }
                             TextButton(onClick = { previewMaintenance("saves") }, colors = ButtonDefaults.textButtonColors(contentColor = Error)) { Text("删除此游戏的存档与本地备份") }
                         }
+                        "runtime-settings" -> runtimeSettingsRequest?.let { request -> RuntimeSettingsPage(request, working) { value -> model.perform { model.controller.finishRuntimeSettings(activity, request.id, value) } } }
                         "game-settings" -> ScrollPage {
                             PageHeading("操作与画面", "仅应用到此游戏，下次启动生效")
                             val gameSettings = selectedRecord?.settings?.let(::JSONObject) ?: JSONObject()
@@ -363,7 +386,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                             if (padSupported) Group("操作") { SwitchRow("触屏手柄", "显示屏幕上的操作按钮", gameSettings.optBoolean("touch_controls", true)) { save("touch_controls", it) }; SwitchRow("操作震动", "按系统许可提供轻量反馈", gameSettings.optBoolean("haptics", true)) { save("haptics", it) } }
                             else Notice("此游戏直接使用画面触控操作，没有屏幕手柄或布局选项。")
                             SecondaryButton("重置此游戏的设置与布局") { previewMaintenance("settings") }
-                            Group("画面与声音") { SwitchRow("显示性能信息", "实际运行时显示可用的性能数据", gameSettings.optBoolean("show_performance", false)) { save("show_performance", it) }; SwitchRow("游戏声音", "关闭后下次启动保持静音", gameSettings.optBoolean("audio", true)) { save("audio", it) } }
+                            Group("画面与声音") { if (selectedInstall?.manifest?.let { runCatching { repository.trust.slot(JSONObject(it), verifyFile = false).optBoolean("performance_overlay", false) }.getOrDefault(false) } == true) SwitchRow("显示性能信息", "实际运行时显示可用的性能数据", gameSettings.optBoolean("show_performance", false)) { save("show_performance", it) }; SwitchRow("游戏声音", "关闭后下次启动保持静音", gameSettings.optBoolean("audio", true)) { save("audio", it) } }
                             Notice("当前使用 App 内置的已登记系统驱动。高级画面参数只会在运行组件明确支持时开放。")
                         }
                         "download-settings" -> ScrollPage {
@@ -379,7 +402,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                             Notice("实验适配不代表已验证可玩。完整验证需要实际输入、声音、存档与重新读取，以及对应场景的性能记录。")
                             Group("适配状态说明") { InfoRow("已验证", "当前设备组合有完整试玩证据"); InfoRow("实验适配", "仅限受邀测试，并需主动确认"); InfoRow("暂不支持", "设备能力或内置组件不满足条件"); InfoRow("需要更新 App", "当前 App 缺少对应运行组件") }
                         }
-                        "feedback" -> FeedbackForm(repository, model, selected, { go("privacy") }) { ticket -> resultText = ticket; go("feedback-done") }
+                        "feedback" -> FeedbackForm(repository, model, selected, { go("privacy") }, { feedbackGuard = it }) { ticket -> feedbackNavigation = null; feedbackGuard = null; pageStates.removeState("feedback"); resultText = ticket; goDirect("feedback-done") }
                         "feedback-done" -> ScrollPage { Empty("反馈已提交", "我们已收到你的描述。保留编号以便跟进。", Icons.Outlined.CheckCircle, "完成") { route = "root" }; Group("反馈编号") { Text(resultText, color = Accent) } }
                         "app-update" -> UpdatePage(repository, model, activity)
                         "privacy" -> ScrollPage {
@@ -431,9 +454,29 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
             // again when an old click is delivered after the next composition.
             val shownEpoch = cancellationEpoch
             val shownReconnect = connectingExisting
-            AlertDialog(onDismissRequest = {}, title = { Text(if (connectingExisting) "正在连接原游戏" else "正在启动游戏") }, text = { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text(launchMessage.ifEmpty { if (connectingExisting) "连接原游戏会话，存档继续受保护。" else "检查组件、资源与存档，准备进入横屏。" }) } }, confirmButton = { TextButton(onClick = { model.controller.cancel(shownEpoch, shownReconnect) }) { Text(if (connectingExisting) "停止连接" else "取消启动") } }, dismissButton = { if (stageTimedOut && !shownReconnect) TextButton({ model.controller.cancel(shownEpoch, false); model.controller.message.value = ""; go("feedback") }) { Text("取消并查看帮助") } })
+            AlertDialog(onDismissRequest = {}, title = { Text(if (connectingExisting) "正在连接原游戏" else "正在启动游戏") }, text = { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { LinearProgressIndicator(Modifier.fillMaxWidth()); CacheObservation(runtimeCacheObservation); Text(launchMessage.ifEmpty { if (connectingExisting) "连接原游戏会话，存档继续受保护。" else "检查组件、资源与存档，准备进入横屏。" }) } }, confirmButton = { TextButton(onClick = { model.controller.cancel(shownEpoch, shownReconnect) }) { Text(if (connectingExisting) "停止连接" else "取消启动") } }, dismissButton = { if (stageTimedOut && !shownReconnect) TextButton({ model.controller.cancel(shownEpoch, false); model.controller.message.value = ""; go("feedback") }) { Text("取消并查看帮助") } })
         }
         if (!launching && launchMessage.isNotEmpty()) AlertDialog(onDismissRequest = { model.controller.message.value = "" }, title = { Text("游戏运行提示") }, text = { Text(launchMessage) }, confirmButton = { TextButton(onClick = { model.controller.message.value = "" }) { Text("返回大厅") } }, dismissButton = { Row { if (protectedRuntime) TextButton(onClick = { model.controller.reconnect() }) { Text("重试连接") }; if (protectedRuntime || latest?.state !in listOf(null, "ended", "failed", "cancelled", "crashed")) TextButton(onClick = { dialog = "force-exit" }) { Text("结束游戏进程") } } })
+        settingsNavigation?.let { next ->
+            val request = runtimeSettingsRequest
+            if (request != null) AlertDialog(onDismissRequest = { if (!working) settingsNavigation = null }, title = { Text("离开本次控制设置？") }, text = { Text("本次未应用的调整将取消，游戏继续暂停。已保存的进度不变，稍后可从游戏库继续。") }, confirmButton = { TextButton({ model.perform { model.controller.finishRuntimeSettings(activity, request.id, null, resume = false); withContext(Dispatchers.Main) { settingsNavigation = null; next() } } }, enabled = !working) { Text("取消调整并离开") } }, dismissButton = { TextButton({ settingsNavigation = null }, enabled = !working) { Text("继续设置") } })
+        }
+        feedbackNavigation?.let { next ->
+            fun leave(discard: Boolean) {
+                val guard = feedbackGuard ?: return
+                savingFeedback = true
+                feedbackScope.launch {
+                    try { if (discard) guard.discard() else guard.save()
+                        if (feedbackNavigation === next) { feedbackNavigation = null; if (discard) pageStates.removeState("feedback"); next() }
+                    } catch (error: Exception) { model.notice.value = error.message ?: "草稿尚未保存，请重试" }
+                    finally { savingFeedback = false }
+                }
+            }
+            AlertDialog(onDismissRequest = { if (!savingFeedback) feedbackNavigation = null }, title = { Text("离开反馈页面？") }, text = { Column {
+                Text(if (feedbackGuard?.pending?.invoke() == true) "提交结果可能仍待确认。保留草稿和原提交标识后可以离开，已受理回执不会把你强制带回此页。" else "可保留草稿后离开，稍后继续编辑。")
+                if (feedbackGuard?.pending?.invoke() != true) TextButton({ leave(true) }, enabled = !savingFeedback) { Text("放弃未提交草稿并离开", color = Error) }
+            } }, confirmButton = { TextButton({ leave(false) }, enabled = !savingFeedback) { Text(if (savingFeedback) "正在保留…" else "保留草稿并离开") } }, dismissButton = { TextButton({ feedbackNavigation = null }, enabled = !savingFeedback) { Text("留在此页") } })
+        }
         maintenance?.let { plan -> MaintenanceConfirmation(plan, working, { maintenance = null }, { keep -> if (!working) previewMaintenance("resources", plan.gameId, keep) }) {
             model.perform {
                 try { repository.executeMaintenance(plan) }
@@ -451,8 +494,10 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                 Text(notificationStatus, color = Secondary)
                 if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) TextButton({ notifications.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Text("允许下载通知（可选）") }
                 CheckRow("允许此任务使用移动网络", cellular) { cellular = it }
+                InputEvidence(value, value.getJSONObject("game").optJSONObject("compatibility"))
                 if (value.getJSONObject("game").getJSONObject("compatibility").optString("status") != "verified") { Text("此设备组合属于实验适配，可能无法启动或完整游玩。", color = Warning); CheckRow("我了解实验适配的限制，继续内部测试", experimental) { experimental = it } }
             } }, confirmButton = { TextButton(enabled = !working && (value.getJSONObject("game").getJSONObject("compatibility").optString("status") == "verified" || experimental), onClick = { model.perform { val taskId = repository.enqueue(value, cellular, experimental, activity); withContext(Dispatchers.Main) { activity.transferNavigation.value = (activity.transferNavigation.value.first + 1) to taskId; dialog = ""; tab = "downloads"; route = "root" } } }) { Text("确认下载") } }, dismissButton = { TextButton(onClick = { dialog = "" }) { Text("取消") } }) }
+            "runtime-settings-back" -> runtimeSettingsRequest?.let { request -> AlertDialog(onDismissRequest = { if (!working) dialog = "" }, title = { Text("取消调整并返回游戏？") }, text = { Text("恢复打开设置时的运行选项，回到原会话。已经提交的游戏存档不变。") }, confirmButton = { TextButton({ model.perform { model.controller.finishRuntimeSettings(activity, request.id, null); withContext(Dispatchers.Main) { dialog = "" } } }, enabled = !working) { Text("取消调整并返回") } }, dismissButton = { TextButton({ dialog = "" }, enabled = !working) { Text("留在设置") } }) }
             "force-exit" -> AlertDialog(onDismissRequest = { dialog = "" }, title = { Text("强制结束游戏？") }, text = { Text("尚未保存的进度可能丢失，此操作不会生成存档成功记录。") }, confirmButton = { TextButton(onClick = { model.controller.forceExit(); dialog = "" }) { Text("结束进程", color = Error) } }, dismissButton = { TextButton(onClick = { dialog = "" }) { Text("继续等待") } })
             "player" -> { var name by remember { mutableStateOf(settings.player) }; AlertDialog(onDismissRequest = { dialog = "" }, title = { Text("本地玩家") }, text = { OutlinedTextField(name, { name = it.take(24) }, label = { Text("玩家称呼") }, singleLine = true) }, confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { model.perform { repository.preferences.string("player", name.trim()); withContext(Dispatchers.Main) { dialog = "" } } }) { Text("保存") } }, dismissButton = { TextButton(onClick = { dialog = "" }) { Text("取消") } }) }
         }
@@ -469,7 +514,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                     else if (stage == "failed") Text(pending.optString("error", "可重试或取消备份草稿。"))
                     else { Text("备份版本：${pending.optString("source_release_id")}\n展开大小：${formatBytes(pending.optString("expanded_bytes", "0").toLong())}"); Text("确认后将重新校验全部文件、备份当前有效存档，再完成导入。导入后由你手动启动游戏。") }
                 } },
-                confirmButton = { TextButton(enabled = !processing, onClick = { if (!processing) { if (stage == "confirm") model.confirmSave(id) else model.perform { repository.saveExchange.retry(id) } } }) { Text(if (stage == "confirm") "确认导入" else "重试") } },
+                confirmButton = { TextButton(enabled = !processing, onClick = { if (!processing) { if (stage == "confirm") model.confirmSave(id) else model.perform { if (pending.getString("kind") == "import") repository.saveExchange.reselect(id) else repository.saveExchange.retry(id) } } }) { Text(if (stage == "confirm") "确认导入" else if (pending.getString("kind") == "import") "重新选择备份" else "重试") } },
                 dismissButton = { TextButton(enabled = !processing, onClick = { if (!processing) model.perform { repository.saveExchange.cancel(id) } }) { Text("取消草稿") } }
             )
         }
@@ -518,6 +563,46 @@ private fun localMatches(summary: JSONObject, query: String): Boolean {
     }
 }
 
+@Composable private fun RuntimeSettingsPage(request: org.nsa.hall.runtime.RuntimeSettingsRequest, working: Boolean, finish: (JSONObject?) -> Unit) {
+    var draft by rememberSaveable(request.id) { mutableStateOf(request.original) }
+    val value = JSONObject(draft)
+    fun update(key: String, state: Boolean) { if (!working) draft = JSONObject(draft).put(key, state).toString() }
+    ScrollPage {
+        PageHeading("控制与声音", "游戏保持暂停，应用后回到原会话")
+        if (request.live) {
+            if (request.pad) Group("操作") {
+                SwitchRow("触屏手柄", "显示组件支持的屏幕控制", value.optBoolean("touch_controls", true), enabled = !working) { update("touch_controls", it) }
+                SwitchRow("操作震动", "按系统和组件能力提供反馈", value.optBoolean("haptics", true), enabled = !working) { update("haptics", it) }
+            }
+            Group("画面与声音") {
+                if (request.performance) SwitchRow("显示性能信息", "使用当前运行组件的性能显示", value.optBoolean("show_performance"), enabled = !working) { update("show_performance", it) }
+                SwitchRow("游戏声音", "本次应用后立即生效", value.optBoolean("audio", true), enabled = !working) { update("audio", it) }
+            }
+            Button({ finish(JSONObject(draft)) }, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !working) { Text(if (working) "正在确认运行设置…" else "应用并返回游戏") }
+        } else Notice("此运行组件没有声明运行中设置能力，可返回游戏；下次启动的设置仍可在管理页修改。")
+        TextButton({ finish(null) }, enabled = !working) { Text("取消调整并返回原会话") }
+        Notice("只修改此组件实际支持的选项。布局编辑仍使用游戏内现有编辑器；不改变内容版本或清理存档。")
+    }
+}
+@Composable private fun CacheObservation(value: JSONObject?) {
+    if (value == null) return
+    val label = when (value.optString("state")) { "created" -> "本机缓存已创建"; "reused" -> "已复用本机缓存"; "rebuilt" -> "缓存已失效，已重新创建"; "not_required" -> "此组件无需图形管线缓存"; "disabled" -> "当前组件配置关闭缓存"; "unavailable" -> "此组件未提供缓存观测"; else -> "等待本机图形初始化" }
+    Text(label + if (value.optString("state") in setOf("reused", "created", "rebuilt")) " · 已观测 " + formatBytes(value.optString("bytes", "0").toLongOrNull() ?: 0) else "", color = Secondary, fontSize = 13.sp)
+}
+@Composable private fun CacheFacts(repository: HallRepository, game: String, release: String, cleanup: JSONObject?) {
+    var observation by remember(game, release) { mutableStateOf<JSONObject?>(null) }
+    val fact by remember(repository, game) { repository.dao.observeFact("runtime-cache:$game") }.collectAsStateWithLifecycle(initialValue = null)
+    val probe by DeviceCapabilities.probeState.collectAsStateWithLifecycle()
+    LaunchedEffect(game, release, cleanup, fact?.value, probe) { observation = withContext(Dispatchers.IO) {
+        try {
+            val install = repository.dao.install(game, release)
+            val binding = install?.let { org.nsa.hall.security.sha256(repository.cachePath(game, JSONObject(it.manifest)).absolutePath.toByteArray()) }
+            fact?.value?.let(::JSONObject)?.takeIf { it.optString("release_id") == release && it.optString("binding") == binding }
+        } catch (error: kotlinx.coroutines.CancellationException) { throw error } catch (_: Exception) { null }
+    } }
+    Group("图形准备") { Text("画面资源已随内容包准备；此处仅显示本机可重建的图形缓存。", color = Secondary); CacheObservation(observation); if (observation == null) Text("尚无本版本的本机缓存观测，首次准备不使用虚构百分比。", color = Secondary) }
+}
+
 @Composable private fun VersionFacts(game: GameRecord?, installed: InstallRecord?, task: TransferRecord?, detail: JSONObject) {
     if (game?.activeRelease.isNullOrBlank() && task == null) return
     Group("当前版本与准备任务") {
@@ -528,24 +613,25 @@ private fun localMatches(summary: JSONObject, query: String): Boolean {
             val target = runCatching { JSONObject(task.manifest) }.getOrNull()
             InfoRow("任务目标版本", target?.optString("game_version").orEmpty().ifBlank { task.releaseId })
             InfoRow("目标下载大小", formatBytes(task.total)); InfoRow("已下载", formatBytes(task.bytes))
-            InfoRow("任务状态", if (task.intent == "pause") "已主动暂停" else task.state)
+            InfoRow("任务状态", taskPresentation(task.state, task.intent).label)
             Text("新版完整准备并切换前，仍保留当前有效版本；已阻断的版本按阻断策略处理。", color = Secondary)
         }
     }
 }
 
 @Composable private fun MaintenanceConfirmation(plan: MaintenancePlan, working: Boolean, dismiss: () -> Unit, keep: (Boolean) -> Unit, execute: () -> Unit) {
-    val title = mapOf("resources" to "删除游戏资源", "saves" to "删除存档与本地备份", "settings" to "重置此游戏设置", "temporary" to "清理临时文件", "cache" to "清理图形缓存")[plan.action].orEmpty()
+    val title = mapOf("resources" to "删除游戏资源", "saves" to "删除存档与本地备份", "settings" to "重置此游戏设置", "temporary" to "清理临时文件", "cache" to "清理图形缓存", "old-versions" to "回收旧版本")[plan.action].orEmpty()
     AlertDialog(onDismissRequest = { if (!working) dismiss() }, title = { Text("确认$title？") }, text = {
         Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("本次范围：" + plan.labels.distinct().joinToString("、"))
             Text("文件合计 " + formatBytes(plan.bytes) + " · ${plan.files} 个文件。实际磁盘可用空间以清理后重算为准。")
             Text("最近有效保存时间：" + plan.latestCommit.ifBlank { "无可确认记录；不表示没有存档文件" })
             if (plan.action == "resources") {
-                if (!working) CheckRow("保留游戏存档与本地备份（默认）", plan.keepSaves, keep)
+                if (!working) CheckRow("保留游戏存档与本地备份（默认）", plan.keepSaves, onChange = keep)
                 if (plan.keepSaves) Text("删除后可重新下载。存档和本地备份保留，重新安装仍会核对兼容组。")
             }
             if (plan.action == "saves" || plan.action == "resources" && !plan.keepSaves) Text("将删除此游戏的本地存档和 App 内备份，无法撤销。外部已导出的文件保留。建议先导出重要进度。", color = Error)
+            if (plan.action == "old-versions") Text("只回收上方列出的版本。当前有效版、合格回退版和存档引用保留；存档、设置及外部备份不删除。", color = Warning)
             if (plan.action == "cache") Text("缓存会在下次启动时重建，资源、存档与备份保留。")
             if (plan.action == "settings") Text("操作布局、画面和声音偏好恢复默认，下次启动生效；资源、存档与备份保留。")
             if (plan.action == "temporary") Text("只清理已识别的无引用临时文件；未知材料和待处理存档草稿保留。")
@@ -604,8 +690,8 @@ private fun localMatches(summary: JSONObject, query: String): Boolean {
 @Composable private fun SecondaryButton(label: String, onClick: () -> Unit) { OutlinedButton(onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(14.dp)) { Text(label) } }
 @Composable private fun Group(title: String, content: @Composable ColumnScope.() -> Unit) { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold); Surface(shape = RoundedCornerShape(16.dp), color = Surface, border = BorderStroke(1.dp, Border)) { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content) } } }
 @Composable private fun SettingRow(title: String, description: String, icon: ImageVector, onClick: () -> Unit) { Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { Icon(icon, null, tint = Secondary); Column(Modifier.weight(1f).padding(horizontal = 14.dp)) { Text(title, fontSize = 16.sp); Text(description, fontSize = 12.sp, color = Secondary, modifier = Modifier.padding(top = 4.dp)) }; Icon(Icons.Outlined.ChevronRight, null, tint = Secondary) } }
-@Composable private fun SwitchRow(title: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) { Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f).padding(end = 12.dp)) { Text(title); Text(description, fontSize = 12.sp, color = Secondary) }; Switch(checked, onChange, modifier = Modifier.semantics { contentDescription = title }) } }
-@Composable private fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) { Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) { Checkbox(checked, onChange); Text(label, fontSize = 14.sp) } }
+@Composable private fun SwitchRow(title: String, description: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) { Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f).padding(end = 12.dp)) { Text(title); Text(description, fontSize = 12.sp, color = Secondary) }; Switch(checked, onChange, enabled = enabled, modifier = Modifier.semantics { contentDescription = title }) } }
+@Composable private fun CheckRow(label: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) { Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(enabled = enabled) { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) { Checkbox(checked, onChange, enabled = enabled); Text(label, fontSize = 14.sp) } }
 @Composable private fun InfoRow(label: String, value: String) { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) { Text(label, color = Secondary, fontSize = 14.sp, modifier = Modifier.weight(1f)); Text(value, fontSize = 14.sp, modifier = Modifier.weight(1.3f)) } }
 @Composable private fun Notice(text: String) { Surface(shape = RoundedCornerShape(14.dp), color = Accent.copy(alpha = .07f)) { Text(text, Modifier.padding(16.dp), fontSize = 14.sp, color = Secondary, lineHeight = 23.sp) } }
 @Composable private fun Empty(title: String, message: String, icon: ImageVector, action: String, onClick: () -> Unit) { Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) { Surface(shape = RoundedCornerShape(24.dp), color = Raised) { Icon(icon, null, Modifier.padding(22.dp).size(40.dp), tint = Accent) }; Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold); Text(message, color = Secondary, fontSize = 14.sp, lineHeight = 24.sp); OutlinedButton(onClick, shape = RoundedCornerShape(14.dp)) { Text(action) } } }
@@ -697,6 +783,16 @@ private fun supportLabel(state: String) = when (state) {
 }
 private fun genreLabel(value: String) = mapOf("adventure" to "冒险", "action" to "动作", "puzzle" to "益智", "role_playing" to "角色扮演", "simulation" to "模拟", "strategy" to "策略", "sports" to "体育", "racing" to "竞速", "other" to "其他")[value] ?: value
 private fun languageLabel(value: String) = when (value) { "zh-CN", "zh-Hans" -> "简体中文"; "zh-TW", "zh-Hant" -> "繁体中文"; else -> java.util.Locale.forLanguageTag(value).getDisplayName(java.util.Locale.SIMPLIFIED_CHINESE).ifBlank { value } }
+private fun moduleAvailable(repository: HallRepository, install: InstallRecord?): Boolean = install?.let { runCatching { repository.trust.slot(JSONObject(it.manifest), verifyFile = false) }.isSuccess } ?: false
+@Composable private fun InputEvidence(detail: JSONObject, compatibility: JSONObject?) {
+    val declared = detail.getJSONArray("input_modes").strings()
+    val proof = compatibility?.optJSONObject("evidence_summary")
+    val tested = proof?.optJSONArray("input_modes_tested")?.strings().orEmpty().filter { it in declared }
+    if (compatibility?.optString("status") == "verified" && proof?.optBoolean("input_passed") == true && tested.isNotEmpty())
+        InfoRow("本机已验证操作", tested.joinToString("、") { inputLabel(it) })
+    else Notice("操作方式为开发者声明；当前设备尚无逐项操作验证记录。")
+    if (declared.isNotEmpty() && "touch" !in declared) Notice("此内容未声明触屏操作，请在下载前准备 " + declared.joinToString("、") { inputLabel(it) } + "；以本机验证范围为准。")
+}
 private fun inputLabel(value: String) = mapOf("touch" to "触屏", "gamepad" to "手柄", "controller" to "手柄", "keyboard" to "键盘", "keyboard_mouse" to "键鼠")[value] ?: value
 private fun detailSpace(repository: HallRepository, value: JSONObject) = repository.additionalBytes(JSONObject().put("archive", JSONObject().put("bytes", value.getString("download_bytes"))).put("unpacked_bytes", value.getString("unpacked_bytes")).put("working_bytes", value.getString("working_bytes"))
     .put("file_index", JSONObject().put("bytes", value.optString("file_index_bytes", "67108864"))).put("chunk_index", JSONObject().put("bytes", value.optString("chunk_index_bytes", "16777216"))), 0, 0)
@@ -776,11 +872,13 @@ private fun detailSpace(repository: HallRepository, value: JSONObject) = reposit
             Text(name, fontWeight = FontWeight.SemiBold)
             val target = remember(task.manifest) { runCatching { JSONObject(task.manifest) }.getOrNull() }
             Text("目标版本 " + (target?.optString("game_version")?.ifBlank { task.releaseId } ?: task.releaseId) + " · 下载 " + formatBytes(task.total), color = Secondary, fontSize = 12.sp)
-            Text(if (task.intent == "cancel" && task.state !in listOf("completed", "cancelled")) "正在取消 · 等待安全清理" else mapOf("queued" to "排队等待", "downloading" to "正在下载", "waiting" to "等待恢复条件", "paused" to "已主动暂停", "system_paused" to "系统已暂停，点击继续", "verifying" to "正在校验文件", "installing" to "正在准备游戏", "completed" to "游戏已准备好", "failed" to "任务失败，可重试", "cancelled" to "已取消")[task.state] ?: task.state, color = if (task.state == "failed") Error else Accent)
+            val presentation = taskPresentation(task.state, task.intent)
+            Text(presentation.label, color = if (task.state == "failed") Error else Accent)
             if (order.isNotEmpty()) Text(order, color = Secondary, fontSize = 12.sp)
             val progress = if (task.total <= 0L) 0f else (task.bytes.toDouble() / task.total).toFloat().coerceIn(0f, 1f)
-            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)))
-            Text(formatBytes(task.bytes) + if (task.total > 0L) " / " + formatBytes(task.total) + " · " + (progress * 100).toInt() + "%" else " · 总量待确认", color = Secondary, fontSize = 12.sp)
+            if (task.state in setOf("verifying", "installing")) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(6.dp))
+            else LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)))
+            Text("文件下载：" + formatBytes(task.bytes) + if (task.total > 0L) " / " + formatBytes(task.total) + " · " + (progress * 100).toInt() + "%" else " · 总量待确认", color = Secondary, fontSize = 12.sp)
             if (task.state == "downloading") Text(if (speed > 0) {
                 val seconds = ((task.total - task.bytes).coerceAtLeast(0) / speed).toLong()
                 formatBytes(speed.toLong()) + "/s · " + if (task.total <= 0L) "剩余时间待确认" else if (seconds < 60) "预计不足 1 分钟" else "预计约 ${(seconds + 59) / 60} 分钟"
@@ -790,8 +888,8 @@ private fun detailSpace(repository: HallRepository, value: JSONObject) = reposit
             if (task.intent != "cancel" && task.blockers.contains("cellular_consent")) TextButton(onClick = { action("cellular") }) { Text("允许此任务使用移动网络") }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (task.intent != "cancel" && task.state in listOf("paused", "system_paused", "failed", "waiting")) TextButton(onClick = { action(if (task.state == "failed") "retry" else "resume") }) { Text("继续") }
-                else if (task.state in listOf("queued", "downloading")) TextButton(onClick = { action("pause") }) { Text("暂停") }
-                if (task.intent != "cancel" && task.state !in listOf("completed", "cancelled")) TextButton(onClick = { action("cancel") }) { Text("取消任务") }
+                else if (presentation.pause) TextButton(onClick = { action("pause") }) { Text("暂停") }
+                if (presentation.cancel) TextButton(onClick = { action("cancel") }) { Text("取消任务") }
                 if (task.state in listOf("completed", "cancelled") && task.error.isNotBlank()) TextButton(onClick = { action("cleanup") }) { Text("重试清理") }
                 if (task.state in listOf("installing", "verifying", "completed")) TextButton(onClick = open) { Text("查看准备进度") }
             }
@@ -801,31 +899,62 @@ private fun detailSpace(repository: HallRepository, value: JSONObject) = reposit
 
 private data class DiagnosticAttachment(val file: File, val report: String, val digest: String)
 
+private data class FeedbackLeaveGuard(val dirty: () -> Boolean, val pending: () -> Boolean, val save: suspend () -> Unit, val discard: suspend () -> Unit)
+
 @OptIn(ExperimentalLayoutApi::class)
-@Composable private fun FeedbackForm(repository: HallRepository, model: HallViewModel, game: String, privacy: () -> Unit, submitted: (String) -> Unit) {
+@Composable private fun FeedbackForm(repository: HallRepository, model: HallViewModel, game: String, privacy: () -> Unit, guardChanged: (FeedbackLeaveGuard?) -> Unit, submitted: (String) -> Unit) {
     val outbox = remember { FeedbackOutbox(repository.context) }
-    var description by rememberSaveable { mutableStateOf("") }; var contact by rememberSaveable { mutableStateOf("") }; var diagnostics by rememberSaveable { mutableStateOf(false) }; var category by rememberSaveable { mutableStateOf("other") }
-    var loaded by remember { mutableStateOf(false) }; var fieldError by rememberSaveable { mutableStateOf("") }; var contactError by rememberSaveable { mutableStateOf("") }
-    var hasPending by remember { mutableStateOf(false) }; var newConfirmation by remember { mutableStateOf(false) }
-    var preview by remember { mutableStateOf<DiagnosticAttachment?>(null) }
+    val endpoint = model.settings.collectAsStateWithLifecycle().value.endpoint.trimEnd('/')
+    val scopeKey = remember(endpoint, game) { outbox.scope(endpoint, game) }
+    val owner = remember(scopeKey) { java.util.UUID.randomUUID().toString() }
+    var revision by rememberSaveable(scopeKey) { mutableLongStateOf(0L) }
+    var description by rememberSaveable(scopeKey) { mutableStateOf("") }; var contact by rememberSaveable(scopeKey) { mutableStateOf("") }
+    var diagnostics by rememberSaveable(scopeKey) { mutableStateOf(false) }; var category by rememberSaveable(scopeKey) { mutableStateOf("other") }
+    var loaded by remember(scopeKey) { mutableStateOf(false) }; var active by remember(scopeKey) { mutableStateOf(true) }
+    var fieldError by rememberSaveable { mutableStateOf("") }; var contactError by rememberSaveable { mutableStateOf("") }
+    var hasPending by remember(scopeKey) { mutableStateOf(false) }; var newConfirmation by remember(scopeKey) { mutableStateOf(false) }
+    var preview by remember(scopeKey) { mutableStateOf<DiagnosticAttachment?>(null) }
     val working by model.working.collectAsStateWithLifecycle()
     fun draft() = JSONObject().put("category", category).put("description", description).put("contact", contact).put("diagnostics", diagnostics).put("game_id", game)
-    LaunchedEffect(Unit) {
-        val saved = withContext(Dispatchers.IO) { outbox.draft() }
-        if (saved != null && description.isEmpty() && saved.optString("game_id") == game) {
+    DisposableEffect(scopeKey) {
+        active = true
+        guardChanged(FeedbackLeaveGuard(
+            { loaded && (description.isNotBlank() || contact.isNotBlank() || diagnostics || category != "other") },
+            { working || hasPending },
+            { val value = draft(); val number = revision; withContext(Dispatchers.IO) { outbox.saveDraft(owner, scopeKey, number, value) }; Unit },
+            { val number = revision; withContext(Dispatchers.IO) { outbox.discardDraft(owner, scopeKey, number) }; Unit }))
+        onDispose { active = false; guardChanged(null); preview?.file?.delete() }
+    }
+    LaunchedEffect(scopeKey) {
+        val state = withContext(Dispatchers.IO) { outbox.open(scopeKey, owner) }
+        val saved = state.optJSONObject("draft")?.takeIf { state.optString("draft_scope", scopeKey) == scopeKey && it.optString("game_id") == game }
+        val savedRevision = state.optLong("draft_revision", 0)
+        val acknowledged = if (state.optString("ack_scope") == scopeKey) state.optLong("ack_revision", -1) else -1
+        if (revision <= acknowledged) {
+            description = ""; contact = ""; diagnostics = false; category = "other"; revision = acknowledged + 1
+        }
+        if (saved != null && (description.isEmpty() || revision <= savedRevision)) {
             description = saved.optString("description"); contact = saved.optString("contact"); category = saved.optString("category", "other"); diagnostics = saved.optBoolean("diagnostics")
+            revision = maxOf(savedRevision, acknowledged + 1)
         }
         loaded = true
     }
-    LaunchedEffect(description, contact, diagnostics, category, loaded) {
+    LaunchedEffect(revision, loaded) {
         if (loaded) {
-            val value = draft(); delay(250)
-            hasPending = withContext(Dispatchers.IO) { outbox.saveDraft(value); outbox.pending(outbox.semantic(repository.api.endpoint(), value)) != null }
+            val value = draft(); val number = revision; delay(250)
+            hasPending = withContext(Dispatchers.IO) { outbox.saveDraft(owner, scopeKey, number, value); outbox.pending(outbox.semantic(endpoint, value)) != null }
         }
     }
-    fun send(attachment: DiagnosticAttachment?) { val value = draft(); model.perform {
-        val semantic = outbox.semantic(repository.api.endpoint(), value)
+    fun submit(attachment: DiagnosticAttachment?, value: JSONObject, number: Long) { model.perform {
+        require(repository.api.endpoint() == endpoint) { "服务地址已变化，草稿仍保留；请重新打开反馈后提交" }
+        outbox.saveDraft(owner, scopeKey, number, value)
+        val semantic = outbox.semantic(endpoint, value)
         val prior = outbox.pending(semantic)
+        if (value.getBoolean("diagnostics") && prior == null && attachment == null) {
+            val prepared = prepareDiagnostic(repository)
+            withContext(Dispatchers.Main) { if (active) preview = prepared else prepared.file.delete() }
+            return@perform
+        }
         val intent = prior ?: run {
             val body = JSONObject().put("category", value.getString("category")).put("description", value.getString("description").trim())
             if (value.getString("contact").isNotBlank()) body.put("contact", value.getString("contact").trim())
@@ -834,41 +963,45 @@ private data class DiagnosticAttachment(val file: File, val report: String, val 
             outbox.freeze(semantic, body)
         }
         attachment?.file?.delete()
-        withContext(Dispatchers.Main) { hasPending = true }
+        withContext(Dispatchers.Main) { if (active) hasPending = true }
         outbox.requireRetryWindow(intent)
         try {
             val receipt = repository.api.request("/v1/feedback", JSONObject(intent.getJSONObject("body").toString()), idempotencyKey = intent.getString("key"))
-            outbox.completed()
-            withContext(Dispatchers.Main) { submitted(receipt.getString("ticket_id")) }
+            outbox.completed(intent, scopeKey, number, value)
+            withContext(Dispatchers.Main) {
+                if (active) {
+                    if (revision == number) { description = ""; contact = ""; diagnostics = false; category = "other"; revision++ }
+                    submitted(receipt.getString("ticket_id"))
+                } else model.notice.value = "反馈已受理，编号：" + receipt.getString("ticket_id")
+            }
         } catch (error: ApiException) {
-            if (error.code == "FEEDBACK_INVALID" || error.code == "REQUEST_INVALID" && error.status == 422) withContext(Dispatchers.Main) { fieldError = "服务未接受此描述，请检查字符数量及内容后重试；草稿已保留" }
+            if (error.code == "FEEDBACK_INVALID" || error.code == "REQUEST_INVALID" && error.status == 422) withContext(Dispatchers.Main) { if (active) fieldError = "服务未接受此描述，请检查字符数量及内容后重试；草稿已保留" }
             else throw error
         }
     } }
-    ScrollPage { PageHeading("帮助与反馈", "把问题描述清楚，帮助我们定位")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("download" to "下载", "game_runtime" to "运行", "save" to "存档", "other" to "其他").forEach { (key, label) -> FilterChip(category == key, { category = key }, label = { Text(label) }) } }
-        OutlinedTextField(description, { description = limitCodePoints(it, 2000); fieldError = "" }, label = { Text("问题描述（至少 10 个字符）") }, minLines = 6, modifier = Modifier.fillMaxWidth(), isError = fieldError.isNotBlank(), supportingText = { Text(fieldError.ifBlank { "${codePoints(description)} / 2000" }) })
-        OutlinedTextField(contact, { contact = limitCodePoints(it, 254); contactError = "" }, label = { Text("联系方式（可选）") }, singleLine = true, modifier = Modifier.fillMaxWidth(), isError = contactError.isNotBlank(), supportingText = { if (contactError.isNotBlank()) Text(contactError) })
-        CheckRow("本次附加经过筛选的诊断信息", diagnostics) { diagnostics = it }
+    ScrollPage {
+        PageHeading("帮助与反馈", "把问题描述清楚，帮助我们定位")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("download" to "下载", "game_runtime" to "运行", "save" to "存档", "other" to "其他").forEach { (key, label) -> FilterChip(category == key, { category = key; revision++ }, enabled = loaded && !working, label = { Text(label) }) } }
+        OutlinedTextField(description, { description = limitCodePoints(it, 2000); fieldError = ""; revision++ }, enabled = loaded && !working, label = { Text("问题描述（至少 10 个字符）") }, minLines = 6, modifier = Modifier.fillMaxWidth(), isError = fieldError.isNotBlank(), supportingText = { Text(fieldError.ifBlank { "${codePoints(description)} / 2000" }) })
+        OutlinedTextField(contact, { contact = limitCodePoints(it, 254); contactError = ""; revision++ }, enabled = loaded && !working, label = { Text("联系方式（可选）") }, singleLine = true, modifier = Modifier.fillMaxWidth(), isError = contactError.isNotBlank(), supportingText = { if (contactError.isNotBlank()) Text(contactError) })
+        CheckRow("本次附加经过筛选的诊断信息", diagnostics, enabled = loaded && !working) { diagnostics = it; revision++ }
         TextButton(privacy) { Text("查看诊断内容与保留期限") }
-        if (hasPending) Notice("上次受理结果尚未确认。重试会使用同一份已确认的内容、诊断附件和提交标识。修改描述或取消附加诊断会构成新的反馈。")
+        if (hasPending) Notice("上次受理结果尚未确认。重试沿用原内容、诊断附件和提交标识；修改内容或撤回附件同意会构成新的反馈。")
         Button({
             fieldError = feedbackDescriptionError(description); contactError = if (codePoints(contact.trim()) <= 254) "" else "联系方式最多 254 个字符"
-            if (fieldError.isBlank() && contactError.isBlank()) {
-                if (!diagnostics || hasPending) send(null)
-                else model.perform { val attachment = prepareDiagnostic(repository); withContext(Dispatchers.Main) { preview = attachment } }
-            }
+            if (fieldError.isBlank() && contactError.isBlank()) submit(null, draft(), revision)
         }, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = loaded && !working && preview == null) { Text(if (hasPending) "重试上次提交" else if (diagnostics) "预览诊断并提交" else "提交反馈") }
-        if (hasPending) TextButton({ newConfirmation = true }) { Text("新建反馈") }
+        if (hasPending) TextButton({ newConfirmation = true }, enabled = !working) { Text("新建反馈") }
     }
-    if (newConfirmation) AlertDialog(onDismissRequest = { newConfirmation = false }, title = { Text("另行新建反馈？") }, text = { Text("上次请求可能已被受理。新建后会使用新的提交标识，可能形成重复工单，请先核实。") }, confirmButton = { TextButton({ model.perform { outbox.newIntent(); withContext(Dispatchers.Main) { hasPending = false; newConfirmation = false } } }) { Text("确认新建") } }, dismissButton = { TextButton({ newConfirmation = false }) { Text("保留原提交") } })
+    if (newConfirmation) AlertDialog(onDismissRequest = { newConfirmation = false }, title = { Text("另行新建反馈？") }, text = { Text("上次请求可能已被受理。新建后会使用新的提交标识，可能形成重复工单，请先核实。") }, confirmButton = { TextButton({ model.perform { outbox.newIntent(); withContext(Dispatchers.Main) { if (active) { hasPending = false; newConfirmation = false } } } }) { Text("确认新建") } }, dismissButton = { TextButton({ newConfirmation = false }) { Text("保留原提交") } })
     preview?.let { attachment ->
         fun discard() { attachment.file.delete(); preview = null }
-        AlertDialog(onDismissRequest = ::discard, title = { Text("确认本次诊断附件") },
-            text = { Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        AlertDialog(onDismissRequest = ::discard, title = { Text("确认本次诊断附件") }, text = {
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("压缩后 ${formatBytes(attachment.file.length())} · diagnostic.json · 保留 30 天")
                 Text("以下为将要上传的完整诊断内容。确认后上传这份附件。", color = Secondary); Text(attachment.report, fontSize = 12.sp)
-            } }, confirmButton = { TextButton({ preview = null; send(attachment) }) { Text("确认附件并提交") } }, dismissButton = { TextButton(::discard) { Text("取消") } })
+            }
+        }, confirmButton = { TextButton({ preview = null; submit(attachment, draft(), revision) }) { Text("确认附件并提交") } }, dismissButton = { TextButton(::discard) { Text("取消") } })
     }
 }
 

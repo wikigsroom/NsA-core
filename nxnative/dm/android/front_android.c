@@ -150,6 +150,7 @@ static _Atomic unsigned g_input_epoch;
 static unsigned g_input_applied;
 static _Atomic int64_t g_input_cutoff;
 static void request_input_reset(void);
+static void apply_input_reset(void);
 static pthread_mutex_t g_hold_mu = PTHREAD_MUTEX_INITIALIZER; static int g_held;
 static _Atomic int g_tx_on;   // text entry open (front_text_input): the game is held as by the menu
 static void hold_sync(void) {
@@ -176,6 +177,7 @@ static void on_pause(ANativeActivity *a) { (void)a; go_background(); }
 static void on_window_focus(ANativeActivity *a, int focused) {
     (void)a; pthread_mutex_lock(&g_playback_mu);
     atomic_store(&g_window_focused, focused);
+    if (!focused) request_input_reset();
     if (atomic_load(&g_running) && !atomic_load(&g_bg)) dm_focus_set(focused ? 1 : 2);
     pthread_mutex_unlock(&g_playback_mu);
 }
@@ -282,6 +284,7 @@ static void pad_publish(void) {
     dm_pad_set(b, axis(g_ax[0]), -axis(g_ax[1]), axis(g_ax[2]), -axis(g_ax[3]));   // Android's y grows downward, the Switch's upward
 }
 // ---- the on-screen gamepad (overlay_layout.h): a pointer that goes down on a control keeps it until it lifts; every other pointer is the game's touch screen ----
+static _Atomic int g_touch_source;
 static _Atomic int g_overlay = 1;   // shown until a physical controller is used, again at the next touch (when the player has it on)
 static _Atomic int g_pads;          // controllers attached and used (pad_watch): while there is one, nothing of the gamepad is shown, the menu button neither
 static _Atomic int g_pad_in = -1;   // the device that last sent a controller's input (handle_event), which pad_watch then counts
@@ -289,7 +292,7 @@ static _Atomic int g_knob[2][2];    // the sticks' knob offsets, in 1/10000 of t
 static _Atomic int64_t g_press_t[16], g_menu_t, g_stick_t[2];   // when each overlay button (by DM_BTN_* bit), the menu button and each stick went down, 0 = not held
 static uint64_t g_touch_btn;        // the overlay buttons held, as of the last touch event
 static int64_t mono_ns(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (int64_t)ts.tv_sec * 1000000000 + ts.tv_nsec; }
-int dm_overlay_visible(void) { return atomic_load(&g_pads) ? 0 : atomic_load(&g_set_overlay) && atomic_load(&g_overlay) ? 1 : 2; }
+int dm_overlay_visible(void) { return !atomic_load(&g_touch_source) && atomic_load(&g_pads) ? 0 : atomic_load(&g_set_overlay) && atomic_load(&g_overlay) ? 1 : 2; }
 int dm_overlay_layout(void) {   // the phone's layout in a window at least OV_PHONE_ASPECT wide for its height (overlay_layout.h)
     static int last_w = -1, last_h = -1, phone;
     ANativeWindow *w = phone_window(); int ww = w ? ANativeWindow_getWidth(w) : 0, wh = w ? ANativeWindow_getHeight(w) : 0;
@@ -438,7 +441,10 @@ static void *pad_watch(void *a) {
             if (v) (*E)->ReleaseIntArrayElements(E, arr, v, JNI_ABORT);
             (*E)->DeleteLocalRef(E, arr);
         }
-        for (int k = 0; k < np; k++) { int still = 0; for (int i = 0; i < n; i++) still |= ids[i] == prev[k]; if (!still) LOG("[input] controller detached (device %d)", prev[k]); }
+        for (int k = 0; k < np; k++) { int still = 0; for (int i = 0; i < n; i++) still |= ids[i] == prev[k]; if (!still) {
+            LOG("[input] controller detached (device %d)", prev[k]);
+            if (prev[k] == atomic_load(&g_pad_in)) { atomic_store(&g_pad_in, -1); atomic_store(&g_touch_source, 1); request_input_reset(); }
+        } }
         if (atomic_exchange(&g_pads, nu) && !nu) {   // the last one went: the gamepad again, and the device's motor for rumble
             atomic_store(&g_overlay, 1); dm_haptics_android_device(-1);
             LOG("[input] no controller in use: the gamepad is shown");
@@ -464,6 +470,13 @@ int dm_menu_state(void) {
     if (atomic_load(&g_sp_on)) return OVS_ST | (atomic_load(&g_sp_hi) + 1) << 4 | (atomic_load(&g_sp_ver) & 255) << 20;
     return atomic_load(&g_set_overlay) | atomic_load(&g_set_rumble) << 1 | (dm_opmode() != 0) << 2 | atomic_load(&g_set_fps) << 3 | (atomic_load(&g_menu_hi) + 1) << 4 |
            atomic_load(&g_menu_tab) << 8 | atomic_load(&g_set_opacity) << 9 | atomic_load(&g_sv_st) << 20 | (atomic_load(&g_sv_n) & 15) << 24;
+}
+void dm_front_hall_settings(int pad, int rumble, int fps) {
+    atomic_store(&g_set_overlay, pad); atomic_store(&g_set_rumble, rumble); atomic_store(&g_set_fps, fps);
+    dm_haptics_android_set(rumble); request_input_reset();
+}
+void dm_front_hall_settings_snapshot(int *pad, int *rumble, int *fps) {
+    *pad = atomic_load(&g_set_overlay); *rumble = atomic_load(&g_set_rumble); *fps = atomic_load(&g_set_fps);
 }
 int dm_overlay_fps(void) { return atomic_load(&g_set_fps) && !atomic_load(&g_menu); }   // gfx_vk_present.c draws the counter (not while the menu holds the game)
 static void menu_open(int hi) {
@@ -516,6 +529,11 @@ static void menu_touch(AInputEvent *e, float W, float H) {   // a press on a row
     float x = AMotionEvent_getX(e, (size_t)i), y = AMotionEvent_getY(e, (size_t)i), p[4]; ov_menu_rect(W, H, p);
     int c = ctl_at(x, y, W, H), row = c >= 0 && OV_CTLS[c].kind == OV_MENU ? -3 : ov_menu_row_at(x, y, W, H), tab = atomic_load(&g_menu_tab);
     int item = row >= 0 ? ov_menu_item(tab, row) : -1;
+    if (act == AMOTION_EVENT_ACTION_DOWN && g_pad_used) {
+        atomic_store(&g_touch_source, 1); atomic_store(&g_pad_in, -1);
+        request_input_reset(); apply_input_reset(); g_pad_used = 0;
+        atomic_store(&g_overlay, 1); dm_haptics_android_device(-1);
+    }
     if (act == AMOTION_EVENT_ACTION_DOWN || act == AMOTION_EVENT_ACTION_POINTER_DOWN) {
         if (g_menu_ptr >= 0) return;
         g_menu_ptr = id; g_menu_row = row;
@@ -928,6 +946,12 @@ static void touch_event(AInputEvent *e) {
     dm_touch_set(t, n);
     if (open) menu_open(-1);
 }
+static void physical_source(int id) {
+    if (atomic_exchange(&g_touch_source, 0) || atomic_load(&g_pad_in) != id) {
+        request_input_reset(); apply_input_reset(); g_pad_neutral = 0;
+    }
+    g_pad_used = 1; atomic_store(&g_pad_in, id); dm_haptics_android_device(id);
+}
 static int handle_event(AInputEvent *e) {
     int32_t src = AInputEvent_getSource(e), type = AInputEvent_getType(e);
     int64_t stamp = type == AINPUT_EVENT_TYPE_KEY ? AKeyEvent_getEventTime(e) : AMotionEvent_getEventTime(e);
@@ -951,7 +975,8 @@ static int handle_event(AInputEvent *e) {
                 seen[k >> 3] |= (uint8_t)(1 << (k & 7)); LOG("[input] controller key %d (device %d): not mapped", k, AInputEvent_getDeviceId(e)); }
             return 0;
         }
-        atomic_store(&g_overlay, 0); g_pad_used = 1; atomic_store(&g_pad_in, AInputEvent_getDeviceId(e)); dm_haptics_android_device(AInputEvent_getDeviceId(e));   // a controller is in use: the gamepad steps aside (until a touch)
+        if (!down && atomic_load(&g_pad_in) != AInputEvent_getDeviceId(e)) return 1;
+        physical_source(AInputEvent_getDeviceId(e)); atomic_store(&g_overlay, 0);   // a controller is in use: the gamepad steps aside (until a touch)
         if (atomic_load(&g_menu)) { if (down && AKeyEvent_getRepeatCount(e) == 0) menu_key(bit); return 1; }
         if (down && AKeyEvent_getRepeatCount(e) > 0 && !(g_btn & bit)) return 1;
         if (down) g_btn |= bit; else if (AKeyEvent_getAction(e) == AKEY_EVENT_ACTION_UP) g_btn &= ~bit;
@@ -971,7 +996,12 @@ static int handle_event(AInputEvent *e) {
         return 1;
     }
     if ((src & AINPUT_SOURCE_JOYSTICK) == AINPUT_SOURCE_JOYSTICK || (src & AINPUT_SOURCE_GAMEPAD) == AINPUT_SOURCE_GAMEPAD) {
-        g_pad_used = 1; atomic_store(&g_pad_in, AInputEvent_getDeviceId(e)); dm_haptics_android_device(AInputEvent_getDeviceId(e));
+        if (atomic_load(&g_touch_source) || atomic_load(&g_pad_in) != AInputEvent_getDeviceId(e)) {
+            int axes[] = {AMOTION_EVENT_AXIS_X, AMOTION_EVENT_AXIS_Y, AMOTION_EVENT_AXIS_Z, AMOTION_EVENT_AXIS_RZ, AMOTION_EVENT_AXIS_LTRIGGER, AMOTION_EVENT_AXIS_RTRIGGER, AMOTION_EVENT_AXIS_BRAKE, AMOTION_EVENT_AXIS_GAS, AMOTION_EVENT_AXIS_HAT_X, AMOTION_EVENT_AXIS_HAT_Y}; int intentional = 0;
+            for (unsigned i = 0; i < sizeof axes / sizeof axes[0]; i++) intentional |= fabsf(AMotionEvent_getAxisValue(e, axes[i], 0)) > .12f;
+            if (!intentional) return 1;
+        }
+        physical_source(AInputEvent_getDeviceId(e));
         if (atomic_load(&g_menu)) {   // the hat moves the selection
             static float hx, hy; float x = AMotionEvent_getAxisValue(e, AMOTION_EVENT_AXIS_HAT_X, 0), y = AMotionEvent_getAxisValue(e, AMOTION_EVENT_AXIS_HAT_Y, 0);
             if (y < -0.5f && hy >= -0.5f) menu_key(DM_BTN_UP); else if (y > 0.5f && hy <= 0.5f) menu_key(DM_BTN_DOWN);

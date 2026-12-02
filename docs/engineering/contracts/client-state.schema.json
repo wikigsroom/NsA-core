@@ -81,7 +81,8 @@
             "cache",
             "settings",
             "temporary",
-            "cancel-download"
+            "cancel-download",
+            "old-versions"
           ]
         },
         "game_id": {
@@ -253,6 +254,118 @@
           "minimum": 0
         }
       }
+    },
+    "RuntimeCacheObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "bytes",
+        "session_id",
+        "release_id",
+        "binding",
+        "observed_at"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "pending",
+            "created",
+            "reused",
+            "rebuilt",
+            "disabled",
+            "not_required",
+            "unavailable"
+          ]
+        },
+        "bytes": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,15})$",
+          "maxLength": 16
+        },
+        "session_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "release_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "binding": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "observed_at": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "description": "Private session/cache binding projection. Runtime additionally caps bytes at 1 TiB; not a hit ratio or content-preparation percentage."
+    },
+    "FeedbackDraftState": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "owner_scope": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "draft_scope": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "ack_scope": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "draft_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ack_revision": {
+          "type": "integer",
+          "minimum": -1
+        },
+        "pending": {
+          "$ref": "#/$defs/FeedbackIntent"
+        },
+        "draft": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "category",
+            "description",
+            "contact",
+            "diagnostics",
+            "game_id"
+          ],
+          "properties": {
+            "category": {
+              "enum": [
+                "download",
+                "game_runtime",
+                "save",
+                "other"
+              ]
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "contact": {
+              "type": "string",
+              "maxLength": 254
+            },
+            "diagnostics": {
+              "type": "boolean"
+            },
+            "game_id": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        }
+      },
+      "description": "Encrypted local single-draft/outbox. Optional ownership fields preserve legacy draft/pending compatibility. Never a server DTO or diagnostic."
     }
   }
 }

@@ -51,7 +51,7 @@ static float touch_x, touch_y;
 /* Only loop() opens, starts and closes streams; callbacks only exchange atomics. */
 static AAudioStream *audio;
 static _Atomic int audio_error;
-static int audio_enabled;
+static _Atomic int audio_enabled;
 static uint64_t audio_retry_at;
 
 static uint64_t millis(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000 + t.tv_nsec / 1000000; }
@@ -295,4 +295,18 @@ NSA_RUNTIME_EXPORT int32_t nsa_runtime_request_v1(const char *session, uint32_t 
     else if (command == NSA_RUNTIME_REQUEST_NORMAL_EXIT || command == NSA_RUNTIME_CANCEL_LAUNCH) { event("exit_requested", 0); atomic_store(&stopped, 1); pthread_mutex_lock(&mutex); wake_locked(); pthread_mutex_unlock(&mutex); }
     else return -1;
     return 0;
+}
+
+NSA_RUNTIME_EXPORT int32_t nsa_runtime_apply_settings_v1(const char *session, uint32_t generation, const char *json, size_t bytes) {
+    if (!session || strcmp(session, context.session_id) || generation != context.generation || !json || !bytes || bytes > 2048) return -3;
+    atomic_store(&audio_enabled, !strstr(json, "\"audio\":false"));
+    pthread_mutex_lock(&mutex); wake_locked(); pthread_mutex_unlock(&mutex); return 0;
+}
+NSA_RUNTIME_EXPORT const char *nsa_runtime_settings_snapshot_v1(const char *session, uint32_t generation) {
+    if (!session || strcmp(session, context.session_id) || generation != context.generation) return NULL;
+    return atomic_load(&audio_enabled) ? "{\"audio\":true}" : "{\"audio\":false}";
+}
+NSA_RUNTIME_EXPORT const char *nsa_runtime_cache_snapshot_v1(const char *session, uint32_t generation) {
+    if (!session || strcmp(session, context.session_id) || generation != context.generation) return NULL;
+    return "{\"state\":\"not_required\",\"bytes\":\"0\"}";
 }

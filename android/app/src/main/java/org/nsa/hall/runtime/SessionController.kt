@@ -29,6 +29,9 @@ class SessionController(private val repository: HallRepository, private val scop
     val hallCoversReleased = MutableStateFlow(false)
     val phase = MutableStateFlow("idle")
     val stageTimedOut = MutableStateFlow(false)
+    val runtimeSettings = MutableStateFlow<RuntimeSettingsRequest?>(null)
+    val runtimeCache = MutableStateFlow<JSONObject?>(null)
+    private var settingsAcknowledgement: Pair<String, CompletableDeferred<Boolean>>? = null
     private var phaseAt = 0L
     private var phaseWatchdog: Job? = null
     private fun setPhase(value: String) {
@@ -71,8 +74,73 @@ class SessionController(private val repository: HallRepository, private val scop
             Protocol.HEARTBEAT -> if (belongsToSession(data)) lastHeartbeat = SystemClock.elapsedRealtime()
             Protocol.CLOSED -> if (belongsToSession(data)) finish(if (data.getString("json") in listOf("forced", "cancelled")) "cancelled" else "ended")
             Protocol.UNAVAILABLE -> unavailable(data)
+            Protocol.OPEN_SETTINGS -> openRuntimeSettings(data)
+            Protocol.SETTINGS_APPLIED -> if (belongsToSession(data) && data.getString("nonce") == nonce) {
+                runCatching { JSONObject(data.getString("json") ?: "{}") }.getOrNull()?.let { response ->
+                    settingsAcknowledgement?.takeIf { it.first == response.optString("request_id") }?.second?.complete(response.optBoolean("success"))
+                }
+            }
+            Protocol.CACHE_STATUS -> if (belongsToSession(data) && data.getString("nonce") == nonce) {
+                runCatching { cacheObservation(data.getString("json").orEmpty()) }.getOrNull()?.let { value ->
+                    val current = session
+                    if (current != null) {
+                        value.put("session_id", current.id).put("release_id", current.releaseId).put("binding", org.nsa.hall.security.sha256(pendingContext?.optString("cache_root").orEmpty().toByteArray())).put("observed_at", System.currentTimeMillis())
+                        runtimeCache.value = value
+                        withContext(Dispatchers.IO) { repository.dao.putFact(Fact("runtime-cache:${current.gameId}", value.toString())) }
+                    }
+                }
+            }
         }
     } } }
+    private suspend fun openRuntimeSettings(data: Bundle) {
+        if (!belongsToSession(data) || data.getString("nonce") != nonce) return
+        val current = session ?: return; val config = pendingContext ?: return
+        val raw = runCatching { JSONObject(data.getString("json") ?: "{}") }.getOrNull() ?: return
+        val snapshot = runCatching { normalizeRuntimeSettings(raw, config.optBoolean("touch_pad"), config.optBoolean("performance_overlay")) }.getOrNull() ?: return
+        runtimeSettings.value = RuntimeSettingsRequest(UUID.randomUUID().toString(), current.id, current.gameId, current.generation,
+            snapshot.toString(), config.optBoolean("live_settings", false) && raw.has("audio"), config.optBoolean("touch_pad"), config.optBoolean("performance_overlay"))
+        launching.value = false; hallCoversReleased.value = false
+    }
+    private suspend fun applySettings(request: RuntimeSettingsRequest, value: JSONObject) {
+        val current = session ?: error("游戏会话已结束")
+        require(current.id == request.sessionId && current.generation == request.generation && runtimeSettings.value?.id == request.id) { "游戏会话已变化，请重新打开控制设置" }
+        require(settingsAcknowledgement == null) { "上次设置仍在确认，请稍后重试" }
+        val id = UUID.randomUUID().toString(); val acknowledgement = CompletableDeferred<Boolean>()
+        settingsAcknowledgement = id to acknowledgement
+        try {
+            game?.send(Message.obtain(null, Protocol.APPLY_SETTINGS).apply { data = Bundle().apply {
+                putString("session_id", current.id); putInt("generation", current.generation); putString("nonce", nonce)
+                putString("request_id", id); putString("json", value.toString())
+            } }) ?: error("暂时无法连接游戏，当前游戏继续保持暂停")
+            val accepted = withTimeoutOrNull(5000) { acknowledgement.await() } ?: error("运行组件暂未确认设置，游戏继续暂停；可重试或取消并返回")
+            require(accepted) { "运行组件未接受这些设置，游戏仍保持暂停；可取消并返回" }
+        } finally { if (settingsAcknowledgement?.first == id) settingsAcknowledgement = null }
+    }
+    suspend fun finishRuntimeSettings(source: Activity, requestId: String, changes: JSONObject?, resume: Boolean = true) = withContext(Dispatchers.Main.immediate) {
+        val request = runtimeSettings.value ?: error("控制设置已关闭")
+        require(request.id == requestId) { "控制设置已变化，请重新打开" }
+        val value = normalizeRuntimeSettings(changes ?: JSONObject(request.original), request.pad, request.performance)
+        if (request.live) applySettings(request, value) else require(changes == null) { "此运行组件仅支持下次启动应用设置" }
+        if (changes != null) {
+            val contextSnapshot = pendingContext?.let { JSONObject(it.toString()) }
+            val merged = withContext(Dispatchers.IO) { repository.operationLock.withLock { repository.database.withTransaction {
+                require(repository.dao.unfinished().any { it.id == request.sessionId }) { "游戏会话已结束，请在管理页修改下次启动设置" }
+                val game = repository.dao.game(request.gameId) ?: error("游戏记录不可用")
+                val settings = JSONObject(game.settings); value.keys().forEach { settings.put(it, value.get(it)) }
+                repository.dao.gameSettings(request.gameId, settings.toString())
+                contextSnapshot?.put("settings_json", settings.toString())?.let { repository.dao.putFact(Fact("runtime-context:${request.sessionId}", it.toString())) }
+                settings
+            } } }
+            if (session?.id == request.sessionId) pendingContext?.put("settings_json", merged.toString())
+        }
+        require(session?.id == request.sessionId) { "会话已经结束，已保存设置将在下次启动生效" }
+        game?.send(Message.obtain(null, Protocol.RETURN_FROM_SETTINGS).apply { data = Bundle().apply {
+            putString("session_id", request.sessionId); putInt("generation", request.generation); putString("nonce", nonce); putBoolean("resume", resume)
+        } }) ?: error("暂时无法返回游戏，设置页仍保留")
+        runtimeSettings.value = null
+        if (resume) launch(source, request.gameId)
+    }
+
     /** Reattach using the persisted identity; a database row alone is no proof. */
     suspend fun recover(): Boolean {
         if (session != null || launching.value || finishing || recovering) return false
@@ -171,6 +239,7 @@ class SessionController(private val repository: HallRepository, private val scop
     } ?: false
     fun launch(source: Activity, gameId: String) {
         if (launching.value || finishing || recovering) return
+        runtimeSettings.value?.let { runtimeSettings.value = it.copy(visit = it.visit + 1); message.value = "请先应用或取消当前控制设置"; return }
         session?.let { active ->
             if (active.gameId == gameId && pid > 0) {
                 activity = WeakReference(source); preparedForActivity = true; enterGameRequested = true
@@ -234,6 +303,7 @@ class SessionController(private val repository: HallRepository, private val scop
             pendingContext = JSONObject().put("session_id", id).put("generation", generation).put("nonce", nonce).put("game_id", gameId).put("game_name", JSONObject(record.summary).optString("name", gameId))
                 .put("release_id", install.releaseId).put("local_player_id", "local").put("runtime_slot_id", slot.getString("runtime_slot_id"))
                 .put("library_name", slot.getString("library_name")).put("library_sha256", slot.getString("library_sha256"))
+                .put("cache_observations", slot.optBoolean("cache_observations", false)).put("live_settings", slot.optBoolean("live_settings", false)).put("touch_pad", slot.optBoolean("touch_pad", false)).put("performance_overlay", slot.optBoolean("performance_overlay", false))
                 .put("core_revision", slot.getString("core_revision")).put("profile_digest", slot.getString("profile_digest")).put("shader_chain_id", slot.getString("shader_chain_id"))
                 .put("module_build_ids", manifest.getJSONObject("runtime").getJSONArray("module_build_ids")).put("manifest_sha256", manifest.getString("_verified_sha256"))
                 .put("package_root", packageRoot.absolutePath).put("romfs_root", File(packageRoot, "RomFS").absolutePath).put("shader_root", packageRoot.absolutePath)
@@ -259,7 +329,7 @@ class SessionController(private val repository: HallRepository, private val scop
         if (cancelled || finishing || !preparedForActivity || !launching.value || source.isFinishing || source.isDestroyed || (source as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) != true) return
         if (!hallCoversReleased.value) { hallCoversReleased.value = true; return }
         if (!handoffAcknowledged) return
-        try { source.startActivity(Intent(source, GameActivity::class.java).putExtra("session_id", active.id).putExtra("nonce", nonce)) }
+        try { source.startActivity(Intent(source, GameActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("session_id", active.id).putExtra("nonce", nonce)) }
         catch (_: Exception) { scope.launch { finish("failed", "系统未能打开游戏窗口，请重试", active.id) }; return }
         preparedForActivity = false; enterGameRequested = false; launching.value = false; message.value = ""
     }
@@ -359,6 +429,8 @@ class SessionController(private val repository: HallRepository, private val scop
             message.value = "游戏进程尚未确认结束，继续保护资源与存档；请稍后重试结束"
             return
         }
+        settingsAcknowledgement?.second?.completeExceptionally(IllegalStateException("游戏会话已结束")); settingsAcknowledgement = null
+        runtimeSettings.value = null; runtimeCache.value = null
         session = null
         protectedRuntime.value = false
         game = null; pid = 0; pendingContext = null; activity.clear(); nonce = ""; preparedForActivity = false; enterGameRequested = false; lastHeartbeat = 0

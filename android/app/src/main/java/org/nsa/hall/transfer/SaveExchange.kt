@@ -96,6 +96,15 @@ class SaveExchange(private val repository: HallRepository) {
         require(value.getString("id") == id && value.getString("stage") !in listOf("applying", "copying", "writing", "preparing")) { "正在处理存档，请等待完成" }
         clear(value)
     }
+    suspend fun reselect(id: String) = lock.withLock {
+        val value = pending() ?: return@withLock
+        require(value.getString("id") == id && value.getString("kind") == "import" && value.getString("stage") == "failed") { "当前存档操作已变化，请重新打开" }
+        repository.requireIdle(value.getString("game_id"))
+        val next = JSONObject().put("id", UUID.randomUUID().toString()).put("game_id", value.getString("game_id"))
+            .put("kind", "import").put("source", value.optString("source", "saves")).put("stage", "picker")
+        clear(value)
+        store(next)
+    }
     suspend fun retry(id: String) = lock.withLock {
         val value = pending() ?: return@withLock
         require(value.getString("id") == id && value.getString("stage") == "failed")

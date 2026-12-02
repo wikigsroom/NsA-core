@@ -1,5 +1,7 @@
 # 02 · Android 客户端、设计映射与界面状态
 
+2026-12-03 实施约束：[ADR 0017](decisions/0017-staged-uploads-and-paused-runtime-settings.md) 补齐 OPT-92～109：S17 竖屏运行中设置与原会话返回、任务/通知真实阶段、旧版本清理确认、反馈草稿修订、逐输入模式证据、能力探测重评与独立本机缓存观测。沿用 Obsidian 定稿、32 页及所有需求/规则编号。Android 0.7.0/code 7，HTTP 扩展 1.6.0（59 操作/52 路径），Room 4 / 投影 4 / ABI 1 不变。源码和主机检查不提升暂缓的真机/部署验收。
+
 ## 1. 定稿约束
 
 UI 唯一方向为 D · 曜黑极简。引用 [令牌](../design/obsidian-portrait/data/tokens.json)、[32页规格](../design/obsidian-portrait/03-screen-specs.md)、[页面行为](../product/页面与交互验收规格.md)。颜色、字号、间距、圆角由统一 DesignSystem 导出；真实文字与矢量组件实现，不切整张生成图当界面。

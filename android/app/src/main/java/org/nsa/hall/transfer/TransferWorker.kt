@@ -23,7 +23,7 @@ class TransferWorker(context: Context, parameters: WorkerParameters) : Coroutine
             snapshot.forEach { repository.observeScheduledTransfer(it.id, it.commandGeneration) }
             val retry = TransferRunner(repository, { isStopped }, { id, generation, text ->
                 generations[id] = generation
-                setForeground(ForegroundInfo(1001, transferNotification(applicationContext, id, text), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC))
+                setForeground(ForegroundInfo(1001, transferNotification(applicationContext, text), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC))
             }).run()
             if (retry) Result.retry() else Result.success()
         } catch (error: CancellationException) {

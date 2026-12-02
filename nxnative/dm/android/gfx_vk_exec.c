@@ -879,7 +879,7 @@ static VkPipeline graphics_pipeline(const pkey *k, VkPipelineLayout layout) {
     pthread_mutex_unlock(&g_pipe_mu);
     return p == (void *)1 ? VK_NULL_HANDLE : p;
 }
-// ---- pipeline prewarm: every pipeline the game needed is recorded (DM_ROOT/vk_pipelines.bin) and made again at the next boot on background
+// ---- pipeline prewarm: records belong to the hall cache, or DM_ROOT in standalone builds, and are made again at the next boot on background
 // threads, before the game reaches it, so a scene seen once never stalls a frame on a pipeline compile again (the driver's compile, not the
 // pipeline cache's lookup, is the cost: tens of milliseconds per pipeline on Adreno). DM_VK_NOPREWARM=1 turns it off.
 #define PIPE_MAGIC 0x31455050u   // "PPE1"; the header also holds sizeof(pkey), so a changed key layout starts a new file
@@ -928,13 +928,13 @@ static void *prewarm_thread(void *arg) {
     return NULL;
 }
 static void prewarm_start(void) {
-    const char *root = getenv("DM_ROOT"); if (!root) return;
+    const char *root = getenv("DM_HALL_CACHE_ROOT"); if (!root) root = getenv("DM_ROOT"); if (!root) return;
     char path[1024]; snprintf(path, sizeof path, "%s/vk_pipelines.bin", root);
     uint32_t hdr[2] = {PIPE_MAGIC, (uint32_t)sizeof(pkey)}, fh[2] = {0};
     FILE *f = fopen(path, "rb");
     if (f && fread(fh, sizeof fh, 1, f) == 1 && fh[0] == hdr[0] && fh[1] == hdr[1]) {
-        fseek(f, 0, SEEK_END); long n = (ftell(f) - (long)sizeof fh) / (long)sizeof(pkey); fseek(f, sizeof fh, SEEK_SET);
-        if (n > 0) { g_pw = malloc((size_t)n * sizeof(pkey)); g_pw_n = fread(g_pw, sizeof(pkey), (size_t)n, f); }
+        fseek(f, 0, SEEK_END); long end = ftell(f), n = end >= (long)sizeof fh && end <= 64 * 1024 * 1024 ? (end - (long)sizeof fh) / (long)sizeof(pkey) : 0; fseek(f, sizeof fh, SEEK_SET);
+        if (n > 0) { g_pw = malloc((size_t)n * sizeof(pkey)); if (g_pw) g_pw_n = fread(g_pw, sizeof(pkey), (size_t)n, f); }
     }
     if (f) fclose(f);
     // rewrite the file with the records read (dropping a torn last record), then append to it

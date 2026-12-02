@@ -17,6 +17,7 @@ import org.nsa.hall.BuildConfig
 import org.nsa.hall.security.*
 import org.nsa.hall.transfer.TransferWorker
 import org.nsa.hall.transfer.TransferScheduling
+import org.nsa.hall.transfer.TerminalNotices
 import org.nsa.hall.transfer.remainingStorageBudget
 import org.nsa.hall.transfer.ContentHealth
 import org.nsa.hall.transfer.Installation
@@ -46,6 +47,7 @@ class HallRepository(val context: Context) {
     val catalogueError = MutableStateFlow("")
     val catalogueErrorCode = MutableStateFlow("")
     val catalogueUpdated = MutableStateFlow("")
+    val compatibilityRevision = MutableStateFlow(0L)
     val busy = MutableStateFlow(false)
     val ready = MutableStateFlow(false)
     val cleanupReceipt = MutableStateFlow<JSONObject?>(null)
@@ -100,10 +102,14 @@ class HallRepository(val context: Context) {
     fun releaseRoot(game: String, release: String) = File(facts, "${safeId(game)}/versions/${safeId(release)}")
     fun saveRoot(game: String) = File(context.filesDir, "players/local/saves/${safeId(game)}/committed")
     fun settingRoot(game: String) = File(context.filesDir, "players/local/settings/${safeId(game)}").apply { mkdirs() }
-    fun cacheRoot(game: String, manifest: JSONObject): File {
-        val binding = sha256((manifest.getJSONObject("runtime").toString() + trust.slot(manifest).getString("library_sha256") + capability().optString("gpu_driver_digest") + Build.FINGERPRINT).toByteArray())
-        return File(context.filesDir, "runtime-cache/${safeId(game)}/$binding").apply { mkdirs() }
+    fun cacheBinding(manifest: JSONObject): String {
+        val measured = capability()
+        return sha256(("cache-v2:" + manifest.getString("release_id") + ':' + manifest.getJSONObject("runtime").toString() + ':' +
+            manifest.getJSONObject("file_index").getString("sha256") + ':' + trust.slot(manifest, verifyFile = false).getString("library_sha256") + ':' +
+            measured.optString("gpu_family") + ':' + measured.optString("gpu_driver_digest") + ':' + Build.FINGERPRINT).toByteArray())
     }
+    fun cachePath(game: String, manifest: JSONObject): File = File(context.filesDir, "runtime-cache/${safeId(game)}/${cacheBinding(manifest)}")
+    fun cacheRoot(game: String, manifest: JSONObject): File = cachePath(game, manifest).apply { mkdirs() }
     suspend fun initialize(transferDelivery: Boolean = false) = withContext(Dispatchers.IO) {
       DeviceCapabilities.start(context, trust.appBuildId)
       initializationLock.withLock {
@@ -127,18 +133,7 @@ class HallRepository(val context: Context) {
         if (cleanup.isFile && cleanup.length() in 1..65536 && !java.nio.file.Files.isSymbolicLink(cleanup.toPath())) cleanupReceipt.value = runCatching { strictObject(cleanup.readBytes()) }.getOrNull()
         val measured = capability()
         val cacheIdentity = compatibilityCacheIdentity(trust.appBuildId, trust.registryHash, measured, trust.executionBindings(measured))
-        if (dao.fact("compatibility-cache-identity")?.value != cacheIdentity) database.withTransaction {
-            dao.allGames().forEach { old ->
-                val detail = old.detail.takeIf { it.isNotBlank() }?.let(::JSONObject)?.apply { optJSONObject("game")?.let { put("game", invalidateCachedCompatibility(it)) } }
-                dao.putGame(old.copy(summary = invalidateCachedCompatibility(JSONObject(old.summary)).toString(), detail = detail?.toString().orEmpty()))
-            }
-            dao.fact("catalogue")?.value?.let(::JSONArray)?.let { items -> dao.putFact(Fact("catalogue", JSONArray(items.objects().map(::invalidateCachedCompatibility)).toString())) }
-            dao.fact("catalogue-context")?.value?.let(::JSONObject)?.let { snapshot ->
-                snapshot.optJSONArray("items")?.let { snapshot.put("items", JSONArray(it.objects().map(::invalidateCachedCompatibility))) }
-                dao.putFact(Fact("catalogue-context", snapshot.toString()))
-            }
-            dao.putFact(Fact("compatibility-cache-identity", cacheIdentity))
-        }
+        if (dao.fact("compatibility-cache-identity")?.value != cacheIdentity) invalidateCompatibilityCache(cacheIdentity)
         val cache = dao.fact("catalogue")?.value
         val snapshot = dao.fact("catalogue-context")?.value?.let(::JSONObject)
         val submitted = dao.fact("catalogue-intent")?.value?.let(::JSONObject)
@@ -174,9 +169,42 @@ class HallRepository(val context: Context) {
         initialized = true
         ready.value = true; initializationError.value = ""
         } } catch (error: Exception) { initializationError.value = error.message ?: "本地数据恢复尚未完成"; throw error }
+        runCatching { TerminalNotices(this@HallRepository).recover() }
         scheduleDownloads()
       }
     }
+    private suspend fun invalidateCompatibilityCache(cacheIdentity: String) {
+        database.withTransaction {
+            dao.allGames().forEach { old ->
+                val detail = old.detail.takeIf { it.isNotBlank() }?.let(::JSONObject)?.apply { optJSONObject("game")?.let { put("game", invalidateCachedCompatibility(it)) } }
+                dao.putGame(old.copy(summary = invalidateCachedCompatibility(JSONObject(old.summary)).toString(), detail = detail?.toString().orEmpty()))
+            }
+            dao.fact("catalogue")?.value?.let(::JSONArray)?.let { items -> dao.putFact(Fact("catalogue", JSONArray(items.objects().map(::invalidateCachedCompatibility)).toString())) }
+            dao.fact("catalogue-context")?.value?.let(::JSONObject)?.let { snapshot ->
+                snapshot.optJSONArray("items")?.let { snapshot.put("items", JSONArray(it.objects().map(::invalidateCachedCompatibility))) }
+                dao.putFact(Fact("catalogue-context", snapshot.toString()))
+            }
+            dao.putFact(Fact("compatibility-cache-identity", cacheIdentity))
+
+        }
+        catalog.value = catalog.value.map { localSupport(invalidateCachedCompatibility(it)) }
+        catalogueContext.value = JSONObject(catalogueContext.value.toString()).apply {
+            optJSONArray("items")?.let { put("items", JSONArray(it.objects().map(::invalidateCachedCompatibility))) }
+        }
+        compatibilityRevision.value += 1
+    }
+    suspend fun refreshCapabilityPresentation(): Boolean = withContext(Dispatchers.IO) {
+        if (!ready.value) return@withContext false
+        catalogueCommitLock.withLock {
+            val measured = capability()
+            val identity = compatibilityCacheIdentity(trust.appBuildId, trust.registryHash, measured, trust.executionBindings(measured))
+            if (dao.fact("compatibility-cache-identity")?.value == identity) return@withLock false
+            catalogueRevision.incrementAndGet()
+            invalidateCompatibilityCache(identity); busy.value = false
+            true
+        }
+    }
+
     suspend fun refresh(query: String = "", genre: String = "", more: Boolean = false) = withContext(Dispatchers.IO) {
         val revision = catalogueRevision.incrementAndGet()
         val submittedQuery = limitCodePoints(query, 64)
@@ -204,7 +232,7 @@ class HallRepository(val context: Context) {
             val items = page.getJSONArray("items").objects()
             if (items.isNotEmpty()) {
                 val evaluated = api.request("/v1/compatibility/evaluate", compatibilityContext().put("release_ids", JSONArray(items.map { it.getString("release_id") })))
-                val byRelease = evaluated.getJSONArray("evaluations").objects().associateBy { it.getString("release_id") }
+                val byRelease = compatibilityEvaluations(evaluated).associateBy { it.getString("release_id") }
                 items.forEach { item -> byRelease[item.getString("release_id")]?.getJSONObject("compatibility")?.let { item.put("compatibility", it) } }
             }
             items.forEach(::localSupport)
@@ -231,16 +259,19 @@ class HallRepository(val context: Context) {
         catch (error: Exception) { if (revision == catalogueRevision.get()) { catalogueError.value = error.message ?: "无法连接游戏目录"; catalogueErrorCode.value = (error as? ApiException)?.code.orEmpty() } } finally { if (revision == catalogueRevision.get()) busy.value = false }
     }
     suspend fun detail(id: String): JSONObject = withContext(Dispatchers.IO) {
-        val game = dao.game(id)
+        val capabilityVersion = compatibilityRevision.value
         try {
             val detail = api.request("/v1/games/${safeId(id)}")
             val evaluation = api.request("/v1/compatibility/evaluate", compatibilityContext().put("release_ids", JSONArray().put(detail.getJSONObject("game").getString("release_id"))))
-            evaluation.getJSONArray("evaluations").objects().firstOrNull()?.optJSONObject("compatibility")?.let { detail.getJSONObject("game").put("compatibility", it) }
+            compatibilityEvaluations(evaluation).firstOrNull()?.optJSONObject("compatibility")?.let { detail.getJSONObject("game").put("compatibility", it) }
             localSupport(detail.getJSONObject("game"))
+            catalogueCommitLock.withLock {
+            require(capabilityVersion == compatibilityRevision.value) { "设备能力已更新，请刷新适配结果" }
             database.withTransaction {
                 // Network waits must not restore a pre-install active pointer.
                 val latest = dao.game(id) ?: GameRecord(id, detail.getJSONObject("game").toString())
                 dao.putGame(latest.copy(summary = detail.getJSONObject("game").toString(), detail = detail.toString()))
+            }
             }
             detail
         }
@@ -251,6 +282,7 @@ class HallRepository(val context: Context) {
                 runCatching { updatePolicies() }
                 throw error
             }
+            val game = dao.game(id)
             if (game?.detail?.isNotEmpty() == true) JSONObject(game.detail).apply { localSupport(getJSONObject("game")); put("cached", true) } else throw error
         }
     }
@@ -307,6 +339,7 @@ class HallRepository(val context: Context) {
     fun capability() = DeviceCapabilities.read(context)
     suspend fun grant(manifest: JSONObject, objectKey: String, experimental: Boolean, network: android.net.Network? = null): JSONObject {
         val evaluation = api.request("/v1/compatibility/evaluate", compatibilityContext().put("release_ids", JSONArray().put(manifest.getString("release_id"))), network)
+        compatibilityEvaluations(evaluation)
         return api.request("/v1/download-sessions", JSONObject().put("release_id", manifest.getString("release_id")).put("manifest_sha256", manifest.getString("_verified_sha256")).put("object_id", manifest.getJSONObject(objectKey).getString("object_id")).put("app_version_code", BuildConfig.VERSION_CODE).put("app_build_id", trust.appBuildId).put("runtime_registry_sha256", trust.registryHash).put("capability_context_id", evaluation.getString("capability_context_id")).put("experimental_acknowledged", experimental), network)
     }
     suspend fun enqueue(detail: JSONObject, cellular: Boolean, experimental: Boolean, source: androidx.activity.ComponentActivity? = null): String = operationLock.withLock {
@@ -487,9 +520,12 @@ class HallRepository(val context: Context) {
         return MaintenancePlan(action, gameId, keepSaves, sha256(identity.toString().toByteArray()), bytes, files, commit, roots, labels)
     }
     suspend fun maintenancePlan(action: String, gameId: String = "", keepSaves: Boolean = true) = withContext(Dispatchers.IO) {
-        operationLock.withLock { maintenanceUnderLock(action, gameId, keepSaves) }
+        if (action == "old-versions") org.nsa.hall.transfer.ContentHealth(this@HallRepository).collectionPlan(gameId)
+        else operationLock.withLock { maintenanceUnderLock(action, gameId, keepSaves) }
     }
-    suspend fun executeMaintenance(plan: MaintenancePlan): JSONObject = withContext(Dispatchers.IO) { operationLock.withLock {
+    suspend fun executeMaintenance(plan: MaintenancePlan): JSONObject = withContext(Dispatchers.IO) {
+        if (plan.action == "old-versions") return@withContext org.nsa.hall.transfer.ContentHealth(this@HallRepository).collect(plan)
+        operationLock.withLock {
         val fresh = maintenanceUnderLock(plan.action, plan.gameId, plan.keepSaves)
         require(fresh.identity == plan.identity) { "清理范围已变化，请重新检查并确认" }
         val receipt = CleanupRecorder(this@HallRepository, plan.action, plan.gameId, fresh.targets, fresh.labels)
@@ -505,6 +541,7 @@ class HallRepository(val context: Context) {
             } else fresh.targets.forEach(::remove)
             if (plan.action == "saves" || plan.action == "resources" && !plan.keepSaves) { dao.deleteFact("save-index:${plan.gameId}"); dao.deleteFact("save-seq:${plan.gameId}") }
             if (plan.action == "settings") dao.gameSettings(plan.gameId, "{}")
+            if (plan.action in setOf("cache", "resources")) dao.deleteFact("runtime-cache:${plan.gameId}")
         } catch (error: Throwable) { failure = error; throw error }
         finally { receipt.finish(failure) }
         cleanupReceipt.value!!

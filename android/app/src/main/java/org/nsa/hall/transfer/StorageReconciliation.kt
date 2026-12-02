@@ -27,6 +27,7 @@ class StorageReconciliation(private val repository: HallRepository) {
         require(indexFile.isFile && !Files.isSymbolicLink(indexFile.toPath()) && indexFile.length() in 1..(64L * 1024 * 1024))
         IndexStore.open(indexFile, "files", File(repository.context.cacheDir, "indexes"), expected, legacyCanonical = true).use { index ->
             index.checkFiles(manifest); require(marker.getInt("file_count") == index.count)
+            migrateLegacyPipelineCache(repository, record, root, index.find("vk_pipelines.bin") != null)
             val slotId = manifest.getJSONObject("runtime").getString("runtime_slot_id")
             val slots = repository.trust.registry.getJSONArray("slots").objects()
             val critical = slots.singleOrNull { it.getString("runtime_slot_id") == slotId }?.optJSONArray("critical_startup_paths")?.strings().orEmpty().toSet()

@@ -24,6 +24,7 @@ static int has_content_rect, safe_insets[6];
 static void publish_content_rect(ANativeActivity *a);
 static NsaPlaybackState playback = {.effective = 1};
 static _Atomic int cancelled;
+static _Atomic int runtime_started;
 static pthread_mutex_t event_lock = PTHREAD_MUTEX_INITIALIZER;
 static JavaVM *vm;
 static jobject receiver;
@@ -33,6 +34,9 @@ static NsaRuntimeHostV1 host;
 static int32_t (*runtime_request)(const char *, uint32_t, NsaRuntimeCommandV1);
 static int32_t (*prepared_start)(const NsaRuntimeContextV1 *);
 static int32_t (*prepared_request)(const char *, uint32_t, NsaRuntimeCommandV1);
+static int32_t (*prepared_settings)(const char *, uint32_t, const char *, size_t);
+static const char *(*prepared_settings_snapshot)(const char *, uint32_t);
+static const char *(*prepared_cache_snapshot)(const char *, uint32_t);
 static _Atomic int context_ready, module_ready;
 static const char *expected_core, *expected_profile, *expected_chain, *expected_modules, *prepared_library;
 static char *owned[32];
@@ -134,7 +138,7 @@ JNIEXPORT void JNICALL Java_org_nsa_hall_runtime_GameActivity_nativeSafeInsets(J
     safe_insets[0] = l; safe_insets[1] = t; safe_insets[2] = r; safe_insets[3] = b; safe_insets[4] = w; safe_insets[5] = h;
     publish_content_rect(activity);
 }
-static void destroy(ANativeActivity *a) { atomic_store(&cancelled, 1); if (installed && runtime_callbacks.onDestroy) runtime_callbacks.onDestroy(a); installed = 0; runtime_request = NULL; /* Process lifetime owns module and JNI globals. */ }
+static void destroy(ANativeActivity *a) { atomic_store(&cancelled, 1); atomic_store(&runtime_started, 0); if (installed && runtime_callbacks.onDestroy) runtime_callbacks.onDestroy(a); installed = 0; runtime_request = NULL; /* Process lifetime owns module and JNI globals. */ }
 
 JNIEXPORT jint JNICALL Java_org_nsa_hall_runtime_GameActivity_nativeRequest(JNIEnv *env, jobject object, jint command) {
     (void)env; (void)object;
@@ -225,6 +229,9 @@ JNIEXPORT jint JNICALL Java_org_nsa_hall_runtime_GameActivity_nativePrepareModul
     int32_t (*get_info)(NsaRuntimeInfoV1 *) = module ? dlsym(module, "nsa_runtime_get_info_v1") : NULL;
     prepared_start = module ? dlsym(module, "nsa_runtime_start_v1") : NULL;
     prepared_request = module ? dlsym(module, "nsa_runtime_request_v1") : NULL;
+    prepared_settings = module ? dlsym(module, "nsa_runtime_apply_settings_v1") : NULL;
+    prepared_settings_snapshot = module ? dlsym(module, "nsa_runtime_settings_snapshot_v1") : NULL;
+    prepared_cache_snapshot = module ? dlsym(module, "nsa_runtime_cache_snapshot_v1") : NULL;
     NsaRuntimeInfoV1 info = {.struct_size = sizeof info};
     int valid = get_info && prepared_start && prepared_request && get_info(&info) == 0 && info.runtime_api_version == 1 && info.runtime_slot_id && !strcmp(info.runtime_slot_id, context.runtime_slot_id);
     if (valid) valid = info.core_revision && info.profile_sha256 && info.shader_chain_id && info.module_build_ids_json && !strcmp(info.core_revision, expected_core) && !strcmp(info.profile_sha256, expected_profile) && !strcmp(info.shader_chain_id, expected_chain) && !strcmp(info.module_build_ids_json, expected_modules);
@@ -236,9 +243,26 @@ JNIEXPORT jint JNICALL Java_org_nsa_hall_runtime_GameActivity_nativeStartPrepare
     if (!atomic_load(&module_ready) || atomic_load(&cancelled)) return -1;
     runtime_request = prepared_request;
     int valid = prepared_start(&context) == 0;
+    atomic_store(&runtime_started, valid);
     if (!valid) {
         char error[1024]; snprintf(error, sizeof error, "{\"event_schema\":1,\"session_id\":\"%s\",\"generation\":%u,\"seq\":1,\"event_type\":\"fatal_error\",\"monotonic_elapsed_ms\":\"0\",\"error_code\":\"MODULE_MISMATCH\"}", context.session_id, context.generation);
         emit(NULL, error, strlen(error)); ANativeActivity_finish(activity);
     }
     return valid ? 0 : -1;
+}
+
+JNIEXPORT jint JNICALL Java_org_nsa_hall_runtime_GameActivity_nativeApplySettings(JNIEnv *env, jobject object, jstring value) {
+    (void)object;
+    if (!atomic_load(&runtime_started) || !prepared_settings || !value || (*env)->GetStringUTFLength(env, value) > 2048) return -1;
+    const char *json = (*env)->GetStringUTFChars(env, value, NULL); if (!json) return -1;
+    int result = prepared_settings(context.session_id, context.generation, json, strlen(json));
+    (*env)->ReleaseStringUTFChars(env, value, json); return result;
+}
+JNIEXPORT jstring JNICALL Java_org_nsa_hall_runtime_GameActivity_nativeSettingsSnapshot(JNIEnv *env, jobject object) {
+    (void)object; const char *value = atomic_load(&runtime_started) && prepared_settings_snapshot ? prepared_settings_snapshot(context.session_id, context.generation) : NULL;
+    return (*env)->NewStringUTF(env, value && strnlen(value, 2049) <= 2048 ? value : "{}");
+}
+JNIEXPORT jstring JNICALL Java_org_nsa_hall_runtime_GameActivity_nativeCacheSnapshot(JNIEnv *env, jobject object) {
+    (void)object; const char *value = atomic_load(&runtime_started) && prepared_cache_snapshot ? prepared_cache_snapshot(context.session_id, context.generation) : NULL;
+    return (*env)->NewStringUTF(env, value && strnlen(value, 2049) <= 2048 ? value : "{\"state\":\"pending\",\"bytes\":\"0\"}");
 }

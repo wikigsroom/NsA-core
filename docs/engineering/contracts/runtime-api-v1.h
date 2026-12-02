@@ -124,6 +124,19 @@ NSA_RUNTIME_EXPORT int32_t nsa_runtime_start_v1(
 NSA_RUNTIME_EXPORT int32_t nsa_runtime_request_v1(
     const char *session_id, uint32_t generation, NsaRuntimeCommandV1 command);
 
+/* Optional additive ABI-1 exports, used only when the verified APK slot declares
+ * live_settings/cache_observations. No struct layout or command enum changes.
+ * Settings accept at most 2048 bytes of Boolean controls and never paths.
+ * Snapshot strings are module-owned ASCII JSON, copied immediately by bootstrap.
+ * Apply is nonblocking and identity-bound; caller keeps the game paused until
+ * the main process receives acknowledgement and persists the chosen settings. */
+NSA_RUNTIME_EXPORT int32_t nsa_runtime_apply_settings_v1(
+    const char *session_id, uint32_t generation, const char *json, size_t bytes);
+NSA_RUNTIME_EXPORT const char *nsa_runtime_settings_snapshot_v1(
+    const char *session_id, uint32_t generation);
+NSA_RUNTIME_EXPORT const char *nsa_runtime_cache_snapshot_v1(
+    const char *session_id, uint32_t generation);
+
 #ifdef __cplusplus
 }
 #endif

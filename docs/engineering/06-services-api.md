@@ -1,5 +1,7 @@
 # 06 · 服务端、API 与运营管理
 
+2026-12-03 实施约束：[ADR 0017](decisions/0017-staged-uploads-and-paused-runtime-settings.md) 补齐 OPT-92～109：S17 竖屏运行中设置与原会话返回、任务/通知真实阶段、旧版本清理确认、反馈草稿修订、逐输入模式证据、能力探测重评与独立本机缓存观测。沿用 Obsidian 定稿、32 页及所有需求/规则编号。Android 0.7.0/code 7，HTTP 扩展 1.6.0（59 操作/52 路径），Room 4 / 投影 4 / ABI 1 不变。源码和主机检查不提升暂缓的真机/部署验收。
+
 2026-12-02 补充约束：[ADR 0013](decisions/0013-scoped-public-delivery-and-bounded-io.md) 与[完整实施细则](../hall/optimization-round-2026-12-02.zh-CN.md)规定本轮流式处理、恢复归属、Room 4、显式服务迁移及独立工件门禁；此前记录保留历史身份。
 
 基线 v2.0 · 2026-11-06。关联 CAT、DL、UPD、OPS、NFR。HTTP 方法、路径、请求/响应、身份方式、角色与需求关联以 [OpenAPI 3.1.1](contracts/openapi.json) 为机器契约；本章补充 Schema 无法表达的授权、事务和时序规则。当前包含 40 个路径、43 个操作，均为待实现契约。

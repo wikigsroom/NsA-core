@@ -22,6 +22,13 @@
 
 #define VK_DEF(f) PFN_##f f;
 VK_FNS(VK_DEF) VK_DEV_FNS(VK_DEF)
+/* Hall observations describe real cache acceptance, independently of content download. */
+static int hall_cache_state; static uint64_t hall_cache_bytes;
+int dm_vk_cache_observation(char *out, size_t cap) {
+    static const char *states[] = {"pending", "created", "reused", "rebuilt", "disabled"};
+    int state = __atomic_load_n(&hall_cache_state, __ATOMIC_ACQUIRE);
+    return snprintf(out, cap, "{\"state\":\"%s\",\"bytes\":\"%llu\"}", states[state], (unsigned long long)__atomic_load_n(&hall_cache_bytes, __ATOMIC_RELAXED));
+}
 static PFN_vkGetInstanceProcAddr p_vkGetInstanceProcAddr;
 static int g_has_ahb;
 vkdev_t V;
@@ -312,11 +319,24 @@ void vk_init(void) {
     { void vk_dq_init(void); vk_dq_init(); }   // DM_VK_MT_REPLAY: the vkCmd* calls through the recorder thread (gfx_vk_dq.c)
     vkGetDeviceQueue(V.dev, V.qf, 0, &V.q);
     VkPipelineCacheCreateInfo pci = {VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO};
-    char path[1024]; const char *root = getenv("DM_HALL_CACHE_ROOT"); if (!root) root = getenv("DM_ROOT"); void *data = NULL; size_t dn = 0;
-    if (root && !getenv("DM_VK_NOPCACHE")) { snprintf(path, sizeof path, "%s/vk_pipeline_cache.bin", root); FILE *f = fopen(path, "rb");   // DM_VK_NOPCACHE=1: start empty
-        if (f) { fseek(f, 0, SEEK_END); dn = (size_t)ftell(f); fseek(f, 0, SEEK_SET); data = malloc(dn); if (fread(data, 1, dn, f) != dn) dn = 0; fclose(f); } }
+    char path[1024]; const char *root = getenv("DM_HALL_CACHE_ROOT"); if (!root) root = getenv("DM_ROOT"); void *data = NULL; size_t dn = 0; int invalid = 0;
+    if (root && !getenv("DM_VK_NOPCACHE")) {
+        snprintf(path, sizeof path, "%s/vk_pipeline_cache.bin", root); FILE *f = fopen(path, "rb");
+        if (f) {
+            if (fseek(f, 0, SEEK_END) || ftell(f) < 32 || ftell(f) > 64 * 1024 * 1024) invalid = 1;
+            else { dn = (size_t)ftell(f); fseek(f, 0, SEEK_SET); data = malloc(dn); if (!data || fread(data, 1, dn, f) != dn) invalid = 1; }
+            fclose(f);
+            if (!invalid) {
+                uint32_t h[4]; memcpy(h, data, sizeof h);
+                if (h[0] < 32 || h[0] > dn || h[1] != VK_PIPELINE_CACHE_HEADER_VERSION_ONE || h[2] != V.props.vendorID || h[3] != V.props.deviceID || memcmp((char *)data + 16, V.props.pipelineCacheUUID, VK_UUID_SIZE)) invalid = 1;
+            }
+            if (invalid) { free(data); data = NULL; dn = 0; }
+        }
+    }
     pci.initialDataSize = dn; pci.pInitialData = data;
-    if (vkCreatePipelineCache(V.dev, &pci, NULL, &V.pcache)) { pci.initialDataSize = 0; pci.pInitialData = NULL; VKCHK(vkCreatePipelineCache(V.dev, &pci, NULL, &V.pcache)); }
+    if (vkCreatePipelineCache(V.dev, &pci, NULL, &V.pcache)) { invalid = 1; dn = 0; pci.initialDataSize = 0; pci.pInitialData = NULL; VKCHK(vkCreatePipelineCache(V.dev, &pci, NULL, &V.pcache)); }
+    __atomic_store_n(&hall_cache_bytes, dn, __ATOMIC_RELAXED);
+    __atomic_store_n(&hall_cache_state, getenv("DM_VK_NOPCACHE") ? 4 : invalid ? 3 : dn ? 2 : 1, __ATOMIC_RELEASE);
     free(data); free(ex);
     VKLOG("%s, Vulkan %u.%u, driver %#x; timeline semaphores %s, BC %s, ASTC %s, geometry shaders %s, nullDescriptor %s, custom border colours %s, depth clip control %s, transform feedback %s; pipeline cache %zu bytes",
           V.props.deviceName, VK_API_VERSION_MAJOR(V.props.apiVersion), VK_API_VERSION_MINOR(V.props.apiVersion), V.props.driverVersion, V.has_timeline ? "yes" : "no (fences)",
@@ -337,12 +357,11 @@ void vk_pipeline_cache_save(void) {
     static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER; static size_t last;
     const char *root = getenv("DM_HALL_CACHE_ROOT"); if (!root) root = getenv("DM_ROOT"); if (!root || !V.pcache) return;
     pthread_mutex_lock(&mu);
-    size_t n = 0; if (vkGetPipelineCacheData(V.dev, V.pcache, &n, NULL) || !n || n == last) { pthread_mutex_unlock(&mu); return; }   // unchanged since the last save
-    last = n; pthread_mutex_unlock(&mu);
-    void *d = malloc(n); if (vkGetPipelineCacheData(V.dev, V.pcache, &n, d)) { free(d); return; }
+    size_t n = 0; if (vkGetPipelineCacheData(V.dev, V.pcache, &n, NULL) || !n || n == last || n > 64 * 1024 * 1024) { pthread_mutex_unlock(&mu); return; }
+    void *d = malloc(n); if (!d || vkGetPipelineCacheData(V.dev, V.pcache, &n, d)) { free(d); pthread_mutex_unlock(&mu); return; }
     char path[1024], tmp[1100]; snprintf(path, sizeof path, "%s/vk_pipeline_cache.bin", root); snprintf(tmp, sizeof tmp, "%s.tmp", path);
-    FILE *f = fopen(tmp, "wb"); if (f) { fwrite(d, 1, n, f); fclose(f); rename(tmp, path); }
-    free(d);
+    FILE *f = fopen(tmp, "wb"); if (f) { int ok = fwrite(d, 1, n, f) == n; if (fflush(f)) ok = 0; if (fclose(f)) ok = 0; if (ok && !rename(tmp, path)) { last = n; __atomic_store_n(&hall_cache_bytes, n, __ATOMIC_RELAXED); } else unlink(tmp); }
+    free(d); pthread_mutex_unlock(&mu);
 }
 
 // ---------------- memory pools ----------------

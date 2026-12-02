@@ -24,6 +24,10 @@ class GameActivity : NativeActivity() {
     private lateinit var config: JSONObject
     private val handler = Handler(Looper.getMainLooper())
     private var closed = false
+    private var settingsOpen = false
+    private var resumeAfterSettings = false
+    private var lastCacheSnapshot = ""
+    private var observingCache = false
     private var menu: AlertDialog? = null
     private var preparationPanel: android.widget.LinearLayout? = null
     private var preparationText: android.widget.TextView? = null
@@ -105,11 +109,43 @@ class GameActivity : NativeActivity() {
     private external fun nativeSafeInsets(left: Int, top: Int, right: Int, bottom: Int, width: Int, height: Int)
     private external fun nativePrepareModule(): Int
     private external fun nativeStartPrepared(): Int
+    private external fun nativeApplySettings(value: String): Int
+    private external fun nativeSettingsSnapshot(): String
+    private external fun nativeCacheSnapshot(): String
+    private val cacheObserver = object : Runnable {
+        override fun run() {
+            if (closed || !observingCache) return
+            val value = if (config.optBoolean("cache_observations", false)) runCatching { nativeCacheSnapshot() }.getOrDefault("{}") else "{\"state\":\"unavailable\",\"bytes\":\"0\"}"
+            if (value != lastCacheSnapshot && value.length <= 2048) { lastCacheSnapshot = value; GameProcess.send(Protocol.CACHE_STATUS, value) }
+            handler.postDelayed(this, 1000)
+        }
+    }
+    fun settingsSnapshot(): String = runCatching { nativeSettingsSnapshot() }.getOrDefault("{}")
+    private fun openSettings() {
+        playback.pause(); reconcilePlayback(); settingsOpen = true; GameProcess.settingsOpen = true
+        val snapshot = runCatching { JSONObject(settingsSnapshot()) }.getOrDefault(JSONObject())
+        GameProcess.send(Protocol.OPEN_SETTINGS, snapshot.toString())
+        startActivity(Intent(this, org.nsa.hall.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+    }
+    fun applySettings(request: String, raw: String) {
+        if (closed || !settingsOpen || raw.toByteArray().size > 2048) return
+        val result = runCatching {
+            val value = JSONObject(raw)
+            require(value.keys().asSequence().all { it in setOf("audio", "show_performance", "touch_controls", "haptics") && value.get(it) is Boolean })
+            nativeApplySettings(value.toString()).also { if (it == 0) config.put("settings_json", value.toString()) }
+        }.getOrDefault(-1)
+        GameProcess.send(Protocol.SETTINGS_APPLIED, JSONObject().put("request_id", request).put("success", result == 0).toString())
+    }
+    fun returnFromSettings(resume: Boolean) {
+        settingsOpen = false; GameProcess.settingsOpen = false; resumeAfterSettings = resume
+        if (resume && hasWindowFocus() && !isFinishing && !closed) { resumeAfterSettings = false; menu?.dismiss(); resumeGame() }
+    }
     fun launchStatus(text: String) { if (!closed) preparationText?.text = text }
     fun authorizeLandscape() {
         if (!closed) {
             preparationPanel?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }; preparationPanel = null; preparationText = null
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            handler.removeCallbacks(cacheObserver); if (observingCache) handler.post(cacheObserver)
         }
     }
     private fun reconcilePlayback() { if (!closed) runCatching { nativeRequest(if (playback.canRun) 2 else 1) } }
@@ -120,7 +156,7 @@ class GameActivity : NativeActivity() {
     private fun interruptPlayback() {
         if (closed) return
         playback.interrupt(); reconcilePlayback()
-        if (hasWindowFocus() && !isFinishing) handler.post { pauseMenu() }
+        if (!settingsOpen && hasWindowFocus() && !isFinishing) handler.post { pauseMenu() }
     }
     private fun resumeGame() {
         playback.continueByUser()
@@ -132,16 +168,19 @@ class GameActivity : NativeActivity() {
             handler.postDelayed({ pauseMenu() }, 250)
         }
     }
-    override fun onPause() { playback.lifecycle(false); reconcilePlayback(); super.onPause() }
+    override fun onPause() { observingCache = false; handler.removeCallbacks(cacheObserver); playback.lifecycle(false); reconcilePlayback(); super.onPause() }
     override fun onStop() { playback.focus(false); audioManager.abandonAudioFocusRequest(audioFocus); super.onStop() }
     override fun onResume() {
         super.onResume()
+        observingCache = true; handler.removeCallbacks(cacheObserver); handler.post(cacheObserver)
         playback.lifecycle(true)
+        if (settingsOpen) { reconcilePlayback(); return }
+        if (resumeAfterSettings) { resumeAfterSettings = false; resumeGame(); return }
         if (playback.interrupted || playback.userPaused) { reconcilePlayback(); handler.post { if (!isFinishing && !closed) pauseMenu() } }
         else { playback.focus(audioManager.requestAudioFocus(audioFocus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED); reconcilePlayback(); if (!playback.canRun) interruptPlayback() }
     }
     private fun pauseMenu() {
-        if (closed || menu?.isShowing == true) return
+        if (closed || settingsOpen || menu?.isShowing == true) return
         if (preparationPanel != null) {
             menu = AlertDialog.Builder(this).setTitle("取消游戏准备？").setMessage("当前仍在准备运行组件。取消后返回竖屏大厅，已安装资源和已提交存档保留。")
                 .setPositiveButton("取消并返回") { _, _ -> GameProcess.send(Protocol.CLOSED, "cancelled"); finish() }
@@ -150,8 +189,7 @@ class GameActivity : NativeActivity() {
         }
         playback.pause(); reconcilePlayback()
         menu = AlertDialog.Builder(this).setTitle(config.optString("game_name", "游戏已暂停")).setMessage("请确认当前进度已保存。未保存的进度可能丢失。")
-            .setPositiveButton("继续游戏") { _, _ -> resumeGame() }
-            .setNeutralButton("返回游戏大厅") { _, _ -> exitConfirmation() }
+            .setItems(arrayOf("继续游戏", "控制与声音", "返回游戏大厅")) { _, item -> when (item) { 0 -> resumeGame(); 1 -> openSettings(); else -> exitConfirmation() } }
             .setOnCancelListener { resumeGame() }.show()
     }
     private fun exitConfirmation() {

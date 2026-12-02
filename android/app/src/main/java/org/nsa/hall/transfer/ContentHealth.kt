@@ -95,13 +95,12 @@ class ContentHealth(private val repository: HallRepository) {
         return null
     }
 
-    /** Explicit collection only, with conservative references and a recovery row. */
-    suspend fun collect(game: String): Long = repository.operationLock.withLock {
+    private suspend fun collectionUnderLock(game: String): MaintenancePlan {
         repository.requireIdle()
         require(dao.activeTransfer(game) == null && !Installation(repository).hasPending(game)) { "请先完成下载、恢复与清理" }
         require(dao.fact("pending-save")?.value?.let(::JSONObject)?.optString("game_id") != game) { "请先完成存档操作" }
-        val active = dao.game(game)?.activeRelease ?: return@withLock 0L
-        val current = dao.install(game, active) ?: return@withLock 0L
+        val active = dao.game(game)?.activeRelease ?: error("没有可清理的安装版本")
+        val current = dao.install(game, active) ?: error("当前版本记录不完整，请先修复")
         require(healthy(current)) { "请先确认当前版本在本机可用，再清理旧版本" }
         repository.validateInstalledUnderOperationLock(current, full = true)
         val retained = mutableSetOf(active)
@@ -114,22 +113,48 @@ class ContentHealth(private val repository: HallRepository) {
         val backups = File(repository.context.filesDir, "players/local/backups/${safeId(game)}")
         for (file in backups.listFiles().orEmpty().filter { it.name.endsWith(".nsa-save.zip") }) {
             // An unreadable backup prevents collection; never guess its origin.
+            requireOwnedChild(file, repository.context.filesDir)
             ZipFile(file).use { zip ->
                 val entry = zip.getEntry("backup.json") ?: error("备份来源信息不完整，旧版本已保留")
                 require(entry.size in 1..1048576)
                 retained.add(strictObject(zip.getInputStream(entry).use { it.readBounded(1048577) }).getString("source_release_id"))
             }
         }
-        var bytes = 0L
-        for (record in dao.installs(game).filter { it.releaseId !in retained }) {
-            val root = repository.releaseRoot(game, record.releaseId)
-            require(!Files.isSymbolicLink(root.toPath()))
-            val size = root.walkTopDown().onEnter { require(!Files.isSymbolicLink(it.toPath())); true }.filter { it.isFile }.sumOf { it.length() }
-            dao.putInstall(record.copy(state = "repair_required", healthy = false))
-            require(!root.exists() || root.deleteRecursively()) { "部分旧资源待清理，可稍后重试" }
-            dao.deleteInstall(game, record.releaseId); dao.deleteFact("content-health:$game:${record.releaseId}")
-            bytes = Math.addExact(bytes, size)
+        val candidates = dao.installs(game).filter { it.releaseId !in retained }
+        val targets = candidates.map { repository.releaseRoot(game, it.releaseId) }
+        var bytes = 0L; var files = 0L
+        val binding = StringBuilder("old-versions:$game:$active:").append(repository.trust.registryHash)
+            .append(':').append(dao.fact("save-index:$game")?.value).append(':').append(retained.sorted().joinToString(","))
+        candidates.zip(targets).forEach { (record, root) ->
+            requireOwnedChild(root, repository.context.filesDir)
+            val measure = measureOwnedTree(root)
+            bytes = Math.addExact(bytes, measure.bytes); files = Math.addExact(files, measure.files)
+            binding.append('|').append(record.releaseId).append(':').append(record.state).append(':').append(record.manifest).append(':').append(measure.fingerprint)
         }
-        bytes
+        val labels = candidates.map { record ->
+            val version = JSONObject(record.manifest).optString("game_version").ifBlank { record.releaseId }
+            "版本 $version（${record.releaseId}，清理后失去该回退选择）"
+        }
+        return MaintenancePlan("old-versions", game, true, sha256(binding.toString().toByteArray()), bytes, files,
+            dao.fact("save-index:$game")?.value?.let(::JSONObject)?.optString("committed_at").orEmpty(), targets, labels)
+    }
+    suspend fun collectionPlan(game: String): MaintenancePlan = repository.operationLock.withLock { collectionUnderLock(game) }
+    /** Confirmation re-evaluates ownership, live references and byte fingerprints. */
+    suspend fun collect(plan: MaintenancePlan): JSONObject = repository.operationLock.withLock {
+        require(plan.action == "old-versions")
+        val fresh = collectionUnderLock(plan.gameId)
+        require(fresh.identity == plan.identity) { "版本或回退条件已变化，请重新预览清理范围" }
+        val receipt = CleanupRecorder(repository, fresh.action, fresh.gameId, fresh.targets, fresh.labels)
+        var failure: Throwable? = null
+        try {
+            fresh.targets.forEach { root ->
+                val record = dao.install(plan.gameId, root.name) ?: error("版本记录已变化，请重新预览")
+                dao.putInstall(record.copy(state = "repair_required", healthy = false))
+                deletePrivateTree(root); root.parentFile?.takeIf { it.isDirectory }?.let(::syncDirectory)
+                dao.deleteInstall(record.gameId, record.releaseId); dao.deleteFact("content-health:${record.gameId}:${record.releaseId}")
+            }
+        } catch (error: Throwable) { failure = error; throw error }
+        finally { receipt.finish(failure) }
+        repository.cleanupReceipt.value!!
     }
 }

@@ -1,0 +1,13 @@
+{
+  "owner": "synthetic-page-owner",
+  "owner_scope": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "draft_scope": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "draft_revision": 2,
+  "draft": {
+    "category": "other",
+    "description": "Synthetic unsent draft, not a player report.",
+    "contact": "",
+    "diagnostics": false,
+    "game_id": "demo-game"
+  }
+}

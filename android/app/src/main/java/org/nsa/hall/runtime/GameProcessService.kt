@@ -12,6 +12,7 @@ object GameProcess {
     var host: Messenger? = null
     var activity: GameActivity? = null
     var consumed = false
+    var settingsOpen = false
     var lease: RuntimeLease? = null
     var verifiedLibrary: PreparedNativeLibrary? = null
     private var lastPhase: String? = null
@@ -20,11 +21,11 @@ object GameProcess {
         if (what == Protocol.EVENT) runCatching {
             if (JSONObject(json).optString("event_type") == "save_committed") lastSave = json else lastPhase = json
         }
-        runCatching { host?.send(Message.obtain(null, what).apply { data = Bundle().apply { putString("json", json); putInt("pid", Process.myPid()); putString("session_id", context?.optString("session_id")); putInt("generation", context?.optInt("generation") ?: -1) } }) }
+        runCatching { host?.send(Message.obtain(null, what).apply { data = Bundle().apply { putString("json", json); putInt("pid", Process.myPid()); putString("session_id", context?.optString("session_id")); putInt("generation", context?.optInt("generation") ?: -1); putString("nonce", context?.optString("nonce")) } }) }
     }
-    @Synchronized fun replay() { listOfNotNull(lastPhase, lastSave).distinct().sortedBy { JSONObject(it).getLong("seq") }.forEach { send(Protocol.EVENT, it) } }
+    @Synchronized fun replay() { listOfNotNull(lastPhase, lastSave).distinct().sortedBy { JSONObject(it).getLong("seq") }.forEach { send(Protocol.EVENT, it) }; if (settingsOpen) send(Protocol.OPEN_SETTINGS, activity?.settingsSnapshot() ?: "{}") }
 }
-object Protocol { const val PREPARE = 1; const val PREPARED = 2; const val EVENT = 3; const val COMMAND = 4; const val HEARTBEAT = 5; const val CLOSED = 6; const val RECONNECT = 7; const val UNAVAILABLE = 8; const val WINDOW_TAKEOVER = 9; const val LAUNCH_STATUS = 10 }
+object Protocol { const val PREPARE = 1; const val PREPARED = 2; const val EVENT = 3; const val COMMAND = 4; const val HEARTBEAT = 5; const val CLOSED = 6; const val RECONNECT = 7; const val UNAVAILABLE = 8; const val WINDOW_TAKEOVER = 9; const val LAUNCH_STATUS = 10; const val OPEN_SETTINGS = 11; const val APPLY_SETTINGS = 12; const val SETTINGS_APPLIED = 13; const val RETURN_FROM_SETTINGS = 14; const val CACHE_STATUS = 15 }
 
 class GameProcessService : Service() {
     private var preparing = false
@@ -86,11 +87,15 @@ class GameProcessService : Service() {
                 }
             }
             Protocol.COMMAND -> GameProcess.activity?.requestCommand(message.arg1)
-            Protocol.WINDOW_TAKEOVER, Protocol.LAUNCH_STATUS -> {
+            Protocol.WINDOW_TAKEOVER, Protocol.LAUNCH_STATUS, Protocol.APPLY_SETTINGS, Protocol.RETURN_FROM_SETTINGS -> {
                 val current = GameProcess.context
                 if (current != null && message.data.getString("session_id") == current.optString("session_id") && message.data.getInt("generation", -1) == current.optInt("generation") && message.data.getString("nonce") == current.optString("nonce")) {
-                    if (message.what == Protocol.WINDOW_TAKEOVER) GameProcess.activity?.authorizeLandscape()
-                    else GameProcess.activity?.launchStatus(message.data.getString("message").orEmpty())
+                    when (message.what) {
+                        Protocol.WINDOW_TAKEOVER -> GameProcess.activity?.authorizeLandscape()
+                        Protocol.APPLY_SETTINGS -> GameProcess.activity?.applySettings(message.data.getString("request_id").orEmpty(), message.data.getString("json").orEmpty())
+                        Protocol.RETURN_FROM_SETTINGS -> GameProcess.activity?.returnFromSettings(message.data.getBoolean("resume", true))
+                        else -> GameProcess.activity?.launchStatus(message.data.getString("message").orEmpty())
+                    }
                 }
             }
         }

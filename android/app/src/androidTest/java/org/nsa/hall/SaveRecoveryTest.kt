@@ -205,8 +205,28 @@ class SaveRecoveryTest {
             val recreated = FeedbackOutbox(context).freeze("semantic", JSONObject().put("diagnostic_upload_id", "must-not-replace"), 2000)
             assertEquals(first.getString("key"), recreated.getString("key")); assertEquals(body.toString(), recreated.getJSONObject("body").toString())
             assertTrue(runCatching { outbox.requireRetryWindow(first, 1000 + 23L * 3600000) }.isFailure)
-            outbox.newIntent(); assertNotEquals(first.getString("key"), outbox.freeze("semantic", body).getString("key")); outbox.completed()
+            outbox.newIntent(); assertNotEquals(first.getString("key"), outbox.freeze("semantic", body).getString("key"))
+            outbox.completed(first, outbox.scope("https://example.invalid", "save-test"), 1, JSONObject())
+            assertNotNull(outbox.pending("semantic")) // An old receipt cannot delete a new submission.
         } finally { base.deleteSharedPreferences(root.name + "-feedback-outbox"); root.deleteRecursively() }
+    }
+
+    @Test fun failedImportReselectionUsesFreshIdentityAndIgnoresOldPickerResult() = runBlocking {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val root = File(base.cacheDir, "isolated-save-${UUID.randomUUID()}").apply { mkdirs() }
+        val repository = HallRepository(IsolatedContext(base, root))
+        try {
+            seed(repository)
+            repository.dao.putFact(Fact("pending-save", JSONObject().put("id", "failed-pick").put("kind", "import")
+                .put("game_id", "save-test").put("source", "saves").put("stage", "failed").put("error", "unsupported schema").toString()))
+            repository.saveExchange.reselect("failed-pick")
+            val fresh = JSONObject(repository.dao.fact("pending-save")!!.value)
+            assertNotEquals("failed-pick", fresh.getString("id")); assertEquals("picker", fresh.getString("stage"))
+            assertEquals("save-test", fresh.getString("game_id")); assertFalse(fresh.has("error"))
+            assertFalse(repository.saveExchange.result("import", null, "failed-pick"))
+            assertEquals(fresh.getString("id"), JSONObject(repository.dao.fact("pending-save")!!.value).getString("id"))
+            assertEquals("first-save", File(repository.saveRoot("save-test"), "state.dat").readText())
+        } finally { repository.database.close(); root.deleteRecursively() }
     }
 
     @Test fun legacySharedStageIsNotReclaimedWhileAnotherTaskReferencesIt() = runBlocking {

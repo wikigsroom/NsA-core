@@ -82,6 +82,18 @@
               "maxLength": 1024,
               "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
             }
+          },
+          "live_settings": {
+            "type": "boolean",
+            "default": false
+          },
+          "performance_overlay": {
+            "type": "boolean",
+            "default": false
+          },
+          "cache_observations": {
+            "type": "boolean",
+            "default": false
           }
         },
         "required": [

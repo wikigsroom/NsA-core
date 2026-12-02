@@ -7,11 +7,11 @@ const createRoles = {games:['editor'],releases:['builder','editor'],'rights-reco
 function allowed(roles){return operator?.roles.includes('admin')||operator?.roles.some(role=>roles.includes(role));}
 async function connectOperator(){operator=await api('/admin/v1/me');$('navigation').replaceChildren();for(const [key,label] of Object.entries(groups))if(allowed(groupRoles[key]))$('navigation').append(button(label,()=>{collection=key;load();}));collection=Object.keys(groups).find(key=>allowed(groupRoles[key]));$('login').hidden=true;$('workspace').hidden=false;await load();}
 const templates = {
- games:{game_id:'',name:'',genre:'adventure',description:'',languages:['zh-CN'],input_modes:['touch','controller'],limitations_declared:false,known_limitations:[]},
+ games:{game_id:'',name:'',genre:'adventure',description:'',languages:['zh-CN'],input_modes:['touch'],limitations_declared:false,known_limitations:[]},
  'rights-records':{rights_record_id:'',game_id:'',kind:'open_license',regions:[],valid_from:new Date().toISOString(),material_object_ids:[]},
  builds:{build_id:'',source_revision:'',core_revision:'',profile_digest:'',input_inventory_digest:'',runtime_slot_id:'',artifact_ids:[]},
  releases:{release_id:'',game_id:'',game_version:'',build_id:'',rights_record_id:'',channel:'internal'},
- 'compatibility-evidence':{evidence_id:'',release_id:'',app_build_id:'',app_version_code:4,runtime_registry_sha256:'',runtime_slot_id:'',driver_id:'system',driver_digest:'',scene_plan_sha256:'',capability:{api_level:31,abi:'arm64-v8a'},duration_seconds:0,result:'experimental',evidence_object_ids:[],save_reload_passed:false,input_passed:false},
+ 'compatibility-evidence':{evidence_id:'',release_id:'',app_build_id:'',app_version_code:4,runtime_registry_sha256:'',runtime_slot_id:'',driver_id:'system',driver_digest:'',scene_plan_sha256:'',capability:{api_level:31,abi:'arm64-v8a'},duration_seconds:0,result:'experimental',evidence_object_ids:[],save_reload_passed:false,input_passed:false,input_modes_tested:[]},
  'app-update-candidates':{reason:'',metadata:{update_schema:1,application_id:'org.nsa.hall',version_code:4,version_name:'0.4.0',channel:'official',min_api:31,abis:['arm64-v8a'],apk:{object_id:'',bytes:'0',sha256:''},signing_certificate_sha256:'',release_notes:'',published_at:new Date().toISOString()}}
 };
 async function api(path, method='GET', body) {

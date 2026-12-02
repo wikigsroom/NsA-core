@@ -36,7 +36,7 @@ object SaveFormat {
     private fun string(value: JSONObject, field: String): String = (value.get(field) as? String) ?: error("存档备份字段类型无效：$field")
     fun validate(metadata: JSONObject, maximum: Long = MAXIMUM): List<SaveFile> {
         require(metadata.keys().asSequence().toSet() == fields) { "存档备份清单字段不完整或不受支持" }
-        require(metadata.get("save_schema") is Number && BigDecimal(metadata.get("save_schema").toString()).compareTo(BigDecimal.ONE) == 0)
+        require(metadata.get("save_schema") is Number && BigDecimal(metadata.get("save_schema").toString()).compareTo(BigDecimal.ONE) == 0) { "此存档备份版本不受支持，请更新 App 或重新选择兼容备份；原存档未修改" }
         listOf("game_id", "local_player_id", "source_release_id", "compatibility_group").forEach { safeId(string(metadata, it)) }
         val sequence = metadata.get("commit_seq")
         require(sequence is Number && BigDecimal(sequence.toString()).longValueExact() >= 0) { "存档序列无效" }

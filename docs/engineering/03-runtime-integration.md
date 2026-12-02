@@ -1,5 +1,7 @@
 # 03 · 原生模块、进程、IPC 与启动协议
 
+2026-12-03 实施约束：[ADR 0017](decisions/0017-staged-uploads-and-paused-runtime-settings.md) 补齐 OPT-92～109：S17 竖屏运行中设置与原会话返回、任务/通知真实阶段、旧版本清理确认、反馈草稿修订、逐输入模式证据、能力探测重评与独立本机缓存观测。沿用 Obsidian 定稿、32 页及所有需求/规则编号。Android 0.7.0/code 7，HTTP 扩展 1.6.0（59 操作/52 路径），Room 4 / 投影 4 / ABI 1 不变。源码和主机检查不提升暂缓的真机/部署验收。
+
 编译及打包约束见 [ADR 0009](decisions/0009-compiled-slot-identity-and-unicode-builds.md)。Clang 依赖按严格 UTF-8 读取，缺失或无效输入不得复用对象；每个大厅运行库以同一生成头、同一编译单元提供 `.nsa_identity` 元数据。收集前和 APK 内均核对实际 ELF、完整身份与 SONAME，不能只对旧库重新计算摘要。手机仍核对实际 ABI/`get_info`，bootstrap ABI v1 不变。
 
 真机运行补充见[声音与返回键修正轮次](../hall/runtime-round-2026-11-07.md)。统一大厅原生输入不得截获系统返回键并绕开 GameActivity 的暂停、退出确认；旧系统应将未处理事件交回 Java，新系统保留平台返回回调。AAudio 断线回调只传递错误，由受控线程关闭、重开音轨；音频流不能在错误回调线程中关闭。适用模块必须用实际路由切换、输入与进程退出验证，非零音频信号与主观听感分别记录。

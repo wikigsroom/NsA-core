@@ -1,0 +1,196 @@
+{
+  "completion_schema": 1,
+  "date": "2026-12-03",
+  "timezone": "Asia/Taipei",
+  "baseline_revision": "4d809ff0ef16498fb0ca67daaa8b327896767a53",
+  "batch": "OPT-92–109",
+  "items": [
+    "OPT-92",
+    "OPT-93",
+    "OPT-94",
+    "OPT-95",
+    "OPT-96",
+    "OPT-97",
+    "OPT-98",
+    "OPT-99",
+    "OPT-100",
+    "OPT-101",
+    "OPT-102",
+    "OPT-103",
+    "OPT-104",
+    "OPT-105",
+    "OPT-106",
+    "OPT-107",
+    "OPT-108",
+    "OPT-109"
+  ],
+  "android_version_name": "0.7.0",
+  "android_version_code": 7,
+  "room_schema": 4,
+  "catalogue_projection_schema": 4,
+  "http_extensions": "1.6.0",
+  "runtime_abi": 1,
+  "source_status": "all_18_source_contract_regression_and_documentation_items_implemented;host_checks_passed;device_acceptance_not_executed",
+  "checks": {
+    "service": {
+      "tests": 202,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "jvm": {
+      "tests": 68,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "lint": {
+      "Warning": 29
+    },
+    "contracts": {
+      "groups": 8,
+      "passed": true
+    },
+    "admin_javascript": "node --check passed",
+    "core": {
+      "tests": 149,
+      "successful": true,
+      "skipped": [
+        {
+          "test": "test_dmsv.HostReader.test_both_versions",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_dmsv.HostReader.test_damage",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_dmsv.HostReader.test_refused",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_vk_copy_back.CopyBack.test_protected_pools",
+          "reason": "Linux signal/mprotect/barrier harness; required Ubuntu CI executes this case"
+        },
+        {
+          "test": "test_vk_memory_diagnostics.MemoryDiagnostics.test_failure_stages_and_cleanup",
+          "reason": "Linux socket/mmap flags; required Ubuntu CI executes this case"
+        }
+      ]
+    },
+    "native_syntax": {
+      "scope": "Android NDK syntax only; old generated headers used solely for precommit compilation, no APK identity claim",
+      "checks": [
+        {
+          "source": "android/native-games/2048/game.c",
+          "exit_code": 0
+        },
+        {
+          "source": "android/native-games/fifteen/game.c",
+          "exit_code": 0
+        },
+        {
+          "source": "android/app/src/main/cpp/bootstrap.c",
+          "exit_code": 0
+        },
+        {
+          "source": "nxnative/dm/android/front_android.c",
+          "exit_code": 0
+        },
+        {
+          "source": "nxnative/dm/android/hall_adapter.c",
+          "exit_code": 0
+        },
+        {
+          "source": "nxnative/dm/android/gfx_vk_present.c",
+          "exit_code": 0
+        },
+        {
+          "source": "nxnative/dm/android/gfx_vk_core.c",
+          "exit_code": 0
+        },
+        {
+          "source": "nxnative/dm/android/gfx_vk_exec.c",
+          "exit_code": 0
+        },
+        {
+          "source": "nxnative/dm/android/compat/audiotoolbox_aaudio.c",
+          "exit_code": 0
+        }
+      ]
+    },
+    "instrumentation": "assembleDebugAndroidTest passed; compilation only, not executed"
+  },
+  "candidate_builds": [],
+  "phone_acceptance": "deferred_by_user;not_executed",
+  "deployment": "deferred_by_user;not_executed",
+  "new_phone_media": false,
+  "historical_media": "2026-11-07 assets retain original candidate/source attribution",
+  "virtualization": "not_used",
+  "acceptance_guard": {
+    "docs/hall/data/delivery-ledger.json": "12d7c74955f48f95c22c328161dd5908f3dd08bb15bacb91bae8cdfc7eae0f85",
+    "docs/hall/data/requirement-acceptance.json": "729a2e0fe097f63def27dbea333a5faf4382d0ddca3153e6e12e241e2053d7a8",
+    "docs/hall/data/requirement-acceptance.public-originals.json": "3ee1826bc9d1987767e3f3a96b60359f85c292d35321cf1bea43ca5bf6de5bee",
+    "docs/hall/data/requirement-acceptance.internal-botw.json": "17198c0ac01bbb032ee668fca8f4e15787ecffb5622beb02bb21baac22c45355"
+  },
+  "checked_at_utc": "2026-12-02T20:17:00.962463+00:00",
+  "validation_source_base": "4d809ff0ef16498fb0ca67daaa8b327896767a53",
+  "validation_files_sha256": {
+    "android/app/src/androidTest/java/org/nsa/hall/SaveRecoveryTest.kt": "95d59eaeb6b7bde88d5fe605e1da14e2e26e06d987c51a6f47ab452ed84d9d35",
+    "android/app/src/main/cpp/bootstrap.c": "c7c4ad36c411f1f87fc314ff7a7dc60e1066d46059a518166b0e08b161338881",
+    "android/app/src/main/java/org/nsa/hall/MainActivity.kt": "a6aa989e7c6d3f111ff748656f2da45a7d1c0ec457e97ef25ef4010a446094d5",
+    "android/app/src/main/java/org/nsa/hall/data/CompatibilityResponse.kt": "a1b198573137af2b4d4b785ee1fb1ce73d195a442b9b56109e2c9d7191262d29",
+    "android/app/src/main/java/org/nsa/hall/data/FeedbackOutbox.kt": "5b9e2ed81d30b5a367cb7b4e6948541071dff6f3f8a1aecd853db009b1baa459",
+    "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt": "c38e6ba6c7b5b75b33f82348dbd014890431e335282d0c46bdc123d4477aa160",
+    "android/app/src/main/java/org/nsa/hall/data/Presentation.kt": "414d7245582f0872bda29ad8a21d7076ccb5c95411513c190c51a302203b9f5a",
+    "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt": "c923da83c7aa407518b806b54c3f551523334fec57499c0aae94e2a7514f4c35",
+    "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt": "c17505c83ba5766bc4283aed49374cd7955dd3b23804c79cb7e4087e9579ba30",
+    "android/app/src/main/java/org/nsa/hall/runtime/RuntimeSettings.kt": "a8f0f3287052a8e2ec3b1305fc1f7b5255aac9c9e6d43f21c0d855fa888bec11",
+    "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt": "3a4911b0b75df566387f970dedfc81c148ea0044c4d49ddc66da6695ce173123",
+    "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt": "8392f4d9475f648ee24e720e01873efd715848d8e0df69aa71dad4a1c1fe8d50",
+    "android/app/src/main/java/org/nsa/hall/transfer/LegacyPipelineCache.kt": "4c2bf911c9a5a2d679caf6dfc0a450d96b4fa5c5fdd254ded36691479419412c",
+    "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt": "91c91b81ddd63073a8a4ae9e2ddcde3f7e2b54b4d813ba555f2cdec503f7ecfe",
+    "android/app/src/main/java/org/nsa/hall/transfer/SaveFormat.kt": "69d8687137eb5c4ef606d48f023bfc9fedc668939855b3232a20dd2f7b604372",
+    "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt": "3a8fdc9e4b1de74747eb471c75bf42cf751bcf549872b4dbd724c3c625d2df71",
+    "android/app/src/main/java/org/nsa/hall/transfer/TerminalNotices.kt": "9248c8a1eeed4750d24e905652cf624c5fa0c61b69cf983b62d8bc7e7b1cbe52",
+    "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt": "5ba8a6cb76e8749c2081a0c2935b99b2f8b2b8f017046cc600e6a8ffe1375b74",
+    "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt": "35f5179b329d5d6a966becdb2b1e97e97c61d28554b2288c8e24cb9bd555a686",
+    "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt": "463ac18f99330f51d99b0820ca5d396b1e9aa1bf437bcbe5f7bc57bf5d076194",
+    "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt": "7ef5ae4c7760e38b247bcbde185f4dca62fa0d8d9d970bac3e900e9b63f8b553",
+    "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt": "1d7c647a1e1f5da3a9a06195b7cbf77dcee9f278a38f1eb55d543cd316215796",
+    "android/app/src/test/java/org/nsa/hall/CompletionV0100Test.kt": "3df379563cc3d2931e900ab53fb2f6355aeab5fce0f76cd633c0e5cf1d3cf291",
+    "android/app/src/test/java/org/nsa/hall/LegacyCacheTest.kt": "654a8d61532b7e3f3e8d19a0ccdddfceba09b4611ac786f14daea4fe81173845",
+    "android/native-games/2048/game.c": "066817c1c306deb9f8cb513dbde8756e5632cdeb6e9e754ec96035d20f3a4a45",
+    "android/native-games/fifteen/game.c": "3551c9ae466ae35a722bf58d10de9d2f57d45639c085efae2f1561ef50b7ef48",
+    "android/version.properties": "17474ee2d5d58ee802eac41755939cf7dcec8a0baaf24ec20ea930217b1a360c",
+    "devtools/hall_local.py": "31d9456da796bb6b2cbfed76dae5c90ee4feaeb3106e50c98fa08341d64ca1cd",
+    "docs/engineering/contracts/client-state.schema.json": "708d32807b06e20a6e90622dd24f37829eeeb04fe97562408ba4d6d47621911e",
+    "docs/engineering/contracts/domain.schema.json": "29a3aff446b6798e04c04ee98bbfd977a34266e88e94f7aabdd67e214635ba0c",
+    "docs/engineering/contracts/examples/feedback-draft-state.json": "b5ab2cfbf9e85664d58029bb3251070371bac1f2e77a2b2cd3ffef8b1583bbb0",
+    "docs/engineering/contracts/examples/runtime-cache-observation.json": "2ee4f49761544dfa4e2adac27570f0f7fc0e82412a941d9e56820289779819ac",
+    "docs/engineering/contracts/extensions-v1.1.json": "20a17af2f193a1ee1529bc9c9e80f4157d307a77c48b0d83ddd9b930c9cc2d07",
+    "docs/engineering/contracts/runtime-api-v1.h": "f1d1153bd6ee403f3424cf963d9d0aeb50a7112bc86d9a87751f907334907a77",
+    "docs/engineering/contracts/runtime-registry.schema.json": "439dc18d114ce1cc804bd1177877f35b13b39992158cc936803e7485e5137c29",
+    "docs/engineering/verify_baseline.py": "f34e4721dc882c33796d3b5cb18796372de39e43cbbc0abadc4ead883e0b37e7",
+    "nxnative/dm/android/compat/audiotoolbox_aaudio.c": "11097807a69713550835fe7b2a4be3b9667911573acc054d83fe93ebfc22b31f",
+    "nxnative/dm/android/front_android.c": "9d6882e0d502b5f3057c240a6926ec72999ac1e2d6cfd5050e796d24016d6225",
+    "nxnative/dm/android/gfx_vk_core.c": "088392aaa87702b679d7a58c567d0b345c2d5557bd33bda5e39f7b64e99382f9",
+    "nxnative/dm/android/gfx_vk_exec.c": "9937715cfc10a154485aefca11b4dd0d9599a67fdeda15118c27ce8e400953f2",
+    "nxnative/dm/android/hall_adapter.c": "9ff185f6d3a7a0d00ded29ca4b028021b5e08913f92da463ec76f8bbdaf0f687",
+    "services/admin/app.js": "b79ce9d177fdcb590accbf4935aac970a9760d6b68815fbdc744a7a7e2b7a791",
+    "services/catalog/app.py": "18abc6cd904142bda04592255582cbe15cbe231bab68aa61ec530790b5edc305",
+    "services/catalog/compatibility.py": "16507a2df7eeac04045f63351e83e9e33cbc83a46c18d61cbdabebfa3fb3d36c",
+    "services/catalog/storage.py": "b3d6770740fc1ae2fb95a040717e1425b2f30892ea809f7b79de3a61672cd5d5",
+    "services/tests/test_completion_v0100.py": "a779545a358ecba7ffe90fe061fcc65a0c111a32e123a59690edaa8fd687c15d"
+  },
+  "acceptance_guard_unchanged": true,
+  "correction_record": [
+    "Initial new HTTP fixture expectations corrected to existing mutation receipts/422/quoted ETags.",
+    "Missing NonCancellable import fixed before compilation passed.",
+    "Actual EvidenceView now excludes private recorded_release_revision and includes legitimate scene_description/known_limitations.",
+    "Windows filesystem tests inject only directory synchronization; production still uses Android no-follow fsync.",
+    "Navigation defers selected-game changes until draft protection resolves; cache observations update from Room and fresh probe binding.",
+    "Terminal reminders reject stale/cancelled generations; native optional snapshots wait for successful module start."
+  ],
+  "local_logs": "output/hall/completion-v0100-2026-12-03 (ignored; no player data)"
+}
