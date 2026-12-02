@@ -1,8 +1,10 @@
 # NsA Core
 
+修正版 **v0.9.1** 补齐独立 signer 对新增游戏限制声明的只读权限，提供增量 RLS 脚本；声明不可见或类型不明确时拒绝签发。详细见[迁移说明](docs/hall/operations-v0.9.1-2026-12-03.md)和[修正版执行记录](docs/hall/verification/completion-v0.9.1-2026-12-03.json)。Android 程序及私有候选编译身份保持不变。 修正版服务 **192 项测试通过**，契约 **8 组通过**；实际 PostgreSQL 策略与真机部署未执行。
+
 当前开发批次已补齐 **OPT-57～91 全部 35 项源码工作**，面向 **Android 0.6.0/code 6**。主要包括严重阻断恢复、竖屏准备与可取消后台装载、任务/版本事实、空间提交复核、清理预览/回执、存档兼容、受控图片、反馈重试和本地恢复保全。见 [35 项实施对照](docs/hall/completion-v0.9.0-2026-12-02.zh-CN.md)、[中英使用/迁移手册](docs/hall/operations-v0.9.0-2026-12-02.md)、[ADR 0016](docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md)及[实际验证记录](docs/hall/verification/completion-v0.9.0-2026-12-02.json)。集中检查结果按记录更新；真机与实际部署继续暂缓。下方 v0.8.0 发行与旧实拍均保留原身份。
 
-[English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.9.0 版本说明](docs/releases/v0.9.0.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
+[English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.9.1 版本说明](docs/releases/v0.9.1.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
 
 **一个 Android App：找到支持的游戏，下载资源，然后直接在本机游玩。** NsA 基于 nx2android/nxnative 原生运行能力，补齐竖屏大厅、内容交付、安装、存档与运营后台。
 

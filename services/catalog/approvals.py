@@ -30,7 +30,9 @@ def reviewed_facts(db, release, data=None):
         if row is None or row.data().get('release_id') != release.identity:
             raise PermissionError('Evidence must belong to the reviewed release')
         evidence.append({'evidence_id': key, 'revision': row.revision, 'sha256': digest(canonical(row.data()))})
-    game = db.get(Record, ('game', data['game_id'])).data()
+    game_record = db.get(Record, ('game', data['game_id']))
+    if game_record is None: raise PermissionError('The reviewed game declaration is unavailable')
+    game = game_record.data()
     return {'release_id': release.identity, 'limitations': {'declared': game.get('limitations_declared', False), 'items': game.get('known_limitations', [])}, 'content': {k: v for k, v in data.items() if k not in ANNOTATIONS},
             'manifest_sha256': digest(canonical(manifest.data())),
             'rights_record_id': rights.identity, 'rights_revision': rights.revision, 'evidence': evidence}
@@ -38,8 +40,10 @@ def reviewed_facts(db, release, data=None):
 
 def approval_record(db, release, reviewer, verdict, data=None, *, restoration=False):
     data = release.data() if data is None else data
-    if verdict == 'approve' and not db.get(Record, ('game', data['game_id'])).data().get('limitations_declared'):
-        raise PermissionError('Declare limitations or explicitly confirm none before approval')
+    if verdict == 'approve':
+        game = db.get(Record, ('game', data['game_id']))
+        if game is None or game.data().get('limitations_declared') is not True:
+            raise PermissionError('Declare limitations or explicitly confirm none before approval')
     if restoration and (not data.get('blocked_revision') or not data.get('blocked_by')):
         raise PermissionError('Record the legacy block again before independently reviewing restoration')
     if reviewer == release.owner or restoration and reviewer == data.get('blocked_by'):

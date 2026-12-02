@@ -49,3 +49,6 @@ Persistent Room read/migration failure must still allow a DAO-independent read-o
 Configured origin health probes add only safe failure stages (configuration, GET/Range transport/validation, DNS, TLS, timeout). No raw exception/host/address enters health state. These stages improve diagnosis and are not production SLO acceptance.
 
 Android becomes 0.6.0/code 6; Room 4, manifest/save schema 1 and runtime ABI 1 remain. Source/tool versioning and exact candidate source/APK/registry hashes remain distinct. Host checks and compiled instrumentation do not promote any phone, G0, screenshot, fault/performance or deployment acceptance.
+
+
+2026-12-03 deployment correction: binding the game declaration requires signer RLS SELECT access to `game`. The initial v0.9.0 policy template omitted it. v0.9.1 adds only this metadata read and supplies an explicit existing-policy migration. Unavailable declarations fail with PermissionError, and only boolean true permits affirmative approval. A host regression executes the real resolver using record kinds parsed from the actual SQL; it is not live PostgreSQL role acceptance. See [the patch operations guide](../../hall/operations-v0.9.1-2026-12-03.md).

@@ -27,7 +27,7 @@ END $$;
 CREATE TRIGGER nsa_policy_sequence_guard BEFORE UPDATE ON records
   FOR EACH ROW EXECUTE FUNCTION nsa_protect_policy_sequence();
 CREATE POLICY nsa_signer_read ON records FOR SELECT TO nsa_signer
-  USING (kind IN ('schema','release','rights','manifest','evidence','app_update','app_update_candidate','revoked_key','policy_sequence','policy_snapshot'));
+  USING (kind IN ('schema','game','release','rights','manifest','evidence','app_update','app_update_candidate','revoked_key','policy_sequence','policy_snapshot'));
 CREATE POLICY nsa_signer_policy_insert ON records FOR INSERT TO nsa_signer
   WITH CHECK (kind = 'policy_snapshot' AND identity IN ('official','internal'));
 CREATE POLICY nsa_signer_policy_update ON records FOR UPDATE TO nsa_signer

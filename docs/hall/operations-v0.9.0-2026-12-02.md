@@ -1,5 +1,7 @@
 # v0.9.0 development operations · 开发与迁移说明
 
+生产独立 signer 的新增 `game` 声明读取权限还需 [v0.9.1 增量迁移](operations-v0.9.1-2026-12-03.md)。The production isolated signer additionally requires the v0.9.1 game-declaration read-policy migration.
+
 This manual describes implementation and operator actions, not a deployed service. 本批未操作手机或实际部署。Android 0.6.0/code 6, Room 4, projection 4, HTTP extensions 1.5.0, runtime ABI 1. See [ADR 0016](../engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md) and [the 35-item implementation map](completion-v0.9.0-2026-12-02.zh-CN.md).
 
 ## 玩家使用 / Player flow

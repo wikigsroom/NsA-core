@@ -150,7 +150,8 @@ def test_feedback_replay_with_same_attachment_body_survives_response_loss_window
     first = call(client, token, '/v1/feedback', body, key=key)
     assert first.is_success, first.text
     with platform.sessions.begin() as db:
-        row = db.scalar(select(Record).where(Record.kind == 'idempotency').order_by(Record.created.desc()))
+        ticket = db.get(Record, ('feedback', first.json()['ticket_id']))
+        row = db.get(Record, ('idempotency', digest(canonical([ticket.owner, '/v1/feedback', key]))))
         assert row.data()['expires'] - time.time() > 23 * 3600
     second = call(client, token, '/v1/feedback', body, key=key)
     assert second.json()['ticket_id'] == first.json()['ticket_id']
@@ -178,3 +179,36 @@ def test_additional_client_record_contracts_preserve_unknown_cleanup_and_unvalid
     validate(receipt, 'client-state.schema.json#/$defs/CleanupReceipt')
     validate({'preservation_schema': 1, 'validation': 'unvalidated_recovery_copy', 'ordinary_save_import': False, 'files': []}, 'client-state.schema.json#/$defs/PreservationManifest')
     with pytest.raises(Exception): validate({**receipt, 'remaining_bytes': -1}, 'client-state.schema.json#/$defs/CleanupReceipt')
+
+
+@pytest.mark.parametrize('game_visible', [True, False])
+def test_isolated_signer_approval_uses_only_record_kinds_in_actual_sql_read_policy(system, tmp_path, game_visible):
+    from pathlib import Path
+    import re
+    from signing.main import approved_payload
+    platform, _, _ = system; manifest, _ = release(system, tmp_path)
+    sql = (Path(__file__).resolve().parents[1] / 'signing/postgresql-boundary.sql').read_text(encoding='utf-8')
+    policy = re.search(r'CREATE POLICY nsa_signer_read.*?USING \(kind IN \(([^)]+)\)\)', sql, re.S).group(1)
+    allowed = set(re.findall(r"'([^']+)'", policy))
+    assert not allowed.intersection({'roles', 'dev_admin', 'feedback', 'diagnostic', 'artifact'})
+    if not game_visible: allowed.discard('game')
+    with platform.sessions() as db:
+        class PolicyFilteredSession:
+            # This is a host contract check of the real SQL allowlist, not a
+            # claim that a PostgreSQL role has been provisioned or exercised.
+            def get(self, entity, key):
+                assert entity is Record
+                return db.get(entity, key) if key[0] in allowed else None
+        if game_visible: assert approved_payload(PolicyFilteredSession(), 'release', 'test-release') == manifest
+        else:
+            with pytest.raises(PermissionError): approved_payload(PolicyFilteredSession(), 'release', 'test-release')
+
+
+@pytest.mark.parametrize('declaration', [None, False, 1, 'true'])
+def test_legacy_non_boolean_or_missing_declaration_cannot_receive_affirmative_approval(system, tmp_path, declaration):
+    from catalog.approvals import approval_record
+    platform, _, _ = system; release(system, tmp_path)
+    with platform.sessions.begin() as db:
+        game = db.get(Record, ('game', 'test-game')); data = game.data(); data['limitations_declared'] = declaration
+        change(db, game, game.revision, data)
+        with pytest.raises(PermissionError): approval_record(db, db.get(Record, ('release', 'test-release')), 'independent-reviewer', 'approve')

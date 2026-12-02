@@ -502,25 +502,25 @@
       "id": 46919644910,
       "name": "Windows release",
       "head_sha": "89ea2afb3a251adf0ce888149edd7b53a7a86e80",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46919644910"
-    },
-    {
-      "id": 46919644776,
-      "name": "macOS release",
-      "head_sha": "89ea2afb3a251adf0ce888149edd7b53a7a86e80",
-      "status": "in_progress",
-      "conclusion": null,
-      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46919644776"
     },
     {
       "id": 46919644729,
       "name": "Android hall build",
       "head_sha": "89ea2afb3a251adf0ce888149edd7b53a7a86e80",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46919644729"
+    },
+    {
+      "id": 46919644776,
+      "name": "macOS release",
+      "head_sha": "89ea2afb3a251adf0ce888149edd7b53a7a86e80",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46919644776"
     }
   ],
   "retained_local_directories": [
@@ -548,5 +548,46 @@
       "path": "tools/hall",
       "reason": "Existing toolchains/caches and workspace-local temporary files, reused rather than downloaded again."
     }
-  ]
+  ],
+  "publication": {
+    "tag": "v0.9.0",
+    "source_revision": "08d662aed6cdf5b8c8f146f67988069bf4e91bc1",
+    "release_url": "https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.0",
+    "readback": "passed; see release-v0.9.0.json",
+    "workflows": [
+      {
+        "id": 46920579176,
+        "name": "POSIX core verification",
+        "head_sha": "08d662aed6cdf5b8c8f146f67988069bf4e91bc1",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46920579176"
+      },
+      {
+        "id": 46920579048,
+        "name": "macOS release",
+        "head_sha": "08d662aed6cdf5b8c8f146f67988069bf4e91bc1",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46920579048"
+      },
+      {
+        "id": 46920579454,
+        "name": "Windows release",
+        "head_sha": "08d662aed6cdf5b8c8f146f67988069bf4e91bc1",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46920579454"
+      },
+      {
+        "id": 46920578041,
+        "name": "NsA release",
+        "head_sha": "08d662aed6cdf5b8c8f146f67988069bf4e91bc1",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46920578041"
+      }
+    ],
+    "known_followup": "The isolated signer needs additional game-declaration SELECT access; addressed separately in v0.9.1. No production deployment occurred."
+  }
 }

@@ -1,0 +1,61 @@
+{
+  "verification_schema": 1,
+  "date": "2026-12-03",
+  "timezone": "Asia/Taipei",
+  "base_tag": "v0.9.0",
+  "base_revision": "08d662aed6cdf5b8c8f146f67988069bf4e91bc1",
+  "patch": "v0.9.1",
+  "scope": "Isolated signer game-declaration SELECT allowlist, unavailable-row denial and exact boolean declaration; no Android program or native behavior change.",
+  "status": "source_tests_contracts_and_docs_complete;host_checks_passed;production_and_phone_deferred",
+  "checks": {
+    "service": {
+      "tests": 192,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log": "service-signer-final.log"
+    },
+    "contracts": {
+      "groups": 8,
+      "passed": true
+    },
+    "actual_sql_allowlist": {
+      "full_template_matches_additive_migration": true,
+      "read_kinds": [
+        "app_update",
+        "app_update_candidate",
+        "evidence",
+        "game",
+        "manifest",
+        "policy_sequence",
+        "policy_snapshot",
+        "release",
+        "revoked_key",
+        "rights",
+        "schema"
+      ],
+      "business_write_expansion": false
+    },
+    "android_and_native": "No Android/native program change in this patch. The 55 JVM, 149 core (five local POSIX skips), lint 0 errors/29 warnings and both exact private candidates retain their 89ea2af/previous host scopes.",
+    "initial_regression_correction": "The feedback receipt test selected the newest second-resolution timestamp and could pick the bootstrap receipt on a tie. It now selects the exact actor/path/idempotency-key record. Initial 191 pass/1 failure and final 192 pass logs are retained."
+  },
+  "actual_postgresql_role_execution": "not_executed;deployment_deferred_by_user",
+  "phone": "deferred_by_user",
+  "existing_android_candidate_source": "89ea2afb3a251adf0ce888149edd7b53a7a86e80",
+  "ledger_guard": {
+    "files": {
+      "docs\\hall\\data\\delivery-ledger.json": "12d7c74955f48f95c22c328161dd5908f3dd08bb15bacb91bae8cdfc7eae0f85",
+      "docs\\hall\\data\\requirement-acceptance.internal-botw.json": "17198c0ac01bbb032ee668fca8f4e15787ecffb5622beb02bb21baac22c45355",
+      "docs\\hall\\data\\requirement-acceptance.json": "729a2e0fe097f63def27dbea333a5faf4382d0ddca3153e6e12e241e2053d7a8",
+      "docs\\hall\\data\\requirement-acceptance.public-originals.json": "3ee1826bc9d1987767e3f3a96b60359f85c292d35321cf1bea43ca5bf6de5bee"
+    },
+    "unchanged": true
+  },
+  "recorded_at_utc": "2026-12-02T16:08:40.675608+00:00",
+  "source_inputs_sha256": {
+    "services/catalog/approvals.py": "d761166314650b5f1c1b095b26048577bed6c1ce07459a26af880a6178d5d58d",
+    "services/signing/postgresql-boundary.sql": "73ad238d3625d713dadb39452a86219ad7230ef946808dfb1748bd80f9751cf6",
+    "services/signing/migrations/0001-game-declaration-read.sql": "ecb79e0be2217eae372959bb292254ffcb49b396f71d3304bec8175c7c4b2c25",
+    "services/tests/test_review_followups_round.py": "dc5075e2d284aa124bc05521342acab71cbe44f42a954ab8e4798bad7c910bc2"
+  }
+}
