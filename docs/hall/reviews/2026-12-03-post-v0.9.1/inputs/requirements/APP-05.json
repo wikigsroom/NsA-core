@@ -1,0 +1,42 @@
+{
+  "id": "APP-05",
+  "priority": "P0",
+  "statement": "无网络时可打开大厅和我的游戏；已安装且允许离线的内容仍可启动。首次没有目录缓存时明确解释，不伪造在线列表。",
+  "rules": [
+    {
+      "id": "APP-05.01",
+      "text": "无缓存离线时显示联网说明和空本地库；有缓存显示更新时间，不填造在线条目。"
+    },
+    {
+      "id": "APP-05.02",
+      "text": "已安装开放内容在无本地阻断且安装有效时可离线启动；目录刷新失败不能成为统一登录墙。"
+    },
+    {
+      "id": "APP-05.03",
+      "text": "联网恢复只刷新目录和任务，不自动启动游戏或改变页面方向。"
+    },
+    {
+      "id": "APP-05.04",
+      "text": "缓存失效和内容撤回是不同事实；已知阻断必须持久保存，不能被旧目录覆盖。"
+    }
+  ],
+  "screens": [
+    "S07",
+    "S27",
+    "S28"
+  ],
+  "owner": "Android",
+  "acceptance": [
+    "AC-A04"
+  ],
+  "work_items": [
+    "T-05"
+  ],
+  "technical_document": "../../engineering/02-android-client.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [
+    "CON-19"
+  ],
+  "review_depth": "source-deep"
+}

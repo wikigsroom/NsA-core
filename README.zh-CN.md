@@ -8,6 +8,8 @@
 
 [English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.9.1 版本说明](docs/releases/v0.9.1.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
 
+[v0.9.1 后续系统复查](docs/hall/post-release-review-v0.9.1-2026-12-03.zh-CN.md) · [English review](docs/hall/post-release-review-v0.9.1-2026-12-03.md)。本次深入 18 项需求/72 条细则，其余需求做总览；程序后续项与暂缓验收分别记录。
+
 **一个 Android App：找到支持的游戏，下载资源，然后直接在本机游玩。** NsA 基于 nx2android/nxnative 原生运行能力，补齐竖屏大厅、内容交付、安装、存档与运营后台。
 
 界面采用已定稿的 **Obsidian · 曜黑极简**：暗色背景、克制的强调色、默认竖屏导航。仅在具体游戏接管运行窗口后切换横屏；退出游戏后恢复竖屏大厅。
@@ -160,7 +162,7 @@ Set-Location NsA-core
 
 ## 验证结果与已知限制
 
-本批实际测试数量、失败修正与候选身份见 [0.8.0 执行记录](docs/hall/verification/completion-v0.8.0-2026-12-02.json)。下表保留 2026-11-07 的真机历史身份，不作为新包验收。
+当前服务/源码验证见 [0.9.1 修正版执行记录](docs/hall/verification/completion-v0.9.1-2026-12-03.json)；Android/原生检查与准确私有候选身份见 [0.9.0 执行记录](docs/hall/verification/completion-v0.9.0-2026-12-02.json)。[0.8.0 执行记录](docs/hall/verification/completion-v0.8.0-2026-12-02.json)保留原有历史范围。下表保留 2026-11-07 的真机历史身份，不作为新包验收。
 
 | 证据 | 实际范围 |
 |---|---|
@@ -183,7 +185,7 @@ GitHub Release 用于固定软件版本，开放的游戏与生产门槛继续�
 | [开发手册](docs/development.zh-CN.md) | 构建、服务启动、内容准备、测试与新增游戏 |
 | [部署手册](docs/deployment.zh-CN.md) | 生产配置、签名信任、应用身份、存储及维护 |
 | [截图与录屏索引](docs/media/README.md) | 实机页面、游戏 GIF/MP4、后台截图及来源 |
-| [v0.6.1 版本说明](docs/releases/v0.6.1.md) | 交付物、变更、升级、验证与限制 |
+| [v0.9.1 版本说明](docs/releases/v0.9.1.md) | 交付物、变更、升级、验证与限制 |
 | [产品需求基线](docs/product/README.md) | 90 项需求、360 条细则、页面与验收定义 |
 | [技术开发约束](docs/engineering/README.md) | 架构、契约、运行/安装/存档/发行规则 |
 | [完整设计定稿](docs/design/obsidian-portrait/README.md) | 曜黑竖屏设计、页面、组件和原型 |

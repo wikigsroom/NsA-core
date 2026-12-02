@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "requirement_id": "RUN-06",
+  "review_mode": "all4rules",
+  "review_date": "2026-12-03",
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "verdict": "partial",
+  "confidence": "high",
+  "requirement_priority": "P0",
+  "acceptance": "AC-R04",
+  "acceptance_changed": false,
+  "statement": {
+    "quote": "暂停菜单可返回游戏、调整已验证的画质/帧率目标、控制布局、音量和返回大厅。画质目标只表示上限或设置，不承诺所有设备达到该帧率。",
+    "sources": ["docs/product/data/requirements.json:L1866", "docs/product/产品需求细则.md:L791"]
+  },
+  "scope": {
+    "checked": "S10 system-Back pause menu; S17 per-game settings; UI/Room/session-context/Binder/bootstrap/native consumers; original 2048 and Fifteen separately; relevant legacy frontend FPS/layout consumers and cancellation/error protection.",
+    "instructions_read": [
+      "E:/dev/sandbox/游戏移植/AGENTS.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "nxnative/AGENTS.md",
+      "C:/Users/carzy/.codex/skills/spec-to-code-compliance/SKILL.md",
+      "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/ANALYSIS_FORMAT.md",
+      "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/DOMAIN_NOTES.md",
+      "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/DIVERGENCE_RUBRIC.md"
+    ],
+    "restrictions_observed": ["Review only", "No implementation/test/ledger/version edits", "No further delegation", "No phone/ADB or deployment", "No Docker/WSL/VM/emulator", "No browser", "No private game, credential or save acquisition"],
+    "evidence_boundary": "Host source compliance only. No APK, physical-device, G0, fault/performance or deployment acceptance is claimed. Findings concern source behavior, not the user's deferred device validation."
+  },
+  "supporting_specs": [
+    {
+      "source": "docs/product/页面与交互验收规格.md:L164-L166",
+      "quotes": ["resume；openControls；requestExit", "暂停释放按键并停止不应继续的声音；运行横屏边界内操作", "返回恢复同一会话；进入S17暂用竖屏设置，回原暂停会话"]
+    },
+    {
+      "source": "docs/product/页面与交互验收规格.md:L261-L264",
+      "quotes": ["GameSettings、CapabilityOptions、触屏布局草稿", "editLayout；apply；cancelDraft；resetWithConfirm", "按游戏/玩家保存；无效参数就地报错；未支持选项不显示伪开关", "来源可能设置/管理/暂停，返回该来源；需要重启先确认"]
+    },
+    {
+      "source": "docs/design/obsidian-portrait/03-screen-specs.md:L605-L619",
+      "quotes": ["默认竖屏；二级/流程页面，不显示四入口主导航。", "大厅里的设置页竖屏；游戏内实际布局预览只在运行横屏边界进行；未验证能力不作为开关。", "无支持选项显示使用游戏默认，不制造无效控件。"]
+    },
+    {
+      "source": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md:L23",
+      "quote": "`touch_pad` defaults false and gates the screen-pad settings. Both registry additions are included in the exact registry hash; registry schema and compiled identity ABI stay 1."
+    },
+    {
+      "source": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md:L27",
+      "quote": "Legacy layout editing persists and checks draft write/flush/fsync/close/rename/directory sync before promotion; failure retains the open draft and error/retry/cancel affordance."
+    },
+    {
+      "source": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md:L29",
+      "quote": "If layout replacement succeeds but its parent directory sync fails, the on-disk outcome is uncertain. Before reporting cancelled/discarded edits, restore and sync the committed layout. If that restoration fails, retain the editor/draft and show restoration failure instead of falsely closing it. Failures before replacement allow ordinary cancellation without another write."
+    }
+  ],
+  "rules": [
+    {
+      "id": "RUN-06.01",
+      "quote": "暂停菜单提供返回游戏、控制画面和返回大厅，保持运行横屏边界。",
+      "sources": ["docs/product/data/requirements.json:L1869-L1870", "docs/product/产品需求细则.md:L797"],
+      "verdict": "partial",
+      "confidence": "high",
+      "demand": "The landscape pause menu must offer resume, controls/settings and return to hall.",
+      "enforcement": ["android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L109-L114", "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L143-L165", "android/app/src/main/AndroidManifest.xml:L13-L18"],
+      "reason": "The common system-Back menu pauses and offers resume and return to hall; it never offers controls/settings. It keeps the authorized landscape Activity. Legacy modules have a separate landscape overlay editor, which does not add the missing action to the common Java menu and is unavailable in the original direct-touch modules.",
+      "findings": ["RUN-06-F1"]
+    },
+    {
+      "id": "RUN-06.02",
+      "quote": "设置项由模块能力声明生成，只开放实际验证支持的选项与范围。",
+      "sources": ["docs/product/data/requirements.json:L1873-L1874", "docs/product/产品需求细则.md:L798"],
+      "verdict": "partial",
+      "confidence": "high",
+      "demand": "Generate controls from each module's declared, actually implemented capability; do not expose an inert control for a different module.",
+      "enforcement": ["android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L358-L367", "docs/engineering/contracts/runtime-registry.schema.json:L67-L85", "devtools/hall_local.py:L77-L82", "devtools/hall_local.py:L100-L103"],
+      "reason": "OPT-88's touch_pad=false default correctly hides touch_controls and haptics for 2048/Fifteen. Audio has consumers in all three checked module families. However show_performance is unconditional: the original renderers consume neither that JSON key nor settings.txt's fps line, while the legacy Vulkan frontend really does render FPS. No performance capability field or corresponding gate exists in the checked registry contract/UI.",
+      "findings": ["RUN-06-F2"]
+    },
+    {
+      "id": "RUN-06.03",
+      "quote": "分辨率/帧率是目标或上限而不是性能承诺；需要重启的选项先说明并保留旧值。",
+      "sources": ["docs/product/data/requirements.json:L1877-L1878", "docs/product/产品需求细则.md:L799"],
+      "verdict": "implemented",
+      "confidence": "medium",
+      "demand": "Do not promise achieved performance from a target; explain deferred application and retain the active values until an explicitly required restart.",
+      "enforcement": ["android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L359-L367", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L223-L242", "docs/engineering/contracts/runtime-api-v1.h:L103", "android/app/src/main/cpp/bootstrap.c:L212-L216", "nxnative/dm/android/gfx_vk_present.c:L582-L587"],
+      "reason": "Current S17 exposes booleans, not resolution/frame-target ranges or a restart command, and explicitly states next launch. The running session keeps its launch-time immutable settings_json snapshot; Room edits are only copied on a later beginLaunch. The legacy Show FPS option is a measured present counter, not a requested frame-rate promise. This verdict is conditional on the present supported option set: it does not certify a future target/restart workflow or physical-device performance.",
+      "findings": []
+    },
+    {
+      "id": "RUN-06.04",
+      "quote": "从暂停进入竖屏控制页时冻结游戏输入，返回同一会话后恢复横屏，不重复启动。",
+      "sources": ["docs/product/data/requirements.json:L1881-L1882", "docs/product/产品需求细则.md:L800"],
+      "verdict": "absent",
+      "confidence": "high",
+      "demand": "Provide the S10-to-portrait-S17-and-back transition, keep input frozen throughout, and resume the same session without another native start.",
+      "enforcement": ["android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L99-L155", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L164-L169", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L328", "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt:L27-L28", "android/app/src/main/java/org/nsa/hall/MainActivity.kt:L79-L85"],
+      "reason": "Pause/input-freeze machinery exists, but no common pause-to-settings navigation, session-bearing settings return or portrait settings command exists. S17 is reached from hall management. Legacy native layout editing stays inside the landscape runtime and is not the specified portrait S17 transition. The finding is the missing transition, not an assertion that an existing transition leaks input or starts twice.",
+      "findings": ["RUN-06-F1"]
+    }
+  ],
+  "paths_walked": [
+    {
+      "path": "System Back -> GameActivity.pauseMenu -> PlaybackGate.pause -> nativeRequest(PAUSE) -> bootstrap.sync_playback -> module request/onPause",
+      "sources": ["android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L99", "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L115-L155", "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L167-L172", "android/app/src/main/java/org/nsa/hall/runtime/PlaybackGate.kt:L5-L15", "android/app/src/main/cpp/bootstrap.c:L86-L102", "android/app/src/main/cpp/bootstrap.c:L139-L147"],
+      "result": "Pause/resume is real. Continue reuses the same Activity; denied audio focus remains paused and explains the retry. The menu has no openControls action."
+    },
+    {
+      "path": "Return hall -> exitConfirmation -> nativeRequest(3) -> module exit -> correlated event/lease finish -> portrait MainActivity",
+      "sources": ["android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L157-L181", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L169-L171", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L279-L314", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L344-L379", "android/app/src/main/AndroidManifest.xml:L13-L18", "android/native-games/2048/game.c:L291-L297", "android/native-games/fifteen/game.c:L295-L301", "nxnative/dm/android/hall_adapter.c:L145-L155"],
+      "result": "Confirmed exit/force-choice paths exist; no save-success receipt is synthesized. This was read only as the RUN-06 menu return edge, not a full RUN-07 audit."
+    },
+    {
+      "path": "Hall manage -> game-settings -> save boolean -> HallViewModel.perform -> DAO.gameSettings -> beginLaunch settings projection -> PREPARE Binder -> bootstrap fields -> native settings",
+      "sources": ["android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L328", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L358-L367", "android/app/src/main/java/org/nsa/hall/MainActivity.kt:L58", "android/app/src/main/java/org/nsa/hall/data/Database.kt:L34", "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L102", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L121-L138", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L223-L246", "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt:L41-L58", "android/app/src/main/cpp/bootstrap.c:L212-L218"],
+      "result": "Per-game/local-player roots and Room values are real. Hall toggles persist immediately for next launch; there is no Hall settings draft/restart command. Generic persistence failures become a notice through perform. The native layout draft is a separate mechanism."
+    },
+    {
+      "path": "touch_pad registry -> trusted slot lookup -> S17 pad/haptics visibility",
+      "sources": ["docs/engineering/contracts/runtime-registry.schema.json:L71-L74", "devtools/hall_local.py:L77-L82", "devtools/hall_local.py:L100-L103", "android/app/src/main/java/org/nsa/hall/security/Trust.kt:L116-L129", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L362-L364"],
+      "result": "Originals declare false; legacy slot declares true. Missing/failed capability lookup safely hides pad/haptics. Do not re-report the repaired OPT-88 pad no-op issue."
+    },
+    {
+      "path": "2048 settings_json.audio -> audio_enabled -> update_audio; render/input/pause independently inspected",
+      "sources": ["android/native-games/2048/game.c:L110-L155", "android/native-games/2048/game.c:L176-L193", "android/native-games/2048/game.c:L194-L240", "android/native-games/2048/game.c:L250-L259", "android/native-games/2048/game.c:L277-L297"],
+      "result": "Audio=false prevents stream opening. Pause drops stale input/gesture ownership and releases audio. Renderer draws board/score/buttons only; no performance flag, settings.txt reader or FPS overlay exists."
+    },
+    {
+      "path": "Fifteen settings_json.audio -> audio_enabled -> update_audio; render/input/pause independently inspected",
+      "sources": ["android/native-games/fifteen/game.c:L117-L162", "android/native-games/fifteen/game.c:L183-L200", "android/native-games/fifteen/game.c:L201-L248", "android/native-games/fifteen/game.c:L258-L267", "android/native-games/fifteen/game.c:L281-L301"],
+      "result": "Same conclusion established from this module's own code: mute and pause have consumers; show_performance/FPS does not."
+    },
+    {
+      "path": "Legacy settings.txt fps/overlay/rumble -> settings_load -> dm_overlay_fps/g_set_overlay/haptics -> native draw/output",
+      "sources": ["nxnative/dm/android/hall_adapter.c:L118-L141", "nxnative/dm/android/front_android.c:L84-L113", "nxnative/dm/android/front_android.c:L292-L308", "nxnative/dm/android/front_android.c:L468-L468", "nxnative/dm/android/front_android.c:L498-L511", "nxnative/dm/android/front_android.c:L1267", "nxnative/dm/android/gfx_vk_present.c:L582-L594", "nxnative/dm/android/gfx_vk_present.c:L679", "nxnative/dm/android/gfx_vk_present.c:L872", "nxnative/dm/android/gfx_vk_present.c:L1044", "nxnative/dm/android/haptics_android.c:L27-L31"],
+      "result": "The legacy FPS control really measures presented frames and draws them. Its pad/haptic consumers exist. This refutes any claim that every module's performance switch is a no-op."
+    },
+    {
+      "path": "Legacy audio snapshot -> DM_AUDIO_MUTE -> final PCM output zeroing",
+      "sources": ["nxnative/dm/android/hall_adapter.c:L128", "nxnative/dm/host/hle_audio.c:L169-L174"],
+      "result": "Binary mute works in the checked legacy path. No numeric per-game gain control is exposed in S17."
+    },
+    {
+      "path": "Legacy menu -> held game/input release -> layout draft -> Save / Cancel / Discard / write failure / uncertain rename rollback",
+      "sources": ["nxnative/dm/android/front_android.c:L155-L170", "nxnative/dm/android/front_android.c:L469-L511", "nxnative/dm/android/front_android.c:L116-L135", "nxnative/dm/android/front_android.c:L677-L716", "nxnative/dm/android/overlay_layout.h:L114-L126", "nxnative/dm/android/gfx_vk_present.c:L457-L475", "nxnative/dm/android/front_android.c:L931-L945", "nxnative/dm/android/front_android.c:L992-L1018"],
+      "result": "Draft is copied separately, bounds are clamped, dirty cancellation prompts, successful save alone promotes draft, failures retain editor/error. Failed directory sync requires committed-layout restoration before discard. The legacy overlay is landscape and has no portrait-S17 or return-hall bridge; system Back is intentionally delegated to Java."
+    }
+  ],
+  "searched": [
+    {
+      "pattern": "RUN-06",
+      "scope": "docs/product/data/requirements.json; docs/product/产品需求细则.md",
+      "result": "One requirement, all four exact rules: JSON L1864-L1899; detailed spec L788-L802."
+    },
+    {
+      "pattern": "openControls|game-settings|S17|startActivity|SCREEN_ORIENTATION_PORTRAIT",
+      "scope": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt; GameProcessService.kt",
+      "result": "0 matches. Full GameActivity and service protocol handlers were also read; only pause/resume/exit and launch/window-status flows exist."
+    },
+    {
+      "pattern": "requestedOrientation|SCREEN_ORIENTATION|game-settings|readNavigation",
+      "scope": "GameActivity.kt; HallApp.kt; MainActivity.kt; AndroidManifest.xml",
+      "result": "GameActivity has one orientation assignment, authorizeLandscape at L112. S17 is a HallApp route entered at L328. MainActivity intent navigation only handles transfer actions at L79-L85; portrait is fixed in the manifest."
+    },
+    {
+      "pattern": "show_performance|settings\\.txt|fps|performance|quality|resolution|frame.?rate|volume",
+      "scope": "android/native-games/2048/game.c; android/native-games/fifteen/game.c",
+      "result": "0 matches. Both full native files/renderers and exported entry points were read; settings_json matches only the audio=false consumer in each module (2048 L288; Fifteen L292)."
+    },
+    {
+      "pattern": "performance|quality|resolution|frame.?rate|fps|volume|feature_flags|CapabilityOptions",
+      "scope": "docs/engineering/contracts/runtime-registry.schema.json; runtime-api-v1.h",
+      "result": "0 matches. Registry has touch_pad (default false) and a settings schema identity; no declared performance/quality/range feature exists. ABI info is identity/schema only and commands are pause/resume/exit/cancel."
+    },
+    {
+      "pattern": "quality|resolution|frame.?rate|fps.?target|volume",
+      "scope": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+      "result": "0 matches. Direct S17 read L358-L367 establishes the available boolean controls and absence of a target/volume-range/restart editor."
+    },
+    {
+      "pattern": "touch_pad|show_performance",
+      "scope": "Tracked runtime/UI/generator sources, excluding third-party/generated/build/private trees",
+      "result": "Relevant consumers are HallApp L362/L366, SessionController L230 and devtools/hall_local.py L82/L102. Only touch_pad gates UI; show_performance is translated to fps= for legacy consumption."
+    },
+    {
+      "pattern": "g_set_fps|dm_overlay_fps|OVM_FPS|settings_save_layout|ed_close|OVE_SAVE_FAILED|OVE_DISCARD_FAILED",
+      "scope": "nxnative/dm/android/front_android.c; overlay_layout.h; gfx_vk_present.c",
+      "result": "Found real legacy settings/FPS draw chain and existing durable draft/error/discard safeguards; read the listed paths rather than treating all native modules as equivalent."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RUN-06-F1",
+      "kind": "implementation_gap",
+      "priority": "P2",
+      "title": "Common pause menu cannot open controls or return from portrait S17 in the same session",
+      "rules": ["RUN-06.01", "RUN-06.04"],
+      "location": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L143-L155",
+      "trigger": "During an entered game, use system Back and try to adjust the game's supported controls, picture or sound settings while retaining the running session.",
+      "consequence": "The pause dialog offers only continue or return to hall. There is no route to portrait S17 and back to the original paused session. Originals have no alternate native settings menu; the legacy layout editor is a separate landscape overlay and does not complete this flow. The player must end the session to reach ordinary hall management settings, losing any uncommitted in-memory progress if they choose that exit.",
+      "evidence": ["android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L143-L165", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L328", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L358-L367", "android/app/src/main/java/org/nsa/hall/MainActivity.kt:L79-L85", "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt:L27-L28"],
+      "refutation_checked": "Existing PlaybackGate/bootstrap/native pause logic does freeze input; no input-leak finding is asserted. Legacy menu Edit layout is real (front_android.c L504/L683-L699), but it stays in the landscape native Activity, has no hall bridge, and unified-hall Back deliberately returns unhandled to Java (L937-L940). Existing same-game Activity reuse is not a settings navigation action.",
+      "recommendation": "Add the declared controls action and an authenticated same-session S17 navigation/return flow. Keep the runtime paused across portrait settings and restore the same paused landscape session on apply/cancel/back, without another native start. Continue to expose only module-supported controls.",
+      "test": "On each original module and a pad-capable legacy module, enter a game, open system Back, open S17, apply/cancel/back, and verify unchanged session_id/generation/PID, one native start, frozen/stale-input rejection, portrait settings then landscape return, and unchanged values after cancelling a draft. Include session-ended and persistence-failure paths. These are proposed tests, not executed acceptance."
+    },
+    {
+      "id": "RUN-06-F2",
+      "kind": "implementation_gap",
+      "priority": "P2",
+      "title": "Performance switch is rendered for original modules that never consume it",
+      "rules": ["RUN-06.02"],
+      "location": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L366",
+      "trigger": "Manage 2048 or Fifteen, enable 显示性能信息, and start that game again.",
+      "consequence": "Room records show_performance and SessionController writes fps=1, but neither original module reads that file/key or renders performance data. The displayed setting has no effect even after the advertised next launch.",
+      "evidence": ["android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L361-L366", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L227-L241", "android/native-games/2048/game.c:L176-L193", "android/native-games/2048/game.c:L277-L289", "android/native-games/fifteen/game.c:L183-L200", "android/native-games/fifteen/game.c:L281-L293", "docs/engineering/contracts/runtime-registry.schema.json:L67-L85"],
+      "refutation_checked": "OPT-88 correctly gates the unrelated touch-pad/haptics group with touch_pad=false (HallApp L362-L364; hall_local.py L82); it does not gate the performance group. Audio=false is consumed by both original modules. Legacy settings_load reads fps (front_android.c L99), dm_overlay_fps checks it (L468), and gfx_vk_present.c L582-L594/L679 draws measured FPS: this is a module-specific gap, not a universal no-op claim.",
+      "recommendation": "Declare performance-display support per runtime slot with a false/unsupported default, and generate S17 from that declaration; either hide this switch for originals or implement and verify their real performance display before advertising it. Preserve the existing touch_pad gate.",
+      "test": "Assert original slot capabilities produce no inert performance/pad/haptics controls and preserve their working audio control. For a declared FPS-capable legacy slot, toggle off/on, restart, verify the actual overlay follows the persisted value and shows measured/unknown data rather than a promised target. Include absent-capability and invalid-slot fallbacks. Proposed only."
+    }
+  ],
+  "existing_protections": [
+    {"claim": "touch_pad defaults false and gates screen-pad/haptics UI; originals are explicitly false.", "sources": ["docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md:L23", "docs/engineering/contracts/runtime-registry.schema.json:L71-L74", "devtools/hall_local.py:L82", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L362-L364"]},
+    {"claim": "Active settings are immutable launch snapshots in per-game/local-player roots; no live settings mutation or implicit restart is performed by S17.", "sources": ["android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L102", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L227-L242", "docs/engineering/contracts/runtime-api-v1.h:L103"]},
+    {"claim": "Pause rejects stale original input/gestures; original control loops release audio and wait for events. Resume is explicit and audio-focus gated.", "sources": ["android/app/src/main/java/org/nsa/hall/runtime/PlaybackGate.kt:L10-L15", "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L125-L141", "android/native-games/2048/game.c:L128-L130", "android/native-games/2048/game.c:L194-L201", "android/native-games/2048/game.c:L236-L257", "android/native-games/fifteen/game.c:L135-L137", "android/native-games/fifteen/game.c:L201-L208", "android/native-games/fifteen/game.c:L244-L265"]},
+    {"claim": "Legacy layout Save/Cancel/Discard, clamping, write/flush/fsync/close/rename/directory-sync checks, uncertain replacement restoration and visible errors already exist.", "sources": ["nxnative/dm/android/front_android.c:L116-L133", "nxnative/dm/android/front_android.c:L683-L716", "nxnative/dm/android/gfx_vk_present.c:L457-L475"]},
+    {"claim": "No unsupported numeric resolution/frame-target controls or achievement guarantees are added by current S17; legacy FPS is an actual measured present count.", "sources": ["android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L358-L367", "nxnative/dm/android/gfx_vk_present.c:L582-L587"]},
+    {"claim": "Settings reset has a scope preview, next-launch explanation and explicit cancel/confirm UI.", "sources": ["android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L365", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L537-L554"]}
+  ],
+  "open_questions": [
+    "Exact-candidate physical-device behavior for orientation, audio focus, controller routing and fault injection remains user-deferred. No physical acceptance can be inferred from these source paths.",
+    "The design prototype S17 at docs/design/obsidian-portrait/prototype/app.js:L72 illustrates a numeric 0-100 volume slider and explicit Save; current source implements next-launch binary mute and immediate Room persistence. The four RUN-06 rules do not declare a mandatory numeric gain range or a supported module range. Do not invent that range as a third finding; product/contract clarification is needed before adding such a control.",
+    "No quality/frame-target/restart editor is currently exposed. Any later declaration must also define verified ranges, target wording and restart/cancel retention; RUN-06.03's present conditional verdict does not certify that future behavior."
+  ],
+  "not_checked": ["Other requirement identities beyond dependency edges necessary for RUN-06", "Unrelated standalone native menu/game-port behavior", "Binary provenance/rebuild or test execution", "APK/device/G0/performance/fault/deployment acceptance"],
+  "verification": {
+    "method": "Read-only rg/Get-Content and git identity inspection, plus report JSON parsing after authoring.",
+    "tests_executed": false,
+    "implementation_modified": false,
+    "independent_refutation": "Not performed by this author; no further delegation was authorized. Findings are ready for independent code/spec refutation by the parent review.",
+    "unreadable_documents": [],
+    "unreviewed_rules": [],
+    "allowed_outputs": ["docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/RUN-06.json", "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/RUN-06.md"]
+  }
+}

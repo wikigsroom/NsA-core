@@ -1,0 +1,39 @@
+{
+  "id": "RUN-06",
+  "priority": "P0",
+  "statement": "暂停菜单可返回游戏、调整已验证的画质/帧率目标、控制布局、音量和返回大厅。画质目标只表示上限或设置，不承诺所有设备达到该帧率。",
+  "rules": [
+    {
+      "id": "RUN-06.01",
+      "text": "暂停菜单提供返回游戏、控制画面和返回大厅，保持运行横屏边界。"
+    },
+    {
+      "id": "RUN-06.02",
+      "text": "设置项由模块能力声明生成，只开放实际验证支持的选项与范围。"
+    },
+    {
+      "id": "RUN-06.03",
+      "text": "分辨率/帧率是目标或上限而不是性能承诺；需要重启的选项先说明并保留旧值。"
+    },
+    {
+      "id": "RUN-06.04",
+      "text": "从暂停进入竖屏控制页时冻结游戏输入，返回同一会话后恢复横屏，不重复启动。"
+    }
+  ],
+  "screens": [
+    "S10",
+    "S17"
+  ],
+  "owner": "Android / 原生运行层",
+  "acceptance": [
+    "AC-R04"
+  ],
+  "work_items": [
+    "T-14"
+  ],
+  "technical_document": "../../engineering/03-runtime-integration.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [],
+  "review_depth": "source-deep"
+}

@@ -1,0 +1,42 @@
+{
+  "id": "CAT-08",
+  "priority": "P0",
+  "statement": "目录、封面与最近一次兼容结果可缓存。离线或目录更新失败时展示缓存时间；旧缓存不能覆盖本地已知的包撤回或严重故障限制。",
+  "rules": [
+    {
+      "id": "CAT-08.01",
+      "text": "缓存目录元数据、封面引用与支持结果，记录 etag、快照、采集时间及作用域。"
+    },
+    {
+      "id": "CAT-08.02",
+      "text": "离线读取最近可用缓存，标出时间；网络失败不把已缓存目录清空。"
+    },
+    {
+      "id": "CAT-08.03",
+      "text": "局部缓存更新以事务/快照替换，不能拼接不同资格或不同快照的数据。"
+    },
+    {
+      "id": "CAT-08.04",
+      "text": "已知版本阻断与可信根更新单独保留，普通缓存清理不能清除这些记录。"
+    }
+  ],
+  "screens": [
+    "S01",
+    "S27"
+  ],
+  "owner": "Android / 目录服务",
+  "acceptance": [
+    "AC-C04"
+  ],
+  "work_items": [
+    "T-06",
+    "T-07"
+  ],
+  "technical_document": "../../engineering/06-services-api.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [
+    "CON-13"
+  ],
+  "review_depth": "source-deep"
+}

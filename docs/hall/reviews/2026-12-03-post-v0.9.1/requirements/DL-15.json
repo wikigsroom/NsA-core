@@ -1,0 +1,147 @@
+{
+  "requirement_id": "DL-15",
+  "source_commit": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "review_date": "2026-12-03",
+  "input": "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/DL-15.json",
+  "review_depth": "source-deep",
+  "verdict": "partial",
+  "confidence": "high",
+  "implementation_status_preserved": "not_accepted",
+  "acceptance_ids_preserved": ["AC-D12"],
+  "work_item_ids_preserved": ["T-23"],
+  "scope_classification": "P1 deferred; scope change required before enabling speed limits, reordering or automatic game start. Their absence is not a P0 defect. Current fixed FIFO/manual-start behavior and background successful-completion signaling are reviewed separately.",
+  "rules": [
+    {
+      "id": "DL-15.01",
+      "text": "限速、重排和完成后开始属于 P1，首版只提供固定 FIFO 与手动开始。",
+      "verdict": "implemented",
+      "spec_refs": ["docs/product/产品需求细则.md:L551", "docs/product/页面与交互验收规格.md:L95,L291", "docs/product/开发计划与验收矩阵.md:L55,L99"],
+      "code_refs": [
+        "android/app/src/main/java/org/nsa/hall/data/Database.kt:L37-L38",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferQueue.kt:L11-L22,L25-L35",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L30-L31,L68-L92",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L167-L169,L323,L369-L372,L730-L748"
+      ],
+      "rationale": "Persisted creation time plus task ID fixes ordering. Legacy draining rereads after each task; UIDT delivery defers to earlier eligible tasks; the shared file lease serializes execution. Paused/blocked tasks can yield to the next eligible task, as the UI discloses. Completed installs expose a manual Start button. No optional speed-limit/reorder/autostart control was found; this matches first-version scope."
+    },
+    {
+      "id": "DL-15.02",
+      "text": "自动开始必须是该任务明确选择，且 App 前台、安装 ready、没有其他会话并再次检查条件。",
+      "verdict": "absent",
+      "applicability": "Deferred P1 autostart admission bundle; no current automatic-launch entry point. Absence is not a finding.",
+      "spec_refs": ["docs/product/产品需求细则.md:L552"],
+      "code_refs": [
+        "android/app/src/main/java/org/nsa/hall/data/Database.kt:L12-L18",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L167-L169,L310,L323",
+        "android/app/src/main/java/org/nsa/hall/MainActivity.kt:L70-L72",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L172-L181,L204-L214,L256-L264",
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L407-L413,L428-L445"
+      ],
+      "rationale": "No per-task auto-launch selection exists and completion never invokes SessionController.launch. Existing manual admission checks ready installation and session exclusion again under the operation/transaction boundaries, rejects late cancellation, and requires a RESUMED source before opening GameActivity. These protections do not constitute implementation or acceptance of the optional auto-launch feature."
+    },
+    {
+      "id": "DL-15.03",
+      "text": "后台完成只发可见通知，不主动打开界面或旋转设备。",
+      "verdict": "partial",
+      "spec_refs": ["docs/product/产品需求细则.md:L553", "docs/product/开发计划与验收矩阵.md:L99"],
+      "code_refs": [
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L45,L245,L250-L260",
+        "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L94-L105,L146-L157,L249-L250",
+        "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt:L50-L61",
+        "android/app/src/main/java/org/nsa/hall/data/Database.kt:L53",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt:L24-L26,L39-L43,L53-L55",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt:L22-L28",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt:L91-L107",
+        "android/app/src/main/AndroidManifest.xml:L13-L18",
+        "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L109-L112"
+      ],
+      "rationale": "Completion updates Room and cleans installation state without opening an Activity or rotating the device. Progress notifications contain user-triggered PendingIntents only. However, success has no terminal completion-notification sender; UIDT explicitly removes its ongoing notification at job end. This remains observable with reminders enabled and OS notification permission/channel allowed.",
+      "finding_ids": ["DL-15-F1"]
+    },
+    {
+      "id": "DL-15.04",
+      "text": "取消或重建后按持久化选择判断，不能借默认值偷偷扩大自动开始范围。",
+      "verdict": "absent",
+      "applicability": "Deferred P1 persistence contract for auto-launch selection; no automatic-launch scope can currently widen. Absence is not a finding.",
+      "spec_refs": ["docs/product/产品需求细则.md:L554"],
+      "code_refs": [
+        "android/app/src/main/java/org/nsa/hall/data/Database.kt:L12-L18,L43-L55,L86-L99",
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L107-L114,L328-L331,L345-L359",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt:L32-L45,L76-L84",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L106-L116",
+        "android/app/src/main/java/org/nsa/hall/data/Preferences.kt:L13-L18"
+      ],
+      "rationale": "TransferRecord persists download run/pause/cancel intent and command generation, not permission to launch a game. Cancellation increments generation, conditional progress cannot overwrite it, reconciliation preserves pause/cancel, and cold-start recovery pauses undelivered work. Neither reconstruction nor the default download intent run grants automatic game start. A future implementation still needs an explicit persisted per-task opt-in and its cancellation/migration semantics."
+    }
+  ],
+  "paths_checked": [
+    {
+      "entry": "Confirmed download and queue execution",
+      "path": "HallRepository.enqueue -> persist TransferRecord -> TransferScheduling.submit -> legacy drain or per-task UIDT -> TransferLease -> creation/id ordering and current eligibility",
+      "refs": ["android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L312-L333", "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt:L30-L71", "android/app/src/main/java/org/nsa/hall/transfer/TransferQueue.kt:L11-L35", "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L68-L92"]
+    },
+    {
+      "entry": "Successful background completion",
+      "path": "TransferRunner.perform -> Installation.install/finish -> InstallCommit.recover -> activate -> DAO completeTransfer -> cleanup -> runner returns -> jobFinished or Worker success; no terminal notification",
+      "refs": ["android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L45,L250-L260", "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L94-L105,L146-L157,L249-L250", "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt:L50-L61", "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt:L53-L55", "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt:L24-L28"]
+    },
+    {
+      "entry": "Manual game start and notification tap",
+      "path": "Start button -> startGame -> HallViewModel.launch -> SessionController -> repeated ready/session checks -> RESUMED activity handoff. Notification tap instead opens MainActivity downloads navigation; it has no game-launch command.",
+      "refs": ["android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L167-L179,L323", "android/app/src/main/java/org/nsa/hall/MainActivity.kt:L70-L85", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L172-L214,L256-L264", "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt:L91-L107"]
+    },
+    {
+      "entry": "Cancel or cold reconstruction",
+      "path": "transferAction -> persisted command/generation -> cancel scheduler and cleanup; checkpoint rejects changed intent/generation; reconcileTransfer preserves command; recoverColdStart pauses work without same-task/generation delivery proof",
+      "refs": ["android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L107-L114,L345-L359", "android/app/src/main/java/org/nsa/hall/data/Database.kt:L43-L55", "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L106-L116", "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt:L76-L84"]
+    }
+  ],
+  "findings": [
+    {
+      "id": "DL-15-F1",
+      "priority": "P2",
+      "kind": "implementation_gap",
+      "rule_ids": ["DL-15.03"],
+      "title": "Background success does not send a completed notification",
+      "spec_refs": ["docs/product/产品需求细则.md:L553"],
+      "code_refs": ["android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L45,L245,L258-L260", "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L94-L105", "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt:L50-L61", "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt:L24-L26,L39-L43,L53-L55", "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt:L22-L28", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L371,L450"],
+      "trigger": "User enables completion reminders, permits OS notifications and the downloads channel, confirms a download, backgrounds the hall, and the task successfully installs. Completion reaches Room completed, but no success notification is posted. UIDT removes the ongoing job notification at job end; the legacy worker returns success without posting a terminal notification.",
+      "consequence": "The user receives no explicit successful-completion notification and must revisit the download history to learn the game is ready. This is independent of optional speed limits, ordering controls and auto-launch; it is not a P0 issue or merely a progress-stage wording discrepancy.",
+      "protections": [
+        "Completed state and ready installation remain persisted and are visible in the download history.",
+        "No completion path starts GameActivity or changes orientation; user interaction is required for game start.",
+        "Notification permission denial, a blocked channel or a disabled reminder preference can legitimately suppress optional terminal reminders; the finding assumes those permit delivery."
+      ],
+      "recommendation": "After durable successful completion, post a task-bound terminal notification respecting the user's reminder preference and OS notification permission/channel. Make completion delivery recoverable and deduplicated across journal replay; a tap should open the relevant hall task without automatically launching a game.",
+      "validation": {
+        "performed": "Static production-source tracing and targeted searches only; no tests or device execution.",
+        "proposed": ["With reminders/permission/channel enabled, background one successful task on both scheduling branches and verify a completed notification remains after execution ends.", "Replay completion recovery and verify one task-bound terminal notice; disable reminders or OS permission and verify suppression without surprise navigation/orientation."]
+      },
+      "confidence": "high"
+    }
+  ],
+  "searched": [
+    {
+      "scope": "android/app/src/main",
+      "patterns": ["auto.?start", "auto_start", "autostart", "startAfter", "launchAfter", "speedLimit", "rateLimit", "reorder", "setFullScreenIntent", "\\.notify\\("],
+      "result": "Zero matches in the production source. Cross-checked TransferRecord, Preferences, download settings and manual launch callers; optional features and a terminal NotificationManager.notify sender are absent. The separate notify callback is not covered by the dot-notify pattern and was traced below."
+    },
+    {
+      "scope": "android/app/src/main/java/org/nsa/hall",
+      "patterns": ["notify(", "NotificationManager", "transferNotification", "setNotification", "setForeground", "completeTransfer", "notifications"],
+      "result": "Runner notify callback has only preparing and downloaded-byte calls (L45,L245); adapters use it for ongoing job/foreground notifications. Installation completion callback only updates Room. HallApplication creates a channel, UI checks permission/channel and exposes notifications preference; no terminal completion observer/sender found."
+    },
+    {
+      "scope": "android/app/src/main/java/org/nsa/hall",
+      "patterns": ["orderedTransfers", "ORDER BY created, id", "drainTransferQueue", "commandGeneration", "reconcileTransfer", "recoverColdStart", "startGame", "controller.launch", "startActivity(", "requestedOrientation"],
+      "result": "Both queue branches, persisted intent/cancel/rebuild paths and the manual launch caller were traced. Runtime Activity creation is confined to SessionController's foreground-checked handoff; the orientation assignment is in GameActivity. Transfer notification PendingIntents require user interaction and route to downloads. Other Activity calls concern explicit settings/share/App updater UI, not content completion."
+    }
+  ],
+  "protections": ["Global transfer file lease and stable persisted ordering", "Download intent/generation guards survive cancellation and reconstruction", "Manual launch revalidates ready installation and exclusive session", "Foreground-checked Activity handoff; portrait hall and no completion-triggered rotation"],
+  "open_questions": [
+    "Future autostart opt-in storage, cancellation/reset semantics and foreground/ready/session rechecks remain deferred design/implementation work; no approval or acceptance is inferred.",
+    "OS notification appearance, task timing and AC-D12 configuration/rate/foreground recordings were not executed. Source review does not establish physical acceptance.",
+    "This review covers successful terminal signaling, not a separate audit of notification stage text, all transfer protocol paths or failure reminders."
+  ],
+  "constraints_observed": ["Only DL-15.json and DL-15.md written", "No app/test/ledger edits", "No tests run", "No phone/ADB", "No Docker/WSL/VM/emulator", "No browser/deployment/private-material access"]
+}

@@ -1,0 +1,101 @@
+{
+  "requirement_id": "NFR-01",
+  "source_commit": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "review_date": "2026-12-03",
+  "input": "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/NFR-01.json",
+  "review_depth": "source-deep",
+  "verdict": "partial",
+  "confidence": "high for source findings; physical timing unverified",
+  "implementation_status_preserved": "not_accepted",
+  "acceptance_ids_preserved": ["AC-N01"],
+  "work_items_preserved": ["T-22"],
+  "physical_p95": {"cached_startup_3s": "unverified", "catalogue_first_page_2s": "unverified"},
+  "rules": [
+    {
+      "id": "NFR-01.01",
+      "text": "参考机缓存冷启动到可交互 p95≤3s；目录首屏正常网络 p95≤2s，分别记录网络和服务耗时。",
+      "verdict": "partial",
+      "spec_refs": ["docs/product/产品需求细则.md:L1337", "docs/engineering/08-quality-governance.md:L74-L75"],
+      "code_refs": ["android/app/src/main/java/org/nsa/hall/data/Api.kt:L131-L156", "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L203-L225", "services/catalog/app.py:L513-L526,L709-L728"],
+      "reason": "HTTP elapsed and server duration exist; interactive-startup and request-to-operable-page samples do not. Neither numeric target is judged.",
+      "finding_ids": ["NFR-01-F1"]
+    },
+    {
+      "id": "NFR-01.02",
+      "text": "性能测试注明样本数、冷热状态、网络与设备；缺少参考机和足够样本时不宣称达标。",
+      "verdict": "implemented",
+      "spec_refs": ["docs/product/产品需求细则.md:L1338", "docs/product/开发计划与验收矩阵.md:L160"],
+      "code_refs": ["docs/engineering/08-quality-governance.md:L70-L85", "docs/hall/requirement-coverage.md:L99"],
+      "reason": "Present reporting withholds acceptance and requires at least 30 independent samples plus conditions. Actual sampling remains unverified.",
+      "finding_ids": []
+    },
+    {
+      "id": "NFR-01.03",
+      "text": "UI 主线程不得执行包校验、解包、长网络或同步 Vulkan 探测。",
+      "verdict": "implemented",
+      "spec_refs": ["docs/product/产品需求细则.md:L1339"],
+      "code_refs": ["android/app/src/main/java/org/nsa/hall/MainActivity.kt:L45-L58", "android/app/src/main/java/org/nsa/hall/data/Api.kt:L131-L156", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L202-L246", "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L30-L35,L258", "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt:L48-L57", "android/app/src/main/java/org/nsa/hall/runtime/PreparedNativeLibrary.kt:L29-L42", "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt:L28-L60", "android/app/src/main/cpp/bootstrap.c:L151-L170"],
+      "reason": "Traced network, validation/extraction and launch preparation use IO or a preparation thread. Native Vulkan queries use a daemon thread; read does not probe.",
+      "finding_ids": []
+    },
+    {
+      "id": "NFR-01.04",
+      "text": "分页、惰性图片和尺寸匹配解码，进入游戏前释放无用大图和动画。",
+      "verdict": "partial",
+      "spec_refs": ["docs/product/产品需求细则.md:L1340", "docs/engineering/02-android-client.md:L7"],
+      "code_refs": ["android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L235-L275,L286-L294,L585,L618-L625,L685", "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L202-L225"],
+      "reason": "Discovery/library are lazy; search composes all accumulated pages and their image consumers. Image frames and cover-release controls exist; decoder/painter behavior is unverified.",
+      "finding_ids": ["NFR-01-F2"]
+    }
+  ],
+  "findings": [
+    {
+      "id": "NFR-01-F1",
+      "priority": "P2",
+      "kind": "validation_gap",
+      "rule_ids": ["NFR-01.01"],
+      "title": "Existing timings stop before the required interactive endpoints",
+      "trigger": "Use existing catalogue diagnostics to evaluate AC-N01.",
+      "impact": "Latest HTTP elapsed/server_ms omit post-response evaluation, persistence and UI interaction, and supply no cached-startup samples. Numeric compliance cannot be determined; total minus server is not isolated network time.",
+      "evidence_refs": ["android/app/src/main/java/org/nsa/hall/data/Api.kt:L132-L146", "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L203-L225", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L875-L880", "services/catalog/app.py:L513-L526,L709-L728"],
+      "recommendation": "Correlate startup/first-interaction and request/operable-page endpoints; distinguish transport, server and UI intervals.",
+      "test": "Future authorized reference-device campaign: at least 30 independent samples per specified condition, with environment, failures and percentile method. Not executed."
+    },
+    {
+      "id": "NFR-01-F2",
+      "priority": "P2",
+      "kind": "code_gap",
+      "rule_ids": ["NFR-01.04"],
+      "title": "Search eagerly creates rows and image consumers for accumulated pages",
+      "trigger": "Search multiple matching pages, select matching status and repeatedly load more.",
+      "impact": "Ordinary Column/forEach composes offscreen results and starts their AsyncImage consumers as loaded pages grow. This violates lazy-image behavior without demonstrating OOM or latency failure.",
+      "evidence_refs": ["android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L202-L225", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L286-L294,L585,L618-L625,L685"],
+      "recommendation": "Use keyed lazy search items and preserve query/scroll restoration.",
+      "test": "Compare composed rows and image requests at 24/240/1000 loaded results; offscreen requests must follow viewport demand. Not executed."
+    }
+  ],
+  "paths_walked": [
+    "HallApplication.kt:L13-L20 -> MainActivity.kt:L95-L108 -> initialize/perform:L45-L58 -> HallRepository.kt:L107-L175 -> HallApp.kt:L206-L246: cache restoration precedes ready; recovery scans remain awaited.",
+    "MainActivity.kt:L53-L55: cached startup launches only background policy refresh; missing cache triggers refresh. HallRepository.kt:L180-L231 -> Api.send:L131-L156 -> evaluation/persistence -> catalog flow -> composition.",
+    "HallRepository.kt:L202-L225 -> HallApp.kt:L286-L294 -> ScrollPage:L585 -> GameRow:L685 -> Cover:L618-L625: aggregate pagination reaches eager rendering."
+  ],
+  "controls": [
+    "Client requests 24 items; server caps pages at 50 (services/catalog/app.py:L278). Snapshot defaults are 10000 entries/16 MiB, enforced before materialization (config.py:L53-L56; catalogue_query.py:L103-L105). Accumulation is bounded.",
+    "Bounded cover frames and handoff cache clear exist (HallApp.kt:L122-L126,L203,L618-L625); activity entry waits for acknowledgement (SessionController.kt:L256-L264). No measured release/decoder claim."
+  ],
+  "searched": [
+    {"scope": "android/app/src; android/native-games; services (*.kt, *.java, *.py, *.c)", "pattern": "reportFullyDrawn|FullyDrawnReporter|Macrobenchmark|StartupTiming|TimeToInitialDisplay|first_interactive|hall_startup|startup_ms|catalogue_visible|network_ms", "result": "0 hits; actual startup/render path also read."},
+    {"scope": "Android main; services/catalog/app.py", "pattern": "catalogueTiming|Server-Timing|catalogue_server_p95_ms|elapsed_ms|server_ms", "result": "Client latest HTTP record, diagnostic copy, server header/p95 and unrelated runtime session diagnostics; no hall interactive endpoint."},
+    {"scope": "HallRepository.kt; HallApp.kt", "pattern": "limit=24|resultItems =|visibleCatalogue.forEach|fun ScrollPage|AsyncImage|LazyColumn", "result": "24-item accumulation; eager search Column; lazy discovery/library/download siblings; bounded cover frames."},
+    {"scope": "DeviceCapabilities.kt; GameProcessService.kt; bootstrap.c", "pattern": "Thread|PREPARE|nativeProbe|vkCreateInstance|vkEnumeratePhysicalDevices", "result": "Preparation hashing and Vulkan queries traced to worker threads."},
+    {"scope": "frozen source/spec", "pattern": "git rev-parse HEAD; git diff --quiet -- android services docs/product docs/engineering", "result": "Assigned commit matched; tracked source/spec unchanged."}
+  ],
+  "open_questions": [
+    "Reference device/network selection and both 30-sample campaigns remain unverified. No latency, OOM or ANR is inferred from source.",
+    "Awaited recovery/file scanning cost, Coil decoder dimensions, screenshot-painter retention and actual handoff memory release require later measurement."
+  ],
+  "tests": {"executed": [], "reason": "Read-only source review; no builds, tests or device execution authorized."},
+  "not_checked": ["Other requirements", "Deployment", "Private game/credential materials", "Browser/device/ADB/emulator/virtualization"],
+  "writes": ["docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/NFR-01.json", "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/NFR-01.md"],
+  "acceptance_status_changed": false
+}

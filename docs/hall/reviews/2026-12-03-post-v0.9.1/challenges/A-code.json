@@ -1,0 +1,530 @@
+{
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "perspective": "code",
+  "reviewer": "challenge091_a_code",
+  "results": [
+    {
+      "local_id": "APP-05-F1",
+      "disposition": "retain",
+      "priority": "P3",
+      "kind": "code_gap",
+      "reason": "Attempted to refute through the outer scaffold and cache restoration. A same-binding refresh leaves the existing list and timestamp intact; its failure only records an error. The search branch renders those rows and generic error text without consuming catalogueUpdated, restoredCache or hasCache.",
+      "counterevidence": "Discovery and network recovery already disclose cache time. A changed query/genre clears mismatched results, and restoreCatalogueContext only restores a matching endpoint/query/genre snapshot. Thus this is neither fabricated search data nor failure to retain useful results. Those protections do not add a timestamp to the active search page. The trace establishes a source omission; no offline UI or process-recreation sequence was executed.",
+      "source_refs": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 180,
+          "line_end": 200
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 223,
+          "line_end": 231
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 142,
+          "line_end": 157
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/CatalogueBinding.kt",
+          "line_start": 13,
+          "line_end": 17
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 214,
+          "line_end": 239
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 286,
+          "line_end": 295
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 408,
+          "line_end": 414
+        }
+      ],
+      "final_claim": "Retain only missing cache provenance/time on search results reused after same-query failure or matching-cache restoration.",
+      "recommendation": "Reuse the existing cache disclosure on search, keeping its bound query, prior rows and original update time; preserve the changed-query clearing safeguard."
+    },
+    {
+      "local_id": "APP-07-F1",
+      "disposition": "narrow",
+      "priority": "P3",
+      "kind": "code_gap",
+      "reason": "The featured library action computes usable solely from the active install's ready state. Featured passes the supplied Continue label and callback directly to an enabled button. Policy reconciliation changes summaries and the blocked set, not that install state, so the inconsistent action survives.",
+      "counterevidence": "The same featured card already displays Version suspended through CardSupport and LocalBlockedVersions, including when its catalogue target differs from the installed version. Detail suppresses Continue and explains preservation. Actual execution rechecks policy at preflight and again under the final session-claim lock; ready resources are intentionally retained. This refutes a missing library warning or policy bypass and lowers the consequence to a contradictory button. No launch or device transition was executed.",
+      "source_refs": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 249,
+          "line_end": 262
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 643,
+          "line_end": 668
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 686,
+          "line_end": 696
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 310,
+          "line_end": 315
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 285,
+          "line_end": 300
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 401,
+          "line_end": 413
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 427,
+          "line_end": 445
+        }
+      ],
+      "final_claim": "The featured library Continue button contradicts its own blocked badge and the detail action; the blocked game still cannot launch.",
+      "recommendation": "Derive the button and reason from the active release's policy/readiness facts, sharing that presentation with detail while retaining both execution-time policy checks."
+    },
+    {
+      "local_id": "APP-07-F2",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "code_gap",
+      "reason": "Read both scheduler consumers rather than relying on the notification helper's name. Detail exposes raw task.state; cards translate it. Runner publishes notifications before work and at downloaded chunks, while verifying/installing update Room without another notification. The helper receives no game/version metadata and always adds pause for a nonempty task ID.",
+      "counterevidence": "Displayed downloaded bytes remain true, and neither notification claims installation completion. Pause is supported by the DAO across unfinished phases, increments generation and is noticed at executor checkpoints; its presence is not an unsafe command. UIDT callbacks verify generation/job identity, cancellation opens confirmation, and completed jobs remove their notification. These controls do not resolve stage/name/version or surface-action inconsistency. Actual OS notification appearance and timing were not observed.",
+      "source_refs": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 521,
+          "line_end": 532
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 757,
+          "line_end": 796
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+          "line_start": 91,
+          "line_end": 107
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "line_start": 19,
+          "line_end": 28
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt",
+          "line_start": 24,
+          "line_end": 26
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt",
+          "line_start": 39,
+          "line_end": 55
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "line_start": 43,
+          "line_end": 45
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "line_start": 244,
+          "line_end": 258
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "line_start": 106,
+          "line_end": 118
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "line_start": 43,
+          "line_end": 47
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "line_start": 204,
+          "line_end": 204
+        }
+      ],
+      "final_claim": "Retain presentation consistency: raw detail stages and generic, phase-stale notifications differ from task cards. Do not characterize pause or retained byte text as corrupting work.",
+      "recommendation": "Share translated phase, game/version and allowed-action presentation, and publish on phase changes as well as byte changes; preserve command-generation and scheduler ownership checks."
+    },
+    {
+      "local_id": "APP-07-F3",
+      "disposition": "narrow",
+      "priority": "P3",
+      "kind": "code_gap",
+      "reason": "Followed picker result through copyAndInspect, inspect and SaveFormat.validate. A numeric unsupported schema reaches the bare require before installed-manifest compatibility or live-save replacement. SaveExchange persists error.message and rethrows; both the global notice and retained-draft dialog expose it. Retry reuses the existing private ZIP.",
+      "counterevidence": "This is a safe rejection: ZIP structural checks precede metadata validation, and importVerified is only reachable after confirmation and fresh inspection. Cancel draft is available and allows reselection; the operation is not permanently trapped. The same-file retry is useful for transient errors, just ineffective for this permanent format rejection. Therefore narrow severity to error copy and recovery guidance, without alleging unsafe import or current-save loss. No malformed archive or picker run was performed.",
+      "source_refs": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveFormat.kt",
+          "line_start": 35,
+          "line_end": 40
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "line_start": 189,
+          "line_end": 215
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "line_start": 217,
+          "line_end": 229
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+          "line_start": 24,
+          "line_end": 25
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+          "line_start": 55,
+          "line_end": 90
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+          "line_start": 94,
+          "line_end": 112
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "line_start": 58,
+          "line_end": 61
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 428,
+          "line_end": 428
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 459,
+          "line_end": 473
+        }
+      ],
+      "final_claim": "Unsupported backup schema is safely rejected, but the player gets Failed requirement and an ineffective same-file Retry without a specific preservation/reselection explanation.",
+      "recommendation": "Map unsupported schema to a readable permanent-format error explaining the unchanged current save, and offer cancel/reselect guidance while retaining inspection and confirmation before replacement."
+    },
+    {
+      "local_id": "CAT-05-F1",
+      "disposition": "narrow",
+      "priority": "P3",
+      "kind": "implementation_gap",
+      "reason": "A terminal retry replaces graphics and emits probeState, but its only UI consumer refreshes capture display. Cache identity invalidation runs inside first initialization and is skipped once initialized. Existing catalogue JSON and remembered detail therefore need not lose prior proof after a failed or identity-changing retry.",
+      "counterevidence": "An unchanged successful probe need not invalidate anything. Historical captures are never loaded into live graphics. Fresh refresh/detail calls evaluate current capability and apply local minimum checks; policy reconciliation also reapplies those checks. More importantly, enqueue obtains a fresh evaluation/grant, the server recomputes admission, and launch checks the signed installed manifest, runtime and current minimum capabilities. Consequently retain only stale displayed compatibility, not stale-capability download/start authorization. Neither a real probe failure nor physical display behavior was reproduced.",
+      "source_refs": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "line_start": 28,
+          "line_end": 60
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 108,
+          "line_end": 140
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 203,
+          "line_end": 210
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 236,
+          "line_end": 239
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 257,
+          "line_end": 305
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 308,
+          "line_end": 327
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 434,
+          "line_end": 443
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt",
+          "line_start": 7,
+          "line_end": 17
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 101,
+          "line_end": 101
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 197,
+          "line_end": 200
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 502,
+          "line_end": 517
+        },
+        {
+          "path": "services/catalog/app.py",
+          "line_start": 317,
+          "line_end": 330
+        }
+      ],
+      "final_claim": "A completed probe that changes execution identity or removes graphics can leave already-loaded support labels/evidence stale until another evaluation path runs.",
+      "recommendation": "Observe changed terminal capability identity, invalidate loaded proof, and reevaluate applicable loaded releases without resetting navigation/search. Keep fresh grant and launch checks independently conservative."
+    },
+    {
+      "local_id": "CAT-08-F1",
+      "disposition": "narrow",
+      "priority": "P3",
+      "kind": "behavior",
+      "reason": "The two-request interleaving is source-feasible: ordinary unlisting or rights expiry makes visible false, evaluation omits that release with HTTP 200, and Android merges only matching entries before committing the earlier metadata and clearing refresh errors. Detail similarly accepts an empty evaluations array without setting cached.",
+      "counterevidence": "This cannot mint new content authorization: manifest/grant checks recheck availability, and enqueue calls them before durable task creation. Severe known blocks remain separately enforced. Ordinary GET summaries are conservatively unverified; missing evaluation does not itself create verified proof. Reopening unavailable detail receives an authoritative refusal rather than cache fallback, and restored discovery explicitly labels cached data/time. Thus narrow to the successful refresh's metadata freshness/availability presentation, not enduring fresh status after every restoration or unauthorized bytes. No server interleaving was executed.",
+      "source_refs": [
+        {
+          "path": "services/catalog/app.py",
+          "line_start": 131,
+          "line_end": 144
+        },
+        {
+          "path": "services/catalog/app.py",
+          "line_start": 179,
+          "line_end": 185
+        },
+        {
+          "path": "services/catalog/app.py",
+          "line_start": 284,
+          "line_end": 330
+        },
+        {
+          "path": "services/catalog/policy.py",
+          "line_start": 44,
+          "line_end": 49
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 203,
+          "line_end": 231
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 236,
+          "line_end": 254
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 285,
+          "line_end": 300
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 318,
+          "line_end": 327
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 142,
+          "line_end": 157
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 154,
+          "line_end": 161
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 237,
+          "line_end": 239
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 299,
+          "line_end": 314
+        }
+      ],
+      "final_claim": "Omitted post-GET admission can leave an ordinarily unavailable release presented as a successful metadata refresh, with a download offer later refused by fresh authorization.",
+      "recommendation": "Require an explicit result for each requested release before committing a fresh combined view; treat omission as stale/retryable metadata while preserving offline fallback and fresh authorization refusal."
+    },
+    {
+      "local_id": "REV-DOC-F1",
+      "disposition": "retain",
+      "priority": "P3",
+      "kind": "docs_gap",
+      "reason": "The English Current execution status sentence and Chinese current-batch counts sentence literally target the 0.8.0 record. The Chinese role-navigation release row targets v0.6.1, whereas its English counterpart targets v0.9.1. These are actual Markdown destinations, not inferred from link labels alone.",
+      "counterevidence": "Both README headers already link current patch evidence, the v0.9.0 Android batch and current v0.9.1 notes. They explicitly preserve the 2026-11-07 device scope and deferred phone/deployment gates. requirement-coverage also declares its historical status. These correct alternate entrances refute any claim that the repository lacks current records or falsely accepts a new APK, but do not fix the contradictory lower entrances. This was local source/link inspection only; no release or validation run was repeated.",
+      "source_refs": [
+        {
+          "path": "README.md",
+          "line_start": 3,
+          "line_end": 17
+        },
+        {
+          "path": "README.md",
+          "line_start": 165,
+          "line_end": 177
+        },
+        {
+          "path": "README.md",
+          "line_start": 188,
+          "line_end": 188
+        },
+        {
+          "path": "README.zh-CN.md",
+          "line_start": 3,
+          "line_end": 17
+        },
+        {
+          "path": "README.zh-CN.md",
+          "line_start": 163,
+          "line_end": 175
+        },
+        {
+          "path": "README.zh-CN.md",
+          "line_start": 186,
+          "line_end": 186
+        },
+        {
+          "path": "docs/hall/requirement-coverage.md",
+          "line_start": 9,
+          "line_end": 13
+        }
+      ],
+      "final_claim": "Retain three stale current-navigation destinations, bounded to documentation consistency and language parity; historical verification itself remains valid under its original identity.",
+      "recommendation": "Point paired current-status entries to the patch and Android execution scopes as appropriate, align current release-note rows, and retain explicitly dated historical device tables and limits."
+    },
+    {
+      "local_id": "REV-FEEDBACK-F1",
+      "disposition": "narrow",
+      "priority": "P3",
+      "kind": "code_gap",
+      "reason": "Fields remain editable while send holds the captured request, and completed clears the entire vault without a draft revision. A newer draft already persisted before acknowledgement is therefore cleared. Separately, success neither resets rememberSaveable fields nor removes their page-state key, allowing acknowledged input to restore and be saved again on return.",
+      "counterevidence": "SaveableStateHolder retains edited fields, so clearing the vault does not establish unconditional user-visible draft loss. Leaving disposes the form and cancels its LaunchedEffect: a still-waiting 250 ms delay is not proof of a post-clear write; an already-entered synchronous IO save needs a specific ordering. The outbox lock prevents torn writes, perform serializes submissions, and unchanged pending requests preserve exact body/key/diagnostic identity. No physical interleaving was observed. Drop the broad loss assertion and unqualified delayed-save argument.",
+      "source_refs": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 132,
+          "line_end": 135
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 233,
+          "line_end": 233
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 382,
+          "line_end": 383
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 805,
+          "line_end": 847
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 849,
+          "line_end": 864
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/FeedbackOutbox.kt",
+          "line_start": 10,
+          "line_end": 25
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "line_start": 44,
+          "line_end": 46
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "line_start": 58,
+          "line_end": 58
+        }
+      ],
+      "final_claim": "Retain unowned acknowledgement/draft clearing and same-key old-form restoration; source alone does not prove inevitable new-draft loss or every delayed-save race.",
+      "recommendation": "Coordinate persisted and saveable form revisions, clearing only acknowledged content and retaining later edits; deconflict active persistence without weakening the existing exact pending-request retry identity."
+    },
+    {
+      "local_id": "REV-FEEDBACK-F2",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "code_gap",
+      "reason": "The actual system Back and top-back paths call generic back directly; the privacy action calls generic go. None consults feedback dirtiness or shows a leave choice. Global working only drives a header spinner and disables submission; it does not block editing or these navigation paths. This directly leaves INT-06 unmet for a nonempty draft.",
+      "counterevidence": "Encrypted debounced drafts and SaveableStateHolder preserve many returns, so direct departure does not by itself prove data loss. The separate New feedback confirmation protects unresolved request identity, not departure. perform runs in viewModelScope, and success invokes an unconditional parent submitted callback; leaving the form does not cancel that operation, making a late feedback-done navigation source-feasible. Actual timing and visible page jumps were not exercised. Stable same-intent idempotency remains implemented.",
+      "source_refs": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 112,
+          "line_end": 113
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 132,
+          "line_end": 165
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 204,
+          "line_end": 221
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 233,
+          "line_end": 233
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 382,
+          "line_end": 383
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 813,
+          "line_end": 842
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 849,
+          "line_end": 864
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "line_start": 58,
+          "line_end": 58
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/FeedbackOutbox.kt",
+          "line_start": 14,
+          "line_end": 25
+        },
+        {
+          "path": "docs/product/页面与交互验收规格.md",
+          "line_start": 475,
+          "line_end": 475
+        }
+      ],
+      "final_claim": "Dirty feedback can leave without its specified confirmation, and a still-running submission can later navigate from a different route; neither claim requires alleging automatic draft loss.",
+      "recommendation": "Route feedback departure through an explicit draft/submission owner with stay/save/discard choices, and condition completion navigation on that owner still being current; preserve exact pending request identity."
+    }
+  ]
+}

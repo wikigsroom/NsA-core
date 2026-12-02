@@ -1,0 +1,151 @@
+{
+  "requirement_id": "PKG-06",
+  "priority": "P0",
+  "review_date": "2026-12-03",
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "input": "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/PKG-06.json",
+  "scope": "Bounded source-only review of all four PKG-06 rules: production immutable installation, READY/journal durability, activation/recovery, failure/repair/retry and old-release retention. No executable probes or acceptance promotion.",
+  "verdict": "implemented",
+  "confidence": "high",
+  "document_refs": [
+    {
+      "ref": "docs/product/产品需求细则.md:L644",
+      "quote": "安装使用不可变版本目录和提交记录。文件完整落盘并完成标记后，才能切换有效版本；任意阶段断电或进程退出，都能恢复为旧版可用或新版本待恢复。"
+    },
+    {
+      "ref": "docs/engineering/04-transfer-install-save.md:L59-L70",
+      "reason": "Six durable phases; filesystem/Room reconciliation, sync-failure reporting and reference-protected cleanup."
+    },
+    {
+      "ref": "docs/engineering/04-transfer-install-save.md:L74-L76",
+      "reason": "Operable-scene/save-compatible health and rollback prerequisites; first frame does not release old resources."
+    },
+    {
+      "ref": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md:L23-L33",
+      "reason": "Android journal adapter, full candidate validation, per-journal isolation, post-activation cleanup-only replay and retained unknown copies."
+    },
+    {
+      "ref": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md:L5,L13",
+      "reason": "Local health/retention conditions and discoverable retry/previous journals."
+    },
+    {
+      "ref": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md:L7,L9,L19",
+      "reason": "Pre-activation failure versus pending cleanup, fresh save snapshot and explicit three-field READY adapter."
+    },
+    {
+      "ref": "docs/product/data/acceptance.json:L278-L286,L685-L695",
+      "reason": "AC-P05 and CON-06 remain not_run; source compliance does not replace fault acceptance."
+    }
+  ],
+  "rules": [
+    {
+      "id": "PKG-06.01",
+      "text": "候选安装经过创建、展开、验证、目录发布、DB 激活和清理的持久提交日志。",
+      "spec_refs": ["docs/product/产品需求细则.md:L650", "docs/engineering/04-transfer-install-save.md:L59-L66"],
+      "verdict": "implemented",
+      "confidence": "high",
+      "code_refs": [
+        "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L17-L27,L176-L204,L235-L250",
+        "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt:L23-L60",
+        "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L94-L105,L146-L166,L283-L288"
+      ],
+      "reason": "CREATED/EXTRACTED/VERIFIED and DIRECTORY_PUBLISHED/DB_ACTIVATED/CLEANED use atomicJson: temporary-file fd.sync, rename and journal-parent fsync. The production committer binds Android rename/sync/write, DAO activation/completion and checked transfer cleanup. CLEANED follows download/staging/replaced cleanup and directory barriers; failures retain a current journal and warning, including completed installs. Legacy terminal archives without journals are also retried."
+    },
+    {
+      "id": "PKG-06.02",
+      "text": "READY 记录绑定清单摘要和校验结果，文件落盘后同卷 rename，再事务更新 active_release。",
+      "spec_refs": ["docs/product/产品需求细则.md:L651", "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md:L19", "docs/engineering/contracts/local-records.schema.json:L542-L562"],
+      "verdict": "implemented",
+      "confidence": "high",
+      "code_refs": [
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L100",
+        "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L56-L62,L173-L174,L206-L260",
+        "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt:L11-L21,L48-L58",
+        "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt:L25,L36-L51",
+        "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt:L18-L50",
+        "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt:L79-L80,L188-L190"
+      ],
+      "reason": "Extraction checks every declared file's byte count/hash and exact total, syncing each output. The signed raw index is checked/copied/synced; READY binds release, verified manifest digest and verified count. Nested directories and ancestors through filesDir are synced before VERIFIED. Target/staging/replaced are siblings on the same private volume. Full candidate hash/file-set checks and parent barriers precede a short Room transaction writing InstallRecord and activeRelease. Same release with another manifest digest is rejected. The READY adapter is explicitly specified, so its three fields are not a missing-field finding."
+    },
+    {
+      "id": "PKG-06.03",
+      "text": "文件系统与数据库不构成一个原子事务，重启按日志和目录对账完成或回滚。",
+      "spec_refs": ["docs/product/产品需求细则.md:L652", "docs/engineering/04-transfer-install-save.md:L68-L70", "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md:L27-L33"],
+      "verdict": "implemented",
+      "confidence": "high",
+      "code_refs": [
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L125,L165-L175,L428-L452",
+        "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L39-L82,L129-L166,L176-L204,L262-L309,L311-L379",
+        "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt:L28-L60",
+        "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt:L56-L59",
+        "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt:L16-L29"
+      ],
+      "reason": "Cold-start recovery runs under operationLock after runtime/save reconciliation, then reconciles registered installs. Journal game/release/transfer/manifest identities are checked against the task. CREATED/EXTRACTED remain drafts; paused/failed drafts are not blindly activated. VERIFIED/DIRECTORY_PUBLISHED fully verify target, staging or replaced, preserve unusable candidates/sole copies, and recheck save compatibility plus the latest backup fingerprint before activation. DB_ACTIVATED/CLEANED replay only completion/cleanup and cannot reactivate a stale version. Bad journals are isolated. Explicit retry retains discoverable .previous history; cancellation durably abandons and preserves unknown/sole-old materials. Damaged registered installs become repair_required and preflight rejects them."
+    },
+    {
+      "id": "PKG-06.04",
+      "text": "旧版本到新版本健康与回退条件成立后才回收，不能凭 UI 显示完成就删唯一可用版。",
+      "spec_refs": ["docs/product/产品需求细则.md:L653", "docs/engineering/04-transfer-install-save.md:L74-L76", "docs/engineering/decisions/0014-health-admission-signing-and-operations.md:L5"],
+      "verdict": "implemented",
+      "confidence": "high",
+      "code_refs": [
+        "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L173-L174,L252-L260,L315-L321",
+        "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt:L56-L57",
+        "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt:L18-L20,L31-L95,L98-L130",
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L398-L425,L455-L503",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L371",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L330,L444"
+      ],
+      "reason": "Installing another release retains prior InstallRecords/version roots. Same-release replaced copies are removed only behind a fully valid equivalent target, not treated as distinct rollback versions. Explicit old-release collection requires idle runtime, no owned transfer/journal/pending save, confirmed current health and full current validation. Health needs a normally ended error-free session, interactive/save/exit/return phases, matching committed-save identity and player confirmation. Collection retains active, a fully revalidated compatible healthy older candidate, current-save origin and backup origins; uncertain formerly healthy rollback eligibility blocks collection. Separate explicit whole-game resource deletion is an intentional user operation, not installation-completion GC."
+    }
+  ],
+  "production_paths": [
+    "TransferWorker.kt:L24-L27 and TransferJobService.kt:L39-L43 -> TransferRunner.kt:L30-L35,L250-L259 -> Installation.install -> finish -> committer -> InstallCommit.recover -> activate/complete/cleanup callbacks.",
+    "HallRepository.initialize:L125,L165-L175 -> Installation.recover -> validated journal -> finish -> same production committer; MaintenanceWorker:L16-L29 and TransferRunner:L31-L35 also retry recovery while idle.",
+    "SessionController.kt:L371 -> ContentHealth.stageUnderOperationLock; HallApp.kt:L444 -> confirm; HallApp.kt:L330 -> collect; retention is enforced in the called source."
+  ],
+  "searched": [
+    {
+      "scope": "android/app/src/main/java and selected transfer tests",
+      "pattern": "InstallCommit|Installation|READY|active_release|fsync|syncDirectoryTree|syncAncestors",
+      "result": "Located production Installation/InstallCommit/DurableDirectories, full candidate verifier, both scheduler adapters, bootstrap and maintenance callers. Read all Installation and InstallCommit branches, not just helper declarations."
+    },
+    {
+      "scope": "android/app/src/main/java/org/nsa/hall",
+      "pattern": "deleteInstall\\(|deleteTransfer\\(|collect\\(|healthy|previous|abandoned|repair_required",
+      "result": "Installed-row deletion has two production callers: ContentHealth.collect:L130 and explicit resource maintenance HallRepository:L501. deleteTransfer has a DAO declaration and no production caller. Followed health, repair, retry-history, cancel and post-activation cleanup paths."
+    },
+    {
+      "scope": "docs/product/data, product rules, engineering chapter/ADRs/contracts",
+      "pattern": "PKG-06|AC-P05|CON-06|READY|AndroidInstallJournalV2",
+      "result": "All four rules and acceptance cases located; Android journal and READY adapters explicitly documented. Prior November findings were treated as leads and rechecked against this revision."
+    }
+  ],
+  "controls": [
+    "Bottom-up directory and ancestor fsync are production calls; November's missing-directory-barrier finding does not reproduce in current source.",
+    "Per-journal catch/warnings plus later installed-resource reconciliation refute the historical global-library recovery denial.",
+    "Checked cleanup precedes CLEANED/journal retirement; startup/maintenance and legacy terminal backfill refute the historical lost archive-cleanup obligation.",
+    "DB_ACTIVATED skips activate; full candidate validation and equivalent same-release replacement refute stale-GC reactivation and existence-only publication allegations.",
+    "Existing TransferBoundaryTest.kt:L115-L150 and TransferPersistenceTest.kt:L26-L45,L216-L251 contain boundary, missing/corrupt candidate, previous-only, cleanup and isolation cases. Read as test intent only; not executed or imported as new passing evidence."
+  ],
+  "findings": [],
+  "uncertainty": [
+    "No confirmed source divergence within PKG-06.01-.04. Actual fsync/power-loss behavior on the target Android filesystem is unverified; deferred physical fault acceptance is not classified as a source bug.",
+    "No test/build/fault/device execution in this review. AC-P05 and CON-06 retain their existing not_run status. Full rollback/save, trust, transport and runtime acceptance remain separate scope."
+  ],
+  "verification_limits": {
+    "source_only": true,
+    "tests_executed": false,
+    "builds_executed": false,
+    "faults_injected": false,
+    "phone_or_adb_used": false,
+    "browser_used": false,
+    "network_used": false,
+    "virtualization_used": false,
+    "private_materials_accessed": false,
+    "source_tests_or_ledgers_modified": false,
+    "actual_power_loss_verified": false
+  },
+  "not_checked": ["Other requirement verdicts", "Full UPD/SAVE acceptance", "Actual deployment or APK acceptance"],
+  "unreadable_documents": []
+}

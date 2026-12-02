@@ -1,0 +1,42 @@
+{
+  "id": "CAT-05",
+  "priority": "P0",
+  "statement": "本机状态至少区分“已验证可玩、实验运行、未验证、不支持、需要更新 App”；必须绑定内容版本、运行模块、驱动与设备条件，而非只按手机品牌判断。",
+  "rules": [
+    {
+      "id": "CAT-05.01",
+      "text": "兼容结果最少区分 verified、experimental、unverified、unsupported、app_update_required。"
+    },
+    {
+      "id": "CAT-05.02",
+      "text": "结果绑定 release、App 构建、模块、驱动、GPU/系统及能力条件，不能只按手机品牌判定。"
+    },
+    {
+      "id": "CAT-05.03",
+      "text": "未命中规则默认 unverified；服务结果仍由本地硬能力检查覆盖，二者冲突保守处理。"
+    },
+    {
+      "id": "CAT-05.04",
+      "text": "证据失效或设备条件改变后重新判定；详情可查看限制及最近验证范围。"
+    }
+  ],
+  "screens": [
+    "S03",
+    "S20"
+  ],
+  "owner": "Android / 目录服务",
+  "acceptance": [
+    "AC-C03"
+  ],
+  "work_items": [
+    "T-01",
+    "T-06"
+  ],
+  "technical_document": "../../engineering/06-services-api.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [
+    "CON-14"
+  ],
+  "review_depth": "source-deep"
+}

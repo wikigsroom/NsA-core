@@ -1,0 +1,47 @@
+{
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "sha256": {
+    "AGENTS.md": "579d926945beaf4dc5a97902b84214b7497a05234d004b4c07ca978f1a30cdbc",
+    "CLAUDE.md": "3744038d47a7a6a9e5a16f25a6a903b264688c4eba4b2a09692db34ddc14ee9d",
+    "docs/product/data/requirements.json": "8b25fede0f0c4cb7860df3976d4857d2ef3907e209d015f50d48cbcd743741fc",
+    "docs/product/产品需求细则.md": "790206d545c1386e87f0adfde099c455103e678f99597da25adeb0fb971878bd",
+    "docs/product/页面与交互验收规格.md": "eefb4db7f1552f05fcdecf93ddeae347560a3183d60965cbadb90e5afe0f757b",
+    "docs/design/obsidian-portrait/data/traceability.json": "507993f6e76e919cd5fcd24d9c286f9e30c80864aa967bc3ca1cb7c3fb3725bd",
+    "docs/engineering/decisions/0001-integrated-development-round.md": "6350ff6ecb9f1144d1a7445d09e80ac397486b68af2b027848c9df6aa2726bd3",
+    "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md": "14d52771fbf1009f40076bb7cd3df676321234476dd515e0f475df22903da31e",
+    "docs/hall/verification/completion-v0.9.1-2026-12-03.json": "2a4e79e89f99c8041b9abed15336c0f4314b3e3cb5f2524022a0e3bef0946f14"
+  },
+  "assigned_requirement_snapshots": {
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/APP-05.json": "9d08735998a04a22e2a06a794a929bf940bf156eebb3a4e5e9bd3914009046c1",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/APP-07.json": "a957655d94588bc932504a883908337fc999fa2159f7d81ee093b10739449117",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/CAT-05.json": "3ba42c16a6964eab501087e61b24362182e4be8295104ef3121a129f6b1a0abe",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/CAT-08.json": "b10cc10b600052b084b7952a63bb41d71c75247f7d58281ef0f6493813f906f3",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/DL-06.json": "6608c6612c427825dd3e6b87992c6d861e4e669e733aff1096ce70f6bdaa437c",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/DL-15.json": "0c1911d097881346341f35b5e8849a9609876268b53672572b04b351a466309b",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/NFR-01.json": "a78deac522ffced97c9428b1799065985412acbcab34f594cf8abab25820047c",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/NFR-10.json": "6ab4eb612dc1082d36d5b5c7cc97d937b739bd9cbb85ca2ba28d303bc1594770",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/OPS-04.json": "753ab81834a583bfea95083aad6e3040c51b752a25bba02d12ececddb7a0c458",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/OPS-08.json": "1b1fc84d1d47b6fcdfdf25992af2ae39d8f9469005d634380476647bda799abe",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/PKG-06.json": "8a360b5eeca6639ca4f86d2fe5650456c6f49ec65478445203032f1750fc04a7",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/PKG-08.json": "67d59bb8d2b25931540ca1f738373cbe848bf635530427f181609930459e7d65",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/RUN-05.json": "3c0ad409fcaccfdf0db6dd8fdfcc8315aa72ce3e9487eb17b6f6b692326cb9a5",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/RUN-06.json": "7694dca46cd0ef64ba9a3862184ae15eabba713b91359ddf5f75b4d808665931",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/SAVE-04.json": "b315aba2c873f0f400bbfa327f0958429f7858160e06964a3ece6cdab01de9cf",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/SAVE-07.json": "f6c7e8403b9986f3aac5a44d916bc08b4715df98489f3b8ff9a4bf300f23bb26",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/UPD-03.json": "c03be87fbb272631a2f984246dd208c9756c04cb4253a4ffdaa420536c9491ba",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/UPD-04.json": "b2b3a7c86243087ffe3d7540dba41a99a296a809fcb6b598419a493760fcfe46"
+  },
+  "editorial_note": "Assigned inputs preserve the exact requirement data; snapshot line endings are normalized to repository LF. References relocated for public reproducibility. Author judgments unchanged.",
+  "sha256_scope": "Unchanged local input bytes used for the review guard; canonical frozen Git blob hashes are recorded separately.",
+  "frozen_git_blob_sha256": {
+    "AGENTS.md": "579d926945beaf4dc5a97902b84214b7497a05234d004b4c07ca978f1a30cdbc",
+    "CLAUDE.md": "eb4cef76b53482d9855d585463ac2b70ecbdd2139d2b89eca4c1e5297e4c96a5",
+    "docs/product/data/requirements.json": "8b25fede0f0c4cb7860df3976d4857d2ef3907e209d015f50d48cbcd743741fc",
+    "docs/product/产品需求细则.md": "790206d545c1386e87f0adfde099c455103e678f99597da25adeb0fb971878bd",
+    "docs/product/页面与交互验收规格.md": "eefb4db7f1552f05fcdecf93ddeae347560a3183d60965cbadb90e5afe0f757b",
+    "docs/design/obsidian-portrait/data/traceability.json": "507993f6e76e919cd5fcd24d9c286f9e30c80864aa967bc3ca1cb7c3fb3725bd",
+    "docs/engineering/decisions/0001-integrated-development-round.md": "6350ff6ecb9f1144d1a7445d09e80ac397486b68af2b027848c9df6aa2726bd3",
+    "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md": "14d52771fbf1009f40076bb7cd3df676321234476dd515e0f475df22903da31e",
+    "docs/hall/verification/completion-v0.9.1-2026-12-03.json": "2a4e79e89f99c8041b9abed15336c0f4314b3e3cb5f2524022a0e3bef0946f14"
+  }
+}

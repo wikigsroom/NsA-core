@@ -1,0 +1,42 @@
+{
+  "id": "SAVE-04",
+  "priority": "P0",
+  "statement": "提供导出已提交存档至系统选择的持久位置，以及导入相应游戏存档。导入前验证格式、大小与游戏标识，并备份旧档；不在游戏运行中直接替换存档。",
+  "rules": [
+    {
+      "id": "SAVE-04.01",
+      "text": "导出只读取已提交快照，经系统选择器写到玩家选定位置；取消无副作用。"
+    },
+    {
+      "id": "SAVE-04.02",
+      "text": "导入校验格式、游戏、兼容组、大小、清单与每文件摘要，拒绝越界和非法链接。"
+    },
+    {
+      "id": "SAVE-04.03",
+      "text": "导入前自动保留当前有效档，离线事务替换后更新索引，失败恢复原档。"
+    },
+    {
+      "id": "SAVE-04.04",
+      "text": "游戏运行中不开放覆盖，明确先结束游戏；导入完成不直接启动或旋转。"
+    }
+  ],
+  "screens": [
+    "S15",
+    "S16"
+  ],
+  "owner": "Android / 存档层",
+  "acceptance": [
+    "AC-S03"
+  ],
+  "work_items": [
+    "T-15"
+  ],
+  "technical_document": "../../engineering/04-transfer-install-save.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [
+    "CON-03",
+    "CON-10"
+  ],
+  "review_depth": "source-deep"
+}

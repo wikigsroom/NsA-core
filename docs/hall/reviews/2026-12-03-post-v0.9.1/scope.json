@@ -1,0 +1,39 @@
+{
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "review_date": "2026-12-03",
+  "timezone": "Asia/Taipei",
+  "scope": "90-requirement inventory; 18 requirements/72 rules selected for source-deep review; remaining 72/288 inventory only",
+  "selected_requirements": [
+    "APP-05",
+    "APP-07",
+    "CAT-05",
+    "CAT-08",
+    "DL-06",
+    "DL-15",
+    "PKG-06",
+    "PKG-08",
+    "RUN-05",
+    "RUN-06",
+    "SAVE-04",
+    "SAVE-07",
+    "UPD-03",
+    "UPD-04",
+    "OPS-04",
+    "OPS-08",
+    "NFR-01",
+    "NFR-10"
+  ],
+  "acceptance_guard": {
+    "docs/hall/data/delivery-ledger.json": "12d7c74955f48f95c22c328161dd5908f3dd08bb15bacb91bae8cdfc7eae0f85",
+    "docs/hall/data/requirement-acceptance.json": "729a2e0fe097f63def27dbea333a5faf4382d0ddca3153e6e12e241e2053d7a8",
+    "docs/hall/data/requirement-acceptance.public-originals.json": "3ee1826bc9d1987767e3f3a96b60359f85c292d35321cf1bea43ca5bf6de5bee",
+    "docs/hall/data/requirement-acceptance.internal-botw.json": "17198c0ac01bbb032ee668fca8f4e15787ecffb5622beb02bb21baac22c45355"
+  },
+  "restrictions": [
+    "review only; no implementation changes",
+    "no Docker/WSL/VM/emulator",
+    "no phone/USB testing or deployment",
+    "no games, keys, credentials or private save acquisition",
+    "no release/tag creation"
+  ]
+}

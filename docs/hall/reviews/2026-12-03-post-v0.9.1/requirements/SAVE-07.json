@@ -1,0 +1,86 @@
+{
+  "requirement_id": "SAVE-07",
+  "review_date": "2026-12-03",
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "mode": "all4rules",
+  "input": "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/SAVE-07.json",
+  "verdict": "partial",
+  "confidence": "high",
+  "current_guardrails": "implemented",
+  "reason": "Optional P1 cloud/account behavior is explicitly deferred. Partial describes roadmap completeness, not a present mandatory defect.",
+  "acceptance_status": "not_accepted; unchanged; AC-S05 not executed",
+  "path_alias": {"K": "android/app/src/main/java/org/nsa/hall/"},
+  "specification": [
+    "docs/product/产品需求细则.md:L1000-L1013",
+    "docs/product/README.md:L33",
+    "docs/engineering/04-transfer-install-save.md:L80-L86"
+  ],
+  "rules": [
+    {
+      "id": "SAVE-07.01",
+      "text": "云存档和账号同步为 P1，P0 无隐式上传。",
+      "verdict": "implemented",
+      "applicability": "current P0 guardrail",
+      "evidence": [
+        "K/ui/HallApp.kt:L387",
+        "K/data/Api.kt:L97-L104",
+        "android/app/src/main/AndroidManifest.xml:L10-L12",
+        "android/app/src/main/res/xml/data_extraction_rules.xml:L3-L24"
+      ],
+      "assessment": "Private local saves and anonymous installation metadata; all listed platform backup/transfer domains excluded. No hidden save uploader found."
+    },
+    {
+      "id": "SAVE-07.02",
+      "text": "同步记录保存组、来源版本、摘要、提交序号和时间，不能只用文件修改时间决定覆盖。",
+      "verdict": "absent",
+      "applicability": "deferred P1 roadmap; not a current finding",
+      "evidence": [
+        "docs/engineering/contracts/save-backup.schema.json:L5-L70",
+        "K/transfer/SaveFormat.kt:L35-L60",
+        "K/transfer/SaveManager.kt:L142-L147,L245-L248"
+      ],
+      "assessment": "No cloud record/protocol. Local archives already validate game/player, release, group, sequence, UTC time and file hashes. Existing schema is local exchange, not proof of future synchronization."
+    },
+    {
+      "id": "SAVE-07.03",
+      "text": "联网冲突保留本地与远端两份，展示来源并由用户选择；离线继续本地提交。",
+      "verdict": "partial",
+      "applicability": "offline implemented; online conflict branch deferred roadmap",
+      "evidence": [
+        "K/data/HallRepository.kt:L101",
+        "K/runtime/SessionController.kt:L279-L307",
+        "K/transfer/SaveManager.kt:L220-L260"
+      ],
+      "assessment": "Local native commit handler writes Room metadata without a network condition. Import preserves a backup and verifies staged files. No remote synchronization, automatic overwrite or conflict UI found."
+    },
+    {
+      "id": "SAVE-07.04",
+      "text": "账号退出、删除和多设备迁移需要另行定义隐私与保留策略后开发。",
+      "verdict": "implemented",
+      "applicability": "current deferral gate, not completed account functionality",
+      "evidence": [
+        "K/data/Api.kt:L79-L104",
+        "docs/engineering/contracts/openapi.json:L20-L946,L2850"
+      ],
+      "assessment": "No player-account lifecycle or multi-device migration surface. Anonymous installation credential lifecycle does not claim to provide one. Future privacy/retention policy remains prerequisite."
+    }
+  ],
+  "paths_walked": [
+    "FeedbackForm (HallApp.kt:L805-L871) -> prepareDiagnostic (L875-L884) -> digest-checked uploadDiagnostic (L887-L895) -> Api.upload (Api.kt:L165-L171): only diagnostic.json, explicit preview/confirmation.",
+    "Diagnostic report -> diagnosticSession (SessionDiagnostics.kt:L20-L38) and diagnosticTransfer (DiagnosticFields.kt:L7-L27): allowlisted fields, no save tree traversal.",
+    "completeDiagnosticUpload (services/catalog/app.py:L351-L371) -> verify_diagnostic (services/catalog/diagnostics.py:L9-L23): owner/digest/size/report schema checked.",
+    "UsageObservations.record/flush (UsageObservations.kt:L49-L75,L83-L107): consented event fields, no save bytes.",
+    "save_committed -> local Room transaction (SessionController.kt:L291-L304); import -> retained backup -> verified staging -> swap publish/recovery (SaveManager.kt:L220-L260)."
+  ],
+  "searched": [
+    {"pattern": "cloud|sync|account|upload|同步|云存档|账号", "scope": "android/app/src/main, services/catalog, docs/engineering/contracts", "result": "Diagnostic/artifact uploads, filesystem sync, anonymous credential prose and platform backup exclusions; no player cloud-save flow found."},
+    {"pattern": "public /v1 path enumeration", "scope": "docs/engineering/contracts/openapi.json", "result": "Catalogue, installation credentials, download, policy, update, diagnostics and feedback; no account or save-sync endpoint."},
+    {"pattern": "\\.upload\\(", "scope": "android/app/src/main/java", "result": "One caller: HallApp.kt:L892, diagnostic attachment."},
+    {"pattern": "api\\.|newCall|RequestBody", "scope": "android/app/src/main/java/org/nsa/hall/transfer, -g Save*.kt", "result": "0 matches."},
+    {"pattern": "lastModified", "scope": "Android save/backup paths", "result": "SaveManager.kt:L30 preview-cache key; HallApp.kt:L349 backup display order; no cloud overwrite decision."}
+  ],
+  "findings": [],
+  "roadmap": ["Cloud synchronization records and conflict copies/selection", "Player-account privacy, deletion, retention and multi-device migration policy"],
+  "unknowns": ["OEM behavior and actual offline durability were not executed or accepted.", "Future cloud protocol is intentionally unimplemented; no complete backend was inferred."],
+  "restrictions_observed": "Source-only; no source/test/ledger edits, test execution, builds, device/ADB, browser, deployment, virtualization or private materials. Only SAVE-07.md and SAVE-07.json written."
+}

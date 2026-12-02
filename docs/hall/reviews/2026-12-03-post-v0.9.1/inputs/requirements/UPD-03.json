@@ -1,0 +1,41 @@
+{
+  "id": "UPD-03",
+  "priority": "P0",
+  "statement": "新版准备失败仍可使用未撤回的旧版；安装和首启健康检查结束前保留已承诺的恢复条件，不因空间紧张偷偷删除唯一可运行版本。",
+  "rules": [
+    {
+      "id": "UPD-03.01",
+      "text": "新包下载、校验、准备或首次运行失败时保留旧有效版及恢复引用。"
+    },
+    {
+      "id": "UPD-03.02",
+      "text": "旧版未阻断且当前模块/存档兼容时允许继续，不强迫完成失败更新才能用。"
+    },
+    {
+      "id": "UPD-03.03",
+      "text": "释放空间需用户明确选择且说明失去何种回退条件，不能静默删唯一可用版。"
+    },
+    {
+      "id": "UPD-03.04",
+      "text": "健康结果绑定本次版本，不把旧版已可玩记录当作新版已验证。"
+    }
+  ],
+  "screens": [
+    "S26",
+    "S31"
+  ],
+  "owner": "Android / 发布服务",
+  "acceptance": [
+    "AC-U02"
+  ],
+  "work_items": [
+    "T-16"
+  ],
+  "technical_document": "../../engineering/07-build-release-operations.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [
+    "CON-06"
+  ],
+  "review_depth": "source-deep"
+}

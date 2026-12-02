@@ -1,0 +1,41 @@
+{
+  "id": "PKG-06",
+  "priority": "P0",
+  "statement": "安装使用不可变版本目录和提交记录。文件完整落盘并完成标记后，才能切换有效版本；任意阶段断电或进程退出，都能恢复为旧版可用或新版本待恢复。",
+  "rules": [
+    {
+      "id": "PKG-06.01",
+      "text": "候选安装经过创建、展开、验证、目录发布、DB 激活和清理的持久提交日志。"
+    },
+    {
+      "id": "PKG-06.02",
+      "text": "READY 记录绑定清单摘要和校验结果，文件落盘后同卷 rename，再事务更新 active_release。"
+    },
+    {
+      "id": "PKG-06.03",
+      "text": "文件系统与数据库不构成一个原子事务，重启按日志和目录对账完成或回滚。"
+    },
+    {
+      "id": "PKG-06.04",
+      "text": "旧版本到新版本健康与回退条件成立后才回收，不能凭 UI 显示完成就删唯一可用版。"
+    }
+  ],
+  "screens": [
+    "S06",
+    "S26"
+  ],
+  "owner": "制作链 / 安装层",
+  "acceptance": [
+    "AC-P05"
+  ],
+  "work_items": [
+    "T-12"
+  ],
+  "technical_document": "../../engineering/04-transfer-install-save.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [
+    "CON-06"
+  ],
+  "review_depth": "source-deep"
+}

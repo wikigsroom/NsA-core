@@ -1,0 +1,454 @@
+{
+  "schema": 1,
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "group": "A",
+  "candidates": [
+    {
+      "local_id": "APP-05-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/APP-05.json",
+      "requirement": "APP-05",
+      "finding": {
+        "id": "APP-05-F1",
+        "priority": "P3",
+        "kind": "code_gap",
+        "rule_ids": [
+          "APP-05.01"
+        ],
+        "title": "搜索页离线复用目录时缺少缓存更新时间",
+        "trigger": "先成功取得某个 query/genre 的搜索结果，再断网并提交相同搜索。refresh 保留原 catalog 和 catalogueUpdated，失败后 search 分支继续展示这些条目。匹配缓存恢复后停留在 search 页也具有同一展示缺口。",
+        "impact": "搜索页只有通用错误文案和旧条目，没有缓存来源或更新时间；玩家无法在当前结果页判断数据新鲜度。不涉及伪造条目、安装丢失或绕过阻断。",
+        "source_refs": [
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+            "line_start": 193,
+            "line_end": 200
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+            "line_start": 223,
+            "line_end": 231
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+            "line_start": 286,
+            "line_end": 295
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+            "line_start": 104,
+            "line_end": 106
+          }
+        ],
+        "spec_refs": [
+          {
+            "path": "docs/product/data/requirements.json",
+            "line_start": 170,
+            "line_end": 171
+          },
+          {
+            "path": "docs/product/产品需求细则.md",
+            "line_start": 97,
+            "line_end": 97
+          }
+        ],
+        "existing_protections": "发现页 HallApp.kt:237/239 与网络恢复页:411 已正确显示时间；查询绑定变化会清除不同查询的旧条目；错误时保留原结果符合来源恢复要求。因此缺口仅限当前搜索结果的缓存披露。",
+        "recommendation": "在 search 分支复用缓存状态/更新时间展示；在 restoredCache 或同查询刷新失败且 hasCache 时明确标注 catalogueUpdated，保持原输入和已返回条目。",
+        "suggested_verification": "后续 UI 回归：成功搜索→断网→同查询重试，确认旧行保留且当前页显示原更新时间和缓存状态；再覆盖进程重建后的匹配查询缓存恢复，以及变更查询失败时不显示另一查询的行。此轮未执行。",
+        "verification_level": "source-confirmed UI omission; runtime reproduction not performed",
+        "refutation_notes": "检索 HallApp.kt 中 catalogueUpdated/restoredCache/hasCache 的全部使用；时间仅在 discover 和 network-error 分支使用，search 没有共享外层时间条。"
+      }
+    },
+    {
+      "local_id": "APP-07-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/APP-07.json",
+      "requirement": "APP-07",
+      "finding": {
+        "id": "APP-07-F1",
+        "priority": "P2",
+        "kind": "code_gap",
+        "rule_ids": [
+          "APP-07.01",
+          "APP-07.02"
+        ],
+        "title": "Blocked installed release still advertises Continue in the featured library card",
+        "trigger": "A ready installed release is subsequently included in a valid blocking policy, and that game is the featured installed library item. reconcileKnownBlocks updates presentation/blockedVersions but leaves the ready InstallRecord intact.",
+        "impact": "Library offers Continue while detail suppresses it and explains the block. Clicking is later rejected, forcing an avoidable failed launch interaction. No policy bypass or data loss is established.",
+        "source_refs": [
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+            "line_start": 285,
+            "line_end": 300
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+            "line_start": 249,
+            "line_end": 262
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+            "line_start": 310,
+            "line_end": 315
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+            "line_start": 401,
+            "line_end": 445
+          }
+        ],
+        "spec_refs": [
+          {
+            "path": "docs/product/产品需求细则.md",
+            "line_start": 129,
+            "line_end": 130
+          },
+          {
+            "path": "docs/engineering/02-android-client.md",
+            "line_start": 27,
+            "line_end": 40
+          }
+        ],
+        "existing_protections": "Final preflight and final session claim both enforce the known policy. The detail branch already displays player-readable preservation context for blocked installations.",
+        "recommendation": "Implement the specified shared action resolver for library/detail, including blocking, readiness, session and task facts. Preserve independent command-time validation.",
+        "suggested_verification": "Later verify policy-published -> blocked for an installed ready game: library/detail advertise the same allowed action/reason before any click, execution remains blocked, and resources/saves remain intact. Cover repair, pending update and active-session cases in the same shared resolver matrix.",
+        "verification_level": "source-confirmed transition; no runtime execution",
+        "refutation_notes": "Read reconcileKnownBlocks to rule out a hidden InstallRecord state change and walked actual UI -> ViewModel -> SessionController -> repository policy rejection. Shared PrimaryButton only styles supplied labels/callbacks."
+      }
+    },
+    {
+      "local_id": "APP-07-F2",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/APP-07.json",
+      "requirement": "APP-07",
+      "finding": {
+        "id": "APP-07-F2",
+        "priority": "P2",
+        "kind": "code_gap",
+        "rule_ids": [
+          "APP-07.02"
+        ],
+        "title": "Task stage and available actions diverge between detail, cards and notifications",
+        "trigger": "Create an ordinary valid download task and view detail/its task card. Let the downloaded archive transition into whole-file verification and installation while its foreground/UIDT notification remains present.",
+        "impact": "Detail can display raw queued/downloading/verifying/installing labels while cards show Chinese stages. Notification omits game name/version, retains last downloaded-byte text through later phases, and offers pause even when the page omits it. This obscures which game/phase the notification represents and presents different command sets.",
+        "source_refs": [
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+            "line_start": 521,
+            "line_end": 532
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+            "line_start": 778,
+            "line_end": 796
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+            "line_start": 91,
+            "line_end": 107
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+            "line_start": 43,
+            "line_end": 45
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+            "line_start": 244,
+            "line_end": 258
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+            "line_start": 204,
+            "line_end": 204
+          }
+        ],
+        "spec_refs": [
+          {
+            "path": "docs/product/产品需求细则.md",
+            "line_start": 130,
+            "line_end": 130
+          }
+        ],
+        "existing_protections": "Cards and VersionFacts read the same persisted task bytes and separate installed/target versions. Notification task IDs are preserved, cancellation opens confirmation, and UIDT update callbacks check generation/current job identity. The notification does not explicitly claim installation completion.",
+        "recommendation": "Build a shared task presentation from TransferRecord plus game/install metadata. Reuse its translated stage, game name, target version, bytes/uncertainty and allowed commands in detail/cards/notifications; publish on phase changes as well as byte progress.",
+        "suggested_verification": "Later compare all surfaces for one task at queued, downloading, verifying, installing, paused, failed and completed stages on API 31-33 and API 34+. Hold verification/installation long enough to observe notification freshness and compare available commands. Check two queued games can be identified by name/version.",
+        "verification_level": "source-confirmed presentation mismatch; no UI/device execution",
+        "refutation_notes": "Searched every transferNotification/notify caller. TransferRunner has only pre-work and downloaded-chunk notification calls; neither scheduler branch subscribes notifications to Room task-phase changes."
+      }
+    },
+    {
+      "local_id": "APP-07-F3",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/APP-07.json",
+      "requirement": "APP-07",
+      "finding": {
+        "id": "APP-07-F3",
+        "priority": "P2",
+        "kind": "code_gap",
+        "rule_ids": [
+          "APP-07.04"
+        ],
+        "title": "Unsupported save-backup schema reaches assertion copy and repeated validation of the same invalid draft",
+        "trigger": "Through the import picker select a normal structurally valid ZIP with a nonempty backup.json, all current metadata fields and numeric save_schema=2. ZIP structural checks and strict JSON parsing pass; SaveFormat.validate rejects the unsupported schema at its bare require.",
+        "impact": "The default Kotlin assertion message Failed requirement. is stored and displayed in the failed-draft dialog and general notice. It does not explain the unsupported format or that inspection left the current save intact. Retry inspects the same retained invalid ZIP, so it cannot recover without cancellation/reselection.",
+        "source_refs": [
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+            "line_start": 186,
+            "line_end": 193
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+            "line_start": 189,
+            "line_end": 215
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveFormat.kt",
+            "line_start": 38,
+            "line_end": 40
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+            "line_start": 24,
+            "line_end": 25
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+            "line_start": 55,
+            "line_end": 80
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+            "line_start": 99,
+            "line_end": 112
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+            "line_start": 58,
+            "line_end": 61
+          },
+          {
+            "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+            "line_start": 459,
+            "line_end": 473
+          }
+        ],
+        "spec_refs": [
+          {
+            "path": "docs/product/产品需求细则.md",
+            "line_start": 132,
+            "line_end": 132
+          }
+        ],
+        "existing_protections": "Inspection rejects the backup before confirmation/importVerified and does not replace live saves. A failed draft is retained; the user has a cancellation action. This is a messaging/recovery-guidance defect, not an unsafe import acceptance.",
+        "recommendation": "Convert unsupported schema/backup validation failures into stable player errors explaining the rejected format and retained live save/draft. Offer cancel/reselect a supported backup rather than encouraging retry of a permanent invalid file. Keep technical exception details in filtered diagnostics.",
+        "suggested_verification": "Later exercise a valid ZIP with unsupported numeric schema through the real picker. Confirm readable reason, explicit retained-data explanation, no repeated-invalid-file retry guidance, unchanged current save and successful selection of a compatible backup after cancelling the invalid draft.",
+        "verification_level": "source-confirmed caller/callee path; malformed input was described but not generated or executed",
+        "refutation_notes": "Read both the top-level operation dialog and retained-draft dialog. Their surrounding text/buttons add no format or preservation explanation for this case. Retry's existing-file branch calls copyAndInspect rather than reopening the picker."
+      }
+    },
+    {
+      "local_id": "CAT-05-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/CAT-05.json",
+      "requirement": "CAT-05",
+      "finding": {
+        "id": "CAT-05-F1",
+        "priority": "P2",
+        "kind": "implementation_gap",
+        "rule_ids": [
+          "CAT-05.04"
+        ],
+        "title": "Completed GPU probe leaves prior displayed compatibility proof intact",
+        "spec_refs": [
+          "docs/product/产品需求细则.md:L231",
+          "docs/engineering/06-services-api.md:L55"
+        ],
+        "code_refs": [
+          "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt:L28-L44",
+          "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L116-L140",
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L101,L197-L200,L502-L517"
+        ],
+        "trigger": "Load a verified catalogue after a successful probe, then invoke S20 retry. A completed failed probe replaces live graphics with an empty object, but cached catalogue/detail retains its prior verified compatibility object. Probe completion updates only probeState/capture; first-initialization cache invalidation is not rerun.",
+        "consequence": "The displayed support label and evidence can contradict the latest live measurement until manual catalogue refresh or detail reopening. Initial pending probing by itself is not the defect.",
+        "protections": [
+          "Manual catalogue refresh and reopened detail re-evaluate with current capability and run localSupport.",
+          "Download grant recomputes with current capability and requires verified or explicitly acknowledged authorized internal testing.",
+          "Launch preflight checks the signed installed manifest, matching runtime slot and current minimum capabilities.",
+          "Persisted historical captures are not loaded into graphics or used as the capability returned by read()."
+        ],
+        "recommendation": "Observe terminal probe results, compare the new execution identity, invalidate existing catalogue/detail proof immediately, and re-evaluate applicable loaded releases while preserving current search/navigation state.",
+        "validation": {
+          "performed": "Static caller/callee tracing and production-source sweeps only; no test execution.",
+          "proposed": [
+            "Delay initial probe completion past catalogue evaluation and verify loaded results are invalidated/re-evaluated when measurements arrive.",
+            "Load verified proof, complete a failed or identity-changing retry, and verify the old proof disappears before refreshed network results can restore a status.",
+            "Keep download/start admission conservative while probe or re-evaluation is pending."
+          ]
+        },
+        "confidence": "high"
+      }
+    },
+    {
+      "local_id": "CAT-08-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/CAT-08.json",
+      "requirement": "CAT-08",
+      "finding": {
+        "id": "CAT-08-F1",
+        "priority": "P2",
+        "kind": "behavior",
+        "title": "A missing admission evaluation still publishes the earlier release metadata as current",
+        "rules": [
+          "CAT-08.01",
+          "CAT-08.03"
+        ],
+        "spec_refs": [
+          {
+            "file": "docs/product/产品需求细则.md",
+            "start": 276,
+            "end": 278
+          },
+          {
+            "file": "docs/engineering/06-services-api.md",
+            "start": 63,
+            "end": 63
+          }
+        ],
+        "code_refs": [
+          {
+            "file": "services/catalog/app.py",
+            "start": 131,
+            "end": 144,
+            "reason": "Unlisted releases and expired rights fail current visibility."
+          },
+          {
+            "file": "services/catalog/app.py",
+            "start": 300,
+            "end": 310,
+            "reason": "Invisible R is omitted from a successful evaluation response."
+          },
+          {
+            "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+            "start": 203,
+            "end": 225,
+            "reason": "Catalogue keeps unmatched R, commits it and clears the error/stale state."
+          },
+          {
+            "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+            "start": 236,
+            "end": 245,
+            "reason": "Detail also retains metadata when evaluation returns no matching result."
+          },
+          {
+            "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+            "start": 154,
+            "end": 161,
+            "reason": "All/experimental filters consume the retained metadata."
+          },
+          {
+            "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+            "start": 299,
+            "end": 314,
+            "reason": "Successful detail has no cached warning and unverified status still offers download."
+          }
+        ],
+        "trigger": [
+          "Catalogue or detail GET returns currently visible release R.",
+          "Before the following compatibility/evaluate request, R is ordinarily unlisted or its approved rights expire.",
+          "Evaluation returns HTTP 200 without R; Android only merges existing results and treats the earlier R metadata as a successfully refreshed cache."
+        ],
+        "impact": "Unavailable content remains exposed as freshly current in all/experimental catalogue views and detail can offer a download which subsequent live authorization rejects. This can persist across cache restoration; no unauthorized bytes or launch is established.",
+        "protections": [
+          "Fresh server catalogue pages recheck visibility; valid cursors cannot be moved between owners/scopes/snapshots (app.py:261-288).",
+          "Known severe blocks override summaries through localSupport/reconcileKnownBlocks and final session creation (HallRepository.kt:257-300,401-413).",
+          "Manifest and new grant checks re-evaluate availability before durable enqueue (HallRepository.kt:318-327; app.py:311-329).",
+          "F1 deliberately uses unlisting or rights expiry: policy reconciliation only maps blocked states, and policy.py:44-49 does not encode rights expiry."
+        ],
+        "recommendation": "Return explicit admission outcomes for every requested release and require complete, mutually compatible responses before committing a fresh cache. On admission omission restart a coherent snapshot or retain the old cache with stale presentation; preserve network-failure fallback.",
+        "test": "Not executed: insert a barrier after catalogue/detail GET; unlist or expire R before evaluation; return an empty evaluations array; assert no newly-current persisted catalogue/detail contains R, including after restart, while transient fallback and fresh grant refusal remain intact.",
+        "confidence": "high",
+        "validation": "source-only; not independently refuted in this assigned pass"
+      }
+    },
+    {
+      "local_id": "REV-DOC-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/reverse/candidates.json",
+      "requirement": "reverse-boundary",
+      "finding": {
+        "local_id": "REV-DOC-F1",
+        "title": "Current validation navigation still points at previous execution record",
+        "priority": "P3",
+        "kind": "docs_gap",
+        "trigger": "A reader follows Current execution status in README.md or 本批实际测试数量 in README.zh-CN.md, or the Chinese version-notes row.",
+        "impact": "Readers are sent to v0.8.0 validation or v0.6.1 release notes rather than current v0.9.1; top-of-page current links already exist, so this is contradictory navigation and localization drift, not false device acceptance.",
+        "source_refs": [
+          "README.md:L165",
+          "README.zh-CN.md:L163",
+          "README.zh-CN.md:L186"
+        ],
+        "protections": [
+          "README.md:L3-L17 correctly records current scope/counts",
+          "README.zh-CN.md:L3-L17 correctly records current scope/counts",
+          "Historical device table is explicitly labeled 2026-11-07; do not remove provenance.",
+          "docs/hall/requirement-coverage.md:L9 explicitly preserves historical review status; those old partial labels alone are not a new source gap."
+        ],
+        "recommendation": "Centralize current validation/release links in paired language entries; preserve historical tables and exact artifact identity. Add a focused parity check for current version/record destinations.",
+        "validation": "Both current status anchors resolve to v0.9.1/v0.9.0 execution scopes as appropriate, both version rows lead to current notes, and historical device identities remain labeled."
+      }
+    },
+    {
+      "local_id": "REV-FEEDBACK-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/reverse/candidates.json",
+      "requirement": "reverse-boundary",
+      "finding": {
+        "local_id": "REV-FEEDBACK-F1",
+        "title": "Feedback editing and draft persistence can race with completion",
+        "priority": "P2",
+        "kind": "code_gap",
+        "trigger": "While a feedback request is in flight the description/contact/category/diagnostic fields remain editable; user changes the draft before success. A later completion calls outbox.completed(), clears the entire encrypted state and navigates away, regardless of whether the draft is newer. A delayed draft save can conversely run after the clear.",
+        "impact": "A newer draft can be lost or an already-submitted draft can reappear; this concerns local draft lifecycle, not the already-fixed stable idempotency key. Exact UI interleaving is source-derived, not physically reproduced.",
+        "source_refs": [
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L807-L847",
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L849-L864",
+          "android/app/src/main/java/org/nsa/hall/data/FeedbackOutbox.kt:L12-L26",
+          "android/app/src/main/java/org/nsa/hall/MainActivity.kt:L58"
+        ],
+        "protections": [
+          "FeedbackOutbox methods share a lock, preventing torn writes; it does not associate clear with intent/draft generation.",
+          "HallViewModel actionLock serializes perform actions; the LaunchedEffect draft saver runs independently.",
+          "Submit button is disabled while working; fields have no corresponding enabled gate.",
+          "Unchanged pending feedback keeps exact body/key/diagnostic upload; changing the body is explicitly a new intent."
+        ],
+        "recommendation": "Define draft revision ownership. Freeze editing through submission or preserve newer revisions; clear only the acknowledged intent/draft revision and coordinate or cancel/deconflict delayed saves. Include leaving-page behavior in the same state machine.",
+        "validation": "Hold feedback response, edit or leave/reopen, release success and verify the intended revision is retained/cleared. Force delayed persistence to finish on both sides of completion. Retry still reuses exact pending key/body/diagnostic."
+      }
+    },
+    {
+      "local_id": "REV-FEEDBACK-F2",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/reverse/candidates.json",
+      "requirement": "reverse-boundary",
+      "finding": {
+        "local_id": "REV-FEEDBACK-F2",
+        "title": "Feedback page leaving does not consult dirty/in-flight draft state",
+        "priority": "P2",
+        "kind": "code_gap",
+        "trigger": "Enter a nonempty feedback draft or start feedback submission, then use system Back/top navigation/privacy action before the operation ends.",
+        "impact": "The generic route/back functions navigate directly. FeedbackForm has no callback exposing dirty or in-flight status to that navigation; required leave confirmation is missing. Draft persistence/saveable state mitigate losses, but do not themselves provide the specified choice, and the submission callback may navigate later from a different page. Actual UI interleaving was not executed.",
+        "source_refs": [
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L164-L165",
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L204",
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L382",
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L805-L873",
+          "android/app/src/main/java/org/nsa/hall/MainActivity.kt:L58"
+        ],
+        "spec_refs": [
+          "docs/product/页面与交互验收规格.md:L475"
+        ],
+        "protections": [
+          "Feedback draft debounced encrypted save and rememberSaveableStateHolder preserve many same-page returns.",
+          "Submit button is disabled while working.",
+          "Explicit new-intent confirmation protects unresolved request deduplication; it addresses a different transition from leaving the page."
+        ],
+        "recommendation": "Give S21 an explicit dirty/submitting/draft-revision owner; route all leaving actions through save/discard/stay or the specified confirmation, and suppress stale submission navigation after the owner page has changed. Coordinate with acknowledged-revision clearing from REV-FEEDBACK-F1.",
+        "validation": "Exercise Back, top back, privacy navigation and repeated entry with a dirty draft and held request; verify confirmation choices, exact draft persistence, stable request identity and absence of late page jumps."
+      }
+    }
+  ],
+  "instruction": "Try to refute each candidate. Preserve exact existing protections and scope. No original author self-review. Program/acceptance/deployment unchanged."
+}

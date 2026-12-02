@@ -1,0 +1,683 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-03",
+  "requirement_id": "APP-05",
+  "requirement_priority": "P0",
+  "source_commit": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "source_root": "E:/dev/sandbox/游戏移植/nx2android",
+  "mode": "read-only source-to-spec review",
+  "status": "partial",
+  "confidence": "high for source behavior; no device acceptance",
+  "statement": "无网络时可打开大厅和我的游戏；已安装且允许离线的内容仍可启动。首次没有目录缓存时明确解释，不伪造在线列表。",
+  "spec_refs": [
+    {
+      "path": "docs/product/data/requirements.json",
+      "line_start": 165,
+      "line_end": 203
+    },
+    {
+      "path": "docs/product/产品需求细则.md",
+      "line_start": 88,
+      "line_end": 102
+    },
+    {
+      "path": "docs/product/页面与交互验收规格.md",
+      "line_start": 114,
+      "line_end": 126
+    },
+    {
+      "path": "docs/product/页面与交互验收规格.md",
+      "line_start": 394,
+      "line_end": 420
+    },
+    {
+      "path": "docs/engineering/02-android-client.md",
+      "line_start": 23,
+      "line_end": 46
+    },
+    {
+      "path": "docs/engineering/05-data-state.md",
+      "line_start": 32,
+      "line_end": 47
+    },
+    {
+      "path": "docs/engineering/decisions/0007-policy-runtime-save-recovery.md",
+      "line_start": 7,
+      "line_end": 23
+    },
+    {
+      "path": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md",
+      "line_start": 7,
+      "line_end": 23
+    }
+  ],
+  "rules": [
+    {
+      "id": "APP-05.01",
+      "text": "无缓存离线时显示联网说明和空本地库；有缓存显示更新时间，不填造在线条目。",
+      "status": "partial",
+      "spec_refs": [
+        {
+          "path": "docs/product/data/requirements.json",
+          "line_start": 170,
+          "line_end": 171
+        },
+        {
+          "path": "docs/product/产品需求细则.md",
+          "line_start": 97,
+          "line_end": 97
+        }
+      ],
+      "evidence": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 142,
+          "line_end": 157,
+          "observation": "Restore only stored catalogue data for the configured endpoint/submitted binding, retaining its stored updated_at; otherwise expose an empty catalogue."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/CatalogueBinding.kt",
+          "line_start": 13,
+          "line_end": 18,
+          "observation": "A mismatched endpoint/query/genre snapshot does not supply rows or an old cursor."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 180,
+          "line_end": 231,
+          "observation": "Rows originate in the API response. Same-binding refresh keeps last rows/time on failure; changing the binding clears them; request revision prevents superseded commits."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 235,
+          "line_end": 247,
+          "observation": "Discover distinguishes missing cache from cached rows and displays their update time. No synthetic online rows are inserted."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 249,
+          "line_end": 275,
+          "observation": "Library comes from local GameRecords/InstallRecords/TransferRecords; pending tasks are separate from installed games and an empty library remains accessible."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 286,
+          "line_end": 295,
+          "observation": "The search result branch retains and renders catalogue rows after a failed refresh but does not render cache provenance or catalogueUpdated."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 408,
+          "line_end": 414,
+          "observation": "The network recovery page includes cache time/count or a missing-cache explanation plus a local-library action."
+        }
+      ],
+      "reason": "No-cache and discover/recovery behavior are present. The same cached catalogue is also rendered in search, where the required update-time disclosure is absent. This localized omission makes the rule partial, not absent.",
+      "finding_ids": [
+        "APP-05-F1"
+      ]
+    },
+    {
+      "id": "APP-05.02",
+      "text": "已安装开放内容在无本地阻断且安装有效时可离线启动；目录刷新失败不能成为统一登录墙。",
+      "status": "implemented",
+      "spec_refs": [
+        {
+          "path": "docs/product/data/requirements.json",
+          "line_start": 174,
+          "line_end": 175
+        },
+        {
+          "path": "docs/engineering/decisions/0007-policy-runtime-save-recovery.md",
+          "line_start": 15,
+          "line_end": 19
+        }
+      ],
+      "evidence": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "line_start": 45,
+          "line_end": 56,
+          "observation": "Initialization/recovery precede a separately launched catalogue refresh or policy request. Authentication is not a prerequisite for rendering the initialized local hall."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 163,
+          "line_end": 170,
+          "observation": "Explicit start resolves the selected game's ready active installation and calls the launch command; a non-ready installation routes to repair."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "line_start": 69,
+          "line_end": 72,
+          "observation": "Catalogue refresh is independent from the business-operation lock. Launch requires local initialization/operation availability, not a successful catalogue request or a login page."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "line_start": 202,
+          "line_end": 215,
+          "observation": "Actual new launches recover saves, call repository preflight, then make a durable session claim under the operation lock."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 401,
+          "line_end": 445,
+          "observation": "Preflight verifies the actual installation and signed installed manifest, retained-save compatibility, runtime slot, current capability and working space. Policy-fetch exceptions are tolerated only for offline_permitted manifests. A previously prepared trusted policy is still required, effective blocking is checked, and the session claim repeats that check under the policy mutex."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+          "line_start": 18,
+          "line_end": 54,
+          "observation": "Quick integrity checks bind the ready marker and file index to the stored manifest, check every indexed file size, and hash configuration/critical startup files. Failure is returned to preflight, which marks repair_required."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "line_start": 69,
+          "line_end": 82,
+          "observation": "The installedPayload exception only exempts previously installed release bytes from key-revocation invalidation; expected digest and Ed25519 signature remain required."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "line_start": 79,
+          "line_end": 124,
+          "observation": "Credential bootstrap/renewal is reached by network API operations. Its failure propagates to the preflight offline_permitted fallback; it does not reset local installations or policies."
+        }
+      ],
+      "reason": "Prepared, valid offline-permitted installations have an explicit network-failure fallback while known blocks and invalid installations remain authoritative. ADR 0007 explicitly requires initial trusted policy preparation; READY alone does not authorize first offline use. Source review does not establish real gameplay acceptance.",
+      "finding_ids": []
+    },
+    {
+      "id": "APP-05.03",
+      "text": "联网恢复只刷新目录和任务，不自动启动游戏或改变页面方向。",
+      "status": "implemented",
+      "spec_refs": [
+        {
+          "path": "docs/product/data/requirements.json",
+          "line_start": 178,
+          "line_end": 179
+        },
+        {
+          "path": "docs/product/页面与交互验收规格.md",
+          "line_start": 401,
+          "line_end": 404
+        }
+      ],
+      "evidence": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 408,
+          "line_end": 414,
+          "observation": "Reconnect explicitly calls model.refresh with current query/genre, then returns through the navigation back stack; the local-library action is separate."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 180,
+          "line_end": 231,
+          "observation": "Refresh fetches/evaluates/persists catalogue data and updates policy. It does not create a runtime session or open an Activity."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+          "line_start": 51,
+          "line_end": 71,
+          "observation": "Transfer scheduling uses network-constrained UIDT jobs or a retrying legacy worker, without invoking the runtime launcher."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "line_start": 106,
+          "line_end": 118,
+          "observation": "Transfer checkpoints reevaluate real network and live-game blockers and persist waiting state; they do not launch a game."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "line_start": 172,
+          "line_end": 200,
+          "observation": "Only explicit launch establishes enterGameRequested. Recovered existing sessions set it false and prepared replay does not open the game automatically (lines 112-115 and 266-277)."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "line_start": 256,
+          "line_end": 277,
+          "observation": "The sole GameActivity start is gated by an accepted prepared session and a resumed source Activity. Prepared reconnection with no user entry request remains in the hall."
+        },
+        {
+          "path": "android/app/src/main/AndroidManifest.xml",
+          "line_start": 13,
+          "line_end": 18,
+          "observation": "Hall and initial GameActivity are portrait."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "line_start": 109,
+          "line_end": 113,
+          "observation": "The sole requestedOrientation assignment changes to landscape on authorized runtime takeover, not network restoration."
+        }
+      ],
+      "reason": "The reachable recovery/transfer paths have no call to launch or orientation change. The rule's no-auto-start/no-rotation restriction is implemented. The source has an explicit retry action rather than a hall connectivity observer; automatic catalogue refresh on a connectivity transition is not claimed.",
+      "finding_ids": []
+    },
+    {
+      "id": "APP-05.04",
+      "text": "缓存失效和内容撤回是不同事实；已知阻断必须持久保存，不能被旧目录覆盖。",
+      "status": "implemented",
+      "spec_refs": [
+        {
+          "path": "docs/product/data/requirements.json",
+          "line_start": 182,
+          "line_end": 183
+        },
+        {
+          "path": "docs/engineering/05-data-state.md",
+          "line_start": 32,
+          "line_end": 47
+        },
+        {
+          "path": "docs/engineering/decisions/0007-policy-runtime-save-recovery.md",
+          "line_start": 11,
+          "line_end": 15
+        },
+        {
+          "path": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md",
+          "line_start": 7,
+          "line_end": 7
+        }
+      ],
+      "evidence": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "line_start": 23,
+          "line_end": 24,
+          "observation": "Policy/catalogue facts are persistent Room rows; the DAO upserts/deletes explicit keys (73-79) and database opening retains explicit migrations without destructive fallback (82-110)."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "line_start": 114,
+          "line_end": 124,
+          "observation": "Policy response identity binds the endpoint actually requested and installation identity before returning the signed envelope."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 363,
+          "line_end": 396,
+          "observation": "Under policy mutex + Room transaction, verify policy signature, compare scoped epoch/digest, merge release decisions per endpoint, union revoked keys and persist them separately from catalogue cache."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/security/PolicyState.kt",
+          "line_start": 7,
+          "line_end": 33,
+          "observation": "Lower scoped epochs and equal-epoch changed payloads are rejected. Per-release lower epochs are ignored; omitted entries retain prior decisions; equal-epoch conflicting release states are rejected."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 257,
+          "line_end": 300,
+          "observation": "Initialize/reconcile reloads effective blocks from persistent policy facts and overlays them onto catalogue/detail projections. UI separately receives blockedVersions, so catalogue compatibility labels are not authority."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 401,
+          "line_end": 414,
+          "observation": "Final session creation rereads durable policy and serializes blocking against the session claim."
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 455,
+          "line_end": 507,
+          "observation": "Normal cache cleanup only targets runtime-cache; save/resource cleanup deletes only their explicit facts and does not delete policy facts."
+        },
+        {
+          "path": "services/catalog/policy.py",
+          "line_start": 26,
+          "line_end": 63,
+          "observation": "The actual policy producer uses a durable write fence/global sequence, stable semantic snapshots and the effective release state, preserving the exact envelope when unchanged."
+        },
+        {
+          "path": "services/catalog/approvals.py",
+          "line_start": 14,
+          "line_end": 18,
+          "observation": "A block without a matching explicit restoration marker is still emitted as blocked, even if the release lifecycle annotation changed."
+        }
+      ],
+      "reason": "Cache refresh/invalidation and cleanup do not own security facts. Old or narrower signed policy responses cannot silently erase a known block; only an explicit newer release decision can replace it. Both the projection and actual session gate consume persisted policy authority.",
+      "finding_ids": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "APP-05-F1",
+      "priority": "P3",
+      "kind": "code_gap",
+      "rule_ids": [
+        "APP-05.01"
+      ],
+      "title": "搜索页离线复用目录时缺少缓存更新时间",
+      "trigger": "先成功取得某个 query/genre 的搜索结果，再断网并提交相同搜索。refresh 保留原 catalog 和 catalogueUpdated，失败后 search 分支继续展示这些条目。匹配缓存恢复后停留在 search 页也具有同一展示缺口。",
+      "impact": "搜索页只有通用错误文案和旧条目，没有缓存来源或更新时间；玩家无法在当前结果页判断数据新鲜度。不涉及伪造条目、安装丢失或绕过阻断。",
+      "source_refs": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 193,
+          "line_end": 200
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 223,
+          "line_end": 231
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 286,
+          "line_end": 295
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 104,
+          "line_end": 106
+        }
+      ],
+      "spec_refs": [
+        {
+          "path": "docs/product/data/requirements.json",
+          "line_start": 170,
+          "line_end": 171
+        },
+        {
+          "path": "docs/product/产品需求细则.md",
+          "line_start": 97,
+          "line_end": 97
+        }
+      ],
+      "existing_protections": "发现页 HallApp.kt:237/239 与网络恢复页:411 已正确显示时间；查询绑定变化会清除不同查询的旧条目；错误时保留原结果符合来源恢复要求。因此缺口仅限当前搜索结果的缓存披露。",
+      "recommendation": "在 search 分支复用缓存状态/更新时间展示；在 restoredCache 或同查询刷新失败且 hasCache 时明确标注 catalogueUpdated，保持原输入和已返回条目。",
+      "suggested_verification": "后续 UI 回归：成功搜索→断网→同查询重试，确认旧行保留且当前页显示原更新时间和缓存状态；再覆盖进程重建后的匹配查询缓存恢复，以及变更查询失败时不显示另一查询的行。此轮未执行。",
+      "verification_level": "source-confirmed UI omission; runtime reproduction not performed",
+      "refutation_notes": "检索 HallApp.kt 中 catalogueUpdated/restoredCache/hasCache 的全部使用；时间仅在 discover 和 network-error 分支使用，search 没有共享外层时间条。"
+    }
+  ],
+  "paths_walked": [
+    {
+      "path": "MainActivity.onCreate -> HallViewModel.initialize -> HallRepository.initialize -> restoreCatalogueContext -> local library rendering",
+      "refs": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "line_start": 90,
+          "line_end": 108
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "line_start": 45,
+          "line_end": 56
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 107,
+          "line_end": 178
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/CatalogueBinding.kt",
+          "line_start": 13,
+          "line_end": 18
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 224,
+          "line_end": 275
+        }
+      ],
+      "result": "Local readiness/cache/library do not require successful network credentials."
+    },
+    {
+      "path": "search submit/retry -> HallViewModel.refresh -> HallRepository.refresh -> API catalogue/evaluate -> revision/binding commit or error -> search rows",
+      "refs": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 286,
+          "line_end": 295
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "line_start": 69,
+          "line_end": 69
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 180,
+          "line_end": 231
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "line_start": 106,
+          "line_end": 113
+        }
+      ],
+      "result": "Same-query transport failure retains rows/time, but search does not disclose that time (F1)."
+    },
+    {
+      "path": "library/detail explicit start -> HallViewModel.launch -> SessionController.beginLaunch -> SaveManager recovery -> repository.preflight -> StorageReconciliation/Trust -> updatePolicies fallback -> final policy/session claim",
+      "refs": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 167,
+          "line_end": 170
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 262,
+          "line_end": 262
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 310,
+          "line_end": 310
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "line_start": 70,
+          "line_end": 72
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "line_start": 202,
+          "line_end": 246
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 401,
+          "line_end": 445
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+          "line_start": 18,
+          "line_end": 54
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "line_start": 69,
+          "line_end": 82
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "line_start": 116,
+          "line_end": 129
+        }
+      ],
+      "result": "Allowed prepared offline content can proceed; missing initial policy, known block, invalid installation, incompatible module/save/capability or inadequate space reject."
+    },
+    {
+      "path": "network retry / scheduled transfer -> catalogue refresh / TransferRunner checkpoint; explicit runtime prepare -> GameActivity -> authorized landscape",
+      "refs": [
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line_start": 408,
+          "line_end": 414
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+          "line_start": 51,
+          "line_end": 71
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "line_start": 106,
+          "line_end": 118
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "line_start": 256,
+          "line_end": 277
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "line_start": 109,
+          "line_end": 113
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt",
+          "line_start": 89,
+          "line_end": 94
+        }
+      ],
+      "result": "No network-to-game-start or network-to-orientation call edge was found."
+    },
+    {
+      "path": "API getReleasePolicies -> policy_snapshot -> effective_release_state -> signed envelope -> Api.policyResponse -> Trust.verify -> acceptPolicy/mergeReleasePolicies -> Room facts -> reconcileKnownBlocks -> requireLaunchPolicy",
+      "refs": [
+        {
+          "path": "services/catalog/app.py",
+          "line_start": 346,
+          "line_end": 347
+        },
+        {
+          "path": "services/catalog/policy.py",
+          "line_start": 26,
+          "line_end": 63
+        },
+        {
+          "path": "services/catalog/approvals.py",
+          "line_start": 14,
+          "line_end": 18
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "line_start": 114,
+          "line_end": 124
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 375,
+          "line_end": 414
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/security/PolicyState.kt",
+          "line_start": 7,
+          "line_end": 33
+        },
+        {
+          "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "line_start": 285,
+          "line_end": 300
+        }
+      ],
+      "result": "Persisted known blocking is independent of old catalogue metadata and is enforced again at session claim."
+    }
+  ],
+  "searched": [
+    {
+      "scope": "docs/product/data/requirements.json; docs/product/产品需求细则.md; docs/product/页面与交互验收规格.md",
+      "pattern": "APP-05",
+      "result": "Exact statement/four rules and S07/S27/S28 page links found; all four reviewed."
+    },
+    {
+      "scope": "android",
+      "pattern": "rg --files -g AGENTS.md -g CLAUDE.md",
+      "result": "No nested Android instruction files found. Repository AGENTS.md and CLAUDE.md were read."
+    },
+    {
+      "scope": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+      "pattern": "catalogueUpdated|restoredCache|hasCache",
+      "result": "6 matching lines: state subscriptions 104-106; presentation only 237, 239, 411. No search-branch cache-time disclosure."
+    },
+    {
+      "scope": "android/app/src/main/java/org/nsa/hall",
+      "pattern": "controller\\.launch|preflightUnderOperationLock|createSessionUnderOperationLock",
+      "result": "Actual launch command at MainActivity.kt:72; new-launch preflight/claim only at SessionController.kt:210/213; declarations/wrapper in HallRepository.kt:407/427/428. launch state subscription is not an invocation."
+    },
+    {
+      "scope": "android/app/src/main/java; android/app/src/main/AndroidManifest.xml",
+      "pattern": "registerDefaultNetworkCallback|registerNetworkCallback|NetworkCallback|CONNECTIVITY_ACTION",
+      "result": "0 hits. No hall network callback is claimed; explicit reconnect and platform task delivery were inspected."
+    },
+    {
+      "scope": "android/app/src/main/java",
+      "pattern": "startActivity|authorizeLandscape|SCREEN_ORIENTATION",
+      "result": "Game Activity opens only at SessionController.kt:262. Landscape assignment only at GameActivity.kt:112 via authenticated service takeover; other Activity opens are user-facing settings/share/update/source actions."
+    },
+    {
+      "scope": "android/app/src/main/java",
+      "pattern": "deleteFacts\\(\"(policy|catalogue)|deleteFact\\(\"policy|clearAllTables|fallbackToDestructiveMigration",
+      "result": "0 hits. Reviewed actual maintenance targets and all fact deletion call sites; none clear policy authority."
+    },
+    {
+      "scope": "android/app/src/main/java",
+      "pattern": "updatePolicies\\(|validateInstalledUnderOperationLock",
+      "result": "Policy update callers include initial background update, refresh/detail refusal, preflight/installed validation, and transfer 404/410 response handling. Installed validation shares the offline_permitted fallback and effective-block gate."
+    },
+    {
+      "scope": "services -g '*.py' -g '!test*'",
+      "pattern": "/v1/policies|policy_epoch|policy_snapshot|visibility_scope|effective_release_state|effective_state",
+      "result": "Found actual API operation at catalog/app.py:346-347, producer catalog/policy.py, effective-state resolver catalog/approvals.py, and production signer policy path. Relevant producer/resolver code read."
+    },
+    {
+      "scope": "android/app/src/test; android/app/src/androidTest",
+      "pattern": "policy|offline|cache|catalogue|restoreCatalogue|mergeRelease|acceptPolicy|block",
+      "result": "Read DevelopmentRoundTest.kt:26-36 (submitted binding restore) and RecoveryBoundaryTest.kt:45-57/69-73 (epoch, digest, narrower-scope block retention). These test definitions do not cover the search-page timestamp; no test was executed."
+    },
+    {
+      "scope": "repository frozen source/spec paths",
+      "pattern": "git rev-parse HEAD; git diff --quiet -- android services docs/product docs/engineering",
+      "result": "HEAD matched the assigned commit; tracked source/spec paths had no differences at final read."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "APP-05-O1",
+      "type": "device_gap",
+      "question": "AC-A04/CON-19 real APK behavior remains unverified: no-cache offline, cached offline, successful offline gameplay, process recovery and actual UI freshness disclosure. No phone/ADB/emulator/browser was used."
+    },
+    {
+      "id": "APP-05-O2",
+      "type": "ui_gap",
+      "question": "F1 is established by source. Visual wording, actual restoration into the saved search route and accessibility announcement must be verified by later permitted UI/device work."
+    },
+    {
+      "id": "APP-05-O3",
+      "type": "interpretation_boundary",
+      "question": "APP-05.03 is assessed as the no-auto-start/no-rotation recovery restriction, consistent with S27's explicit retryOrigin. No hall connectivity observer exists; instantaneous automatic catalogue refresh on link recovery is not established or claimed."
+    },
+    {
+      "id": "APP-05-O4",
+      "type": "runtime_gap",
+      "question": "Policy replay/transaction logic and task network constraints were read, but concurrent Room/process-kill behavior, UIDT/WorkManager delivery and a production policy endpoint were not executed."
+    }
+  ],
+  "tests": {
+    "executed": [],
+    "read_only_definitions": [
+      "android/app/src/test/java/org/nsa/hall/DevelopmentRoundTest.kt:26-36",
+      "android/app/src/test/java/org/nsa/hall/RecoveryBoundaryTest.kt:45-57",
+      "android/app/src/test/java/org/nsa/hall/RecoveryBoundaryTest.kt:69-73"
+    ],
+    "reason": "Read-only review; builds/tests would create disallowed outputs and device/UI/deployment work was explicitly excluded."
+  },
+  "not_checked": [
+    "Other requirement verdicts",
+    "Device acceptance and performance",
+    "Actual signing/deployment/database roles",
+    "Game material, player saves or credentials",
+    "Docker/WSL/VM/emulator execution"
+  ],
+  "writes": [
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/APP-05.json",
+    "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/APP-05.md"
+  ],
+  "acceptance_status_changed": false
+}

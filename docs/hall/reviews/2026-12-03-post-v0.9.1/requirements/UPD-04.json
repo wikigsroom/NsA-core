@@ -1,0 +1,166 @@
+{
+  "id": "UPD-04",
+  "source_commit": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "source_identity_check": "HEAD matched; git diff --name-only against this commit was empty for inspected hall main source and relevant specification/ADR paths.",
+  "input": "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/UPD-04.json",
+  "statement": "自动回退只适用于已声明内容与存档兼容的情况；不兼容时保留备份并提供说明，不把“回退引擎”当作任意存档格式都可读取。",
+  "verdict": "implemented",
+  "confidence": "high",
+  "review_depth": "source-deep",
+  "rules_checked": 4,
+  "acceptance_changed": false,
+  "scope": "All four UPD-04 rules at S26/S16, including live explicit rollback, candidate preview/full confirmation, interrupted save/active-release reconciliation and failed retry health. No general save audit.",
+  "automatic_behavior": "No failure-triggered automatic content rollback caller was found. The live S26 path explicitly selects and confirms recovery. The rules' compatibility restrictions are enforced on that path; automatic wording alone is not treated as an incompatible rollback defect.",
+  "rules": [
+    {
+      "rule_id": "UPD-04.01",
+      "text": "自动回退前核对旧 package、内置模块、驱动及存档组/备份均可用。",
+      "verdict": "implemented",
+      "spec_refs": [{"file": "docs/product/产品需求细则.md", "start": 1091, "end": 1091}],
+      "paths_walked": [
+        "HallApp RollbackPage -> ContentRollback.options -> olderInstallations/healthy and bounded backup headers; preview is explicitly provisional.",
+        "ContentRollback.restore -> checkIdle/save recovery -> unchanged source, older target, bound health/manifest -> validateInstalledUnderOperationLock(full=true) -> policy, compiled slot and approved driver bindings, minimum capability.",
+        "Preserve-current branch checks group and backs up before active-pointer transaction; backup branch binds owned archive identity, target source, game/player/group and fully validates extracted contents."
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 956, "end": 991},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt", "start": 22, "end": 87},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt", "start": 18, "end": 20},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt", "start": 74, "end": 95},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 416, "end": 425},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt", "start": 18, "end": 54},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "start": 116, "end": 129},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 189, "end": 255}
+      ],
+      "controls": ["A preview cannot authorize recovery without full confirmation checks.", "Newer installations cannot be selected as rollback targets.", "Incompatible current saves require an explicitly selected matching backup."],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "UPD-04.02",
+      "text": "只在已声明并验证兼容的组合自动回退，记录失败原因与实际切换结果。",
+      "verdict": "implemented",
+      "spec_refs": [{"file": "docs/product/产品需求细则.md", "start": 1092, "end": 1092}],
+      "paths_walked": [
+        "SessionController beginLaunch/fatal_error -> finish: persist failed session/error and diagnostic phase; no automatic content switch.",
+        "ContentRollback.restore -> matching save group or fully verified target-source backup -> durable SaveSwap/Room commit -> rollback fact records from/to/backup_restored/time.",
+        "SaveSwap recovery keeps a completed import only when indexed committed contents match; otherwise restores old contents/index. SaveManager's index callback reconciles active release and save index in the same Room transaction."
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 247, "end": 248},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 312, "end": 313},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 344, "end": 378},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt", "start": 60, "end": 77},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt", "start": 59, "end": 87},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 47, "end": 76},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 245, "end": 258},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveSwap.kt", "start": 31, "end": 85}
+      ],
+      "controls": ["Failure does not silently downgrade content or reinterpret an incompatible save.", "Recovery ties save import and content selection together instead of treating an engine switch as a format conversion.", "A completed interrupted transaction remains identified by its save index even if the later UI receipt was not reached."],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "UPD-04.03",
+      "text": "条件不成立时停止自动回退并展示恢复选项，原存档和备份保留。",
+      "verdict": "implemented",
+      "spec_refs": [{"file": "docs/product/产品需求细则.md", "start": 1093, "end": 1093}],
+      "paths_walked": [
+        "RollbackPage -> provisional candidates, incompatible/no-backup explanation, explicit impact dialog and cancel/return; no qualified point retains current data.",
+        "ContentRollback checkIdle excludes runtime/session ownership, transfers, install journals and pending save exchange before resolving SaveSwap recovery.",
+        "SaveManager import -> validate metadata/ownership/group/size/paths -> admission for staging and old backup -> retained current backup -> hashed staging -> SaveSwap publication. Invalid contents stop before publication; interrupted publication restores old state or retains unresolved recovery materials.",
+        "HallRepository.initialize -> stopped-session reconciliation -> recoverAll; SessionController.beginLaunch -> save recovery -> preflight final active release and retained-save compatibility. Recovery does not auto-launch a game."
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 967, "end": 991},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt", "start": 22, "end": 26},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt", "start": 68, "end": 84},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 120, "end": 174},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 220, "end": 261},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveSwap.kt", "start": 31, "end": 85},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionRecovery.kt", "start": 14, "end": 32},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 165, "end": 168},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 202, "end": 215},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 428, "end": 445}
+      ],
+      "controls": ["Confirmation happens after impact disclosure and preserves current progress in a retained backup before replacement.", "Changed/corrupt archives are rejected by uncached identity and per-file hashes.", "Uncertain ownership and unresolved recovery stop mutation; they do not justify deleting the current save."],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "UPD-04.04",
+      "text": "回退不会将故障版本重新标记为新版本，后续重试仍需独立健康检查。",
+      "verdict": "implemented",
+      "spec_refs": [{"file": "docs/product/产品需求细则.md", "start": 1094, "end": 1094}],
+      "paths_walked": [
+        "Rollback only updates active release/save index and rollback receipt; it does not rewrite installation order, manifests or healthy flags.",
+        "Installation.activate creates a new InstallRecord with healthy=false; same-release reinstallation cannot overwrite a different manifest identity.",
+        "Failed/cancelled session finish does not call health staging. Ended successful sessions require interactive/native-save/exit/hall-return evidence; explicit confirm binds release/session/save revision/exact APK/registry and rechecks integrity.",
+        "A later launch retry recovers saves, reruns preflight and creates a separate session. Resource-integrity failures persist repair_required and healthy=false. Historical health is not a fresh retry success or formal QA admission."
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Database.kt", "start": 20, "end": 20},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 252, "end": 259},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt", "start": 26, "end": 79},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 444, "end": 444},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 202, "end": 215},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 366, "end": 372},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 407, "end": 445},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 448, "end": 452},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "start": 90, "end": 91}
+      ],
+      "controls": ["First frame alone cannot promote local health.", "No health promotion writer occurs in rollback or failed-session handling.", "The older-installation order is preserved after rollback; it does not automatically switch forward."],
+      "finding_ids": []
+    }
+  ],
+  "supporting_spec_refs": [
+    {"file": "docs/product/页面与交互验收规格.md", "start": 247, "end": 250},
+    {"file": "docs/product/页面与交互验收规格.md", "start": 387, "end": 390},
+    {"file": "docs/engineering/04-transfer-install-save.md", "start": 74, "end": 76},
+    {"file": "docs/engineering/07-build-release-operations.md", "start": 76, "end": 76},
+    {"file": "docs/engineering/07-build-release-operations.md", "start": 119, "end": 119},
+    {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 5, "end": 5},
+    {"file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md", "start": 9, "end": 9},
+    {"file": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md", "start": 23, "end": 23},
+    {"file": "docs/product/开发计划与验收矩阵.md", "start": 142, "end": 142}
+  ],
+  "searched": [
+    {
+      "patterns": ["auto.?rollback", "automatic.?rollback", "rollback\\(", "ContentRollback", "rollbackCandidate"],
+      "scope": "android/app/src/main, services/catalog, porter",
+      "result": "No automatic first-start-failure rollback caller. Live UI constructs ContentRollback for options/restore. HallRepository.rollback is declared but has no main-source caller; rollbackCandidate is used by that helper and content retention. Service db.rollback is an unrelated database transaction."
+    },
+    {
+      "patterns": ["ContentHealth", "content-health", "healthy = true", "healthy =", "stageUnderOperationLock"],
+      "scope": "android/app/src/main/java",
+      "result": "One health-promotion writer in ContentHealth.confirm; stage is called on ended-session finish, not failed finish. Rollback does not promote health. Integrity/repair paths clear healthy."
+    },
+    {
+      "patterns": ["pending-save", "save-index", "recoverUnderOperationLock", "importVerified", "inspect\\("],
+      "scope": "Relevant hall transfer/runtime/data/UI files",
+      "result": "Confirmed pending-operation exclusion, save-index/active-release transactional callback, bounded preview versus complete import validation, cold recovery and recover-before-preflight launch order. Read only the exchange boundaries relevant to rollback."
+    }
+  ],
+  "dead_code": [
+    {
+      "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+      "start": 532,
+      "end": 544,
+      "note": "Legacy rollback helper has no hall main-source caller. Candidate selection before recovery is not reported as a reachable incompatibility path; the live ContentRollback path recovers before target selection."
+    }
+  ],
+  "findings": [],
+  "excluded_duplicates": ["UPD-03-F1: old-version collection lacks advance disclosure/preview; already recorded under UPD-03 and not duplicated here."],
+  "open_questions": [
+    "AC-U03 still requires authorized first-start failure handling with compatible/incompatible resource/save combinations, interrupted recovery and actual save-reload evidence. Its automatic wording does not establish a background rollback caller.",
+    "Source inspection does not establish physical power-loss durability, actual driver/game readability or complete device acceptance. These deferred evidence gates are not source defects."
+  ],
+  "not_checked": ["Unrelated save import/export semantics beyond rollback boundaries", "Broader release/service operations", "Mandatory physical acceptance execution"],
+  "validation": {
+    "performed": ["Read-only source/specification call-chain and failure-branch inspection", "HEAD identity and inspected-path diff verification"],
+    "tests_run": false,
+    "device_or_adb_used": false,
+    "virtualization_used": false,
+    "browser_or_network_used": false,
+    "deployment_performed": false,
+    "private_materials_used": false,
+    "source_tests_or_ledger_modified": false
+  }
+}

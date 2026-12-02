@@ -1,0 +1,42 @@
+{
+  "id": "OPS-04",
+  "priority": "P0",
+  "statement": "上传对象存储后完成真实下载、摘要和解包验证，生成签名发行清单。对象采用不可变版本地址，禁止原地替换一个已发布 release 的字节内容。",
+  "rules": [
+    {
+      "id": "OPS-04.01",
+      "text": "对象地址不可变，字节变化创建新 object_id/release_id，不覆盖已发布对象。"
+    },
+    {
+      "id": "OPS-04.02",
+      "text": "上传完成后从对象服务真实下载验证长度、完整 SHA-256、索引和解包一致性。"
+    },
+    {
+      "id": "OPS-04.03",
+      "text": "通过验证再签名候选清单并开放内测，正式上架再完成范围/兼容/审批门槛。"
+    },
+    {
+      "id": "OPS-04.04",
+      "text": "私有对象不开放公共列表，临时 URL 不记录到不可变清单或公开 Git。"
+    }
+  ],
+  "screens": [
+    "S04",
+    "S06"
+  ],
+  "owner": "运营 / 发布 / 后端",
+  "acceptance": [
+    "AC-O02"
+  ],
+  "work_items": [
+    "T-08",
+    "T-18"
+  ],
+  "technical_document": "../../engineering/06-services-api.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [
+    "CON-20"
+  ],
+  "review_depth": "source-deep"
+}

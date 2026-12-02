@@ -1,0 +1,163 @@
+{
+  "requirement_id": "DL-06",
+  "review_date": "2026-12-03",
+  "review_type": "bounded_source_only_spec_review",
+  "source_commit": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "input": "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/DL-06.json",
+  "statement": "采用 HTTP Range 与稳定对象标识恢复；ETag、长度或版本改变时不得拼接两份内容。链接过期可续签同一不可变对象，已校验分段继续复用。",
+  "verdict": "implemented",
+  "confidence": "high",
+  "finding_count": 0,
+  "findings": [],
+  "document_problem": null,
+  "implementation_acceptance_unchanged": "not_accepted",
+  "rules": [
+    {
+      "id": "DL-06.01",
+      "text": "Range 请求固定 object_id、长度、摘要和强 ETag 条件；临时 URL 只是访问位置。",
+      "verdict": "implemented",
+      "spec_refs": [
+        "docs/product/产品需求细则.md:L407",
+        "docs/engineering/04-transfer-install-save.md:L17-L21",
+        "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md:L17"
+      ],
+      "evidence": [
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L308-L333: enqueue verifies the signed manifest, stores its payload digest and signed archive total, and creates a UUID task; grant requests name the original release/manifest/object.",
+        "android/app/src/main/java/org/nsa/hall/security/Trust.kt:L69-L82: expected payload SHA-256 and Ed25519 signature are verified before manifest use.",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt:L16-L31: grant release/manifest/object/bytes/SHA match the signed task; a strong quoted opaque ETag joins the persisted identity and must equal any previous binding.",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L129-L144: initial and renewed grants both pass bind; only the identity is persisted in transfer-object:<task>:<key>, excluding URL/session credentials.",
+        "android/app/src/main/java/org/nsa/hall/data/Api.kt:L159-L164: object requests set Accept-Encoding: identity, Range and If-Range; TransferProtocol.kt:L34-L45 rejects encoded, wrong-range/total or changed-ETag responses.",
+        "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt:L82-L94,L173-L190: signed chunk-index bytes/hash, archive object_id/total, contiguous 8 MiB geometry and per-chunk SHA bind every block to the same object."
+      ]
+    },
+    {
+      "id": "DL-06.02",
+      "text": "恢复接受匹配的 206/Content-Range；非零偏移收到 200 不允许追加。",
+      "verdict": "implemented",
+      "spec_refs": [
+        "docs/product/产品需求细则.md:L408",
+        "docs/engineering/04-transfer-install-save.md:L21-L22",
+        "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md:L19"
+      ],
+      "evidence": [
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L193-L208: verified local chunks are rehashed and skipped; missing chunks issue their exact original range; the returned current grant is retained for subsequent chunks.",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L218-L238: only 206 reaches range checks and body consumption; all 200 responses fail before the chunk temporary is opened. Exact received length and signed chunk SHA must pass before copying to archive and syncing.",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt:L38-L45: exact start/end/total and exact pinned ETag are mandatory.",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L248-L258: exact final total and whole signed archive SHA precede installation."
+      ]
+    },
+    {
+      "id": "DL-06.03",
+      "text": "416 需核对长度并完整校验，不能直接视为下载成功；错误页不能写进分段文件。",
+      "verdict": "implemented",
+      "spec_refs": [
+        "docs/product/产品需求细则.md:L409",
+        "docs/engineering/04-transfer-install-save.md:L23",
+        "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md:L19"
+      ],
+      "evidence": [
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L210-L241: the actual archive runner calls completeAfter416Checked, never consumes the 416 body, and fails HTTP_RANGE_MISMATCH while retaining trusted data if verification fails.",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt:L63-L68: identity encoding, exact bytes */signed-total, no conflicting supplied ETag, exact local length and complete local SHA-256 are required.",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L248-L258: successful 416 still rejoins normal final full hashing before install.",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L151-L175,L218-L238: auxiliary errors cannot become trusted indexes; archive errors cannot be copied into the archive. A falsely labelled 206 body is bounded in disposable chunk.partial and must pass the signed hash before promotion; the temporary is removed in finally."
+      ]
+    },
+    {
+      "id": "DL-06.04",
+      "text": "URL 续签只能授予同一对象，身份改变需新版本任务并显式处理旧临时数据。",
+      "verdict": "implemented",
+      "spec_refs": [
+        "docs/product/产品需求细则.md:L410",
+        "docs/engineering/04-transfer-install-save.md:L17,L24-L25",
+        "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md:L17-L19"
+      ],
+      "evidence": [
+        "services/catalog/app.py:L317-L345,L378-L380: creation selects only a signed manifest object, stores its metadata/ETag; renewal verifies owner, expiry, object/manifest equality and current held grant, then reuses the same stored fields with a fresh URL.",
+        "services/catalog/app.py:L785-L803: idempotent create/renew replay rechecks owner, session state/expiry and entitlement before rebuilding the grant from the same stored session.",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt:L56-L62 and TransferRunner.kt:L137-L149: only expired 401/403 gets one close/checkpoint/renew/rebind/reopen attempt; ordinary denial fails; 404/410 refresh policy without selecting a replacement release.",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L129-L144,L193-L208: changed grants are rejected against the durable original binding before opening replacement content; renewed metadata is used on every later chunk.",
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L312-L333: a different target cannot overwrite the active task; after explicit old-task handling, a new UUID gets a separate temporary root.",
+        "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L83,L334-L379: cancellation cleans only the owned workspace/candidates, retains unknown recovery material and acknowledges cancellation after the required handling; no cross-task archive adoption occurs."
+      ]
+    }
+  ],
+  "paths_walked": [
+    "TransferWorker.doWork (API31-33) / TransferJobService.onStartJob (API34+) -> shared TransferRunner.run -> initialize/reconcile -> perform.",
+    "enqueue signed manifest -> original object grant -> durable six-field bind -> exact Range/If-Range -> identity 206 -> bounded temporary -> signed block SHA -> archive copy/fsync -> trusted offset -> whole SHA -> install.",
+    "later block / resume -> original task and signed index -> rehash existing block -> skip GET when valid, otherwise request the same indexed range; current renewed grant remains in the loop variable.",
+    "200/wrong206/changedETag/encoded response -> reject before archive write; malformed 206 body -> length/hash rejection before archive copy; temporary removed.",
+    "416 -> production completeAfter416Checked -> exact server signed total/local length/full SHA; fail preserves data, success exits loop and repeats whole archive verification before installation.",
+    "expired object 401/403 -> close response -> checkpoint -> authenticated renew -> backend original session checks (including idempotency replay) -> durable identity rebind -> reopen once.",
+    "nonexpired401/403 -> permission failure; 404/410 -> policy refresh -> failure, preserving original release/task; API AUTH_EXPIRED is separately handled in Api.request:L106-L112.",
+    "startup StorageReconciliation:L60-L83 -> signed index identity/geometry -> verified-prefix hash -> truncate untrusted tail -> reconcile trusted count; Runner rechecks again.",
+    "new release while old task active -> refuse overwrite -> explicit cancel/owned cleanup -> new UUID workspace; verified chunks are reused only inside the same signed task."
+  ],
+  "backend_object_controls": [
+    "services/catalog/app.py:L599-L648: unique artifact identity; completion reads back exact bytes/SHA and records provider ETag before verified state.",
+    "services/catalog/app.py:L841-L919: local grants are unsealed, method/object checked; verified objects reject PUT; GET checks authorization, If-Range, range bounds and actual size, returning 206 or 416 without manufacturing completion.",
+    "services/catalog/crypto.py:L55-L66: local object grants have HMAC integrity and expiry.",
+    "services/catalog/app.py:L96-L103 and services/catalog/storage.py:L85-L86: production presigns the stored object key, not a replacement release. Production bucket/CDN immutability was not inspected."
+  ],
+  "searched": [
+    {
+      "pattern": "Range|If-Range|Content-Range|completeAfter416|download-sessions",
+      "scope": "android/app/src/main/java/**/*.kt",
+      "result": "HTTP game-content acceptance and renewal are in Api, TransferRunner and TransferProtocol; repository grant creation is the caller. The production 416 path uses the checked suspend helper, not merely the older non-suspend test helper."
+    },
+    {
+      "pattern": "api.open\\(|transfer-object:",
+      "scope": "android/app/src/main/java",
+      "result": "Three open callsites: TransferRunner initial/reopened objects and AppUpdater (outside game-content DL-06); one identity-fact construction at TransferRunner:L130."
+    },
+    {
+      "pattern": "createDownloadSession|renewDownloadSession|download_grant|416|Content-Range|If-Range",
+      "scope": "services/catalog/app.py; services/catalog/storage.py; services/catalog/crypto.py",
+      "result": "Found create, renewal, shared grant builder, idempotent replay, local transport, production presign and grant sealing. Read all DL-06 branches and backend object write-state checks."
+    },
+    {
+      "pattern": "Range|ETag|416|object|identity|续签|下载",
+      "scope": "docs/engineering/decisions/*.md",
+      "result": "ADR0008:L15-L19 explicitly requires existing HTTP controls; ADR0013:L11 preserves signed identity/block/full hashing while changing index representation. No DL-06 waiver found."
+    },
+    {
+      "pattern": "range|Range|renew|416|ETag|If-Range|encoding|expired",
+      "scope": "TransferBoundaryTest.kt; services/tests/test_distribution.py; services/tests/test_security_distribution_round.py",
+      "result": "Read protocol negative/identity/416/expiry unit scenarios and service normal206/other-owner-renewal/revocation cases. None executed; no claim that they cover a live multiblock Runner/production CDN."
+    },
+    {
+      "pattern": "IndexStore.kt at security/ guessed path",
+      "scope": "android/app/src/main/java/org/nsa/hall/security",
+      "result": "Path absent; rg --files located the actual transfer/IndexStore.kt, whose hash/geometry paths were then read."
+    }
+  ],
+  "additional_files_read": [
+    "AGENTS.md; CLAUDE.md; nxnative/AGENTS.md (no native source reviewed)",
+    "docs/product/README.md; docs/engineering/README.md; docs/product/技术方案与接口约定.md:L44,L60",
+    "docs/product/页面与交互验收规格.md:L93-L98; docs/product/开发计划与验收矩阵.md:L91,L250",
+    "docs/engineering/contracts/domain.schema.json:L736-L798; docs/engineering/contracts/openapi.json download-session operation/schema references",
+    "docs/product/data/acceptance.json:L147-L154,L659-L669",
+    "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt:L15-L36; TransferJobService.kt:L33-L50",
+    "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L204-L240: signed per-file length/SHA check after whole archive verification",
+    "docs/hall/reviews/2026-12-02-post-v0.6.1/DL-06.json (prior verdict/findings only; current evidence independently checked)"
+  ],
+  "existing_tests_read_not_run": [
+    "android/app/src/test/java/org/nsa/hall/TransferBoundaryTest.kt:L25-L65",
+    "services/tests/test_distribution.py:L77-L103"
+  ],
+  "rejected_or_bounded_concerns": [
+    "The old missing identity-encoding and 416-handler observations are superseded by current production checks; they are not new findings.",
+    "No cross-block identity-mixing finding: every downloaded block is hash-bound to the original signed index, grant identity is persisted, and the renewed grant is carried forward.",
+    "No 416-is-success finding: a missing ETag on 416 still requires exact signed local length and full SHA; a supplied conflicting ETag fails.",
+    "A staged untrusted response body is not a trusted archive block. Promotion requires exact block length/SHA, and normal error statuses never reach chunk staging.",
+    "A nonconforming origin cannot make changed bytes successfully install merely by preserving ETag: signed chunk, whole archive and per-file hash gates remain."
+  ],
+  "open_questions": [
+    "No unresolved source contradiction was established within DL-06. AC-D04/CON-04 still need exact-artifact controlled-response/restart evidence and measured valid-chunk reuse; their machine status remains not_run.",
+    "Production S3/CDN immutable-key policy, stable strong ETag and identity/no-transform delivery configuration were not inspected or accepted by this source-only review."
+  ],
+  "not_checked": [
+    "No code changes, new tests, test execution, service execution, device/ADB, browser, deployment, secrets or virtualization.",
+    "No other requirement, machine acceptance status, delivery ledger or historical review was changed.",
+    "No device acceptance, power-loss durability, live scheduler behavior or production deployment conclusion."
+  ]
+}

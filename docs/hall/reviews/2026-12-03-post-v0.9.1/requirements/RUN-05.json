@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "requirement_id": "RUN-05",
+  "review_mode": "all4rules",
+  "review_date": "2026-12-03",
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "verdict": "partial",
+  "confidence": "high",
+  "requirement_priority": "P0",
+  "acceptance": "AC-R03",
+  "acceptance_changed": false,
+  "statement": {
+    "quote": "标注并验证游戏所需的输入方式；对已声明支持的物理手柄，连接、断开和切到触屏时释放旧按键，不出现持续移动。蓝牙或 USB 手柄不成为触屏可玩的前置要求。",
+    "sources": ["docs/product/data/requirements.json:L1826-L1844", "docs/product/产品需求细则.md:L773-L786"],
+    "input": "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/RUN-05.json"
+  },
+  "scope": {
+    "checked": "All four selected rules: catalogue/admin input declarations and pre-download detail; Android Back/pause/bootstrap callbacks; original 2048/Fifteen touch and key paths; legacy physical/touch selection, device polling, lifecycle reset and HID consumption. No general audit of input mathematics or game-specific offsets.",
+    "instructions_read": ["E:/dev/sandbox/游戏移植/AGENTS.md", "AGENTS.md", "CLAUDE.md", "nxnative/AGENTS.md", "C:/Users/carzy/.codex/skills/spec-to-code-compliance/SKILL.md", "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/ANALYSIS_FORMAT.md", "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/DOMAIN_NOTES.md", "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/DIVERGENCE_RUBRIC.md"],
+    "restrictions_observed": ["Review only; only RUN-05.json and RUN-05.md written", "No source/test/ledger/version edits or test execution", "No further delegation", "No phone/ADB, browser, deployment, Docker, WSL, VM or emulator", "No private game, credential, APK or save acquisition"],
+    "evidence_boundary": "Static source review. No particular Bluetooth/USB controller or OS event sequence is certified or asserted to have failed. Missing physical acceptance alone is not a finding. Legacy findings are conditional on that internal experimental module being enabled and mapped physical input reaching it. Existing requirement acceptance remains not_accepted."
+  },
+  "supporting_specs": [
+    {"source": "docs/product/开发计划与验收矩阵.md:L119", "quote": "对声明支持的手柄按住方向后断开，再切触屏。无粘键、布局每游戏独立，触屏无需外设即可完成声明操作"},
+    {"source": "docs/product/页面与交互验收规格.md:L163-L165", "quote": "暂停释放按键并停止不应继续的声音；运行横屏边界内操作"},
+    {"source": "docs/product/页面与交互验收规格.md:L261-L266", "quote": "按游戏/玩家保存；无效参数就地报错；未支持选项不显示伪开关"},
+    {"source": "docs/engineering/03-runtime-integration.md:L5", "quote": "统一大厅原生输入不得截获系统返回键并绕开 GameActivity 的暂停、退出确认"},
+    {"source": "docs/engineering/03-runtime-integration.md:L78", "quote": "后台/失焦暂停音频、渲染和输入；控制器断连释放按键。"},
+    {"source": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md:L23", "quote": "`touch_pad` defaults false and gates the screen-pad settings."}
+  ],
+  "rules": [
+    {
+      "id": "RUN-05.01",
+      "quote": "详情声明触屏、手柄及每游戏必需输入，未验证能力不显示支持。",
+      "sources": ["docs/product/data/requirements.json:L1831-L1832", "docs/product/产品需求细则.md:L781"],
+      "verdict": "partial",
+      "confidence": "high",
+      "enforcement": ["services/admin/app.js:L10", "services/catalog/app.py:L159-L176", "services/catalog/app.py:L289-L299", "services/catalog/app.py:L545-L582", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L303-L306", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L694-L709", "docs/engineering/contracts/domain.schema.json:L981-L989"],
+      "reason": "Detail does show modes and an independent compatibility badge. However input_modes is editor metadata, defaulting to touch/controller, and is returned/rendered without a per-mode evidence check. A release with no matching evidence still displays controller as an operation method. The registry touch_pad gate correctly hides inappropriate virtual-pad settings but is neither physical-controller evidence nor a filter for detail labels. There is no established hardware-support matrix in the reviewed paths.",
+      "findings": ["RUN-05-F1"]
+    },
+    {
+      "id": "RUN-05.02",
+      "quote": "物理手柄接入、断开、切后台或切到触屏时清空原按键与摇杆状态。",
+      "sources": ["docs/product/data/requirements.json:L1835-L1836", "docs/product/产品需求细则.md:L782"],
+      "verdict": "partial",
+      "confidence": "high",
+      "enforcement": ["android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L115-L141", "android/app/src/main/cpp/bootstrap.c:L86-L112", "android/native-games/2048/game.c:L194-L220", "android/native-games/2048/game.c:L250-L257", "android/native-games/fifteen/game.c:L201-L228", "android/native-games/fifteen/game.c:L258-L265", "nxnative/dm/android/front_android.c:L162-L180", "nxnative/dm/android/front_android.c:L399-L447", "nxnative/dm/android/front_android.c:L873-L1008", "nxnative/dm/host/hle_hid.c:L49-L64", "nxnative/dm/host/hle_hid.c:L225-L245"],
+      "reason": "Actual pause/resume routes invalidate epochs and stale events; original games act on discrete key/gesture events and have no persistent physical-axis state. Legacy input retains physical state independently from touch. Its watcher changes overlay/haptics on removal but never requests reset, device-ID selection overwrites no old state, and touch publishes only the separate touch channel. If no final neutral/key-up arrives, the retained physical state continues to be read. Focus-only forwarding also does not invoke the lifecycle reset; hardware/OS event delivery remains an open question, not an observed failure.",
+      "findings": ["RUN-05-F2"]
+    },
+    {
+      "id": "RUN-05.03",
+      "quote": "手柄焦点可到达暂停/返回入口，断连后可通过触屏继续操作。",
+      "sources": ["docs/product/data/requirements.json:L1839-L1840", "docs/product/产品需求细则.md:L783"],
+      "verdict": "partial",
+      "confidence": "medium",
+      "enforcement": ["android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L99", "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L143-L172", "nxnative/dm/android/front_android.c:L441-L445", "nxnative/dm/android/front_android.c:L469-L479", "nxnative/dm/android/front_android.c:L541-L555", "nxnative/dm/android/front_android.c:L937-L958", "android/native-games/2048/game.c:L202-L218", "android/native-games/fifteen/game.c:L209-L226"],
+      "reason": "Back reaches Java pause/return confirmation; legacy Mode/Menu opens a navigable native pause menu, and the watcher restores the touch overlay after the last used controller disappears. Original direct-touch games do not need a connected controller. Nevertheless legacy restored touch does not remove stale physical input (F2). No supported controller model or controller-to-platform-Back mapping is established, so universal controller focus/return accessibility is not claimed and no missing-model acceptance finding is raised.",
+      "findings": ["RUN-05-F2"]
+    },
+    {
+      "id": "RUN-05.04",
+      "quote": "需要特定外设的内容在下载前说明，不能完成大包下载后才告知缺少必须输入。",
+      "sources": ["docs/product/data/requirements.json:L1843-L1844", "docs/product/产品需求细则.md:L784"],
+      "verdict": "undecidable",
+      "confidence": "medium",
+      "enforcement": ["services/catalog/app.py:L153-L156", "services/catalog/app.py:L289-L299", "services/catalog/approvals.py:L41-L46", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L303-L315", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L707-L709", "android/native-games/2048/game.c:L204-L218", "android/native-games/fifteen/game.c:L211-L226"],
+      "reason": "Descriptions, modes and known limitations are presented before the download action, and approval requires an explicit limitations declaration. Both checked original games have complete direct-touch routes; no allowed source record establishes a particular peripheral-required release to verify the conditional warning against. Required versus optional input has no dedicated field in the checked contract, but descriptive disclosure can satisfy the rule; absence of such a field is not itself a finding. No late-warning counterexample is asserted.",
+      "findings": []
+    }
+  ],
+  "paths_walked": [
+    {"path": "Admin game metadata -> createGame -> getGameDetail -> HallApp detail inputLabel", "refs": ["services/admin/app.js:L10", "services/catalog/app.py:L545-L582", "services/catalog/app.py:L289-L299", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L303-L315", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L700"], "result": "Plain per-game modes are displayed independently of exact compatibility evidence."},
+    {"path": "GameActivity playback reconciliation -> nativeRequest -> sync_playback -> original callbacks or hall_adapter -> legacy go_background/apply_input_reset", "refs": ["android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L115-L141", "android/app/src/main/cpp/bootstrap.c:L86-L112", "android/app/src/main/cpp/bootstrap.c:L139-L146", "android/native-games/2048/game.c:L250-L257", "android/native-games/fifteen/game.c:L258-L265", "nxnative/dm/android/hall_adapter.c:L136-L155", "nxnative/dm/android/front_android.c:L162-L210", "nxnative/dm/android/front_android.c:L992-L1026"], "result": "Pause/resume is a real reset boundary; not the detach/selection boundary."},
+    {"path": "Legacy handle_event -> pad_publish -> dm_pad_set -> HID fill; pad_watch detach -> overlay restored -> touch_event -> dm_input_set -> same fill", "refs": ["nxnative/dm/android/front_android.c:L278-L282", "nxnative/dm/android/front_android.c:L399-L447", "nxnative/dm/android/front_android.c:L885", "nxnative/dm/android/front_android.c:L927-L928", "nxnative/dm/android/front_android.c:L954-L987", "nxnative/dm/host/hle_hid.c:L49-L64", "nxnative/dm/host/hle_hid.c:L225-L245"], "result": "Physical held state remains independently readable; touch publication and P1 connection mask do not clear it."},
+    {"path": "Window focus -> bootstrap focus -> optional runtime onWindowFocusChanged -> legacy dm_focus_set", "refs": ["android/app/src/main/cpp/bootstrap.c:L101-L112", "android/native-games/2048/game.c:L286", "android/native-games/fifteen/game.c:L290", "nxnative/dm/android/front_android.c:L176-L180", "nxnative/dm/host/hle_oe.c:L68-L77"], "result": "Focus notification itself does not reset input; originals have no focus callback. Actual lifecycle/audio-focus interruptions do reach the separate reset path."},
+    {"path": "Unhandled native Back -> GameActivity platform/legacy Back -> pauseMenu -> exitConfirmation", "refs": ["nxnative/dm/android/front_android.c:L937-L945", "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L99", "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L143-L172"], "result": "Authenticated pause/exit is present; controller hardware mapping and dialog focus operation remain unverified."}
+  ],
+  "searched": [
+    {"pattern": "input_modes|required_inputs|supported_inputs|controller|gamepad", "scope": "services/catalog, services/admin, content_tools, devtools, Android main UI/data/security and checked domain/registry contracts", "result": "Editor default at services/admin/app.js:L10; publication helper metadata at content_tools/publish.py:L158-L159; API passthrough app.py:L295; renderer HallApp.kt:L306/L700. No required_inputs or supported_inputs field/hook found in the checked paths. GPU/exact-runtime compatibility has a general input_passed Boolean, not per-mode/controller evidence (compatibility.py:L8-L16/L24-L32/L49-L72)."},
+    {"pattern": "request_input_reset\\(", "scope": "nxnative/dm/android/front_android.c", "result": "6 hits: declaration L152, go_background L164, go_foreground L169, definition L206, destroyed input queue L1154, host startup L1164. None in pad_watch removal, device-ID selection or touch takeover."},
+    {"pattern": "g_pad_in|dm_pad_set\\(|dm_pad_players\\(", "scope": "nxnative/dm/android/front_android.c and consumer hle_hid.c", "result": "Selected device tracked at L287/L416/L954/L974; mapped events publish at L958/L987 through L282. HID fill L242-L245 reads held physical state each sample, clearing only press-edge latches; no age-out. dm_pad_players forces P1 present (L226) and clears disconnected state only for p>=1 (L228-L229), so it is not a P1-removal release."},
+    {"pattern": "onWindowFocusChanged|InputDeviceListener|onInputDeviceRemoved", "scope": "GameActivity.kt, bootstrap.c, both original game.c files and front_android.c", "result": "Bootstrap saves/forwards focus at L101/L112/L207; legacy registers L1236 and handles L176-L180; original callback tables omit it. No InputDeviceListener/onInputDeviceRemoved hook; legacy polls devices instead."}
+  ],
+  "findings": [
+    {
+      "id": "RUN-05-F1",
+      "kind": "implementation_gap",
+      "priority": "P2",
+      "title": "Detail promotes editor input metadata without per-mode verification",
+      "rules": ["RUN-05.01"],
+      "location": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L303-L306",
+      "trigger": "An authorized editor leaves controller in input_modes for a visible experimental/unverified release without verified controller evidence; a player opens its detail.",
+      "impact": "The player sees controller as an operation method even when that mode has no verified support record. A generic unverified-game badge does not qualify each claimed input method. This is a reachable source declaration gap, not a claim about current deployed catalogue rows or proof that a particular controller fails.",
+      "evidence": ["services/admin/app.js:L10", "services/catalog/app.py:L159-L176", "services/catalog/app.py:L289-L299", "services/catalog/app.py:L545-L582", "services/catalog/compatibility.py:L24-L32", "docs/engineering/contracts/domain.schema.json:L981-L989", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L303-L306", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L700"],
+      "protections_and_refutation": "Exact compatibility evidence and honest experimental/unverified badges exist; independent approval and explicit limitations declaration protect publication. Neither joins input_modes to validated controller/mode evidence. touch_pad=false protects only virtual-pad settings. The CLI metadata also mentions controller, but its main() currently lacks limitations_declared/known_limitations and publish() rejects that before registration (content_tools/publish.py:L98-L100/L156-L159); therefore this finding does not rely on that CLI automatically publishing those defaults.",
+      "recommendation": "Represent verified/experimental/unsupported status and mandatory inputs per game/release/mode; bind physical support to actual controller and exact artifact evidence. Display only verified support or clearly qualify unknown modes, and remove unconditional controller defaults. Preserve complete touch play without requiring hardware.",
+      "test": "Proposed only: create a visible release with input_modes=[touch,controller] and no controller evidence, then with touch-only evidence; detail must not claim verified controller support. Add exact controller evidence and check only that declared scope is advertised. Verify declarations precede download. No such test was executed."
+    },
+    {
+      "id": "RUN-05-F2",
+      "kind": "implementation_gap",
+      "priority": "P2",
+      "title": "Legacy detach and source changes do not invalidate retained physical input",
+      "rules": ["RUN-05.02", "RUN-05.03"],
+      "location": "nxnative/dm/android/front_android.c:L441-L445",
+      "trigger": "In an enabled legacy module, a mapped physical key/axis is nonzero, then that used controller disappears or touch resumes without a final release/neutral event and without entering the pause/reset path.",
+      "impact": "pad_watch restores the touch overlay but leaves g_btn/g_ax and HID P1 held state unchanged. touch_event writes the separate dm_input_set channel; HID fill continues to combine retained physical buttons/axes on every read, so touch takeover cannot guarantee stopping movement. Device-ID changes likewise do not form a reset boundary. This conditional source behavior is established; reproduction on a specific Bluetooth/USB controller and Android version is not.",
+      "evidence": ["nxnative/dm/android/front_android.c:L278-L287", "nxnative/dm/android/front_android.c:L399-L447", "nxnative/dm/android/front_android.c:L885", "nxnative/dm/android/front_android.c:L927-L928", "nxnative/dm/android/front_android.c:L954-L987", "nxnative/dm/host/hle_hid.c:L49-L64", "nxnative/dm/host/hle_hid.c:L225-L245"],
+      "protections_and_refutation": "Mapped ACTION_UP and neutral motion release ordinary input. menu_open clears published held values; background/resume/queue loss invoke the epoch reset including HID state and stale-event rejection. But watcher removal calls none of those; polling HID consumes latches, not held values, and P1 is always present in dm_pad_players. OS-synthesized neutral/release events could mask this on some devices. Originals do discrete moves and do not retain this legacy physical-axis state. Internal legacy scope and absent physical acceptance reduce severity; no public-controller failure is claimed.",
+      "recommendation": "Make device removal, active-controller replacement and explicit touch takeover invalidate input on the owning input thread, clearing physical held values, axes, pending edges and touch ownership; gate stale events from the old device/generation. Preserve the working lifecycle reset and touch fallback. Route focus-only loss through an equally explicit input-release boundary.",
+      "test": "Proposed only: for the legacy event/consumer path, publish held direction/button, remove or replace the device without a final neutral event, resume touch, and assert successive HID reads remain neutral. Include one removed used device while another remains attached, stale queued events, focus-only loss, background/resume and fresh neutral gating. Physical AC-R03 must later use a specifically declared controller and exact APK; neither this test nor hardware acceptance was executed."
+    }
+  ],
+  "existing_protections": [
+    "GameActivity pause/audio-focus/lifecycle reconciliation reaches bootstrap's authorized playback state; module pause/reset is not just a UI flag.",
+    "Original 2048/Fifteen support direct touchscreen gestures and controls with pointer ownership/cancellation and epoch/time stale-key rejection; no controller-connection prerequisite is present.",
+    "Legacy pause/resume reset clears both input channels, axes, edges and touch state, wakes the input looper and requires neutral sticks before republishing.",
+    "Native hall Back is deliberately unhandled so Java controls pause/exit confirmation; separate legacy Mode/Menu and D-pad menu navigation exist.",
+    "The watcher ignores virtual/unused devices and restores the overlay after the last used controller disappears; ordinary release events do clear held values.",
+    "Descriptions/modes/known limitations appear before download; publication requires explicit declared limitations. The absence of a dedicated required-input field does not prove a late warning.",
+    "Registry-generated touch_pad=false for originals and true for legacy governs virtual controls only (devtools/hall_local.py:L77-L82/L100-L103; HallApp.kt:L362-L364)."
+  ],
+  "open_questions": [
+    "Which exact controller models/transports, Android versions and APK/module combinations will be declared supported? No such matrix is certified by this review.",
+    "For each declared controller/OS, does device removal synthesize key-up/neutral events, and can controller focus reach Java Back/return confirmation? These are deferred physical acceptance questions.",
+    "Which future content actually requires a peripheral, and does its authored description/known-limitations disclosure say so before download? No current late-warning counterexample was established.",
+    "Focus-only loss forwards a notification without invoking input reset; originals omit that callback and legacy dm_focus_set only updates focus/message state. OS audio/lifecycle interruptions may independently pause; focus-only acceptance remains open."
+  ],
+  "not_checked": ["Other requirements and general input mathematics", "Game-specific offsets/graphics paths", "Private catalogue contents, credentials, saves and artifacts", "Build, unit/instrumentation tests, phone/ADB, hardware, G0/performance/fault/deployment acceptance"],
+  "verification": {"method": "Read-only source/spec traversal and targeted text searches; report JSON syntax readback only", "tests_run": [], "device_actions": [], "browser_actions": [], "deployment_actions": [], "acceptance_promoted": false}
+}

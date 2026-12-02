@@ -1,0 +1,42 @@
+{
+  "id": "OPS-08",
+  "priority": "P0",
+  "statement": "可查看目录、下载会话、失败原因、内容 CDN 可用性和发布状态；区分玩家取消、网络失败、安装失败和运行失败，避免把它们计为同一种故障。",
+  "rules": [
+    {
+      "id": "OPS-08.01",
+      "text": "面板分开统计传输失败、校验失败、安装失败、启动失败、运行崩溃和用户取消。"
+    },
+    {
+      "id": "OPS-08.02",
+      "text": "观察链接续签率、Range 异常、CDN 可用性、任务重试与安装空间失败，定义告警负责人。"
+    },
+    {
+      "id": "OPS-08.03",
+      "text": "聚合按精确版本和支持设备分组，不能把全站均值覆盖某款游戏持续失败。"
+    },
+    {
+      "id": "OPS-08.04",
+      "text": "真实周期不足只显示样本与观察窗口，不提前宣称月可用率达标。"
+    }
+  ],
+  "screens": [
+    "S05",
+    "S12",
+    "S21"
+  ],
+  "owner": "运营 / 发布 / 后端",
+  "acceptance": [
+    "AC-O05"
+  ],
+  "work_items": [
+    "T-19"
+  ],
+  "technical_document": "../../engineering/06-services-api.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [
+    "CON-16"
+  ],
+  "review_depth": "source-deep"
+}

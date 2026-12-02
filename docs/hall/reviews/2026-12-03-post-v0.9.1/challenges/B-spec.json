@@ -1,0 +1,164 @@
+{
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "perspective": "spec",
+  "reviewer": "challenge091_b_spec",
+  "results": [
+    {
+      "local_id": "DL-15-F1",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "implementation_gap",
+      "reason": "DL-15 is classified P1, but .01 specifically defers speed limits, reordering and automatic start. That does not erase .03's background-completion notification behavior once completion reminders are offered. S19 separately includes task notifications while excluding the deferred controls. The claimed allowed-reminder branch therefore has a specification basis without making all DL-15 features current release obligations.",
+      "counterevidence": [
+        "The requirement catalogue still marks the overall P1 scope deferred. Do not report absent speed/reorder/auto-start controls or promote this to a P0 omission.",
+        "In-app completed history, ongoing notifications and manual start remain useful protections. Disabled reminders, denied permission or a blocked channel legitimately prevent delivery; neither automatic launch nor unwanted rotation is established."
+      ],
+      "spec_refs": [
+        {"file": "docs/product/data/requirements.json", "start": 1268, "end": 1302},
+        {"file": "docs/product/产品需求细则.md", "start": 545, "end": 554},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 93, "end": 96},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 289, "end": 292},
+        {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 674, "end": 684}
+      ],
+      "final_claim": "When reminders and OS delivery are allowed, successful background installation lacks the offered terminal completion notice. This is a scoped notification gap, not lost installation state or a requirement to implement deferred automatic start.",
+      "recommendation": "Honor the existing reminder choice after durable readiness with a task-bound completion notice. Preserve manual game start and reconcile repeated completion delivery without manufacturing success. Device delivery remains unverified."
+    },
+    {
+      "local_id": "PKG-08-F1",
+      "disposition": "narrow",
+      "priority": "P2",
+      "kind": "implementation",
+      "reason": "PKG-08.04 requires independent damaged-cache rebuilding; the engineering chapter and ADR 0005 explicitly separate runtime cache from immutable resources and preserve package/save/settings during cache clearing. A generated pipeline record written under package_root and surviving cache cleanup violates that separation in the selected hall Vulkan consumer. The independent code review supports this path, including the write preceding the no-prewarm check.",
+      "counterevidence": [
+        "The opaque Vulkan cache already uses the bound cache root, and the public software originals do not execute this consumer. The defect does not establish generally broken cache isolation.",
+        "Unexpected inventory rejection requires an otherwise-admitted full validation. ADR 0014 requires interactive, save and clean-return evidence before health confirmation; neither accepted Vulkan health nor an automatic next-launch repair failure follows. Hash-based bindings need not expose literal identity labels."
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 676, "end": 685},
+        {"file": "docs/engineering/04-transfer-install-save.md", "start": 90, "end": 90},
+        {"file": "docs/engineering/03-runtime-integration.md", "start": 62, "end": 68},
+        {"file": "docs/engineering/decisions/0005-client-guardrails-and-cache.md", "start": 13, "end": 13},
+        {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 5, "end": 5}
+      ],
+      "final_claim": "Enabled hall Vulkan replay can generate pipeline records outside independent cache cleanup. A subsequent exact-inventory failure is conditional on full-validation admission, not observed phone behavior.",
+      "recommendation": "Route this generated record through the bound cache root for hall builds. Migrate only positively identified generated files, preserving signed resources, saves, settings and standalone behavior."
+    },
+    {
+      "local_id": "PKG-08-F2",
+      "disposition": "narrow",
+      "priority": "P3",
+      "kind": "implementation",
+      "reason": "Although the high-level statement says an independent initial-preparation state may be shown, PKG-08.01 explicitly requires offline shader conversion and phone pipeline cache to be separately measured and presented. PKG-08.04 and S06 require truthful stages, not invented totals. Generic graphics preparation cannot alone identify whether native cache is being created, reused or rebuilt when those observations exist only in logs.",
+      "counterevidence": [
+        "Offline shader counts, actual launch stages, cancellation and the 120-second warning exist. This does not support a claim that preparation is entirely unmeasured, uncancellable or lacks timeout recovery.",
+        "Software originals need no Vulkan cache. Neither literal cache-key field names, a separate root page nor an exact percentage is required; maintenance byte previews describe deletion scope rather than cache preparation."
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 676, "end": 685},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 107, "end": 112},
+        {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 259, "end": 278},
+        {"file": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md", "start": 21, "end": 21}
+      ],
+      "final_claim": "For enabled hall Vulkan modules, native-cache observations are not separately presented from content work and generic preparation. Preserve this limited presentation/accounting gap.",
+      "recommendation": "Expose bounded observed cache state and available work measurements separately, retaining unknown totals and existing cancellation/timeout behavior. Do not add simulated progress or mandatory cache work for software modules."
+    },
+    {
+      "local_id": "RUN-05-F1",
+      "disposition": "narrow",
+      "priority": "P3",
+      "kind": "implementation_gap",
+      "reason": "RUN-05.01 distinguishes declaration from verified support: details must describe inputs without showing an unverified capability as supported. However, it does not mandate a particular per-mode schema or turn every operation-method label into an explicit verified-controller promise. Together with the independent code challenge, the defensible issue is the missing association or clear qualification between listed input methods and verified scope, rather than established false advertising.",
+      "counterevidence": [
+        "Experimental/unverified badges, limitations, evidence summaries and independent publication review already qualify game compatibility. Editable controller defaults are not evidence of a deployed claim or failed controller.",
+        "RUN-05.04 applies when content actually requires a particular peripheral. No such content or present failure was established; missing future required-peripheral fields cannot be added as another current defect."
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 775, "end": 784},
+        {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 155, "end": 158},
+        {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 174, "end": 176},
+        {"file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md", "start": 11, "end": 11},
+        {"file": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md", "start": 9, "end": 9}
+      ],
+      "final_claim": "Input declarations lack mode-specific verification association or qualification in detail. Existing warnings prevent concluding that every displayed controller method is advertised as verified.",
+      "recommendation": "Clearly distinguish declared, unknown and verified input scope, or suppress unsupported support claims. Preserve touch play and current warnings; introduce required-peripheral declarations before admitting content that needs them."
+    },
+    {
+      "local_id": "RUN-05-F2",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "implementation_gap",
+      "reason": "RUN-05.02 expressly requires clearing prior buttons and axes on physical connection, disconnection, backgrounding and touch takeover. RUN-05.03 requires usable touch continuation after disconnect. The independent code challenge confirms a legacy detach/source path that preserves physical held state unless another release/reset occurs. Merely restoring the overlay cannot satisfy the required release boundary when retained physical values continue entering HID.",
+      "counterevidence": [
+        "Ordinary release/neutral events, pause/menu entry and lifecycle/queue epoch resets already protect their own paths. Preserve their stale-event rejection and fresh-neutral gating; do not describe lifecycle resetting as absent.",
+        "The high-level support promise concerns declared physical support. Originals and undeclared controller models are outside the demonstrated legacy claim, and OS-synthesized releases could mask it on particular hardware. No physical stuck-movement reproduction or acceptance result exists."
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 775, "end": 784},
+        {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 621, "end": 626},
+        {"file": "docs/engineering/03-runtime-integration.md", "start": 78, "end": 78}
+      ],
+      "final_claim": "In the legacy physical-input path, detach or touch/source takeover can retain held state without a final neutral event or existing reset, contradicting the declared-support release boundary.",
+      "recommendation": "Make these boundaries request an owning-thread input reset and reject old-device events. Verify later against a specifically declared controller and exact APK, preserving the working touch and lifecycle paths."
+    },
+    {
+      "local_id": "RUN-06-F1",
+      "disposition": "narrow",
+      "priority": "P2",
+      "kind": "implementation_gap",
+      "reason": "RUN-06.01 requires a controls action, and .04 defines the portrait-controls return to the same session. S10 removes any ambiguity by explicitly naming openControls and temporary portrait S17 navigation; S17 restores its pause source. These are behavioral requirements, not merely a prototype suggestion. The common system-Back pause menu lacking that transition remains a gap even though native layout editing exists elsewhere.",
+      "counterevidence": [
+        "Input/audio pause already works. The legacy landscape editor is real, and the finalized design expressly permits actual in-game layout previews within the landscape runtime boundary. Do not replace or deny those alternatives.",
+        "Consequently, not all setting changes require ending a session, and no progress loss was demonstrated. Supported options needing restart may still use RUN-06.03's explicit disclosure/old-value protection; no universal live-update or numeric-volume requirement is inferred."
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 791, "end": 800},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 163, "end": 166},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 261, "end": 264},
+        {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 383, "end": 399},
+        {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 605, "end": 619}
+      ],
+      "final_claim": "The common Android Back pause flow lacks its specified controls action and portrait S17 return to the same paused session, without establishing universal settings inaccessibility.",
+      "recommendation": "Wire the authenticated controls round-trip, retaining input freeze, source/session ownership and correct orientation. Preserve native alternatives and expose only supported controls; do not silently restart the game."
+    },
+    {
+      "local_id": "RUN-06-F2",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "implementation_gap",
+      "reason": "RUN-06.02 requires settings to follow module capabilities and actual verified support. S17 independently prohibits fake switches for unsupported options and allows a game-default empty state. The claimed performance-display switch has no production consumer in either original module, even at next launch. This is a concrete ineffective exposed option; it does not depend on requiring every game to implement an FPS overlay.",
+      "counterevidence": [
+        "The touch_pad capability correctly hides original-module pad/haptics settings, audio is consumed, and the legacy FPS control measures and renders real frame counts. These protections refute a universal settings or performance-measurement failure.",
+        "The baseline does not require a field literally named performance_display or a specific registry extension. A capability declaration and hiding unsupported controls are valid implementation choices; adding an actual verified display is another."
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 791, "end": 800},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 261, "end": 264},
+        {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 611, "end": 619},
+        {"file": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md", "start": 23, "end": 23}
+      ],
+      "final_claim": "2048 and Fifteen expose an unsupported performance-display preference, violating capability-driven settings. This does not assert an obligation to implement performance display in those games.",
+      "recommendation": "Hide the switch for modules without verified support, or implement and verify its consumer before exposing it. Preserve effective audio settings, touch-pad gating and measured legacy FPS behavior."
+    },
+    {
+      "local_id": "UPD-03-F1",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "code_gap",
+      "reason": "UPD-03.03 requires both explicit user choice and disclosure of lost rollback conditions; protecting the sole usable version addresses only part of that rule. ADR 0014 permits collection while retaining active content, one healthy compatible rollback and save/backup references. ADR 0015 nevertheless allows selecting other locally healthy older versions. Removing an additional selectable version therefore changes recovery choices and needs advance explanation.",
+      "counterevidence": [
+        "Collection is an explicit action and requires current health, full integrity, idle state and safe references. Existing retention is substantial; no silent sole-usable-version deletion or unconditional pre-health collection is established.",
+        "Generic destructive maintenance already previews and confirms scope, but the direct collector bypasses it. The requirement does not demand retaining every historical release forever, nor prohibit reclaiming an unreferenced additional version after informed confirmation."
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 1069, "end": 1078},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 3, "end": 3},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 387, "end": 390},
+        {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 5, "end": 5},
+        {"file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md", "start": 9, "end": 9},
+        {"file": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md", "start": 37, "end": 39}
+      ],
+      "final_claim": "Old-version collection lacks advance disclosure of removed versions and lost recovery choices despite retaining the active release and a qualified rollback.",
+      "recommendation": "Preview the concrete deletion/recovery impact, obtain informed confirmation, and recheck the same health/reference scope before deletion. Preserve all existing conservative retention rules."
+    }
+  ]
+}

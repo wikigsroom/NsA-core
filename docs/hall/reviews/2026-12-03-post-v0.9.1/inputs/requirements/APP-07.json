@@ -1,0 +1,40 @@
+{
+  "id": "APP-07",
+  "priority": "P0",
+  "statement": "面向玩家的按钮使用“下载、准备中、开始游戏、返回大厅”等可理解语言。构建 ID、图形环境变量和目录细节放在高级诊断中。",
+  "rules": [
+    {
+      "id": "APP-07.01",
+      "text": "主按钮从统一 action resolver 输出，使用下载、查看任务、准备中、开始、继续、修复等标准文案。"
+    },
+    {
+      "id": "APP-07.02",
+      "text": "同一对象的名称、阶段、进度、版本和可执行动作在详情、库、任务与通知一致。"
+    },
+    {
+      "id": "APP-07.03",
+      "text": "开发路径、编译参数、环境变量与堆栈只进入脱敏诊断，不作为玩家操作要求。"
+    },
+    {
+      "id": "APP-07.04",
+      "text": "未知大小或 ETA 显示尚未确定；错误提示说明发生什么、保留什么和可做什么。"
+    }
+  ],
+  "screens": [
+    "S00",
+    "S03",
+    "S05"
+  ],
+  "owner": "Android",
+  "acceptance": [
+    "AC-A02"
+  ],
+  "work_items": [
+    "T-05"
+  ],
+  "technical_document": "../../engineering/02-android-client.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [],
+  "review_depth": "source-deep"
+}

@@ -1,0 +1,159 @@
+{
+  "requirement_id": "CAT-05",
+  "source_commit": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "review_date": "2026-12-03",
+  "input": "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/CAT-05.json",
+  "review_depth": "source-deep",
+  "verdict": "partial",
+  "confidence": "high",
+  "implementation_status_preserved": "not_accepted",
+  "acceptance_ids_preserved": ["AC-C03", "CON-14"],
+  "rules": [
+    {
+      "id": "CAT-05.01",
+      "text": "兼容结果最少区分 verified、experimental、unverified、unsupported、app_update_required。",
+      "verdict": "implemented",
+      "spec_refs": ["docs/product/产品需求细则.md:L228"],
+      "code_refs": [
+        "docs/engineering/contracts/domain.schema.json:L53-L61",
+        "services/catalog/app.py:L159-L177",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L694-L696"
+      ],
+      "rationale": "Schema, resolver and rendered labels distinguish all five states; blocked is an additional local safety state."
+    },
+    {
+      "id": "CAT-05.02",
+      "text": "结果绑定 release、App 构建、模块、驱动、GPU/系统及能力条件，不能只按手机品牌判定。",
+      "verdict": "implemented",
+      "spec_refs": ["docs/product/产品需求细则.md:L229", "docs/engineering/06-services-api.md:L55-L61"],
+      "code_refs": [
+        "services/catalog/compatibility.py:L8-L17,L35-L72",
+        "services/worker/main.py:L73-L89",
+        "android/app/src/main/java/org/nsa/hall/security/Trust.kt:L89-L128",
+        "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt:L51-L59"
+      ],
+      "rationale": "Evidence matches release, exact APK/version/registry, runtime manifest fingerprint, slot/approved driver identity and normalized measured capability. GPU driver digest includes OS fingerprint. Build and manifest object identities are separately validated. Brand/model are informational UI fields."
+    },
+    {
+      "id": "CAT-05.03",
+      "text": "未命中规则默认 unverified；服务结果仍由本地硬能力检查覆盖，二者冲突保守处理。",
+      "verdict": "implemented",
+      "spec_refs": ["docs/product/产品需求细则.md:L230"],
+      "code_refs": [
+        "services/catalog/app.py:L159-L177,L317-L335",
+        "services/catalog/capability.py:L5-L22",
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L203-L210,L233-L283,L302-L327,L416-L443",
+        "android/app/src/main/java/org/nsa/hall/security/Capability.kt:L6-L26"
+      ],
+      "rationale": "Missing proof defaults to unverified. Local block/runtime/minimum-capability checks override received results; unknown required measurements fail minimum checks. Pending graphics are displayed unverified locally. Grant and launch read live capabilities rather than persisted captures."
+    },
+    {
+      "id": "CAT-05.04",
+      "text": "证据失效或设备条件改变后重新判定；详情可查看限制及最近验证范围。",
+      "verdict": "partial",
+      "spec_refs": [
+        "docs/product/产品需求细则.md:L231",
+        "docs/product/页面与交互验收规格.md:L303-L306",
+        "docs/engineering/06-services-api.md:L55-L61"
+      ],
+      "code_refs": [
+        "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt:L7-L17",
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L116-L140,L233-L254",
+        "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt:L28-L60",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L101,L197-L200,L502-L517,L703-L725",
+        "services/catalog/compatibility.py:L24-L32"
+      ],
+      "rationale": "Startup identity invalidation, fresh manual/detail/grant evaluation and readable evidence exist. A newly completed GPU probe does not invalidate or re-evaluate already loaded catalogue/detail proof.",
+      "finding_ids": ["CAT-05-F1"]
+    }
+  ],
+  "paths_checked": [
+    {
+      "entry": "POST /v1/compatibility/evaluate and POST /admin/v1/compatibility-evidence",
+      "path": "OpenAPI route -> endpoint strict JSON/schema validation -> Platform.dispatch -> _compatibility/evidence_for or evidence creation",
+      "refs": ["services/catalog/app.py:L741-L758,L836-L839,L300-L310,L568-L582", "services/catalog/contracts.py:L9-L31"]
+    },
+    {
+      "entry": "Catalogue and S03 detail",
+      "path": "HallRepository.refresh/detail -> compatibilityContext -> evaluate endpoint -> localSupport -> stored/rendered JSON -> Compatibility evidence display",
+      "refs": ["android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L180-L245,L257-L307", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L296-L315,L703-L725"]
+    },
+    {
+      "entry": "Download and worker resume",
+      "path": "enqueue/TransferRunner.grant -> HallRepository.grant -> live compatibilityContext -> evaluate -> download-session exact context/manifest/scope check",
+      "refs": ["android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L302-L327", "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L129-L143", "services/catalog/app.py:L317-L335"]
+    },
+    {
+      "entry": "Installed game launch",
+      "path": "SessionController.launch -> preflightUnderOperationLock -> signed installed-manifest consistency -> current policy -> Trust.slot -> meetsMinimum(DeviceCapabilities.read)",
+      "refs": ["android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L203-L214", "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L416-L443"]
+    },
+    {
+      "entry": "Initialization and S20 retry",
+      "path": "initialize/start or CapabilityCapture retry -> background nativeProbe -> graphics/probeState and separate historical capture; no result-cache completion observer",
+      "refs": ["android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L107-L140", "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt:L28-L60", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L101,L374-L380,L502-L517", "android/app/src/main/cpp/bootstrap.c:L151-L193"]
+    }
+  ],
+  "status_precedence": {
+    "server": ["app_update_required for App minimum", "unsupported for minimum capability", "unsupported for blocked release", "matching verified evidence", "matching experimental evidence", "unverified"],
+    "local": ["known block", "compiled runtime mismatch -> app_update_required", "minimum failure -> unsupported; pending missing graphics -> unverified", "received result when local checks pass"],
+    "evidence_order": "related_rows is newest first; matching verified is preferred over matching experimental; failed evidence is ignored by evidence_for. CAT-05 does not explicitly define failed-record supersession."
+  },
+  "findings": [
+    {
+      "id": "CAT-05-F1",
+      "priority": "P2",
+      "kind": "implementation_gap",
+      "rule_ids": ["CAT-05.04"],
+      "title": "Completed GPU probe leaves prior displayed compatibility proof intact",
+      "spec_refs": ["docs/product/产品需求细则.md:L231", "docs/engineering/06-services-api.md:L55"],
+      "code_refs": [
+        "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt:L28-L44",
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L116-L140",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L101,L197-L200,L502-L517"
+      ],
+      "trigger": "Load a verified catalogue after a successful probe, then invoke S20 retry. A completed failed probe replaces live graphics with an empty object, but cached catalogue/detail retains its prior verified compatibility object. Probe completion updates only probeState/capture; first-initialization cache invalidation is not rerun.",
+      "consequence": "The displayed support label and evidence can contradict the latest live measurement until manual catalogue refresh or detail reopening. Initial pending probing by itself is not the defect.",
+      "protections": [
+        "Manual catalogue refresh and reopened detail re-evaluate with current capability and run localSupport.",
+        "Download grant recomputes with current capability and requires verified or explicitly acknowledged authorized internal testing.",
+        "Launch preflight checks the signed installed manifest, matching runtime slot and current minimum capabilities.",
+        "Persisted historical captures are not loaded into graphics or used as the capability returned by read()."
+      ],
+      "recommendation": "Observe terminal probe results, compare the new execution identity, invalidate existing catalogue/detail proof immediately, and re-evaluate applicable loaded releases while preserving current search/navigation state.",
+      "validation": {
+        "performed": "Static caller/callee tracing and production-source sweeps only; no test execution.",
+        "proposed": [
+          "Delay initial probe completion past catalogue evaluation and verify loaded results are invalidated/re-evaluated when measurements arrive.",
+          "Load verified proof, complete a failed or identity-changing retry, and verify the old proof disappears before refreshed network results can restore a status.",
+          "Keep download/start admission conservative while probe or re-evaluation is pending."
+        ]
+      },
+      "confidence": "high"
+    }
+  ],
+  "searched": [
+    {
+      "scope": "android/app/src/main/java",
+      "patterns": ["probeState", "capability-capture", "compatibility-cache-identity"],
+      "result": "probeState definitions/writes are confined to DeviceCapabilities; consumers are HallApp capture UI, HallRepository.localSupport pending branch and RecoveryAccess diagnostics. Cache identity is checked/written only during first initialization. No measurement-completion cache observer found."
+    },
+    {
+      "scope": "android/app/src/main/java/org/nsa/hall",
+      "patterns": ["DeviceCapabilities.record", "DeviceCapabilities.read", "compatibilityCacheIdentity", "invalidateCachedCompatibility", "localSupport", "meetsMinimum", "repository.grant"],
+      "result": "Historical record is read for CapabilityCapture; production capability reads use live read(). Refresh/detail/policy reconciliation call localSupport, and download/launch paths were followed through their hard checks."
+    },
+    {
+      "scope": "services/catalog and services/worker",
+      "patterns": ["evidence_for", "runtime_fingerprint", "runtime_bindings", "capability_context", "createCompatibilityEvidence", "manifest", "add_api_route"],
+      "result": "Traced route registration/schema validation, evaluation/context ownership and expiry, download admission, evidence creation/performance checks, release/build/object binding and related_rows ordering."
+    }
+  ],
+  "existing_tests_read": ["android/app/src/test/java/org/nsa/hall/CompatibilityCacheTest.kt:L9-L43; covers identity changes and predecessor isolation, not asynchronous probe completion"],
+  "unknowns": [
+    "Native driver timing, physical S03/S20 behavior and AC-C03/CON-14 acceptance were not executed; missing physical acceptance is not counted as a code defect.",
+    "CAT-05 and its cited API section do not establish an absolute evidence expiration period beyond the one-hour capability context; no separate evidence-age finding is asserted.",
+    "No claim is made that a stale displayed label bypasses fresh download/start admission."
+  ],
+  "constraints_observed": ["No app/test/ledger edits", "No tests run", "No phone/ADB", "No Docker/WSL/VM/emulator", "No browser/deployment/secret access", "Only CAT-05.json and CAT-05.md written"]
+}

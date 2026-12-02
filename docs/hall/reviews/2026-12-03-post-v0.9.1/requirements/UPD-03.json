@@ -1,0 +1,144 @@
+{
+  "id": "UPD-03",
+  "source_commit": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "source_identity_check": "HEAD matched; git diff --name-only against this commit was empty for inspected hall main source and relevant specification/ADR paths.",
+  "input": "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/UPD-03.json",
+  "statement": "新版准备失败仍可使用未撤回的旧版；安装和首启健康检查结束前保留已承诺的恢复条件，不因空间紧张偷偷删除唯一可运行版本。",
+  "verdict": "partial",
+  "confidence": "high",
+  "rules_checked": 4,
+  "acceptance_changed": false,
+  "rules": [
+    {
+      "rule_id": "UPD-03.01",
+      "text": "新包下载、校验、准备或首次运行失败时保留旧有效版及恢复引用。",
+      "verdict": "implemented",
+      "spec_refs": [{"file": "docs/product/产品需求细则.md", "start": 1075, "end": 1075}],
+      "paths_walked": [
+        "enqueue -> TransferRunner.perform -> index/chunk/archive validation or Installation.install; exceptions record task failure and reclaim only CREATED/EXTRACTED draft allocation.",
+        "Installation.prepareActivation -> retained-save compatibility -> snapshot-refreshed before-upgrade backup -> verified publication -> activate. Backup/space/compatibility failure prevents activation.",
+        "SessionController failed/fatal first start -> finish: closes owned runtime/session, preserves old installs; S26 ContentRollback is explicit, not automatic.",
+        "Installation.recover/cancel -> retain invalid/unknown recovery materials or finish an owned verified publication; temporary replaced tree is same-release material, not a distinct previous release."
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 42, "end": 65},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 180, "end": 258},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 129, "end": 166},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 193, "end": 259},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 262, "end": 379},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt", "start": 28, "end": 60},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 120, "end": 174},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 344, "end": 378}
+      ],
+      "controls": ["Distinct old release row/directory and health facts survive candidate cleanup.", "Save backup space admission fails safely; no automatic pruning of retained local backups found."],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "UPD-03.02",
+      "text": "旧版未阻断且当前模块/存档兼容时允许继续，不强迫完成失败更新才能用。",
+      "verdict": "implemented",
+      "spec_refs": [{"file": "docs/product/产品需求细则.md", "start": 1076, "end": 1076}],
+      "paths_walked": [
+        "HallApp Continue -> startGame -> controller.beginLaunch -> save recovery -> repository.preflight: active ready install, compatible retained save, signed policy, compiled slot and current capability. Failed task is not a verifying/installing blocker.",
+        "S26 rollback page -> options -> restore: older healthy release only, current source unchanged, full target/policy/module validation and compatible current save or explicitly matching backup; preserve current progress before exchange. Missing conditions refuse without deleting data."
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 167, "end": 169},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 310, "end": 315},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 956, "end": 991},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 202, "end": 248},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 401, "end": 446},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "start": 116, "end": 129},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 78, "end": 87},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt", "start": 22, "end": 87}
+      ],
+      "controls": ["No forced update completion before active old-release launch.", "Runtime/session/transfer/save-operation locks protect selection; explicit recovery safely refuses an unsuitable target."],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "UPD-03.03",
+      "text": "释放空间需用户明确选择且说明失去何种回退条件，不能静默删唯一可用版。",
+      "verdict": "partial",
+      "spec_refs": [{"file": "docs/product/产品需求细则.md", "start": 1077, "end": 1077}],
+      "paths_walked": [
+        "Automatic MaintenanceWorker -> install recovery/cancellation plus logs; failed-draft cleanup only staging. No content collection call.",
+        "HallApp old-version cleanup -> ContentHealth.collect directly: require idle/no transfer/journal/pending save/current health/full integrity; retain active, one healthy compatible rollback and save/backup origins; delete other installs.",
+        "General resources/saves/cache/temporary maintenance -> preview -> MaintenanceConfirmation -> fresh scope check; this path does not wrap old-version collection."
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt", "start": 98, "end": 131},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 330, "end": 332},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 437, "end": 442},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 537, "end": 554},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 455, "end": 511},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt", "start": 14, "end": 29}
+      ],
+      "controls": ["Before current health, content collection rejects without deleting distinct old releases.", "Current release, one qualified rollback, save and local-backup references are protected; no silent sole-usable-version deletion established."],
+      "finding_ids": ["UPD-03-F1"]
+    },
+    {
+      "rule_id": "UPD-03.04",
+      "text": "健康结果绑定本次版本，不把旧版已可玩记录当作新版已验证。",
+      "verdict": "implemented",
+      "spec_refs": [{"file": "docs/product/产品需求细则.md", "start": 1078, "end": 1078}],
+      "paths_walked": [
+        "SessionController accepted session/generation/sequence events -> native save index -> normal ended session/hall return -> stage health candidate only with all five required phases.",
+        "Explicit player confirmation -> active release/session/manifest/APK/registry/save revision/full-integrity checks -> atomic healthy flag and release-keyed health fact.",
+        "Healthy consumer requires ready+healthy row, player confirmation and current manifest/APK/registry identity. Newly activated distinct release has healthy=false."
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt", "start": 26, "end": 79},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 279, "end": 313},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 366, "end": 371},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 444, "end": 444},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Database.kt", "start": 20, "end": 20},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "start": 90, "end": 91}
+      ],
+      "controls": ["First frame alone is insufficient; old lastPlayed or a different release candidate cannot promote the new release."],
+      "finding_ids": []
+    }
+  ],
+  "findings": [
+    {
+      "local_id": "UPD-03-F1",
+      "rule_ids": ["UPD-03.03"],
+      "priority": "P2",
+      "kind": "code_gap",
+      "summary": "Explicit old-version collection omits advance disclosure of lost rollback choices.",
+      "trigger": "Three healthy compatible releases r0/r1/r2, r2 active, no save/backup reference to r0. Explicit deletion of local saves/backups can produce this state while retaining install health facts. Click Manage -> clean unreferenced old versions.",
+      "impact": "Collector retains r2 and one rollback candidate r1 but removes otherwise selectable r0 resources/row/health without explaining that loss beforehand. No silent sole-usable-version deletion is alleged.",
+      "recommendation": "Preview the concrete removal set and resulting recovery limits; require confirmation and revalidate health/references/scope before deletion.",
+      "test": "Proposed only, not run: three healthy compatible releases without backup references; preview must name r0 and lost recovery, cancel must retain it, confirm may remove it; pre-health collection must still reject.",
+      "spec_refs": [{"file": "docs/product/产品需求细则.md", "start": 1077, "end": 1077}],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 330, "end": 330},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt", "start": 98, "end": 131},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt", "start": 38, "end": 55},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 468, "end": 470},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 505, "end": 506}
+      ],
+      "counterevidence": ["The click is explicit, and current health/full integrity/no pending operations are required.", "Active release, one qualified rollback and save/backup origins remain protected.", "General destructive maintenance already previews and confirms its scope; that confirmation does not cover this direct collect call."],
+      "confidence": "high"
+    }
+  ],
+  "searched": [
+    {"pattern": "UPD-03|AC-U02|CON-06|S26|S31", "scope": "docs/product and relevant engineering chapters/ADRs", "result": "Exact four-rule source and S26/S31 recovery clauses; 04:68-76 and ADR0014:5/0015:9/0016:37-41 constrain health, retention and explicit recovery."},
+    {"pattern": "health|rollback|reserve|cleanup|activeRelease|recovery", "scope": "android/app/src/main/java/org/nsa/hall/{transfer,runtime,data,ui}", "result": "Followed transfer failure/install recovery, preflight, SessionController, ContentHealth, ContentRollback, backup and maintenance consumers listed above."},
+    {"pattern": "ContentHealth|content-health|healthy = true|collect\\(", "scope": "android/app/src/main/java/org/nsa/hall/**/*.kt", "result": "One healthy-promotion writer (ContentHealth.confirm); one content-collection UI call at HallApp:330, directly executed, without maintenance preview."},
+    {"pattern": "deleteResources\\(|deleteSaves\\(|clearCache\\(|backups/|backup.*delete|delete.*backup|backupUnderOperationLock", "scope": "android/app/src/main/java/org/nsa/hall/**/*.kt", "result": "Backups retained under players/local/backups; no automatic local-backup pruning found. General deletion is explicit maintenance; automatic worker only recovers/cancels installs and trims logs."}
+  ],
+  "supplemental_controls": [
+    "AppUpdater.prepare/install refreshes save-snapshot backups and validates APK identity/certificate; collection targets updates cache, not the currently installed system App (AppUpdater.kt:33-44,51-97,99-148,155-173). Arbitrary APK downgrade is not promised by engineering07:76.",
+    "StorageReconciliation.kt:18-58 checks READY/manifest/index/files and marks inconsistency repair_required/unhealthy without deleting retained release data."
+  ],
+  "documents_read": [
+    "Applicable AGENTS.md and CLAUDE.md; spec-to-code-compliance SKILL.md plus ANALYSIS_FORMAT, DOMAIN_NOTES and DIVERGENCE_RUBRIC.",
+    "Exact assigned requirement input; docs/product/README.md; docs/engineering/README.md; 产品需求细则.md:1067-1080; 页面与交互验收规格.md:381-392,451-462.",
+    "docs/engineering/07-build-release-operations.md:31-84; 04-transfer-install-save.md:51-86; relevant health/recovery/maintenance passages of ADR0014-0016."
+  ],
+  "unknowns": [
+    "No tests, app/device/ADB actions, browser/network, virtualization, deployment, private materials or acceptance-ledger writes. Only this requirement JSON/MD written.",
+    "No power-loss/durability, actual native first-start, AC-U02 or CON-06 execution. Deferred device acceptance is not a missing implementation finding.",
+    "SaveSwap/SaveImportDraft internals and unrelated update requirements were not recursively re-audited. Static call/guard evidence does not certify runtime performance or production readiness."
+  ]
+}

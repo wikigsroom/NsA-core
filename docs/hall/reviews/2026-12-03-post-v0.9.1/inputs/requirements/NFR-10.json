@@ -1,0 +1,41 @@
+{
+  "id": "NFR-10",
+  "priority": "P0",
+  "statement": "有下载、准备、启动、运行和返回大厅各阶段的日志与指标；记录错误码和精确版本组合。设备本地日志默认滚动上限 50 MiB / 7 天，诊断服务默认保留 30 天；数据地区与最终保留由 DEC-09 冻结，实际删除需有记录。",
+  "rules": [
+    {
+      "id": "NFR-10.01",
+      "text": "关键日志带 request/task/install/session 与精确版本信息，错误码稳定且可分阶段统计。"
+    },
+    {
+      "id": "NFR-10.02",
+      "text": "默认本地滚动上限 50MiB/7天，上传诊断30天；到期清理可配置并审计，不能永久无限增长。"
+    },
+    {
+      "id": "NFR-10.03",
+      "text": "诊断包默认≤10MiB，剔除敏感路径、签名查询、凭证、存档和原始程序。"
+    },
+    {
+      "id": "NFR-10.04",
+      "text": "日志策略及服务数据地区在部署前按 DEC-09 确定，运营默认值修改经变更记录。"
+    }
+  ],
+  "screens": [
+    "S21",
+    "S24"
+  ],
+  "owner": "对应工程与测试负责人",
+  "acceptance": [
+    "AC-N06"
+  ],
+  "work_items": [
+    "T-19"
+  ],
+  "technical_document": "../../engineering/08-quality-governance.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [
+    "CON-16"
+  ],
+  "review_depth": "source-deep"
+}

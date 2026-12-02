@@ -1,0 +1,3240 @@
+{
+  "review_schema": 1,
+  "review_date": "2026-12-03",
+  "timezone": "Asia/Taipei",
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "scope": "90-requirement inventory; 18 requirements/72 rules selected for source-deep review; remaining 72/288 inventory only",
+  "selected_requirements": [
+    "APP-05",
+    "APP-07",
+    "CAT-05",
+    "CAT-08",
+    "DL-06",
+    "DL-15",
+    "PKG-06",
+    "PKG-08",
+    "RUN-05",
+    "RUN-06",
+    "SAVE-04",
+    "SAVE-07",
+    "UPD-03",
+    "UPD-04",
+    "OPS-04",
+    "OPS-08",
+    "NFR-01",
+    "NFR-10"
+  ],
+  "not_deep_checked": [
+    "APP-01",
+    "APP-02",
+    "APP-03",
+    "APP-04",
+    "APP-06",
+    "APP-08",
+    "CAT-01",
+    "CAT-02",
+    "CAT-03",
+    "CAT-04",
+    "CAT-06",
+    "CAT-07",
+    "CAT-09",
+    "CAT-10",
+    "DL-01",
+    "DL-02",
+    "DL-03",
+    "DL-04",
+    "DL-05",
+    "DL-07",
+    "DL-08",
+    "DL-09",
+    "DL-10",
+    "DL-11",
+    "DL-12",
+    "DL-13",
+    "DL-14",
+    "PKG-01",
+    "PKG-02",
+    "PKG-03",
+    "PKG-04",
+    "PKG-05",
+    "PKG-07",
+    "PKG-09",
+    "RUN-01",
+    "RUN-02",
+    "RUN-03",
+    "RUN-04",
+    "RUN-07",
+    "RUN-08",
+    "RUN-09",
+    "RUN-10",
+    "RUN-11",
+    "RUN-12",
+    "SAVE-01",
+    "SAVE-02",
+    "SAVE-03",
+    "SAVE-05",
+    "SAVE-06",
+    "SAVE-08",
+    "UPD-01",
+    "UPD-02",
+    "UPD-05",
+    "UPD-06",
+    "UPD-07",
+    "UPD-08",
+    "OPS-01",
+    "OPS-02",
+    "OPS-03",
+    "OPS-05",
+    "OPS-06",
+    "OPS-07",
+    "OPS-09",
+    "OPS-10",
+    "NFR-02",
+    "NFR-03",
+    "NFR-04",
+    "NFR-05",
+    "NFR-06",
+    "NFR-07",
+    "NFR-08",
+    "NFR-09"
+  ],
+  "registered_candidates": 23,
+  "consolidated_follow_ups": 18,
+  "priority_counts": {
+    "P2": 10,
+    "P3": 8
+  },
+  "kind_counts": {
+    "conditional_risk": 1,
+    "code_gap": 17
+  },
+  "items": [
+    {
+      "local_ids": [
+        "OPS-04-F1"
+      ],
+      "priority": "P2",
+      "kind": "conditional_risk",
+      "zh": {
+        "title": "封存已验证的 S3 对象",
+        "trigger": "已授权上传者在原单次 PUT 地址仍有效、存储允许覆盖时，可在校验后改写最终键；归档/APK 的摘要保护仍会拒绝变更字节，图片及审阅材料仍需固定读回身份。",
+        "recommendation": "上传先进入暂存键；校验后封存到上传者不可写的最终对象，或在全部读回中固定已验证 VersionId/摘要和一次写入条件。",
+        "validation": "重放旧 PUT 后最终读取仍为已验证版本；覆盖图片、归档、审核材料及本地/multipart 对照。",
+        "limits": "未访问真实 S3；依赖提供器与部署策略，不是匿名发布或客户端代码执行结论。"
+      },
+      "en": {
+        "title": "Seal verified S3 objects",
+        "trigger": "An authorized uploader may reuse an unexpired single-PUT grant when the provider permits overwrites. Archive/APK digests still reject changed bytes; images and review material also need a fixed read identity.",
+        "recommendation": "Upload to staging, then seal under an identity the uploader cannot rewrite, or consistently bind reads to the verified version/digest and enforced write-once conditions.",
+        "validation": "Replay the old PUT and prove delivery still returns verified bytes; cover images, archives, review material and local/multipart controls.",
+        "limits": "No live S3 experiment; provider and deployment conditions apply. This is not anonymous publication or a client-code-execution finding."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/OPS-04.json"
+      ],
+      "independent_challenges": {
+        "OPS-04-F1": {
+          "code": {
+            "file": "C-code.json",
+            "local_id": "OPS-04-F1",
+            "disposition": "narrow",
+            "priority": "P2",
+            "kind": "conditional_storage_design_gap",
+            "reason": "Single uploads below 64 MiB receive a 900-second PutObject capability for the final object key. Explicit signing parameters contain no expected digest or once-only condition. Completion verifies current bytes but only changes database state/ETag; later reads and GET grants select the key without a recorded VersionId.",
+            "counterevidence": [
+              "Upload requires an authorized role and random owned identity. Local PUT enforces state plus a post-stream revision/state/expiry lock; multipart part grants are bound to their upload ID. Neither path demonstrates completed-object replay.",
+              "Worker revalidation, exact independent approvals, signer restrictions and client hashes/certificates remain effective. Versioning is checked by deployment preflight and backups, but online consumers do not pin those versions. External provider/IAM conditions were not supplied."
+            ],
+            "source_refs": [
+              "services/catalog/app.py:L96-L103",
+              "services/catalog/app.py:L595-L648",
+              "services/catalog/app.py:L841-L883",
+              "services/catalog/storage.py:L36-L86",
+              "services/catalog/app.py:L195-L200",
+              "services/catalog/app.py:L378-L380",
+              "services/catalog/app.py:L539-L544",
+              "services/worker/main.py:L53-L102",
+              "services/worker/main.py:L139-L155",
+              "services/catalog/approvals.py:L21-L38",
+              "services/catalog/approvals.py:L57-L74",
+              "services/signing/main.py:L48-L69",
+              "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L219-L234",
+              "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L251-L258",
+              "android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt:L69-L90",
+              "devtools/hall_ops.py:L60-L64",
+              "devtools/hall_backup.py:L118-L134",
+              "services/production.env.example:L1-L2"
+            ],
+            "final_claim": "Retain a conditional authorized-uploader design risk, lowered to P2 pending provider/policy evidence: if old single PUTs remain replayable, verified-key bytes can change. Downloads/APKs reject mismatches; image/material consumers may read changed bytes. No deployed exploit or client execution is established.",
+            "recommendation": "Seal staging uploads into an identity uploaders cannot rewrite, or enforce verified versions/digests/once-only writes across every consumer."
+          },
+          "spec": {
+            "file": "C-spec.json",
+            "local_id": "OPS-04-F1",
+            "disposition": "narrow",
+            "priority": "P2",
+            "kind": "conditional_final_object_immutability_gap",
+            "reason": "OPS-04.01 and AC-O02 explicitly forbid replacing published bytes under the old identity. S3 single uploads receive a PUT for the same final key later read by consumers: app.py:L96-L100,L595-L609; storage.py:L36-L86. Completion verifies current bytes but only updates database state/ETag at app.py:L643-L648. No verified VersionId or sealed destination is bound to later reads. A provider accepting replay of that still-valid grant can therefore violate the obligation after verification or publication.",
+            "counterevidence": [
+              "Reachability requires the original authorized upload capability, an unexpired fifteen-minute grant and a provider/policy allowing overwrite. Random owned keys, RBAC, independent review and signer checks remain; local state-checked PUT and completed multipart-part grants do not demonstrate this replay.",
+              "Worker revalidation and client digest/ETag/certificate defenses reject changed packages/APKs. Images/material review URLs can still read changed bytes. Backup version history alone does not pin online reads; actual deployment exploitability is unverified."
+            ],
+            "spec_refs": [
+              "docs/product/产品需求细则.md:L1216-L1225",
+              "docs/product/开发计划与验收矩阵.md:L151",
+              "docs/engineering/06-services-api.md:L67-L73",
+              "docs/engineering/07-build-release-operations.md:L56-L62,L119"
+            ],
+            "final_claim": "Retain only a conditional authorized-uploader final-byte integrity/availability gap, not a demonstrated public-access bypass, deployed exploit or client code execution.",
+            "recommendation": "Seal staging into an uploader-inaccessible final identity, or bind every consumer to enforced once-only writes or the exact verified version."
+          }
+        }
+      },
+      "id": "OPT-92"
+    },
+    {
+      "local_ids": [
+        "PKG-08-F1"
+      ],
+      "priority": "P2",
+      "kind": "code_gap",
+      "zh": {
+        "title": "将 Vulkan 生成缓存移出不可变资源目录",
+        "trigger": "Vulkan 槽位会在 package_root 写入 vk_pipelines.bin，清缓存只处理 cacheRoot；严格文件清单健康检查在满足其准入条件后可能拒绝该额外文件。",
+        "recommendation": "统一生成缓存的固定归属路径；以受控迁移处理旧记录，避免删除签名资源或玩家数据。",
+        "validation": "首次运行、清缓存、再次运行及完整健康检查连测；资源索引、存档和独立运行模式保持各自正确身份。",
+        "limits": "不影响两款软件渲染原创模块；完整健康检查的次生影响有额外准入前提，未作真机复现。"
+      },
+      "en": {
+        "title": "Move generated Vulkan cache out of immutable content",
+        "trigger": "The Vulkan slot writes vk_pipelines.bin into package_root, while cache clearing targets cacheRoot. An otherwise-admitted exact file-set health check can then reject the generated extra file.",
+        "recommendation": "Use one owned cache scope and migrate only identified generated records; preserve signed resources and player data.",
+        "validation": "Exercise first run, cache clear, rerun and full health checks with resource/save identity assertions and standalone compatibility.",
+        "limits": "Software-rendered original modules are unaffected. The secondary health consequence has additional admission preconditions and was not reproduced on a phone."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/PKG-08.json"
+      ],
+      "independent_challenges": {
+        "PKG-08-F1": {
+          "code": {
+            "file": "B-code.json",
+            "local_id": "PKG-08-F1",
+            "disposition": "narrow",
+            "priority": "P2",
+            "kind": "implementation",
+            "reason": "The hall adapter binds DM_ROOT to package_root. First replay invokes prewarm_start, which opens package_root/vk_pipelines.bin for rewriting before testing DM_VK_NOPREWARM. The frontend preserves that binding. Cache maintenance only removes runtime-cache/game, so a successful generated write survives cache clearing.",
+            "counterevidence": [
+              "The opaque vk_pipeline_cache.bin correctly uses DM_HALL_CACHE_ROOT; this is specifically the pipeline-record file. The public software originals do not enter this replay consumer.",
+              "Ordinary preflight, reconciliation and repair do not enumerate unexpected files. Exact inventory rejection requires full validation; health confirmation first requires an admitted session with interactive, save and clean-return evidence. Therefore an automatic next-launch repair_required result is not established."
+            ],
+            "source_refs": [
+              {
+                "file": "nxnative/dm/android/hall_adapter.c",
+                "start": 124,
+                "end": 127
+              },
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 1253,
+                "end": 1253
+              },
+              {
+                "file": "nxnative/dm/android/gfx_vk_exec.c",
+                "start": 177,
+                "end": 178
+              },
+              {
+                "file": "nxnative/dm/android/gfx_vk_exec.c",
+                "start": 930,
+                "end": 942
+              },
+              {
+                "file": "nxnative/dm/android/gfx_vk_core.c",
+                "start": 314,
+                "end": 344
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "start": 472,
+                "end": 472
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "start": 492,
+                "end": 505
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+                "start": 34,
+                "end": 49
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+                "start": 31,
+                "end": 54
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+                "start": 384,
+                "end": 395
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "start": 428,
+                "end": 451
+              }
+            ],
+            "final_claim": "In an explicitly enabled hall Vulkan replay, a writable resource directory receives generated pipeline records outside cache cleanup. If absent from the signed index, those records also fail an otherwise-admitted full inventory check; current health acceptance and device failure are unproven.",
+            "recommendation": "Bind the record file to cache_root for hall builds and migrate only positively identified generated records, preserving signed resources, standalone behavior and user data."
+          },
+          "spec": {
+            "file": "B-spec.json",
+            "local_id": "PKG-08-F1",
+            "disposition": "narrow",
+            "priority": "P2",
+            "kind": "implementation",
+            "reason": "PKG-08.04 requires independent damaged-cache rebuilding; the engineering chapter and ADR 0005 explicitly separate runtime cache from immutable resources and preserve package/save/settings during cache clearing. A generated pipeline record written under package_root and surviving cache cleanup violates that separation in the selected hall Vulkan consumer. The independent code review supports this path, including the write preceding the no-prewarm check.",
+            "counterevidence": [
+              "The opaque Vulkan cache already uses the bound cache root, and the public software originals do not execute this consumer. The defect does not establish generally broken cache isolation.",
+              "Unexpected inventory rejection requires an otherwise-admitted full validation. ADR 0014 requires interactive, save and clean-return evidence before health confirmation; neither accepted Vulkan health nor an automatic next-launch repair failure follows. Hash-based bindings need not expose literal identity labels."
+            ],
+            "spec_refs": [
+              {
+                "file": "docs/product/产品需求细则.md",
+                "start": 676,
+                "end": 685
+              },
+              {
+                "file": "docs/engineering/04-transfer-install-save.md",
+                "start": 90,
+                "end": 90
+              },
+              {
+                "file": "docs/engineering/03-runtime-integration.md",
+                "start": 62,
+                "end": 68
+              },
+              {
+                "file": "docs/engineering/decisions/0005-client-guardrails-and-cache.md",
+                "start": 13,
+                "end": 13
+              },
+              {
+                "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+                "start": 5,
+                "end": 5
+              }
+            ],
+            "final_claim": "Enabled hall Vulkan replay can generate pipeline records outside independent cache cleanup. A subsequent exact-inventory failure is conditional on full-validation admission, not observed phone behavior.",
+            "recommendation": "Route this generated record through the bound cache root for hall builds. Migrate only positively identified generated files, preserving signed resources, saves, settings and standalone behavior."
+          }
+        }
+      },
+      "id": "OPT-93"
+    },
+    {
+      "local_ids": [
+        "RUN-05-F2"
+      ],
+      "priority": "P2",
+      "kind": "code_gap",
+      "zh": {
+        "title": "手柄断连与输入源切换释放旧状态",
+        "trigger": "旧宿主的物理按键/轴镜像可在断连后继续被 HID 合并；已有后台 epoch 重置不能等同断连重置。",
+        "recommendation": "按设备/输入代次释放 held、latch 与轴状态，明确触屏接管、焦点和重新连接的边界。",
+        "validation": "按住方向或按键后断开、切触屏、重新连接；恢复前后的输入均无旧状态持续或误释放其他设备。",
+        "limits": "仅限当前旧宿主消费者；真实物理手柄行为仍待对应设备执行。"
+      },
+      "en": {
+        "title": "Release physical input on detach and source changes",
+        "trigger": "The legacy host can retain physical button/axis mirrors across detach while HID still merges them. Background epoch reset is an existing protection with a different trigger.",
+        "recommendation": "Release held/latch/axis state per device or input generation and define touch takeover, focus and reconnect behavior.",
+        "validation": "Hold input, detach, switch to touch and reconnect; assert no stale input and no release of another device state.",
+        "limits": "Scoped to the legacy consumers. Actual peripheral behavior remains a device acceptance case."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/RUN-05.json"
+      ],
+      "independent_challenges": {
+        "RUN-05-F2": {
+          "code": {
+            "file": "B-code.json",
+            "local_id": "RUN-05-F2",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "implementation_gap",
+            "reason": "pad_watch removal changes overlay visibility and haptics without resetting input. Physical keys/axes publish to P1; touch publishes to dm_input_set. HID repeatedly merges retained physical values with touch. Device replacement updates g_pad_in without a reset; dm_pad_players always retains P1.",
+            "counterevidence": [
+              "Ordinary release/neutral events, native menu opening, lifecycle transitions and queue destruction provide effective release/reset paths. The epoch reset clears held values and edges, rejects old timestamps and requires fresh neutral axes.",
+              "The external-input loop's 20–100 ms expiry clears only its press latch; it neither expires P1 physical held values nor runs when no external surface is active. Android may synthesize release events on particular devices. Originals use discrete moves and are outside this retained-axis claim."
+            ],
+            "source_refs": [
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 162,
+                "end": 179
+              },
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 278,
+                "end": 282
+              },
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 441,
+                "end": 447
+              },
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 469,
+                "end": 476
+              },
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 879,
+                "end": 885
+              },
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 927,
+                "end": 928
+              },
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 954,
+                "end": 987
+              },
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 992,
+                "end": 1008
+              },
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 1133,
+                "end": 1154
+              },
+              {
+                "file": "nxnative/dm/host/hle_hid.c",
+                "start": 49,
+                "end": 64
+              },
+              {
+                "file": "nxnative/dm/host/hle_hid.c",
+                "start": 225,
+                "end": 245
+              }
+            ],
+            "final_claim": "An enabled legacy module can retain published physical state across detach or touch/source replacement when no release/neutral event or existing reset occurs. This is conditional source behavior, not reproduced stuck movement on declared hardware.",
+            "recommendation": "Make removal and source replacement request an input-thread reset that clears physical/touch ownership and edges and rejects stale device events; preserve existing lifecycle and fallback protections."
+          },
+          "spec": {
+            "file": "B-spec.json",
+            "local_id": "RUN-05-F2",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "implementation_gap",
+            "reason": "RUN-05.02 expressly requires clearing prior buttons and axes on physical connection, disconnection, backgrounding and touch takeover. RUN-05.03 requires usable touch continuation after disconnect. The independent code challenge confirms a legacy detach/source path that preserves physical held state unless another release/reset occurs. Merely restoring the overlay cannot satisfy the required release boundary when retained physical values continue entering HID.",
+            "counterevidence": [
+              "Ordinary release/neutral events, pause/menu entry and lifecycle/queue epoch resets already protect their own paths. Preserve their stale-event rejection and fresh-neutral gating; do not describe lifecycle resetting as absent.",
+              "The high-level support promise concerns declared physical support. Originals and undeclared controller models are outside the demonstrated legacy claim, and OS-synthesized releases could mask it on particular hardware. No physical stuck-movement reproduction or acceptance result exists."
+            ],
+            "spec_refs": [
+              {
+                "file": "docs/product/产品需求细则.md",
+                "start": 775,
+                "end": 784
+              },
+              {
+                "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+                "start": 621,
+                "end": 626
+              },
+              {
+                "file": "docs/engineering/03-runtime-integration.md",
+                "start": 78,
+                "end": 78
+              }
+            ],
+            "final_claim": "In the legacy physical-input path, detach or touch/source takeover can retain held state without a final neutral event or existing reset, contradicting the declared-support release boundary.",
+            "recommendation": "Make these boundaries request an owning-thread input reset and reject old-device events. Verify later against a specifically declared controller and exact APK, preserving the working touch and lifecycle paths."
+          }
+        }
+      },
+      "id": "OPT-94"
+    },
+    {
+      "local_ids": [
+        "RUN-06-F1"
+      ],
+      "priority": "P2",
+      "kind": "code_gap",
+      "zh": {
+        "title": "补齐暂停后设置并返回原会话的入口",
+        "trigger": "公共系统返回菜单只有继续与返回大厅；既有旧宿主横屏布局编辑器不能自动代表公共 S17 往返链。",
+        "recommendation": "增加按能力开放的暂停设置入口，保持会话身份、暂停、方向和应用/取消语义一致。",
+        "validation": "暂停进入设置，应用/取消/系统返回后回到同一会话；不重复装载，不遗留音频/输入或错误方向。",
+        "limits": "已有继续/退出与旧宿主布局编辑保护保留；仅实现实际支持的设置。"
+      },
+      "en": {
+        "title": "Complete paused settings and same-session return",
+        "trigger": "The common system-Back menu offers resume and hall return. The legacy landscape editor is a separate path from the shared S17 flow.",
+        "recommendation": "Add capability-based paused settings while preserving session identity, pause, orientation and apply/cancel semantics.",
+        "validation": "Enter settings from pause and apply/cancel/back to the same session without another load or stale audio/input/orientation.",
+        "limits": "Preserve working resume/exit and legacy layout controls; expose only settings with real consumers."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/RUN-06.json"
+      ],
+      "independent_challenges": {
+        "RUN-06-F1": {
+          "code": {
+            "file": "B-code.json",
+            "local_id": "RUN-06-F1",
+            "disposition": "narrow",
+            "priority": "P2",
+            "kind": "implementation_gap",
+            "reason": "Every Android system-Back entry leads to GameActivity.pauseMenu, whose entered-game actions are continue and return to hall. It has no controls action or S17 routing context. Hall S17 is reached from Manage and declares next-start application. Existing protocol commands and MainActivity navigation do not supply a pause-to-settings return flow.",
+            "counterevidence": [
+              "Playback is paused before the dialog, so input-freeze absence is refuted. The legacy native menu genuinely changes overlay/FPS/mode and opens a working draft layout editor inside the existing landscape Activity.",
+              "The native hall build deliberately passes system Back to Java, so that alternate menu does not complete the shared Back-to-portrait-S17 flow. SessionController can reconnect/reuse an existing session, but that capability is not wired to a controls action. These alternatives preclude claiming all settings require session exit."
+            ],
+            "source_refs": [
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+                "start": 99,
+                "end": 99
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+                "start": 143,
+                "end": 172
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "start": 328,
+                "end": 328
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "start": 358,
+                "end": 367
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+                "start": 79,
+                "end": 85
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt",
+                "start": 27,
+                "end": 27
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+                "start": 174,
+                "end": 181
+              },
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 498,
+                "end": 511
+              },
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 683,
+                "end": 699
+              },
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 937,
+                "end": 945
+              }
+            ],
+            "final_claim": "The common Android system-Back pause menu lacks the specified controls action and portrait S17 round-trip to the same paused session. No universal inability to change native settings or observed lost progress is established.",
+            "recommendation": "Wire an authenticated controls action and same-session return path, preserving pause, orientation, native alternatives and one-start ownership."
+          },
+          "spec": {
+            "file": "B-spec.json",
+            "local_id": "RUN-06-F1",
+            "disposition": "narrow",
+            "priority": "P2",
+            "kind": "implementation_gap",
+            "reason": "RUN-06.01 requires a controls action, and .04 defines the portrait-controls return to the same session. S10 removes any ambiguity by explicitly naming openControls and temporary portrait S17 navigation; S17 restores its pause source. These are behavioral requirements, not merely a prototype suggestion. The common system-Back pause menu lacking that transition remains a gap even though native layout editing exists elsewhere.",
+            "counterevidence": [
+              "Input/audio pause already works. The legacy landscape editor is real, and the finalized design expressly permits actual in-game layout previews within the landscape runtime boundary. Do not replace or deny those alternatives.",
+              "Consequently, not all setting changes require ending a session, and no progress loss was demonstrated. Supported options needing restart may still use RUN-06.03's explicit disclosure/old-value protection; no universal live-update or numeric-volume requirement is inferred."
+            ],
+            "spec_refs": [
+              {
+                "file": "docs/product/产品需求细则.md",
+                "start": 791,
+                "end": 800
+              },
+              {
+                "file": "docs/product/页面与交互验收规格.md",
+                "start": 163,
+                "end": 166
+              },
+              {
+                "file": "docs/product/页面与交互验收规格.md",
+                "start": 261,
+                "end": 264
+              },
+              {
+                "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+                "start": 383,
+                "end": 399
+              },
+              {
+                "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+                "start": 605,
+                "end": 619
+              }
+            ],
+            "final_claim": "The common Android Back pause flow lacks its specified controls action and portrait S17 return to the same paused session, without establishing universal settings inaccessibility.",
+            "recommendation": "Wire the authenticated controls round-trip, retaining input freeze, source/session ownership and correct orientation. Preserve native alternatives and expose only supported controls; do not silently restart the game."
+          }
+        }
+      },
+      "id": "OPT-95"
+    },
+    {
+      "local_ids": [
+        "APP-07-F2"
+      ],
+      "priority": "P2",
+      "kind": "code_gap",
+      "zh": {
+        "title": "统一准备阶段与通知操作",
+        "trigger": "任务详情、卡片与通知的阶段文案、进度及可用操作可能不一致；校验/安装期间仍可能呈现下载字节和暂停动作。",
+        "recommendation": "以共同任务阶段事实产生文案与动作，按阶段披露可暂停/待检查点处理的语义。",
+        "validation": "分别进入下载、校验、解包、安装、等待与失败，核对所有入口和通知动作的实际效果。",
+        "limits": "持久任务及安装完成门槛已有控制；不据此声称半包可启动。"
+      },
+      "en": {
+        "title": "Unify preparation phases and notification actions",
+        "trigger": "Detail, cards and notifications can diverge in phase wording/progress/actions, including download-byte copy or pause actions during verification/installation.",
+        "recommendation": "Generate copy and actions from shared task facts and disclose checkpoint-based pause semantics by phase.",
+        "validation": "Walk download, verification, extraction, installation, waiting and failure across all surfaces and notification actions.",
+        "limits": "Durable tasks and ready admission already exist; this does not show partial packages becoming playable."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/APP-07.json"
+      ],
+      "independent_challenges": {
+        "APP-07-F2": {
+          "code": {
+            "file": "A-code.json",
+            "local_id": "APP-07-F2",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "code_gap",
+            "reason": "Read both scheduler consumers rather than relying on the notification helper's name. Detail exposes raw task.state; cards translate it. Runner publishes notifications before work and at downloaded chunks, while verifying/installing update Room without another notification. The helper receives no game/version metadata and always adds pause for a nonempty task ID.",
+            "counterevidence": "Displayed downloaded bytes remain true, and neither notification claims installation completion. Pause is supported by the DAO across unfinished phases, increments generation and is noticed at executor checkpoints; its presence is not an unsafe command. UIDT callbacks verify generation/job identity, cancellation opens confirmation, and completed jobs remove their notification. These controls do not resolve stage/name/version or surface-action inconsistency. Actual OS notification appearance and timing were not observed.",
+            "source_refs": [
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 521,
+                "line_end": 532
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 757,
+                "line_end": 796
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+                "line_start": 91,
+                "line_end": 107
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+                "line_start": 19,
+                "line_end": 28
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt",
+                "line_start": 24,
+                "line_end": 26
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt",
+                "line_start": 39,
+                "line_end": 55
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+                "line_start": 43,
+                "line_end": 45
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+                "line_start": 244,
+                "line_end": 258
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+                "line_start": 106,
+                "line_end": 118
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+                "line_start": 43,
+                "line_end": 47
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+                "line_start": 204,
+                "line_end": 204
+              }
+            ],
+            "final_claim": "Retain presentation consistency: raw detail stages and generic, phase-stale notifications differ from task cards. Do not characterize pause or retained byte text as corrupting work.",
+            "recommendation": "Share translated phase, game/version and allowed-action presentation, and publish on phase changes as well as byte changes; preserve command-generation and scheduler ownership checks."
+          },
+          "spec": {
+            "file": "A-spec.json",
+            "local_id": "APP-07-F2",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "code_gap",
+            "reason": "APP-07.02 names detail, library, tasks and notifications together and requires consistent identity, phase, progress, version and executable actions. The design also separates completed transfer from verification/preparation and requires truthful phase presentation. Raw detail states and a notification that receives no phase refresh during verification/installation violate current presentation requirements; these are not optional notification polish.",
+            "counterevidence": "Persisted bytes, task identity, installed/target version separation and scheduler ownership remain protected. An old downloaded-byte count can remain numerically true and does not itself claim ready installation. Pause is supported at executor checkpoints, so differing availability must not be described as an unsafe command. Exact wording and layout need not match across compact and full surfaces. OS rendering and timing were not observed.",
+            "spec_refs": [
+              {
+                "path": "docs/product/产品需求细则.md",
+                "line_start": 123,
+                "line_end": 132
+              },
+              {
+                "path": "docs/design/obsidian-portrait/04-state-interaction.md",
+                "line_start": 5,
+                "line_end": 14
+              },
+              {
+                "path": "docs/design/obsidian-portrait/04-state-interaction.md",
+                "line_start": 47,
+                "line_end": 55
+              },
+              {
+                "path": "docs/engineering/02-android-client.md",
+                "line_start": 52,
+                "line_end": 52
+              }
+            ],
+            "final_claim": "Retain P2 for normal-path cross-surface identity/phase/action inconsistency, bounded to presentation rather than corrupt work or false installation success.",
+            "recommendation": "Use a shared translated task presentation and update notifications on actual phase transitions while preserving checkpoint and generation checks."
+          }
+        }
+      },
+      "id": "OPT-96"
+    },
+    {
+      "local_ids": [
+        "DL-15-F1"
+      ],
+      "priority": "P2",
+      "kind": "code_gap",
+      "zh": {
+        "title": "发送成功完成的终态通知",
+        "trigger": "用户偏好及系统权限允许、后台安装成功时，当前发送路径只覆盖活动进度，结束工作后没有专门的成功通知。",
+        "recommendation": "为成功/异常终态按偏好发送幂等通知，结束活动通知，点击恢复对应任务/游戏而不自动开游戏。",
+        "validation": "覆盖 API 31–33 与 34+ 调度、前后台、权限拒绝、重试和重复回调；只出现正确的一份完成通知。",
+        "limits": "受系统通知权限与用户偏好约束；可选自动开始仍未开放。"
+      },
+      "en": {
+        "title": "Send a terminal completion notification",
+        "trigger": "With preferences and OS permission allowed, successful background installation has progress notifications but no dedicated success sender after the work ends.",
+        "recommendation": "Send idempotent terminal notices, close activity notices and deep-link to the matching task/game without automatically launching gameplay.",
+        "validation": "Cover API31–33/34+ scheduling, foreground/background, denied permission, retry and duplicate callbacks.",
+        "limits": "OS permission and user preferences apply; optional auto-start remains outside the current scope."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/DL-15.json"
+      ],
+      "independent_challenges": {
+        "DL-15-F1": {
+          "code": {
+            "file": "B-code.json",
+            "local_id": "DL-15-F1",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "implementation_gap",
+            "reason": "Tracing installation through its journal committer confirms that completion updates Room and cleans downloads without posting a notification. TransferRunner notifies at preparation and downloaded-byte updates, then records successful installation without a terminal notification call. Both production scheduling branches consume that same runner.",
+            "counterevidence": [
+              "Ongoing notifications and task-bound hall navigation exist. UIDT explicitly selects JOB_END_NOTIFICATION_POLICY_REMOVE and calls jobFinished; the legacy worker returns Result.success after its foreground runner finishes.",
+              "Installation readiness and completed history survive. Notification permission, channel blocking and the reminder preference legitimately limit optional reminders; no automatic game launch is present in the traced completion path."
+            ],
+            "source_refs": [
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+                "start": 43,
+                "end": 45
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+                "start": 245,
+                "end": 260
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+                "start": 94,
+                "end": 105
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt",
+                "start": 50,
+                "end": 61
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt",
+                "start": 24,
+                "end": 55
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+                "start": 22,
+                "end": 28
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+                "start": 91,
+                "end": 107
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "start": 369,
+                "end": 371
+              }
+            ],
+            "final_claim": "With reminders and OS delivery allowed, successful background installation has no explicit completed notification on either scheduling branch. This is a terminal-reminder gap, not lost completion state or demonstrated delivery failure on a particular device.",
+            "recommendation": "Post a recoverable, deduplicated task completion notice after durable completion, respecting reminder and OS settings; retain navigation to the hall without starting a game."
+          },
+          "spec": {
+            "file": "B-spec.json",
+            "local_id": "DL-15-F1",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "implementation_gap",
+            "reason": "DL-15 is classified P1, but .01 specifically defers speed limits, reordering and automatic start. That does not erase .03's background-completion notification behavior once completion reminders are offered. S19 separately includes task notifications while excluding the deferred controls. The claimed allowed-reminder branch therefore has a specification basis without making all DL-15 features current release obligations.",
+            "counterevidence": [
+              "The requirement catalogue still marks the overall P1 scope deferred. Do not report absent speed/reorder/auto-start controls or promote this to a P0 omission.",
+              "In-app completed history, ongoing notifications and manual start remain useful protections. Disabled reminders, denied permission or a blocked channel legitimately prevent delivery; neither automatic launch nor unwanted rotation is established."
+            ],
+            "spec_refs": [
+              {
+                "file": "docs/product/data/requirements.json",
+                "start": 1268,
+                "end": 1302
+              },
+              {
+                "file": "docs/product/产品需求细则.md",
+                "start": 545,
+                "end": 554
+              },
+              {
+                "file": "docs/product/页面与交互验收规格.md",
+                "start": 93,
+                "end": 96
+              },
+              {
+                "file": "docs/product/页面与交互验收规格.md",
+                "start": 289,
+                "end": 292
+              },
+              {
+                "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+                "start": 674,
+                "end": 684
+              }
+            ],
+            "final_claim": "When reminders and OS delivery are allowed, successful background installation lacks the offered terminal completion notice. This is a scoped notification gap, not lost installation state or a requirement to implement deferred automatic start.",
+            "recommendation": "Honor the existing reminder choice after durable readiness with a task-bound completion notice. Preserve manual game start and reconcile repeated completion delivery without manufacturing success. Device delivery remains unverified."
+          }
+        }
+      },
+      "id": "OPT-97"
+    },
+    {
+      "local_ids": [
+        "UPD-03-F1"
+      ],
+      "priority": "P2",
+      "kind": "code_gap",
+      "zh": {
+        "title": "旧版本回收先预览回退损失",
+        "trigger": "旧版本清理会保留 active、一份合格旧版及存档引用，但可直接删除其他健康版本，未在事前列明失去的选择。",
+        "recommendation": "生成按版本、字节和引用绑定的预览与确认；执行时复核并回报实际删除/残留。",
+        "validation": "多份健康旧版、存档引用、活动会话和过期预览分别验证；取消无删除，保留规则不变。",
+        "limits": "不是静默删除唯一可用版；现有安全保留条件已存在。"
+      },
+      "en": {
+        "title": "Preview lost rollback choices before collection",
+        "trigger": "Collection retains active, one qualifying fallback and save references, but may directly remove other healthy versions without listing lost choices beforehand.",
+        "recommendation": "Bind a version/byte/reference preview to confirmation, recheck at execution and report real deletion/residuals.",
+        "validation": "Cover several healthy versions, save references, active sessions and stale plans; cancelling deletes nothing.",
+        "limits": "Existing retention rules protect the essential versions; no deletion of the sole usable version was found."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/UPD-03.json"
+      ],
+      "independent_challenges": {
+        "UPD-03-F1": {
+          "code": {
+            "file": "B-code.json",
+            "local_id": "UPD-03-F1",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "code_gap",
+            "reason": "Manage directly calls collect and only reports released bytes afterward. Collection retains the active version, one qualified prior version and save/backup origins, then deletes other installation trees, rows and health facts. S26 independently exposes multiple healthy older releases, so an unreferenced additional healthy version can be selectable before collection and unavailable afterward.",
+            "counterevidence": [
+              "Collection requires idle state, no pending transfer/install/save operation, current local health and full integrity. It preserves current content, a validated rollback and every readable save/backup origin, and refuses uncertain backup origins or unresolved prior health. Sole-usable-version deletion is not established.",
+              "General resources/saves/cache maintenance has a measured preview and separate confirmation, but the direct old-version collector never calls that flow. Explicit save/backup deletion removes save references without deleting content-health facts, making the stated three-healthy-version condition source-reachable."
+            ],
+            "source_refs": [
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "start": 330,
+                "end": 331
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+                "start": 98,
+                "end": 131
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt",
+                "start": 29,
+                "end": 55
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "start": 468,
+                "end": 470
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "start": 505,
+                "end": 506
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "start": 172,
+                "end": 174
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "start": 437,
+                "end": 444
+              }
+            ],
+            "final_claim": "Explicit old-version collection omits advance disclosure of the concrete removed versions and corresponding lost rollback choices. Existing conservative retention remains effective; this is not silent deletion of the only usable version.",
+            "recommendation": "Preview the actual removal set and resulting recovery limits, then confirm and revalidate the same health/reference scope before deleting."
+          },
+          "spec": {
+            "file": "B-spec.json",
+            "local_id": "UPD-03-F1",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "code_gap",
+            "reason": "UPD-03.03 requires both explicit user choice and disclosure of lost rollback conditions; protecting the sole usable version addresses only part of that rule. ADR 0014 permits collection while retaining active content, one healthy compatible rollback and save/backup references. ADR 0015 nevertheless allows selecting other locally healthy older versions. Removing an additional selectable version therefore changes recovery choices and needs advance explanation.",
+            "counterevidence": [
+              "Collection is an explicit action and requires current health, full integrity, idle state and safe references. Existing retention is substantial; no silent sole-usable-version deletion or unconditional pre-health collection is established.",
+              "Generic destructive maintenance already previews and confirms scope, but the direct collector bypasses it. The requirement does not demand retaining every historical release forever, nor prohibit reclaiming an unreferenced additional version after informed confirmation."
+            ],
+            "spec_refs": [
+              {
+                "file": "docs/product/产品需求细则.md",
+                "start": 1069,
+                "end": 1078
+              },
+              {
+                "file": "docs/product/页面与交互验收规格.md",
+                "start": 3,
+                "end": 3
+              },
+              {
+                "file": "docs/product/页面与交互验收规格.md",
+                "start": 387,
+                "end": 390
+              },
+              {
+                "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+                "start": 5,
+                "end": 5
+              },
+              {
+                "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+                "start": 9,
+                "end": 9
+              },
+              {
+                "file": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md",
+                "start": 37,
+                "end": 39
+              }
+            ],
+            "final_claim": "Old-version collection lacks advance disclosure of removed versions and lost recovery choices despite retaining the active release and a qualified rollback.",
+            "recommendation": "Preview the concrete deletion/recovery impact, obtain informed confirmation, and recheck the same health/reference scope before deletion. Preserve all existing conservative retention rules."
+          }
+        }
+      },
+      "id": "OPT-98"
+    },
+    {
+      "local_ids": [
+        "REV-FEEDBACK-F1",
+        "REV-FEEDBACK-F2"
+      ],
+      "priority": "P2",
+      "kind": "code_gap",
+      "zh": {
+        "title": "以草稿修订协调反馈提交和离页",
+        "trigger": "可编辑草稿、延迟保存、成功后清理及页面跳转缺少统一修订归属；离页确认也需对照 S21 约束。",
+        "recommendation": "定义 dirty/submitting/acknowledged 状态；只清理已受理修订，协调延迟保存和离页选择，忽略过期导航回调。",
+        "validation": "延迟成功响应和草稿写入，分别编辑、返回、去隐私页和重入；保留新草稿，已受理项不复活，重试身份稳定。",
+        "limits": "加密、共享锁、提交防重、稳定 payload/key 和 saveable 页面状态已存在；不能推断草稿必然永久丢失。需协调修订归属和明确的离页确认。"
+      },
+      "en": {
+        "title": "Coordinate feedback revision, completion and leaving",
+        "trigger": "Editable drafts, delayed saves, completion clearing and navigation lack a shared revision owner; leaving confirmation must also follow S21.",
+        "recommendation": "Model dirty/submitting/acknowledged state, clear only the acknowledged revision, coordinate delayed writes/leaving choices and reject stale navigation callbacks.",
+        "validation": "Hold response and persistence, then edit/back/open privacy/re-enter; preserve newer drafts, avoid resurrecting acknowledged drafts and retain exact retry identity.",
+        "limits": "Encryption, a shared lock, submit gating, stable payload/key and saveable page state already exist. Permanent draft loss is not established; revision ownership and explicit leaving confirmation need coordination."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/reverse/candidates.json"
+      ],
+      "independent_challenges": {
+        "REV-FEEDBACK-F1": {
+          "code": {
+            "file": "A-code.json",
+            "local_id": "REV-FEEDBACK-F1",
+            "disposition": "narrow",
+            "priority": "P3",
+            "kind": "code_gap",
+            "reason": "Fields remain editable while send holds the captured request, and completed clears the entire vault without a draft revision. A newer draft already persisted before acknowledgement is therefore cleared. Separately, success neither resets rememberSaveable fields nor removes their page-state key, allowing acknowledged input to restore and be saved again on return.",
+            "counterevidence": "SaveableStateHolder retains edited fields, so clearing the vault does not establish unconditional user-visible draft loss. Leaving disposes the form and cancels its LaunchedEffect: a still-waiting 250 ms delay is not proof of a post-clear write; an already-entered synchronous IO save needs a specific ordering. The outbox lock prevents torn writes, perform serializes submissions, and unchanged pending requests preserve exact body/key/diagnostic identity. No physical interleaving was observed. Drop the broad loss assertion and unqualified delayed-save argument.",
+            "source_refs": [
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 132,
+                "line_end": 135
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 233,
+                "line_end": 233
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 382,
+                "line_end": 383
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 805,
+                "line_end": 847
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 849,
+                "line_end": 864
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/FeedbackOutbox.kt",
+                "line_start": 10,
+                "line_end": 25
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+                "line_start": 44,
+                "line_end": 46
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+                "line_start": 58,
+                "line_end": 58
+              }
+            ],
+            "final_claim": "Retain unowned acknowledgement/draft clearing and same-key old-form restoration; source alone does not prove inevitable new-draft loss or every delayed-save race.",
+            "recommendation": "Coordinate persisted and saveable form revisions, clearing only acknowledged content and retaining later edits; deconflict active persistence without weakening the existing exact pending-request retry identity."
+          },
+          "spec": {
+            "file": "A-spec.json",
+            "local_id": "REV-FEEDBACK-F1",
+            "disposition": "narrow",
+            "priority": "P3",
+            "kind": "code_gap",
+            "reason": "ADR 0016 freezes an exact user-confirmed intent and treats changed content as a new intent; design/page rules preserve the feedback draft. Completion of the frozen payload therefore cannot establish that later permitted edits were acknowledged. The source path clearing the entire persisted state without comparing acknowledged content is a supported ownership gap.",
+            "counterevidence": "The specification does not mandate revision counters, editable submission fields, or clearing every form field after success. SaveableStateHolder can retain later edits; leaving cancels a waiting LaunchedEffect, so inevitable visible loss and an arbitrary post-clear save race are not established. Old form reappearance alone is not expressly forbidden. Outbox locking and exact pending body/key/diagnostic reuse remain implemented. These limits support P3, with process-loss/order consequences still needing execution evidence.",
+            "spec_refs": [
+              {
+                "path": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md",
+                "line_start": 45,
+                "line_end": 45
+              },
+              {
+                "path": "docs/product/页面与交互验收规格.md",
+                "line_start": 12,
+                "line_end": 12
+              },
+              {
+                "path": "docs/product/页面与交互验收规格.md",
+                "line_start": 317,
+                "line_end": 320
+              },
+              {
+                "path": "docs/design/obsidian-portrait/03-screen-specs.md",
+                "line_start": 741,
+                "line_end": 752
+              }
+            ],
+            "final_claim": "Acknowledgement clearing lacks ownership of the particular draft content; unconditional new-draft loss is unproven.",
+            "recommendation": "Either suspend edits during submission or preserve later content when clearing the acknowledged intent, coordinating persistent and saveable state."
+          }
+        },
+        "REV-FEEDBACK-F2": {
+          "code": {
+            "file": "A-code.json",
+            "local_id": "REV-FEEDBACK-F2",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "code_gap",
+            "reason": "The actual system Back and top-back paths call generic back directly; the privacy action calls generic go. None consults feedback dirtiness or shows a leave choice. Global working only drives a header spinner and disables submission; it does not block editing or these navigation paths. This directly leaves INT-06 unmet for a nonempty draft.",
+            "counterevidence": "Encrypted debounced drafts and SaveableStateHolder preserve many returns, so direct departure does not by itself prove data loss. The separate New feedback confirmation protects unresolved request identity, not departure. perform runs in viewModelScope, and success invokes an unconditional parent submitted callback; leaving the form does not cancel that operation, making a late feedback-done navigation source-feasible. Actual timing and visible page jumps were not exercised. Stable same-intent idempotency remains implemented.",
+            "source_refs": [
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 112,
+                "line_end": 113
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 132,
+                "line_end": 165
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 204,
+                "line_end": 221
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 233,
+                "line_end": 233
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 382,
+                "line_end": 383
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 813,
+                "line_end": 842
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 849,
+                "line_end": 864
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+                "line_start": 58,
+                "line_end": 58
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/FeedbackOutbox.kt",
+                "line_start": 14,
+                "line_end": 25
+              },
+              {
+                "path": "docs/product/页面与交互验收规格.md",
+                "line_start": 475,
+                "line_end": 475
+              }
+            ],
+            "final_claim": "Dirty feedback can leave without its specified confirmation, and a still-running submission can later navigate from a different route; neither claim requires alleging automatic draft loss.",
+            "recommendation": "Route feedback departure through an explicit draft/submission owner with stay/save/discard choices, and condition completion navigation on that owner still being current; preserve exact pending request identity."
+          },
+          "spec": {
+            "file": "A-spec.json",
+            "local_id": "REV-FEEDBACK-F2",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "code_gap",
+            "reason": "INT-06 explicitly requires draft leave confirmation for S21/S29. The introductory text makes these component interactions mandatory additions to the typical design states. Direct Back/top/privacy departure from a nonempty draft therefore leaves a current requirement unmet; encrypted autosave is not an equivalent implementation of the specified confirmation decision.",
+            "counterevidence": "Draft persistence and saveable state mitigate loss, and submission deduplication remains independently implemented. INT-06 does not prescribe a particular three-button save/discard/stay layout, require confirmation for a pristine form, or require cancelling an accepted server request on departure. The source-feasible late completion navigation is useful lifecycle context, not proof of an observed page jump or a separately specified feedback revision protocol. Phone execution remains deferred under ADR 0012.",
+            "spec_refs": [
+              {
+                "path": "docs/product/页面与交互验收规格.md",
+                "line_start": 464,
+                "line_end": 475
+              },
+              {
+                "path": "docs/product/页面与交互验收规格.md",
+                "line_start": 317,
+                "line_end": 320
+              },
+              {
+                "path": "docs/design/obsidian-portrait/03-screen-specs.md",
+                "line_start": 741,
+                "line_end": 747
+              },
+              {
+                "path": "docs/engineering/decisions/0012-android-distribution-and-complete-development.md",
+                "line_start": 7,
+                "line_end": 7
+              }
+            ],
+            "final_claim": "Retain P2 for missing required confirmation when leaving an actual feedback draft, without alleging automatic loss.",
+            "recommendation": "Route draft departures through confirmation, preserve the exact pending request, and associate completion navigation with the still-relevant form."
+          }
+        }
+      },
+      "id": "OPT-99"
+    },
+    {
+      "local_ids": [
+        "OPS-08-F1",
+        "OPS-08-F2"
+      ],
+      "priority": "P2",
+      "kind": "code_gap",
+      "zh": {
+        "title": "让后台区分摘要失败与提交空间不足",
+        "trigger": "分块摘要失败在 downloading 阶段被归为传输失败，提交前余量不足在 installing 阶段被归为普通安装失败；聚合丢弃错误码维度，后台无法按这两种原因分组。",
+        "recommendation": "共用有界阶段/原因分类，贯穿客户端事件、服务聚合和后台；保持精确版本及脱敏。",
+        "validation": "注入坏块和最终提交空间不足，核对本地失败码、主动同意发送的事件、聚合与后台分组；取消/网络/普通安装失败仍独立。",
+        "limits": "坏块与空间拦截有效；可选样本不能推算全体玩家失败率。NFR-10 每条事件都需错误码的强制主张已剔除，本地精确日志保留。"
+      },
+      "en": {
+        "title": "Distinguish hash failure and late commit-space rejection in operations",
+        "trigger": "Chunk-hash failure is classified as transfer failure while downloading; late commit-space rejection is classified as general installation failure. Aggregation drops the code dimension, so panels cannot group these causes.",
+        "recommendation": "Use bounded phase/cause classification across client events, service aggregation and operations while preserving exact versions and redaction.",
+        "validation": "Inject a bad chunk and final low-space rejection. Compare local codes, opted-in events, aggregates and panels; retain separate cancellation/network/general-install outcomes.",
+        "limits": "Content and space guards remain effective; voluntary samples do not establish population rates. The mandatory-code-on-every-event claim from NFR-10 is dropped; precise local logging remains."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/OPS-08.json"
+      ],
+      "independent_challenges": {
+        "OPS-08-F1": {
+          "code": {
+            "file": "C-code.json",
+            "local_id": "OPS-08-F1",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "observation_classification_gap",
+            "reason": "The download loop sets phase=downloading before validating a 206 response and hashing its payload. A wrong digest throws typed CHUNK_HASH_MISMATCH. The shared catch preserves that code but chooses category solely from phase, emitting transfer/failed rather than hash/failed. Server counters and the displayed summary group category/outcome and version/device/source, without code.",
+            "counterevidence": [
+              "The corrupt temporary block is rejected before copying into the archive and is deleted. Range/ETag validation remains enforced; complete-archive digest failures under verifying correctly enter hash/failed.",
+              "The stable code remains in the local transfer and optional raw event, so restricted raw-data inspection can distinguish the cause. Samples require consent, attribution, queue capacity and server acceptance; aggregate rows explicitly disclaim all-user rates."
+            ],
+            "source_refs": [
+              "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L51-L59",
+              "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L198-L238",
+              "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L251-L258",
+              "android/app/src/main/java/org/nsa/hall/transfer/TransferFailure.kt:L12-L29",
+              "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt:L49-L80",
+              "services/catalog/metrics.py:L55-L85",
+              "services/catalog/metrics.py:L97-L106",
+              "services/catalog/db.py:L66-L75",
+              "services/admin/app.js:L33-L36"
+            ],
+            "final_claim": "For a delivered accepted corrupt-block sample, the existing panel merges an integrity failure into the transfer failure bucket for that group. This is observability misclassification, not an integrity bypass or a demonstrated population-wide failure rate.",
+            "recommendation": "Map validated integrity codes to hash failures independently of execution phase, retaining phase as separate detail and preserving existing rejection behavior."
+          },
+          "spec": {
+            "file": "C-spec.json",
+            "local_id": "OPS-08-F1",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "integrity_failure_classification_gap",
+            "reason": "OPS-08.01 explicitly requires the panel to count verification failures separately from transfer failures; AC-O05 requires checking backend classification. This is a cause distinction, not permission to classify every error solely by execution phase. A validated 206 payload with the wrong digest throws CHUNK_HASH_MISMATCH while phase remains downloading at TransferRunner.kt:L198,L219-L234. Its catch at L51-L59 consequently emits transfer/failed. metrics.py:L84-L85,L97-L105 and admin/app.js:L33-L36 aggregate/display that category without a code dimension.",
+            "counterevidence": [
+              "The corrupted temporary block is rejected before archive publication; the typed code survives locally and in an accepted raw optional event. Whole-archive mismatch under verifying already becomes hash/failed.",
+              "Consent, attribution, bounded queue delivery and server acceptance are prerequisites. ADR 0014's voluntary sampling restrictions prevent an all-player-rate claim, but do not authorize misclassifying a sample that is counted."
+            ],
+            "spec_refs": [
+              "docs/product/产品需求细则.md:L1280-L1289",
+              "docs/product/开发计划与验收矩阵.md:L154",
+              "docs/engineering/07-build-release-operations.md:L113",
+              "docs/engineering/decisions/0014-health-admission-signing-and-operations.md:L19"
+            ],
+            "final_claim": "An accepted corrupt-block sample is merged into transfer failures rather than separately counted as verification failure. Integrity enforcement itself remains effective.",
+            "recommendation": "Classify trusted integrity codes as verification failures independently of execution phase; retain phase separately and preserve existing rejection controls."
+          }
+        },
+        "OPS-08-F2": {
+          "code": {
+            "file": "C-code.json",
+            "local_id": "OPS-08-F2",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "observation_classification_gap",
+            "reason": "Final publication/activation invokes admitCommit, which throws typed STORAGE_INSUFFICIENT if remaining bytes and reserve are unavailable. Installation.finish rethrows that specific error. Because TransferRunner remains in installing, its catch emits install/failed and retry/waiting, preserving the code but adding no storage observation. Current server aggregation and panel do not group by that code.",
+            "counterevidence": [
+              "The earlier space helper correctly emits storage/waiting. Final admission still prevents activation, records a warning and retains a verified candidate: failure reclamation removes only CREATED/EXTRACTED drafts.",
+              "Local task and accepted raw observation retain STORAGE_INSUFFICIENT. This scenario requires space to fall after the prior check and assumes consent, available queue capacity and accepted delivery; it does not establish actual device incidence or loss of installation/save protection."
+            ],
+            "source_refs": [
+              "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L94-L112",
+              "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L146-L165",
+              "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L244-L250",
+              "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L291-L309",
+              "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt:L36-L50",
+              "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L51-L59",
+              "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L120-L126",
+              "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L258-L259",
+              "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt:L49-L80",
+              "services/catalog/metrics.py:L81-L85",
+              "services/catalog/metrics.py:L97-L106",
+              "services/admin/app.js:L33-L36"
+            ],
+            "final_claim": "An accepted final-commit space rejection is absent from the panel's storage category and merged with other installation failures. The space guard itself remains effective.",
+            "recommendation": "Emit a deduplicated storage observation for this typed final-admission cause, or expose a bounded cause dimension that the panel actually consumes."
+          },
+          "spec": {
+            "file": "C-spec.json",
+            "local_id": "OPS-08-F2",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "late_storage_failure_observation_gap",
+            "reason": "OPS-08.02 explicitly requires observation of installation-space failures, not merely early space waits. ADR 0016:L33 additionally requires final admission checks and preservation of a verified candidate. Installation.kt:L107-L112,L152-L163 propagates typed STORAGE_INSUFFICIENT from final admission; InstallCommit.kt:L39,L49-L50 also checks before publication/activation. TransferRunner.kt:L53-L54 sees installing and emits install/failed plus retry/waiting. Unlike its early helper at L120-L126, it emits no storage observation. The existing panel has no code dimension to recover this cause.",
+            "counterevidence": [
+              "Final admission prevents activation and retains the verified candidate; local task/error details and accepted raw observations preserve the stable code. Earlier insufficient-space waits are correctly observable.",
+              "The scenario requires space to fall after an earlier check, and a consented attributable sample to reach the service. Neither actual device incidence, data loss nor mandatory reporting from opted-out players is alleged."
+            ],
+            "spec_refs": [
+              "docs/product/产品需求细则.md:L1286-L1289",
+              "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md:L33",
+              "docs/engineering/decisions/0014-health-admission-signing-and-operations.md:L19",
+              "docs/engineering/07-build-release-operations.md:L113"
+            ],
+            "final_claim": "A counted final-admission space rejection is indistinguishable from other installation failures in the panel, despite a functioning space guard.",
+            "recommendation": "Expose a deduplicated storage cause for final-admission failures, through a storage observation or bounded cause dimension actually consumed by the panel."
+          }
+        }
+      },
+      "id": "OPT-100"
+    },
+    {
+      "local_ids": [
+        "NFR-01-F2"
+      ],
+      "priority": "P2",
+      "kind": "code_gap",
+      "zh": {
+        "title": "搜索累计分页改用懒加载",
+        "trigger": "搜索结果累计每页条目后以普通 Column/forEach 创建所有行及图片；规模受快照上限约束，但仍随累计结果增长。",
+        "recommendation": "使用稳定 key 的懒列表，保留搜索绑定、滚动和分页重试；让屏外图片消费者按可见范围工作。",
+        "validation": "连续加载多页，核对可见/屏外行数量、图片请求、返回位置及旧请求隔离；测量真实内存后再定性能结论。",
+        "limits": "未声称无限增长、当前手机缓慢或已发生 OOM。"
+      },
+      "en": {
+        "title": "Use lazy rendering for accumulated search pages",
+        "trigger": "Search accumulates page results in a regular Column/forEach and creates all rows/image consumers. Snapshot limits are finite, but work grows with accumulated results.",
+        "recommendation": "Use stable-key lazy lists while preserving query binding, scrolling, pagination retry and stale-request isolation.",
+        "validation": "Load several pages and inspect visible/offscreen rows, image requests, return position and real memory before asserting performance.",
+        "limits": "No unbounded growth, current-phone slowness or observed OOM is claimed."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/NFR-01.json"
+      ],
+      "independent_challenges": {
+        "NFR-01-F2": {
+          "code": {
+            "file": "C-code.json",
+            "local_id": "NFR-01-F2",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "code_gap",
+            "reason": "Search renders visibleCatalogue.forEach inside ScrollPage, whose implementation is an ordinary vertically scrolling Column. Each matching loaded GameRow therefore enters composition and invokes Cover; HTTPS covers construct AsyncImage consumers without a viewport-driven lazy item boundary. Repository pagination appends distinct games rather than replacing the previous page.",
+            "counterevidence": [
+              "Requests fetch twenty-four entries, the service caps each page at fifty, and snapshot entry/payload budgets bound a search. This is accumulated eager rendering, not an unbounded single response.",
+              "Discover and library use LazyColumn. Cover boxes have explicit dimensions, and runtime handoff disables cover consumers, clears their memory cache and waits for acknowledgement before starting the game Activity."
+            ],
+            "source_refs": [
+              "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L286-L294",
+              "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L585",
+              "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L618-L625",
+              "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L685",
+              "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L122-L126",
+              "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L235-L258",
+              "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L202-L225",
+              "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L250-L262",
+              "services/catalog/app.py:L278-L287",
+              "services/catalog/catalogue_query.py:L43-L46",
+              "services/catalog/config.py:L104-L111"
+            ],
+            "final_claim": "The search route lacks lazy row/image-consumer composition as matching pages accumulate. This does not establish actual network-request counts, decode sizes, OOM, jank or either performance percentile on a device.",
+            "recommendation": "Use keyed lazy search items while retaining query binding, pagination, filters and saved navigation/scroll state."
+          },
+          "spec": {
+            "file": "C-spec.json",
+            "local_id": "NFR-01-F2",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "lazy_search_composition_gap",
+            "reason": "NFR-01.04 requires pagination and lazy images; the Android engineering chapter additionally requires lazy cards, lists and images. Search is therefore covered even though NFR-01's performance examples name startup pages. HallApp.kt:L286-L294 renders every matching loaded row inside ScrollPage, an ordinary scrolling Column at L585. Each GameRow invokes Cover and constructs its HTTPS AsyncImage consumer at L618-L625,L685. Repository pagination appends results at HallRepository.kt:L202-L225 rather than replacing previous pages.",
+            "counterevidence": [
+              "Requests fetch twenty-four entries, snapshots are bounded, and user action controls further pages. This refutes unbounded-response and automatic-full-catalogue claims, but a finite eager list still contradicts the explicit lazy-list requirement.",
+              "Discover/library use LazyColumn; cover bounds and runtime-handoff cover release exist. No particular request count, oversized decode, OOM, latency breach or failed device benchmark is established."
+            ],
+            "spec_refs": [
+              "docs/product/产品需求细则.md:L1337-L1340",
+              "docs/engineering/02-android-client.md:L5-L7",
+              "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md:L11"
+            ],
+            "final_claim": "The accumulated search results lack the required lazy row/image-consumer composition; the defect is independent of unmeasured device performance.",
+            "recommendation": "Use stable keyed lazy search items, preserving query/filter and scroll restoration. Keep future viewport/request measurements separate from acceptance claims."
+          }
+        }
+      },
+      "id": "OPT-101"
+    },
+    {
+      "local_ids": [
+        "RUN-05-F1"
+      ],
+      "priority": "P3",
+      "kind": "code_gap",
+      "zh": {
+        "title": "明确输入声明与验证范围的关联",
+        "trigger": "运营默认元数据包含手柄，详情直接展示输入方式；需要核对它与所选发行/设备组合的输入验证范围。",
+        "recommendation": "默认不勾选未经确认的方式，明确声明/实验/已验证层级，并将详情与适用证据保持一致。",
+        "validation": "仅触屏、含已验证手柄、实验及必需外设的目录样例分别展示正确状态和下载前说明。",
+        "limits": "不能仅凭未做真机测试认定元数据造假；以独立规范反证后的范围为准。"
+      },
+      "en": {
+        "title": "Associate input declarations with verification scope",
+        "trigger": "Operations defaults include controller metadata and detail displays those modes directly; their meaning must match the applicable release/device evidence.",
+        "recommendation": "Avoid unchecked default modes and distinguish declared, experimental and verified support using applicable evidence.",
+        "validation": "Cover touch-only, verified-controller, experimental and required-peripheral entries with accurate detail and pre-download disclosure.",
+        "limits": "Missing device execution alone does not prove a false claim; independent specification adjudication determines the final scope."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/RUN-05.json"
+      ],
+      "independent_challenges": {
+        "RUN-05-F1": {
+          "code": {
+            "file": "B-code.json",
+            "local_id": "RUN-05-F1",
+            "disposition": "narrow",
+            "priority": "P3",
+            "kind": "implementation_gap",
+            "reason": "Detail projects game-level input_modes unchanged and translates controller/gamepad to the operation-method label. The schema stores strings without per-mode status; evidence selection and public input_passed are scoped to a release/execution combination, without a machine-readable association to each advertised input method. Admin creation prefills controller, but this is editable metadata rather than proof of published support.",
+            "counterevidence": [
+              "The detail prominently labels unverified/experimental compatibility, shows limitations, and can display input_passed and scene scope. Independent approval and verified evidence for official publication are real protections, so the UI does not literally assert every listed controller is verified.",
+              "The CLI's controller default cannot establish a current published row: its supplied metadata lacks the limitations declaration that publish rejects before registration. No deployed catalogue or physical-controller failure was inspected."
+            ],
+            "source_refs": [
+              {
+                "file": "services/admin/app.js",
+                "start": 10,
+                "end": 10
+              },
+              {
+                "file": "services/catalog/app.py",
+                "start": 159,
+                "end": 176
+              },
+              {
+                "file": "services/catalog/app.py",
+                "start": 289,
+                "end": 299
+              },
+              {
+                "file": "services/catalog/app.py",
+                "start": 685,
+                "end": 693
+              },
+              {
+                "file": "services/catalog/compatibility.py",
+                "start": 24,
+                "end": 32
+              },
+              {
+                "file": "services/catalog/compatibility.py",
+                "start": 49,
+                "end": 72
+              },
+              {
+                "file": "docs/engineering/contracts/domain.schema.json",
+                "start": 981,
+                "end": 989
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "start": 303,
+                "end": 306
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "start": 700,
+                "end": 725
+              },
+              {
+                "file": "content_tools/publish.py",
+                "start": 98,
+                "end": 100
+              },
+              {
+                "file": "content_tools/publish.py",
+                "start": 156,
+                "end": 159
+              }
+            ],
+            "final_claim": "Declared input methods lack mode-specific verification association or qualification in the detail projection. Treat this as a declaration/evidence presentation gap, not established false verified-controller advertising.",
+            "recommendation": "Distinguish declared, verified and unknown input scope, and bind verified physical support to its actual controller/artifact evidence while preserving existing compatibility warnings."
+          },
+          "spec": {
+            "file": "B-spec.json",
+            "local_id": "RUN-05-F1",
+            "disposition": "narrow",
+            "priority": "P3",
+            "kind": "implementation_gap",
+            "reason": "RUN-05.01 distinguishes declaration from verified support: details must describe inputs without showing an unverified capability as supported. However, it does not mandate a particular per-mode schema or turn every operation-method label into an explicit verified-controller promise. Together with the independent code challenge, the defensible issue is the missing association or clear qualification between listed input methods and verified scope, rather than established false advertising.",
+            "counterevidence": [
+              "Experimental/unverified badges, limitations, evidence summaries and independent publication review already qualify game compatibility. Editable controller defaults are not evidence of a deployed claim or failed controller.",
+              "RUN-05.04 applies when content actually requires a particular peripheral. No such content or present failure was established; missing future required-peripheral fields cannot be added as another current defect."
+            ],
+            "spec_refs": [
+              {
+                "file": "docs/product/产品需求细则.md",
+                "start": 775,
+                "end": 784
+              },
+              {
+                "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+                "start": 155,
+                "end": 158
+              },
+              {
+                "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+                "start": 174,
+                "end": 176
+              },
+              {
+                "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+                "start": 11,
+                "end": 11
+              },
+              {
+                "file": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md",
+                "start": 9,
+                "end": 9
+              }
+            ],
+            "final_claim": "Input declarations lack mode-specific verification association or qualification in detail. Existing warnings prevent concluding that every displayed controller method is advertised as verified.",
+            "recommendation": "Clearly distinguish declared, unknown and verified input scope, or suppress unsupported support claims. Preserve touch play and current warnings; introduce required-peripheral declarations before admitting content that needs them."
+          }
+        }
+      },
+      "id": "OPT-102"
+    },
+    {
+      "local_ids": [
+        "APP-07-F1"
+      ],
+      "priority": "P3",
+      "kind": "code_gap",
+      "zh": {
+        "title": "统一游戏库与详情的主动作事实",
+        "trigger": "已知阻断的安装在特色游戏库卡片仍可能显示继续游戏，详情及启动预检会拒绝。",
+        "recommendation": "共用 active/target、阻断、修复和模块准入的动作投影，显示可执行的恢复路径。",
+        "validation": "同一阻断、修复、更新和正常安装从库/详情进入时动作一致，底层预检持续生效。",
+        "limits": "已有阻断及启动检查保护；问题是入口宣称与实际可执行动作不一致。"
+      },
+      "en": {
+        "title": "Unify library and detail primary actions",
+        "trigger": "A known-blocked featured installation can still advertise Continue while detail and launch preflight reject it.",
+        "recommendation": "Project actions from the same active/target, block, repair and module facts and offer the appropriate recovery.",
+        "validation": "Compare library/detail for blocked, repair, update and ready cases while retaining final admission checks.",
+        "limits": "Existing blocking and launch checks remain effective; the gap concerns the advertised action."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/APP-07.json"
+      ],
+      "independent_challenges": {
+        "APP-07-F1": {
+          "code": {
+            "file": "A-code.json",
+            "local_id": "APP-07-F1",
+            "disposition": "narrow",
+            "priority": "P3",
+            "kind": "code_gap",
+            "reason": "The featured library action computes usable solely from the active install's ready state. Featured passes the supplied Continue label and callback directly to an enabled button. Policy reconciliation changes summaries and the blocked set, not that install state, so the inconsistent action survives.",
+            "counterevidence": "The same featured card already displays Version suspended through CardSupport and LocalBlockedVersions, including when its catalogue target differs from the installed version. Detail suppresses Continue and explains preservation. Actual execution rechecks policy at preflight and again under the final session-claim lock; ready resources are intentionally retained. This refutes a missing library warning or policy bypass and lowers the consequence to a contradictory button. No launch or device transition was executed.",
+            "source_refs": [
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 249,
+                "line_end": 262
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 643,
+                "line_end": 668
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 686,
+                "line_end": 696
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 310,
+                "line_end": 315
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 285,
+                "line_end": 300
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 401,
+                "line_end": 413
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 427,
+                "line_end": 445
+              }
+            ],
+            "final_claim": "The featured library Continue button contradicts its own blocked badge and the detail action; the blocked game still cannot launch.",
+            "recommendation": "Derive the button and reason from the active release's policy/readiness facts, sharing that presentation with detail while retaining both execution-time policy checks."
+          },
+          "spec": {
+            "file": "A-spec.json",
+            "local_id": "APP-07-F1",
+            "disposition": "narrow",
+            "priority": "P3",
+            "kind": "code_gap",
+            "reason": "APP-07.01/.02 explicitly require unified primary-action decisions and consistent executable actions. The Android action table ranks known blocking above ready installation; the finalized S07 blocked state prohibits ordinary start. Keeping resources ready after blocking is compatible with the specification, but deriving an enabled Continue action from readiness alone is not.",
+            "counterevidence": "The independent code review identifies a blocked badge on the featured card, a reason on detail, and policy checks during preflight and final session claim. Those controls refute missing-warning and blocked-content-launch claims. There is no requirement to destroy the ready InstallRecord or erase progress when blocking arrives. The consequence established here is a contradictory button and avoidable rejected action, supporting P3 rather than P2. No device transition was executed.",
+            "spec_refs": [
+              {
+                "path": "docs/product/产品需求细则.md",
+                "line_start": 129,
+                "line_end": 130
+              },
+              {
+                "path": "docs/engineering/02-android-client.md",
+                "line_start": 27,
+                "line_end": 40
+              },
+              {
+                "path": "docs/design/obsidian-portrait/03-screen-specs.md",
+                "line_start": 303,
+                "line_end": 309
+              },
+              {
+                "path": "docs/design/obsidian-portrait/04-state-interaction.md",
+                "line_start": 18,
+                "line_end": 29
+              }
+            ],
+            "final_claim": "The featured library button contradicts its blocked state and detail action; execution remains protected.",
+            "recommendation": "Share policy-aware action presentation across library and detail, retaining resources, saves and command-time validation."
+          }
+        }
+      },
+      "id": "OPT-103"
+    },
+    {
+      "local_ids": [
+        "APP-07-F3"
+      ],
+      "priority": "P3",
+      "kind": "code_gap",
+      "zh": {
+        "title": "将无效存档导入转为可处理的字段错误",
+        "trigger": "不支持的备份 schema 可触发默认断言文案；保留草稿的重试会再次验证同一坏文件。",
+        "recommendation": "用稳定的格式/版本错误与重新选择入口替代裸断言，保持原档、备份和草稿身份。",
+        "validation": "导入旧/未知 schema、损坏索引与合法文件；前两者给出原因和重新选择，原档不变，合法导入仍完整校验。",
+        "limits": "严格校验已阻止坏档替换；此项改善错误含义与恢复操作。"
+      },
+      "en": {
+        "title": "Make invalid save-import errors actionable",
+        "trigger": "An unsupported backup schema reaches assertion wording and retry revalidates the same invalid copy.",
+        "recommendation": "Use stable format/version errors and a new-file selection action while preserving current saves, backups and draft ownership.",
+        "validation": "Cover old/unknown schemas, corrupt indexes and valid imports; invalid files explain the issue and allow reselection without replacing saves.",
+        "limits": "Strict admission already prevents invalid save replacement; this is error and recovery UX."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/APP-07.json"
+      ],
+      "independent_challenges": {
+        "APP-07-F3": {
+          "code": {
+            "file": "A-code.json",
+            "local_id": "APP-07-F3",
+            "disposition": "narrow",
+            "priority": "P3",
+            "kind": "code_gap",
+            "reason": "Followed picker result through copyAndInspect, inspect and SaveFormat.validate. A numeric unsupported schema reaches the bare require before installed-manifest compatibility or live-save replacement. SaveExchange persists error.message and rethrows; both the global notice and retained-draft dialog expose it. Retry reuses the existing private ZIP.",
+            "counterevidence": "This is a safe rejection: ZIP structural checks precede metadata validation, and importVerified is only reachable after confirmation and fresh inspection. Cancel draft is available and allows reselection; the operation is not permanently trapped. The same-file retry is useful for transient errors, just ineffective for this permanent format rejection. Therefore narrow severity to error copy and recovery guidance, without alleging unsafe import or current-save loss. No malformed archive or picker run was performed.",
+            "source_refs": [
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveFormat.kt",
+                "line_start": 35,
+                "line_end": 40
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+                "line_start": 189,
+                "line_end": 215
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+                "line_start": 217,
+                "line_end": 229
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+                "line_start": 24,
+                "line_end": 25
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+                "line_start": 55,
+                "line_end": 90
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+                "line_start": 94,
+                "line_end": 112
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+                "line_start": 58,
+                "line_end": 61
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 428,
+                "line_end": 428
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 459,
+                "line_end": 473
+              }
+            ],
+            "final_claim": "Unsupported backup schema is safely rejected, but the player gets Failed requirement and an ineffective same-file Retry without a specific preservation/reselection explanation.",
+            "recommendation": "Map unsupported schema to a readable permanent-format error explaining the unchanged current save, and offer cancel/reselect guidance while retaining inspection and confirmation before replacement."
+          },
+          "spec": {
+            "file": "A-spec.json",
+            "local_id": "APP-07-F3",
+            "disposition": "narrow",
+            "priority": "P3",
+            "kind": "code_gap",
+            "reason": "APP-07.04 and the finalized error rules require an understandable account of what happened, what remains preserved and an executable next step. A bare Failed requirement message for an unsupported backup schema does not meet that obligation. S16 separately requires rejecting incompatible backups, so the rejection itself is correct.",
+            "counterevidence": "The candidate and independent review establish inspection before import, retained live saves, a retained draft and an available cancellation route. Cancellation permits choosing another file; the user is not irrecoverably trapped. Retrying a retained archive is legitimate for transient failures and is not generally forbidden. For this permanent schema failure it supplies poor guidance. These protections reduce the issue to P3 copy/recovery guidance; no malformed ZIP or picker interaction was executed.",
+            "spec_refs": [
+              {
+                "path": "docs/product/产品需求细则.md",
+                "line_start": 132,
+                "line_end": 132
+              },
+              {
+                "path": "docs/product/页面与交互验收规格.md",
+                "line_start": 233,
+                "line_end": 250
+              },
+              {
+                "path": "docs/design/obsidian-portrait/04-state-interaction.md",
+                "line_start": 100,
+                "line_end": 104
+              },
+              {
+                "path": "docs/engineering/decisions/0007-policy-runtime-save-recovery.md",
+                "line_start": 33,
+                "line_end": 35
+              }
+            ],
+            "final_claim": "Unsupported schema is safely rejected with inadequate player-facing reason and reselection/preservation guidance.",
+            "recommendation": "Classify the permanent format error and explain unchanged saves plus cancel/reselect, preserving preinspection and confirmation."
+          }
+        }
+      },
+      "id": "OPT-104"
+    },
+    {
+      "local_ids": [
+        "CAT-05-F1"
+      ],
+      "priority": "P3",
+      "kind": "code_gap",
+      "zh": {
+        "title": "探测完成后协调兼容显示的新鲜度",
+        "trigger": "完成的 GPU 重测若改变当前图形身份/能力，已加载目录与详情可能仍显示先前结论，直到刷新；失败重测的影响需区分最后成功证据与当前未知状态。",
+        "recommendation": "按能力修订失效/重算展示，或明确最后证据与当前未知状态；继续使用最新能力进行下载和启动准入。",
+        "validation": "先显示适用结论再令重测失败/成功变化，核对列表、已打开详情、刷新与下载启动预检。",
+        "limits": "当前下载与启动会重新检查；不得描述成绕过准入。规范适用范围待独立反证。"
+      },
+      "en": {
+        "title": "Coordinate compatibility freshness after probing",
+        "trigger": "A completed GPU retry that changes current graphics identity/capability can leave loaded catalogue/detail showing earlier proof until refresh. A failed retry also needs clear last-success versus current-unknown semantics.",
+        "recommendation": "Invalidate/re-evaluate by capability revision or disclose last evidence versus current unknown state; keep fresh grant/start admission.",
+        "validation": "Start from an applicable result, change retry outcome, then inspect lists, open detail, refresh and admission.",
+        "limits": "Fresh download/start checks remain conservative; this is not an admission bypass. Final normative scope awaits independent review."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/CAT-05.json"
+      ],
+      "independent_challenges": {
+        "CAT-05-F1": {
+          "code": {
+            "file": "A-code.json",
+            "local_id": "CAT-05-F1",
+            "disposition": "narrow",
+            "priority": "P3",
+            "kind": "implementation_gap",
+            "reason": "A terminal retry replaces graphics and emits probeState, but its only UI consumer refreshes capture display. Cache identity invalidation runs inside first initialization and is skipped once initialized. Existing catalogue JSON and remembered detail therefore need not lose prior proof after a failed or identity-changing retry.",
+            "counterevidence": "An unchanged successful probe need not invalidate anything. Historical captures are never loaded into live graphics. Fresh refresh/detail calls evaluate current capability and apply local minimum checks; policy reconciliation also reapplies those checks. More importantly, enqueue obtains a fresh evaluation/grant, the server recomputes admission, and launch checks the signed installed manifest, runtime and current minimum capabilities. Consequently retain only stale displayed compatibility, not stale-capability download/start authorization. Neither a real probe failure nor physical display behavior was reproduced.",
+            "source_refs": [
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+                "line_start": 28,
+                "line_end": 60
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 108,
+                "line_end": 140
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 203,
+                "line_end": 210
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 236,
+                "line_end": 239
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 257,
+                "line_end": 305
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 308,
+                "line_end": 327
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 434,
+                "line_end": 443
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt",
+                "line_start": 7,
+                "line_end": 17
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 101,
+                "line_end": 101
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 197,
+                "line_end": 200
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 502,
+                "line_end": 517
+              },
+              {
+                "path": "services/catalog/app.py",
+                "line_start": 317,
+                "line_end": 330
+              }
+            ],
+            "final_claim": "A completed probe that changes execution identity or removes graphics can leave already-loaded support labels/evidence stale until another evaluation path runs.",
+            "recommendation": "Observe changed terminal capability identity, invalidate loaded proof, and reevaluate applicable loaded releases without resetting navigation/search. Keep fresh grant and launch checks independently conservative."
+          },
+          "spec": {
+            "file": "A-spec.json",
+            "local_id": "CAT-05-F1",
+            "disposition": "narrow",
+            "priority": "P3",
+            "kind": "implementation_gap",
+            "reason": "CAT-05.02/.04 bind compatibility to the execution/device conditions and require reassessment when applicability changes. ADR 0015 requires exact measured-field applicability; ADR 0016 treats historical captures as provenance rather than current admission. Thus a terminal retry that changes the effective tuple or leaves current graphics unknown cannot keep displaying prior proof as current indefinitely.",
+            "counterevidence": "The text does not require invalidation after every retry: an identical successful tuple can reuse applicable evidence. A failed probe also does not establish a physical hardware change. Fresh catalogue/detail evaluation, enqueue authorization and launch minimum checks remain conservative, and historical snapshots are not loaded as live graphics. These safeguards reduce the source-established consequence to stale displayed support/evidence, supporting P3. Real probe failure and visible device behavior remain unexecuted.",
+            "spec_refs": [
+              {
+                "path": "docs/product/产品需求细则.md",
+                "line_start": 228,
+                "line_end": 231
+              },
+              {
+                "path": "docs/engineering/06-services-api.md",
+                "line_start": 55,
+                "line_end": 57
+              },
+              {
+                "path": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+                "line_start": 11,
+                "line_end": 11
+              },
+              {
+                "path": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md",
+                "line_start": 19,
+                "line_end": 19
+              }
+            ],
+            "final_claim": "Changed or newly unknown current capabilities can leave loaded compatibility presentation stale; authorization bypass is unestablished.",
+            "recommendation": "Compare terminal applicability identity, invalidate affected loaded proof and reassess while preserving search/navigation context."
+          }
+        }
+      },
+      "id": "OPT-105"
+    },
+    {
+      "local_ids": [
+        "CAT-08-F1"
+      ],
+      "priority": "P3",
+      "kind": "code_gap",
+      "zh": {
+        "title": "拒绝不符合契约的空兼容评估响应",
+        "trigger": "全部被请求发行变不可见时，服务可返回 HTTP 200 与空 evaluations；冻结契约要求至少一项，客户端仍把它接受为成功刷新。部分省略本身不构成已冻结的逐项返回或即时下架一致性义务。",
+        "recommendation": "服务按契约返回有效判定或明确不可用/失败；客户端验证响应形状，拒绝不合法空结果并保留原可信快照和时间，提供正确重试。",
+        "validation": "覆盖全部不可见导致空结果、正常非空结果及混合批次；空响应不得刷新成功时间。不要擅自新增逐请求精确基数或跨请求原子可见性承诺。",
+        "limits": "原始作者的“混合快照”主张已被收窄为响应形状违约；下载与启动的现行准入保护仍有效。"
+      },
+      "en": {
+        "title": "Reject an empty compatibility response that violates the contract",
+        "trigger": "When every requested release becomes invisible, the service can return HTTP200 with empty evaluations although the frozen response schema requires at least one. Partial omission alone does not establish a total-response or instant-unlisting obligation.",
+        "recommendation": "Return a valid evaluation or explicit unavailability/failure. Validate response shape on the client, reject invalid emptiness, retain the prior trusted snapshot/time and offer appropriate retry.",
+        "validation": "Cover all-invisible empty output, valid nonempty output and mixed batches. Invalid emptiness must not advance successful refresh time. Do not silently invent exact result cardinality or atomic cross-request visibility.",
+        "limits": "The original mixed-snapshot claim is narrowed to a response-shape violation. Existing download/start admission remains effective."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/CAT-08.json"
+      ],
+      "independent_challenges": {
+        "CAT-08-F1": {
+          "code": {
+            "file": "A-code.json",
+            "local_id": "CAT-08-F1",
+            "disposition": "narrow",
+            "priority": "P3",
+            "kind": "behavior",
+            "reason": "The two-request interleaving is source-feasible: ordinary unlisting or rights expiry makes visible false, evaluation omits that release with HTTP 200, and Android merges only matching entries before committing the earlier metadata and clearing refresh errors. Detail similarly accepts an empty evaluations array without setting cached.",
+            "counterevidence": "This cannot mint new content authorization: manifest/grant checks recheck availability, and enqueue calls them before durable task creation. Severe known blocks remain separately enforced. Ordinary GET summaries are conservatively unverified; missing evaluation does not itself create verified proof. Reopening unavailable detail receives an authoritative refusal rather than cache fallback, and restored discovery explicitly labels cached data/time. Thus narrow to the successful refresh's metadata freshness/availability presentation, not enduring fresh status after every restoration or unauthorized bytes. No server interleaving was executed.",
+            "source_refs": [
+              {
+                "path": "services/catalog/app.py",
+                "line_start": 131,
+                "line_end": 144
+              },
+              {
+                "path": "services/catalog/app.py",
+                "line_start": 179,
+                "line_end": 185
+              },
+              {
+                "path": "services/catalog/app.py",
+                "line_start": 284,
+                "line_end": 330
+              },
+              {
+                "path": "services/catalog/policy.py",
+                "line_start": 44,
+                "line_end": 49
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 203,
+                "line_end": 231
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 236,
+                "line_end": 254
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 285,
+                "line_end": 300
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 318,
+                "line_end": 327
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 142,
+                "line_end": 157
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 154,
+                "line_end": 161
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 237,
+                "line_end": 239
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 299,
+                "line_end": 314
+              }
+            ],
+            "final_claim": "Omitted post-GET admission can leave an ordinarily unavailable release presented as a successful metadata refresh, with a download offer later refused by fresh authorization.",
+            "recommendation": "Require an explicit result for each requested release before committing a fresh combined view; treat omission as stale/retryable metadata while preserving offline fallback and fresh authorization refusal."
+          },
+          "spec": {
+            "file": "A-spec.json",
+            "local_id": "CAT-08-F1",
+            "disposition": "narrow",
+            "priority": "P3",
+            "kind": "contract_gap",
+            "reason": "CAT-08.03 forbids mixing qualifications or snapshots; retaining one frozen GET payload after an omitted evaluation does not alone establish that violation. ADR 0014 explicitly preserves frozen pages with withdrawal rechecks. However, the candidate's all-omitted example returns an empty evaluations array, contrary to CompatibilityResponse's current minItems:1. Accepting that malformed response as a completed fresh combined refresh remains a narrower supported defect.",
+            "counterevidence": "The response contract does not require one result for every requested ID and carries no catalogue snapshot identity. Ordinary partial omission is therefore not a specified tombstone or proof of mixed snapshots. Fresh manifest/grant checks reject unavailable content, serious blocks remain independent, and restored discovery discloses cached status. These protections refute unauthorized bytes and universal fresh presentation after restoration. No interleaving was executed.",
+            "spec_refs": [
+              {
+                "path": "docs/product/产品需求细则.md",
+                "line_start": 270,
+                "line_end": 279
+              },
+              {
+                "path": "docs/engineering/06-services-api.md",
+                "line_start": 55,
+                "line_end": 63
+              },
+              {
+                "path": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+                "line_start": 21,
+                "line_end": 21
+              },
+              {
+                "path": "docs/engineering/contracts/openapi.json",
+                "line_start": 351,
+                "line_end": 370
+              },
+              {
+                "path": "docs/engineering/contracts/domain.schema.json",
+                "line_start": 659,
+                "line_end": 695
+              }
+            ],
+            "final_claim": "Retain P3 for treating the existing empty-200 admission example as a successful refresh; the broad CAT-08.03 claim is unproven.",
+            "recommendation": "Honor the required response shape; explicitly specify completeness/tombstone semantics before requiring a result for every requested ID."
+          }
+        }
+      },
+      "id": "OPT-106"
+    },
+    {
+      "local_ids": [
+        "RUN-06-F2"
+      ],
+      "priority": "P3",
+      "kind": "code_gap",
+      "zh": {
+        "title": "按实际消费者展示性能开关",
+        "trigger": "原创 2048/Fifteen 显示性能信息开关没有对应消费者；声音有真实消费者，触屏手柄已做门控。",
+        "recommendation": "声明性能显示能力，隐藏/禁用不适用项，或补齐真实显示后再开放。",
+        "validation": "逐模块改变开关并重开，核对实际变化；不适用模块无无效承诺，声音/触屏选项保持正确。",
+        "limits": "旧宿主有 FPS 消费路径，不能据此说全部性能显示都无效。"
+      },
+      "en": {
+        "title": "Gate the performance switch by actual consumers",
+        "trigger": "Original 2048/Fifteen expose a performance switch without a consumer. Audio works and touch-pad options are already gated.",
+        "recommendation": "Declare performance-display capability and hide/disable unsupported options or implement real display before exposing it.",
+        "validation": "Toggle and reopen each module; verify real effects and accurate unsupported states without regressing audio/touch settings.",
+        "limits": "Legacy modules do have FPS consumers; the finding does not apply to every runtime."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/RUN-06.json"
+      ],
+      "independent_challenges": {
+        "RUN-06-F2": {
+          "code": {
+            "file": "B-code.json",
+            "local_id": "RUN-06-F2",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "implementation_gap",
+            "reason": "S17 always renders show_performance and persists it. SessionController exports both settings_json and fps in settings.txt, but the complete original-module startup and render paths consume only audio preference and game state/rules; neither displays performance data. Bootstrap passes the context through and does not render a shared performance overlay.",
+            "counterevidence": [
+              "touch_pad=false correctly hides the unrelated pad/haptics group for originals, and their audio preference is effective. This prevents a broader claim that all displayed settings or capability gates are broken.",
+              "The legacy frontend reads fps, dm_overlay_fps gates its counter, and Vulkan presentation measures actual frames over time, including an unknown initial value. Thus a real consumer exists for legacy modules, but it is not linked into the software originals."
+            ],
+            "source_refs": [
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "start": 359,
+                "end": 367
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+                "start": 227,
+                "end": 241
+              },
+              {
+                "file": "android/app/src/main/cpp/bootstrap.c",
+                "start": 211,
+                "end": 216
+              },
+              {
+                "file": "android/native-games/2048/game.c",
+                "start": 176,
+                "end": 193
+              },
+              {
+                "file": "android/native-games/2048/game.c",
+                "start": 277,
+                "end": 289
+              },
+              {
+                "file": "android/native-games/fifteen/game.c",
+                "start": 183,
+                "end": 200
+              },
+              {
+                "file": "android/native-games/fifteen/game.c",
+                "start": 281,
+                "end": 293
+              },
+              {
+                "file": "devtools/hall_local.py",
+                "start": 79,
+                "end": 82
+              },
+              {
+                "file": "docs/engineering/contracts/runtime-registry.schema.json",
+                "start": 67,
+                "end": 85
+              },
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 95,
+                "end": 99
+              },
+              {
+                "file": "nxnative/dm/android/front_android.c",
+                "start": 468,
+                "end": 468
+              },
+              {
+                "file": "nxnative/dm/android/gfx_vk_present.c",
+                "start": 582,
+                "end": 594
+              },
+              {
+                "file": "nxnative/dm/android/gfx_vk_present.c",
+                "start": 679,
+                "end": 679
+              }
+            ],
+            "final_claim": "2048 and Fifteen expose a performance-display preference with no production consumer or display, even on the advertised next launch. The gap is module-specific and does not imply absent real FPS measurement everywhere.",
+            "recommendation": "Declare performance-display capability with unsupported default and hide this switch for originals until they implement an actual measured display; retain working audio and pad gating."
+          },
+          "spec": {
+            "file": "B-spec.json",
+            "local_id": "RUN-06-F2",
+            "disposition": "retain",
+            "priority": "P2",
+            "kind": "implementation_gap",
+            "reason": "RUN-06.02 requires settings to follow module capabilities and actual verified support. S17 independently prohibits fake switches for unsupported options and allows a game-default empty state. The claimed performance-display switch has no production consumer in either original module, even at next launch. This is a concrete ineffective exposed option; it does not depend on requiring every game to implement an FPS overlay.",
+            "counterevidence": [
+              "The touch_pad capability correctly hides original-module pad/haptics settings, audio is consumed, and the legacy FPS control measures and renders real frame counts. These protections refute a universal settings or performance-measurement failure.",
+              "The baseline does not require a field literally named performance_display or a specific registry extension. A capability declaration and hiding unsupported controls are valid implementation choices; adding an actual verified display is another."
+            ],
+            "spec_refs": [
+              {
+                "file": "docs/product/产品需求细则.md",
+                "start": 791,
+                "end": 800
+              },
+              {
+                "file": "docs/product/页面与交互验收规格.md",
+                "start": 261,
+                "end": 264
+              },
+              {
+                "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+                "start": 611,
+                "end": 619
+              },
+              {
+                "file": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md",
+                "start": 23,
+                "end": 23
+              }
+            ],
+            "final_claim": "2048 and Fifteen expose an unsupported performance-display preference, violating capability-driven settings. This does not assert an obligation to implement performance display in those games.",
+            "recommendation": "Hide the switch for modules without verified support, or implement and verify its consumer before exposing it. Preserve effective audio settings, touch-pad gating and measured legacy FPS behavior."
+          }
+        }
+      },
+      "id": "OPT-107"
+    },
+    {
+      "local_ids": [
+        "PKG-08-F2"
+      ],
+      "priority": "P3",
+      "kind": "code_gap",
+      "zh": {
+        "title": "独立展示本机缓存的真实状态",
+        "trigger": "玩家能看到内容准备及通用加载阶段，本机缓存创建/复用/重建的现有观测仍主要留在日志。",
+        "recommendation": "展示 absent/reused/rebuilding/not-required 等观测状态或实际字节/耗时；未知总量不伪造百分比。",
+        "validation": "冷缓存、复用、损坏重建及无需缓存模块分别显示准确状态，取消与超时仍可恢复。",
+        "limits": "已有真实阶段、取消和超时控制；不要求凭空给出精确原生百分比。"
+      },
+      "en": {
+        "title": "Present native cache observations separately",
+        "trigger": "Players see content preparation and generic loading while native-cache creation/reuse/rebuild observations largely remain in logs.",
+        "recommendation": "Present observed absent/reused/rebuilding/not-required states or real bytes/time; keep unknown totals indeterminate.",
+        "validation": "Cover cold, reused, corrupt/rebuilt and not-required caches with accurate states and working cancel/timeout recovery.",
+        "limits": "Real stages and cancellation/timeout already exist; exact native percentages are not required."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/PKG-08.json"
+      ],
+      "independent_challenges": {
+        "PKG-08-F2": {
+          "code": {
+            "file": "B-code.json",
+            "local_id": "PKG-08-F2",
+            "disposition": "narrow",
+            "priority": "P3",
+            "kind": "implementation",
+            "reason": "The actual Vulkan cache consumers log loaded bytes, prewarm counts and pipeline builds. Hall events expose general graphics preparation and window entry, while SessionController accepts only its fixed lifecycle event set. S06 renders content-transfer bytes and state; neither that screen nor the launch status consumes native cache observations.",
+            "counterevidence": [
+              "Offline conversion already reports translated/total shaders and bundle size. The app also has real launch phases, indeterminate preparation, cancellation and a 120-second warning; these protections are not missing.",
+              "The software originals have no Vulkan cache requirement. Cache deletion previews measure storage scope, and the legacy FPS overlay measures presented frames; neither is a creation/reuse/rebuild indicator."
+            ],
+            "source_refs": [
+              {
+                "file": "porter/pipeline.py",
+                "start": 601,
+                "end": 619
+              },
+              {
+                "file": "nxnative/dm/android/gfx_vk_core.c",
+                "start": 314,
+                "end": 323
+              },
+              {
+                "file": "nxnative/dm/android/gfx_vk_exec.c",
+                "start": 925,
+                "end": 945
+              },
+              {
+                "file": "nxnative/dm/android/gfx_vk_exec.c",
+                "start": 1021,
+                "end": 1026
+              },
+              {
+                "file": "nxnative/dm/android/hall_adapter.c",
+                "start": 82,
+                "end": 99
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+                "start": 34,
+                "end": 37
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+                "start": 190,
+                "end": 196
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+                "start": 285,
+                "end": 309
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "start": 319,
+                "end": 324
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "start": 429,
+                "end": 434
+              },
+              {
+                "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "start": 777,
+                "end": 783
+              },
+              {
+                "file": "nxnative/dm/android/gfx_vk_present.c",
+                "start": 582,
+                "end": 594
+              }
+            ],
+            "final_claim": "For enabled hall Vulkan modules, app-side cache creation, reuse or rebuilding is not separately presented from content installation and generic graphics preparation. This does not establish missing cache computation, cancellation, all preparation progress, or any need for exact percentages.",
+            "recommendation": "Expose bounded native cache observations separately, retaining unknown totals and the existing launch protections; show not-required for software modules."
+          },
+          "spec": {
+            "file": "B-spec.json",
+            "local_id": "PKG-08-F2",
+            "disposition": "narrow",
+            "priority": "P3",
+            "kind": "implementation",
+            "reason": "Although the high-level statement says an independent initial-preparation state may be shown, PKG-08.01 explicitly requires offline shader conversion and phone pipeline cache to be separately measured and presented. PKG-08.04 and S06 require truthful stages, not invented totals. Generic graphics preparation cannot alone identify whether native cache is being created, reused or rebuilt when those observations exist only in logs.",
+            "counterevidence": [
+              "Offline shader counts, actual launch stages, cancellation and the 120-second warning exist. This does not support a claim that preparation is entirely unmeasured, uncancellable or lacks timeout recovery.",
+              "Software originals need no Vulkan cache. Neither literal cache-key field names, a separate root page nor an exact percentage is required; maintenance byte previews describe deletion scope rather than cache preparation."
+            ],
+            "spec_refs": [
+              {
+                "file": "docs/product/产品需求细则.md",
+                "start": 676,
+                "end": 685
+              },
+              {
+                "file": "docs/product/页面与交互验收规格.md",
+                "start": 107,
+                "end": 112
+              },
+              {
+                "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+                "start": 259,
+                "end": 278
+              },
+              {
+                "file": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md",
+                "start": 21,
+                "end": 21
+              }
+            ],
+            "final_claim": "For enabled hall Vulkan modules, native-cache observations are not separately presented from content work and generic preparation. Preserve this limited presentation/accounting gap.",
+            "recommendation": "Expose bounded observed cache state and available work measurements separately, retaining unknown totals and existing cancellation/timeout behavior. Do not add simulated progress or mandatory cache work for software modules."
+          }
+        }
+      },
+      "id": "OPT-108"
+    },
+    {
+      "local_ids": [
+        "APP-05-F1"
+      ],
+      "priority": "P3",
+      "kind": "code_gap",
+      "zh": {
+        "title": "搜索缓存结果补充来源与时间",
+        "trigger": "相同搜索离线重试或恢复时可保留旧结果，搜索页未显示该缓存更新时间。",
+        "recommendation": "复用已有缓存来源和 catalogueUpdated 展示，保留查询输入及已返回条目。",
+        "validation": "成功搜索后断网重试、进程恢复和更换查询失败分别核对时间及条目归属。",
+        "limits": "发现页和网络恢复页已有时间；不涉及伪造目录或绕过阻断。"
+      },
+      "en": {
+        "title": "Label cached search results with source and time",
+        "trigger": "Offline same-query retry or restoration can retain results without displaying their cache update time on search.",
+        "recommendation": "Reuse cache source/catalogueUpdated disclosure while preserving the query and returned rows.",
+        "validation": "Cover successful search then offline retry, restoration and changed-query failure with correct time and result ownership.",
+        "limits": "Discover and recovery pages already show time; no synthetic catalogue or block bypass is alleged."
+      },
+      "status": "follow_up_not_implemented_in_this_review",
+      "evidence_records": [
+        "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/APP-05.json"
+      ],
+      "independent_challenges": {
+        "APP-05-F1": {
+          "code": {
+            "file": "A-code.json",
+            "local_id": "APP-05-F1",
+            "disposition": "retain",
+            "priority": "P3",
+            "kind": "code_gap",
+            "reason": "Attempted to refute through the outer scaffold and cache restoration. A same-binding refresh leaves the existing list and timestamp intact; its failure only records an error. The search branch renders those rows and generic error text without consuming catalogueUpdated, restoredCache or hasCache.",
+            "counterevidence": "Discovery and network recovery already disclose cache time. A changed query/genre clears mismatched results, and restoreCatalogueContext only restores a matching endpoint/query/genre snapshot. Thus this is neither fabricated search data nor failure to retain useful results. Those protections do not add a timestamp to the active search page. The trace establishes a source omission; no offline UI or process-recreation sequence was executed.",
+            "source_refs": [
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 180,
+                "line_end": 200
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 223,
+                "line_end": 231
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+                "line_start": 142,
+                "line_end": 157
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/data/CatalogueBinding.kt",
+                "line_start": 13,
+                "line_end": 17
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 214,
+                "line_end": 239
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 286,
+                "line_end": 295
+              },
+              {
+                "path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+                "line_start": 408,
+                "line_end": 414
+              }
+            ],
+            "final_claim": "Retain only missing cache provenance/time on search results reused after same-query failure or matching-cache restoration.",
+            "recommendation": "Reuse the existing cache disclosure on search, keeping its bound query, prior rows and original update time; preserve the changed-query clearing safeguard."
+          },
+          "spec": {
+            "file": "A-spec.json",
+            "local_id": "APP-05-F1",
+            "disposition": "retain",
+            "priority": "P3",
+            "kind": "code_gap",
+            "reason": "APP-05.01 requires an update time when cached catalogue content is shown; CAT-08.02 independently requires time disclosure for offline cache use. These are current P0 behaviors. S02's narrower association list does not exempt cached online search results from the general rule. The missing time is therefore a real presentation omission.",
+            "counterevidence": "S02 explicitly requires retaining input and previously returned results after failure. Removing those rows would contradict that protection. Discovery/recovery already show time, and query binding prevents another query's results from leaking into this one. The specification does not prescribe a separate badge, particular wording, or a new cache-history feature. Source inspection establishes the omission, not an executed offline scenario.",
+            "spec_refs": [
+              {
+                "path": "docs/product/产品需求细则.md",
+                "line_start": 89,
+                "line_end": 100
+              },
+              {
+                "path": "docs/product/产品需求细则.md",
+                "line_start": 270,
+                "line_end": 278
+              },
+              {
+                "path": "docs/product/页面与交互验收规格.md",
+                "line_start": 51,
+                "line_end": 56
+              },
+              {
+                "path": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md",
+                "line_start": 11,
+                "line_end": 11
+              }
+            ],
+            "final_claim": "Retain P3 for missing original cache update time on reused search results; data loss, fabricated results and admission bypass are outside this finding.",
+            "recommendation": "Show the existing bound snapshot time on search while preserving its input, rows and query-isolation behavior."
+          }
+        }
+      },
+      "id": "OPT-109"
+    }
+  ],
+  "dropped_candidates": [
+    {
+      "local_id": "NFR-01-F1",
+      "decisions": {
+        "code": {
+          "file": "C-code.json",
+          "local_id": "NFR-01-F1",
+          "disposition": "retain",
+          "priority": "P2",
+          "kind": "validation_gap",
+          "reason": "The measurements exist but stop at different boundaries from AC-N01. Api.send records through the catalogue response-body read, before JSON parsing, compatibility evaluation, Room commits and UI publication. Diagnostics copy that latest value; the inspected cached-start initialization path produces no corresponding interaction interval.",
+          "counterevidence": [
+            "Network work uses Dispatchers.IO and cached catalogue restoration exists. Server middleware and health summary provide bounded process-local request samples and server p95, refuting any claim that timings or caching are altogether absent.",
+            "Source inspection cannot establish a latency threshold breach or exclude measurements collected externally during a later authorized campaign."
+          ],
+          "source_refs": [
+            "android/app/src/main/java/org/nsa/hall/data/Api.kt:L131-L149",
+            "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L142-L157",
+            "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L202-L225",
+            "android/app/src/main/java/org/nsa/hall/MainActivity.kt:L44-L55",
+            "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L875-L880",
+            "services/catalog/app.py:L513-L526",
+            "services/catalog/app.py:L709-L728",
+            "docs/product/开发计划与验收矩阵.md:L160"
+          ],
+          "final_claim": "Retain only an instrumentation/acceptance-evidence limitation: existing fields cannot establish the required client endpoints or thirty independent reference-device samples. Total minus server duration remains an overhead residual rather than an isolated measured network interval.",
+          "recommendation": "Correlate startup, first interaction, request and visible-page endpoints, then obtain the separately authorized device samples without claiming numeric noncompliance from source alone."
+        },
+        "spec": {
+          "file": "C-spec.json",
+          "local_id": "NFR-01-F1",
+          "disposition": "drop",
+          "priority": "P3",
+          "kind": "optional_measurement_enhancement",
+          "reason": "NFR-01.01 and AC-N01 prescribe measured endpoints, environments and independent samples; they do not prescribe an internal startup marker or require catalogue diagnostics to supply the entire benchmark. Quality governance explicitly defines desktop-click-to-interaction and request-to-operable-page intervals. External measurement can satisfy those boundaries. Api.kt:L132-L146 measures a narrower HTTP interval, so its existing fields alone cannot prove compliance, but that limitation does not establish a missing mandatory source behavior.",
+          "counterevidence": [
+            "HallRepository.kt:L203-L225 performs compatibility evaluation and persistence after the measured response; HallApp.kt:L875-L880 exports the timing without claiming it measures interaction. Server timing exists at services/catalog/app.py:L709-L728.",
+            "NFR-01.02 prohibits unsupported performance claims; ADR 0016:L3,L51 expressly retains deferred phone/performance acceptance. No latency failure or false acceptance is established."
+          ],
+          "spec_refs": [
+            "docs/product/产品需求细则.md:L1331-L1342",
+            "docs/product/开发计划与验收矩阵.md:L160",
+            "docs/engineering/08-quality-governance.md:L70-L75",
+            "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md:L3,L51"
+          ],
+          "final_claim": "Drop the source-defect inference. Existing diagnostic intervals are insufficient benchmark evidence; the already-deferred AC-N01 measurement gate remains open.",
+          "recommendation": "Optionally add correlated interaction markers. During the authorized campaign, measure normative endpoints externally or internally and distinguish measured transport/service intervals from residual overhead."
+        }
+      }
+    },
+    {
+      "local_id": "NFR-10-F1",
+      "decisions": {
+        "code": {
+          "file": "C-code.json",
+          "local_id": "NFR-10-F1",
+          "disposition": "retain",
+          "priority": "P2",
+          "kind": "implementation_gap",
+          "reason": "Confirmed process loss after the runtime lease is released reaches finish(crashed), then recordSessionDiagnostic. The trace synthesizes RUNTIME_CRASHED, and known native event codes can override that default. Nevertheless, the observation bridge passes only attempt, game, release, category and outcome; UsageObservations.record consequently receives its empty code default and omits event.code.",
+          "counterevidence": [
+            "Whitelisted codes survive in the bounded local session trace and explicit diagnostic attachment. Phase outcomes and release/App/device attribution still reach optional observations; the server stores received raw events faithfully.",
+            "Consent checks, withdrawal cancellation, epoch fencing, deduplication, bounded outbox and seven-day expiry remain effective. Delivery and visibility checks can discard samples, so this is conditional on an attributable accepted event."
+          ],
+          "source_refs": [
+            "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L154-L158",
+            "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L305-L312",
+            "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L365-L370",
+            "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt:L60-L89",
+            "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt:L27-L34",
+            "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt:L49-L75",
+            "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt:L83-L107",
+            "services/catalog/metrics.py:L55-L85",
+            "docs/engineering/contracts/operations-extension.schema.json:L507-L510"
+          ],
+          "final_claim": "Existing stable runtime failure codes are lost specifically at the optional raw-observation bridge. Do not describe local diagnostics as missing codes or imply that supplying code alone adds an error-code dimension to current aggregates.",
+          "recommendation": "Forward the effective whitelisted trace/event code, including synthesized terminal codes, while preserving consent, deduplication and exclusion of private exception/context data."
+        },
+        "spec": {
+          "file": "C-spec.json",
+          "local_id": "NFR-10-F1",
+          "disposition": "drop",
+          "priority": "P3",
+          "kind": "optional_observation_detail",
+          "reason": "NFR-10.01 requires correlated precise logs, stable error codes and phase statistics; AC-N06 checks their version association. It does not explicitly require every optional usage event to repeat the code. SessionDiagnostics.kt:L22-L35,L44-L65 retains session/release/runtime identities, phases and whitelisted effective failure codes. Its L79-L89 bridge reports launch/runtime failure categories without codes. That omission is real, but phase statistics survive and the mandatory code-bearing local trace is not missing.",
+          "counterevidence": [
+            "The UsageObservation contract explicitly requires category, outcome and artifact attribution at operations-extension.schema.json:L445-L456 while code remains optional at L507-L510. ADR 0014:L19 specifies voluntary phase/outcome reporting without a per-event code mandate.",
+            "HallApp.kt:L878-L880 includes the filtered trace in explicitly selected diagnostics. Supplying code alone would not create a code dimension in current aggregate counters; automatic diagnostic upload is not required."
+          ],
+          "spec_refs": [
+            "docs/product/产品需求细则.md:L1475-L1484",
+            "docs/product/开发计划与验收矩阵.md:L165",
+            "docs/engineering/decisions/0014-health-admission-signing-and-operations.md:L19",
+            "docs/engineering/contracts/operations-extension.schema.json:L442-L456,L507-L510"
+          ],
+          "final_claim": "Drop a mandatory-source-compliance defect. Optional runtime observations could preserve more diagnostic detail; existing local stable-code logging and stage reporting refute the broader inference.",
+          "recommendation": "Treat forwarding the effective whitelisted code as an optional enhancement unless the event contract is deliberately strengthened; preserve consent and bounded collection."
+        }
+      }
+    }
+  ],
+  "resolved_documentation": [
+    {
+      "local_id": "REV-DOC-F1",
+      "resolution": "Corrected current execution links in both root READMEs and Chinese current release navigation; historical device identities retained.",
+      "independent_challenges": {
+        "code": {
+          "file": "A-code.json",
+          "local_id": "REV-DOC-F1",
+          "disposition": "retain",
+          "priority": "P3",
+          "kind": "docs_gap",
+          "reason": "The English Current execution status sentence and Chinese current-batch counts sentence literally target the 0.8.0 record. The Chinese role-navigation release row targets v0.6.1, whereas its English counterpart targets v0.9.1. These are actual Markdown destinations, not inferred from link labels alone.",
+          "counterevidence": "Both README headers already link current patch evidence, the v0.9.0 Android batch and current v0.9.1 notes. They explicitly preserve the 2026-11-07 device scope and deferred phone/deployment gates. requirement-coverage also declares its historical status. These correct alternate entrances refute any claim that the repository lacks current records or falsely accepts a new APK, but do not fix the contradictory lower entrances. This was local source/link inspection only; no release or validation run was repeated.",
+          "source_refs": [
+            {
+              "path": "README.md",
+              "line_start": 3,
+              "line_end": 17
+            },
+            {
+              "path": "README.md",
+              "line_start": 165,
+              "line_end": 177
+            },
+            {
+              "path": "README.md",
+              "line_start": 188,
+              "line_end": 188
+            },
+            {
+              "path": "README.zh-CN.md",
+              "line_start": 3,
+              "line_end": 17
+            },
+            {
+              "path": "README.zh-CN.md",
+              "line_start": 163,
+              "line_end": 175
+            },
+            {
+              "path": "README.zh-CN.md",
+              "line_start": 186,
+              "line_end": 186
+            },
+            {
+              "path": "docs/hall/requirement-coverage.md",
+              "line_start": 9,
+              "line_end": 13
+            }
+          ],
+          "final_claim": "Retain three stale current-navigation destinations, bounded to documentation consistency and language parity; historical verification itself remains valid under its original identity.",
+          "recommendation": "Point paired current-status entries to the patch and Android execution scopes as appropriate, align current release-note rows, and retain explicitly dated historical device tables and limits."
+        },
+        "spec": {
+          "file": "A-spec.json",
+          "local_id": "REV-DOC-F1",
+          "disposition": "retain",
+          "priority": "P3",
+          "kind": "docs_gap",
+          "reason": "ADR 0011 requires bilingual documentation to describe the same implementation, and ADR 0012 requires reconciling current and historical statements. The English current-status sentence and Chinese current-batch sentence still link v0.8.0; the Chinese release navigation points to v0.6.1 while English points to v0.9.1. Their current wording makes this documentation drift rather than merely retained historical links.",
+          "counterevidence": "Both headers already expose the current patch record and v0.9.0 Android batch, with explicit deferred phone/deployment acceptance. The dated 2026-11-07 table and requirement-coverage history must retain their actual identities. No rule requires replacing every historical link with the latest version or relabeling an old APK. Alternate correct entrances limit practical consequence to P3 navigation/localization inconsistency. This assessment inspected local destinations only.",
+          "spec_refs": [
+            {
+              "path": "docs/engineering/decisions/0011-public-source-and-authoring-release.md",
+              "line_start": 11,
+              "line_end": 17
+            },
+            {
+              "path": "docs/engineering/decisions/0012-android-distribution-and-complete-development.md",
+              "line_start": 7,
+              "line_end": 22
+            },
+            {
+              "path": "README.md",
+              "line_start": 3,
+              "line_end": 7
+            },
+            {
+              "path": "README.zh-CN.md",
+              "line_start": 3,
+              "line_end": 7
+            },
+            {
+              "path": "docs/hall/requirement-coverage.md",
+              "line_start": 9,
+              "line_end": 13
+            }
+          ],
+          "final_claim": "Retain the three stale current-navigation targets; there is no false new-device acceptance finding.",
+          "recommendation": "Align current links by patch versus Android execution scope and language, retaining explicitly dated historical evidence."
+        }
+      }
+    }
+  ],
+  "author_requirement_verdicts": [
+    {
+      "id": "APP-05",
+      "author_verdict": "partial",
+      "rules": [
+        {
+          "id": "APP-05.01",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "APP-05.02",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "APP-05.03",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "APP-05.04",
+          "author_verdict": "implemented"
+        }
+      ],
+      "registered_candidates": [
+        "APP-05-F1"
+      ],
+      "retained_candidates": [
+        "APP-05-F1"
+      ],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "APP-07",
+      "author_verdict": "partial",
+      "rules": [
+        {
+          "id": "APP-07.01",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "APP-07.02",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "APP-07.03",
+          "author_verdict": "undecidable"
+        },
+        {
+          "id": "APP-07.04",
+          "author_verdict": "partial"
+        }
+      ],
+      "registered_candidates": [
+        "APP-07-F1",
+        "APP-07-F2",
+        "APP-07-F3"
+      ],
+      "retained_candidates": [
+        "APP-07-F1",
+        "APP-07-F2",
+        "APP-07-F3"
+      ],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "CAT-05",
+      "author_verdict": "partial",
+      "rules": [
+        {
+          "id": "CAT-05.01",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "CAT-05.02",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "CAT-05.03",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "CAT-05.04",
+          "author_verdict": "partial"
+        }
+      ],
+      "registered_candidates": [
+        "CAT-05-F1"
+      ],
+      "retained_candidates": [
+        "CAT-05-F1"
+      ],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "CAT-08",
+      "author_verdict": "partial",
+      "rules": [
+        {
+          "id": "CAT-08.01",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "CAT-08.02",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "CAT-08.03",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "CAT-08.04",
+          "author_verdict": "implemented"
+        }
+      ],
+      "registered_candidates": [
+        "CAT-08-F1"
+      ],
+      "retained_candidates": [
+        "CAT-08-F1"
+      ],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "DL-06",
+      "author_verdict": "implemented",
+      "rules": [
+        {
+          "id": "DL-06.01",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "DL-06.02",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "DL-06.03",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "DL-06.04",
+          "author_verdict": "implemented"
+        }
+      ],
+      "registered_candidates": [],
+      "retained_candidates": [],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "DL-15",
+      "author_verdict": "partial",
+      "rules": [
+        {
+          "id": "DL-15.01",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "DL-15.02",
+          "author_verdict": "absent"
+        },
+        {
+          "id": "DL-15.03",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "DL-15.04",
+          "author_verdict": "absent"
+        }
+      ],
+      "registered_candidates": [
+        "DL-15-F1"
+      ],
+      "retained_candidates": [
+        "DL-15-F1"
+      ],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "PKG-06",
+      "author_verdict": "implemented",
+      "rules": [
+        {
+          "id": "PKG-06.01",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "PKG-06.02",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "PKG-06.03",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "PKG-06.04",
+          "author_verdict": "implemented"
+        }
+      ],
+      "registered_candidates": [],
+      "retained_candidates": [],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "PKG-08",
+      "author_verdict": "partial",
+      "rules": [
+        {
+          "id": "PKG-08.01",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "PKG-08.02",
+          "author_verdict": "undecidable"
+        },
+        {
+          "id": "PKG-08.03",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "PKG-08.04",
+          "author_verdict": "partial"
+        }
+      ],
+      "registered_candidates": [
+        "PKG-08-F1",
+        "PKG-08-F2"
+      ],
+      "retained_candidates": [
+        "PKG-08-F1",
+        "PKG-08-F2"
+      ],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "RUN-05",
+      "author_verdict": "partial",
+      "rules": [
+        {
+          "id": "RUN-05.01",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "RUN-05.02",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "RUN-05.03",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "RUN-05.04",
+          "author_verdict": "undecidable"
+        }
+      ],
+      "registered_candidates": [
+        "RUN-05-F1",
+        "RUN-05-F2"
+      ],
+      "retained_candidates": [
+        "RUN-05-F1",
+        "RUN-05-F2"
+      ],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "RUN-06",
+      "author_verdict": "partial",
+      "rules": [
+        {
+          "id": "RUN-06.01",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "RUN-06.02",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "RUN-06.03",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "RUN-06.04",
+          "author_verdict": "absent"
+        }
+      ],
+      "registered_candidates": [
+        "RUN-06-F1",
+        "RUN-06-F2"
+      ],
+      "retained_candidates": [
+        "RUN-06-F1",
+        "RUN-06-F2"
+      ],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "SAVE-04",
+      "author_verdict": "implemented",
+      "rules": [
+        {
+          "id": "SAVE-04.01",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "SAVE-04.02",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "SAVE-04.03",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "SAVE-04.04",
+          "author_verdict": "implemented"
+        }
+      ],
+      "registered_candidates": [],
+      "retained_candidates": [],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "SAVE-07",
+      "author_verdict": "partial",
+      "rules": [
+        {
+          "id": "SAVE-07.01",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "SAVE-07.02",
+          "author_verdict": "absent"
+        },
+        {
+          "id": "SAVE-07.03",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "SAVE-07.04",
+          "author_verdict": "implemented"
+        }
+      ],
+      "registered_candidates": [],
+      "retained_candidates": [],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "UPD-03",
+      "author_verdict": "partial",
+      "rules": [
+        {
+          "id": "UPD-03.01",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "UPD-03.02",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "UPD-03.03",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "UPD-03.04",
+          "author_verdict": "implemented"
+        }
+      ],
+      "registered_candidates": [
+        "UPD-03-F1"
+      ],
+      "retained_candidates": [
+        "UPD-03-F1"
+      ],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "UPD-04",
+      "author_verdict": "implemented",
+      "rules": [
+        {
+          "id": "UPD-04.01",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "UPD-04.02",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "UPD-04.03",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "UPD-04.04",
+          "author_verdict": "implemented"
+        }
+      ],
+      "registered_candidates": [],
+      "retained_candidates": [],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "OPS-04",
+      "author_verdict": "partial",
+      "rules": [
+        {
+          "id": "OPS-04.01",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "OPS-04.02",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "OPS-04.03",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "OPS-04.04",
+          "author_verdict": "partial"
+        }
+      ],
+      "registered_candidates": [
+        "OPS-04-F1"
+      ],
+      "retained_candidates": [
+        "OPS-04-F1"
+      ],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "OPS-08",
+      "author_verdict": "partial",
+      "rules": [
+        {
+          "id": "OPS-08.01",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "OPS-08.02",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "OPS-08.03",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "OPS-08.04",
+          "author_verdict": "implemented"
+        }
+      ],
+      "registered_candidates": [
+        "OPS-08-F1",
+        "OPS-08-F2"
+      ],
+      "retained_candidates": [
+        "OPS-08-F1",
+        "OPS-08-F2"
+      ],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "NFR-01",
+      "author_verdict": "partial",
+      "rules": [
+        {
+          "id": "NFR-01.01",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "NFR-01.02",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "NFR-01.03",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "NFR-01.04",
+          "author_verdict": "partial"
+        }
+      ],
+      "registered_candidates": [
+        "NFR-01-F1",
+        "NFR-01-F2"
+      ],
+      "retained_candidates": [
+        "NFR-01-F2"
+      ],
+      "acceptance": "unchanged; not accepted by source review"
+    },
+    {
+      "id": "NFR-10",
+      "author_verdict": "partial",
+      "rules": [
+        {
+          "id": "NFR-10.01",
+          "author_verdict": "partial"
+        },
+        {
+          "id": "NFR-10.02",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "NFR-10.03",
+          "author_verdict": "implemented"
+        },
+        {
+          "id": "NFR-10.04",
+          "author_verdict": "undecidable"
+        }
+      ],
+      "registered_candidates": [
+        "NFR-10-F1"
+      ],
+      "retained_candidates": [],
+      "acceptance": "unchanged; not accepted by source review"
+    }
+  ],
+  "acceptance_guard": {
+    "docs/hall/data/delivery-ledger.json": "12d7c74955f48f95c22c328161dd5908f3dd08bb15bacb91bae8cdfc7eae0f85",
+    "docs/hall/data/requirement-acceptance.json": "729a2e0fe097f63def27dbea333a5faf4382d0ddca3153e6e12e241e2053d7a8",
+    "docs/hall/data/requirement-acceptance.public-originals.json": "3ee1826bc9d1987767e3f3a96b60359f85c292d35321cf1bea43ca5bf6de5bee",
+    "docs/hall/data/requirement-acceptance.internal-botw.json": "17198c0ac01bbb032ee668fca8f4e15787ecffb5622beb02bb21baac22c45355"
+  },
+  "acceptance_summary": {
+    "delivery": {
+      "accepted": 2,
+      "pending": 12,
+      "deferred_by_user": 61
+    },
+    "rules": "360 in each of three ledgers remain unverified_current_candidate"
+  },
+  "execution_scope": {
+    "product_tests": "not rerun; prior exact-source records linked",
+    "phone": "deferred_by_user; not executed",
+    "deployment": "deferred_by_user; not executed",
+    "new_apk_or_release": "not created",
+    "program_changes": "none",
+    "browser": "not used",
+    "local_virtualization": "not used"
+  },
+  "checks": [
+    "post-release-review-v0.9.1-2026-12-03-record-checks.json",
+    "post-release-review-v0.9.1-2026-12-03-checks.json"
+  ],
+  "validation": {
+    "record_integrity": {
+      "passed": true,
+      "counts": {
+        "requirements": 18,
+        "rules": 72,
+        "candidates": 23,
+        "independent_challenge_results": 46,
+        "distinct_bounded_full_path_references": 828,
+        "frozen_referenced_files": 140,
+        "review_snapshot_files": 3,
+        "acceptance_files_unchanged": 4
+      },
+      "report": "docs/hall/verification/post-release-review-v0.9.1-2026-12-03-record-checks.json"
+    },
+    "documentation_contracts": {
+      "passed": true,
+      "groups": 8,
+      "report": "docs/hall/verification/post-release-review-v0.9.1-2026-12-03-checks.json"
+    },
+    "diff_check": "passed",
+    "product_tests": "not rerun; source-program unchanged",
+    "initial_review_tool_corrections": [
+      "Accepted both id/local_id author record fields.",
+      "Fixed one reverse citation end line from 28 to actual 26.",
+      "Separated frozen-source citations from published assigned-input snapshots; excluded prose punctuation from path parsing.",
+      "Initial check ran while C-spec was pending; final six paired challenge files all present."
+    ],
+    "publication_input_hashes": {
+      "staged_assigned_snapshots_matched": 18,
+      "frozen_source_inputs_matched": 9,
+      "line_endings": "repository LF",
+      "passed": true
+    }
+  },
+  "editorial_priority_notes": [
+    {
+      "id": "OPT-107",
+      "reason": "Assigned P3 for an unsupported presentation switch on two original modules, with no resource/save/admission impact. Independent reviewers confirm the source behavior; this report sets remediation priority."
+    }
+  ],
+  "publication_scope": "Documentation-only main update. No new release or APK. Original source snapshot, public release tag and private candidate identities remain separate."
+}

@@ -1,0 +1,164 @@
+{
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "perspective": "code",
+  "reviewer": "challenge091_c_code",
+  "results": [
+    {
+      "local_id": "NFR-01-F1",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "validation_gap",
+      "reason": "The measurements exist but stop at different boundaries from AC-N01. Api.send records through the catalogue response-body read, before JSON parsing, compatibility evaluation, Room commits and UI publication. Diagnostics copy that latest value; the inspected cached-start initialization path produces no corresponding interaction interval.",
+      "counterevidence": [
+        "Network work uses Dispatchers.IO and cached catalogue restoration exists. Server middleware and health summary provide bounded process-local request samples and server p95, refuting any claim that timings or caching are altogether absent.",
+        "Source inspection cannot establish a latency threshold breach or exclude measurements collected externally during a later authorized campaign."
+      ],
+      "source_refs": [
+        "android/app/src/main/java/org/nsa/hall/data/Api.kt:L131-L149",
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L142-L157",
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L202-L225",
+        "android/app/src/main/java/org/nsa/hall/MainActivity.kt:L44-L55",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L875-L880",
+        "services/catalog/app.py:L513-L526",
+        "services/catalog/app.py:L709-L728",
+        "docs/product/开发计划与验收矩阵.md:L160"
+      ],
+      "final_claim": "Retain only an instrumentation/acceptance-evidence limitation: existing fields cannot establish the required client endpoints or thirty independent reference-device samples. Total minus server duration remains an overhead residual rather than an isolated measured network interval.",
+      "recommendation": "Correlate startup, first interaction, request and visible-page endpoints, then obtain the separately authorized device samples without claiming numeric noncompliance from source alone."
+    },
+    {
+      "local_id": "NFR-01-F2",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "code_gap",
+      "reason": "Search renders visibleCatalogue.forEach inside ScrollPage, whose implementation is an ordinary vertically scrolling Column. Each matching loaded GameRow therefore enters composition and invokes Cover; HTTPS covers construct AsyncImage consumers without a viewport-driven lazy item boundary. Repository pagination appends distinct games rather than replacing the previous page.",
+      "counterevidence": [
+        "Requests fetch twenty-four entries, the service caps each page at fifty, and snapshot entry/payload budgets bound a search. This is accumulated eager rendering, not an unbounded single response.",
+        "Discover and library use LazyColumn. Cover boxes have explicit dimensions, and runtime handoff disables cover consumers, clears their memory cache and waits for acknowledgement before starting the game Activity."
+      ],
+      "source_refs": [
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L286-L294",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L585",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L618-L625",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L685",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L122-L126",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L235-L258",
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L202-L225",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L250-L262",
+        "services/catalog/app.py:L278-L287",
+        "services/catalog/catalogue_query.py:L43-L46",
+        "services/catalog/config.py:L104-L111"
+      ],
+      "final_claim": "The search route lacks lazy row/image-consumer composition as matching pages accumulate. This does not establish actual network-request counts, decode sizes, OOM, jank or either performance percentile on a device.",
+      "recommendation": "Use keyed lazy search items while retaining query binding, pagination, filters and saved navigation/scroll state."
+    },
+    {
+      "local_id": "NFR-10-F1",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "implementation_gap",
+      "reason": "Confirmed process loss after the runtime lease is released reaches finish(crashed), then recordSessionDiagnostic. The trace synthesizes RUNTIME_CRASHED, and known native event codes can override that default. Nevertheless, the observation bridge passes only attempt, game, release, category and outcome; UsageObservations.record consequently receives its empty code default and omits event.code.",
+      "counterevidence": [
+        "Whitelisted codes survive in the bounded local session trace and explicit diagnostic attachment. Phase outcomes and release/App/device attribution still reach optional observations; the server stores received raw events faithfully.",
+        "Consent checks, withdrawal cancellation, epoch fencing, deduplication, bounded outbox and seven-day expiry remain effective. Delivery and visibility checks can discard samples, so this is conditional on an attributable accepted event."
+      ],
+      "source_refs": [
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L154-L158",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L305-L312",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L365-L370",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt:L60-L89",
+        "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt:L27-L34",
+        "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt:L49-L75",
+        "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt:L83-L107",
+        "services/catalog/metrics.py:L55-L85",
+        "docs/engineering/contracts/operations-extension.schema.json:L507-L510"
+      ],
+      "final_claim": "Existing stable runtime failure codes are lost specifically at the optional raw-observation bridge. Do not describe local diagnostics as missing codes or imply that supplying code alone adds an error-code dimension to current aggregates.",
+      "recommendation": "Forward the effective whitelisted trace/event code, including synthesized terminal codes, while preserving consent, deduplication and exclusion of private exception/context data."
+    },
+    {
+      "local_id": "OPS-04-F1",
+      "disposition": "narrow",
+      "priority": "P2",
+      "kind": "conditional_storage_design_gap",
+      "reason": "Single uploads below 64 MiB receive a 900-second PutObject capability for the final object key. Explicit signing parameters contain no expected digest or once-only condition. Completion verifies current bytes but only changes database state/ETag; later reads and GET grants select the key without a recorded VersionId.",
+      "counterevidence": [
+        "Upload requires an authorized role and random owned identity. Local PUT enforces state plus a post-stream revision/state/expiry lock; multipart part grants are bound to their upload ID. Neither path demonstrates completed-object replay.",
+        "Worker revalidation, exact independent approvals, signer restrictions and client hashes/certificates remain effective. Versioning is checked by deployment preflight and backups, but online consumers do not pin those versions. External provider/IAM conditions were not supplied."
+      ],
+      "source_refs": [
+        "services/catalog/app.py:L96-L103",
+        "services/catalog/app.py:L595-L648",
+        "services/catalog/app.py:L841-L883",
+        "services/catalog/storage.py:L36-L86",
+        "services/catalog/app.py:L195-L200",
+        "services/catalog/app.py:L378-L380",
+        "services/catalog/app.py:L539-L544",
+        "services/worker/main.py:L53-L102",
+        "services/worker/main.py:L139-L155",
+        "services/catalog/approvals.py:L21-L38",
+        "services/catalog/approvals.py:L57-L74",
+        "services/signing/main.py:L48-L69",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L219-L234",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L251-L258",
+        "android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt:L69-L90",
+        "devtools/hall_ops.py:L60-L64",
+        "devtools/hall_backup.py:L118-L134",
+        "services/production.env.example:L1-L2"
+      ],
+      "final_claim": "Retain a conditional authorized-uploader design risk, lowered to P2 pending provider/policy evidence: if old single PUTs remain replayable, verified-key bytes can change. Downloads/APKs reject mismatches; image/material consumers may read changed bytes. No deployed exploit or client execution is established.",
+      "recommendation": "Seal staging uploads into an identity uploaders cannot rewrite, or enforce verified versions/digests/once-only writes across every consumer."
+    },
+    {
+      "local_id": "OPS-08-F1",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "observation_classification_gap",
+      "reason": "The download loop sets phase=downloading before validating a 206 response and hashing its payload. A wrong digest throws typed CHUNK_HASH_MISMATCH. The shared catch preserves that code but chooses category solely from phase, emitting transfer/failed rather than hash/failed. Server counters and the displayed summary group category/outcome and version/device/source, without code.",
+      "counterevidence": [
+        "The corrupt temporary block is rejected before copying into the archive and is deleted. Range/ETag validation remains enforced; complete-archive digest failures under verifying correctly enter hash/failed.",
+        "The stable code remains in the local transfer and optional raw event, so restricted raw-data inspection can distinguish the cause. Samples require consent, attribution, queue capacity and server acceptance; aggregate rows explicitly disclaim all-user rates."
+      ],
+      "source_refs": [
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L51-L59",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L198-L238",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L251-L258",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferFailure.kt:L12-L29",
+        "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt:L49-L80",
+        "services/catalog/metrics.py:L55-L85",
+        "services/catalog/metrics.py:L97-L106",
+        "services/catalog/db.py:L66-L75",
+        "services/admin/app.js:L33-L36"
+      ],
+      "final_claim": "For a delivered accepted corrupt-block sample, the existing panel merges an integrity failure into the transfer failure bucket for that group. This is observability misclassification, not an integrity bypass or a demonstrated population-wide failure rate.",
+      "recommendation": "Map validated integrity codes to hash failures independently of execution phase, retaining phase as separate detail and preserving existing rejection behavior."
+    },
+    {
+      "local_id": "OPS-08-F2",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "observation_classification_gap",
+      "reason": "Final publication/activation invokes admitCommit, which throws typed STORAGE_INSUFFICIENT if remaining bytes and reserve are unavailable. Installation.finish rethrows that specific error. Because TransferRunner remains in installing, its catch emits install/failed and retry/waiting, preserving the code but adding no storage observation. Current server aggregation and panel do not group by that code.",
+      "counterevidence": [
+        "The earlier space helper correctly emits storage/waiting. Final admission still prevents activation, records a warning and retains a verified candidate: failure reclamation removes only CREATED/EXTRACTED drafts.",
+        "Local task and accepted raw observation retain STORAGE_INSUFFICIENT. This scenario requires space to fall after the prior check and assumes consent, available queue capacity and accepted delivery; it does not establish actual device incidence or loss of installation/save protection."
+      ],
+      "source_refs": [
+        "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L94-L112",
+        "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L146-L165",
+        "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L244-L250",
+        "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L291-L309",
+        "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt:L36-L50",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L51-L59",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L120-L126",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L258-L259",
+        "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt:L49-L80",
+        "services/catalog/metrics.py:L81-L85",
+        "services/catalog/metrics.py:L97-L106",
+        "services/admin/app.js:L33-L36"
+      ],
+      "final_claim": "An accepted final-commit space rejection is absent from the panel's storage category and merged with other installation failures. The space guard itself remains effective.",
+      "recommendation": "Emit a deduplicated storage observation for this typed final-admission cause, or expose a bounded cause dimension that the panel actually consumes."
+    }
+  ]
+}

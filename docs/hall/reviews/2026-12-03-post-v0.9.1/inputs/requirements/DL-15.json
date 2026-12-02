@@ -1,0 +1,39 @@
+{
+  "id": "DL-15",
+  "priority": "P1",
+  "statement": "支持限速、调整任务顺序和“完成后开始”；自动开始仅在 App 前台、用户主动选择且没有其他游戏运行时执行，后台完成以通知提示。",
+  "rules": [
+    {
+      "id": "DL-15.01",
+      "text": "限速、重排和完成后开始属于 P1，首版只提供固定 FIFO 与手动开始。"
+    },
+    {
+      "id": "DL-15.02",
+      "text": "自动开始必须是该任务明确选择，且 App 前台、安装 ready、没有其他会话并再次检查条件。"
+    },
+    {
+      "id": "DL-15.03",
+      "text": "后台完成只发可见通知，不主动打开界面或旋转设备。"
+    },
+    {
+      "id": "DL-15.04",
+      "text": "取消或重建后按持久化选择判断，不能借默认值偷偷扩大自动开始范围。"
+    }
+  ],
+  "screens": [
+    "S05",
+    "S19"
+  ],
+  "owner": "Android / 传输调度",
+  "acceptance": [
+    "AC-D12"
+  ],
+  "work_items": [
+    "T-23"
+  ],
+  "technical_document": "../../engineering/04-transfer-install-save.md",
+  "implementation_status": "not_accepted",
+  "scope": "P1 deferred; requires scope change before implementation",
+  "supplemental_acceptance": [],
+  "review_depth": "source-deep"
+}

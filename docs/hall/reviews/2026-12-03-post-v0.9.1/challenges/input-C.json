@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "group": "C",
+  "candidates": [
+    {
+      "local_id": "NFR-01-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/NFR-01.json",
+      "requirement": "NFR-01",
+      "finding": {
+        "id": "NFR-01-F1",
+        "priority": "P2",
+        "kind": "validation_gap",
+        "rule_ids": [
+          "NFR-01.01"
+        ],
+        "title": "Existing timings stop before the required interactive endpoints",
+        "trigger": "Use existing catalogue diagnostics to evaluate AC-N01.",
+        "impact": "Latest HTTP elapsed/server_ms omit post-response evaluation, persistence and UI interaction, and supply no cached-startup samples. Numeric compliance cannot be determined; total minus server is not isolated network time.",
+        "evidence_refs": [
+          "android/app/src/main/java/org/nsa/hall/data/Api.kt:L132-L146",
+          "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L203-L225",
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L875-L880",
+          "services/catalog/app.py:L513-L526,L709-L728"
+        ],
+        "recommendation": "Correlate startup/first-interaction and request/operable-page endpoints; distinguish transport, server and UI intervals.",
+        "test": "Future authorized reference-device campaign: at least 30 independent samples per specified condition, with environment, failures and percentile method. Not executed."
+      }
+    },
+    {
+      "local_id": "NFR-01-F2",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/NFR-01.json",
+      "requirement": "NFR-01",
+      "finding": {
+        "id": "NFR-01-F2",
+        "priority": "P2",
+        "kind": "code_gap",
+        "rule_ids": [
+          "NFR-01.04"
+        ],
+        "title": "Search eagerly creates rows and image consumers for accumulated pages",
+        "trigger": "Search multiple matching pages, select matching status and repeatedly load more.",
+        "impact": "Ordinary Column/forEach composes offscreen results and starts their AsyncImage consumers as loaded pages grow. This violates lazy-image behavior without demonstrating OOM or latency failure.",
+        "evidence_refs": [
+          "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L202-L225",
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L286-L294,L585,L618-L625,L685"
+        ],
+        "recommendation": "Use keyed lazy search items and preserve query/scroll restoration.",
+        "test": "Compare composed rows and image requests at 24/240/1000 loaded results; offscreen requests must follow viewport demand. Not executed."
+      }
+    },
+    {
+      "local_id": "NFR-10-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/NFR-10.json",
+      "requirement": "NFR-10",
+      "finding": {
+        "id": "NFR-10-F1",
+        "priority": "P2",
+        "kind": "implementation_gap",
+        "rule_ids": [
+          "NFR-10.01"
+        ],
+        "title": "Runtime usage observations omit available stable failure codes",
+        "location": {
+          "path": "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt",
+          "line_start": 79,
+          "line_end": 89
+        },
+        "trigger": "With usage opt-in enabled and a known release, game-process death with released RuntimeLease reaches connectionLost -> finish(crashed) -> recordSessionDiagnostic(crashed).",
+        "path_evidence": [
+          "runtime/SessionController.kt:154-158,369-370 selects crashed after confirmed process loss.",
+          "runtime/SessionDiagnostics.kt:60-65 stores RUNTIME_CRASHED or known event.error_code in the local phase.",
+          "runtime/SessionDiagnostics.kt:79-89 calls UsageObservations.record with category/outcome only.",
+          "data/UsageObservations.kt:49-64 defaults code empty and consequently omits event.code.",
+          "services/catalog/metrics.py:81-85 retains the received raw event without recovering its missing code."
+        ],
+        "impact": "Consented phase failure counts survive, but raw observations cannot classify these runtime failures by their existing stable code.",
+        "existing_protections": "Local trace and explicitly attached filtered diagnostics retain the code. Runtime identity and stage remain. Optional reporting does not modify gameplay/saves; consent and retention bounds remain enforced.",
+        "recommendation": "Forward a whitelisted effective trace/event error code, including synthesized terminal codes, through the runtime observation bridge; keep private exception/context data excluded.",
+        "suggested_verification": "Later cover crashed and known-code fatal events with consent on/off: trace and permitted outbox must carry the same code, retain deduplication, and stop producing/transmitting after withdrawal.",
+        "verification_level": "source-confirmed caller/callee; no execution; independent refutation pending",
+        "refutation_notes": "The local error code is present; the finding is limited to its loss at the opt-in observation bridge. Server contract permits code but cannot infer an omitted value. OPS-08 hash/commit-storage classification candidates are not repeated."
+      }
+    },
+    {
+      "local_id": "OPS-04-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/OPS-04.json",
+      "requirement": "OPS-04",
+      "finding": {
+        "id": "OPS-04-F1",
+        "priority": "P1",
+        "kind": "conditional-authorized-uploader-integrity-and-availability",
+        "title": "S3 single PUT 的旧授权仍可改写已验证对象的最终键",
+        "rule_ids": [
+          "OPS-04.01"
+        ],
+        "confidence": "high source evidence; production reachability conditional",
+        "spec_refs": [
+          "docs/product/产品需求细则.md:L1216,L1222",
+          "docs/engineering/06-services-api.md:L69",
+          "docs/engineering/07-build-release-operations.md:L58-L61,L119"
+        ],
+        "source_refs": [
+          "services/catalog/app.py:L96-L103,L595-L609,L616-L648",
+          "services/catalog/storage.py:L36-L86",
+          "services/worker/main.py:L53-L102,L149-L155",
+          "services/catalog/approvals.py:L21-L38,L57-L74",
+          "services/signing/main.py:L48-L61",
+          "services/catalog/app.py:L187-L203,L311-L345,L378-L380,L404-L425,L479-L498,L539-L544"
+        ],
+        "trigger": [
+          "生产配置选用接受同一未到期预签名 PutObject 请求再次写入的 S3/S3 兼容提供器，且没有另行强制的不可覆盖存储策略。",
+          "具备 upload 权限的 builder/editor/qa/admin 为其新对象取得 single 授权（声明长度小于 64 MiB），或者后来持有该原始授权；不需要获取 bucket 全局写凭据或选择其他人的对象键。",
+          "先提交原定字节并完成验证；对象被构建/图片/证据/范围/App 更新引用，必要时由正常独立审核和发布流程接受。",
+          "在原 900 秒 PUT URL 仍有效期间再次向同一最终键上传不同字节；该请求直接到 S3，不经过 API 的 row.state/revision/owner 检查。可发生在 worker 回验后或已发布后。"
+        ],
+        "mechanism": "createArtifactUpload 生成新 ID，但 single 上传和后续读回/交付使用同一个最终 Key。presign 的显式参数只有 Bucket/Key（单 PUT 无额外 checksum、ContentLength、If-None-Match），complete 仅更新数据库 verified 并保存 ETag。没有将上传区封存到另一最终键，也没有存入并在 get_object/download_file/GET grant 使用 VersionId。审批和 signer 读取数据库已验证事实而不重新读取对象；原授权无法因这些数据库事实改变而失效。",
+        "impact": [
+          "同一 object_id/release_id 的可读字节可与已登记/已审查/已签名身份分离，违反不可原地替换的要求。",
+          "归档/索引/APK 的不同字节会被 Android 的强 ETag、完整长度/SHA-256、分块和 APK 证书校验拒绝，实际影响是下载/更新失败及重新获取损坏对象，不能据此声称已获得客户端任意代码执行。",
+          "封面/截图的 image_admission 和 MIME 来自原图；图片 URL 直接交给 AsyncImage，后续不逐次核对摘要，新字节可绕过原图片入库检查。",
+          "rights/evidence/runtime/SBOM 的按 ID 原始审阅 URL 会返回新字节；数据库范围/证据摘要与审批的 revision/facts 不因原始对象变化自动改变。后续未执行的 worker 回验能发现相关构建工件变化，但回验完成后的替换和未进入构建回验的图片/材料仍有窗口。"
+        ],
+        "existing_protection": [
+          "需要原对象上传能力且受 15 分钟期限约束；随机键、OIDC/RBAC、owner、对象范围和独立 reviewer/publisher 门槛均真实存在，普通玩家不能随意选择已发布键获取上传能力。",
+          "本地提供器旧 PUT 在 verified 后被状态检查拒绝，正在传输的 PUT 在最终 rename 前也有 revision/state/expiry 条件锁；不能把生产 S3 缺口泛化为本地直接重放成功。",
+          "multipart 客户端只有绑定 upload_id 的 upload_part 能力，完成合并后不能把它等同于最终键的独立 PutObject；本次不主张已完成 multipart 也能用原 part grant 改写。",
+          "真实完整回验、worker CAS/租约、肯定精确审批和独立签名仍有效；它们保护检查时刻的字节/数据库事实，不能撤销外部 PUT。",
+          "生产备份工具要求 bucket versioning 并记录版本，但版本仅写入备份 inventory，未进入运行时对象登记、签名引用或 GET 请求：devtools/hall_backup.py:L118-L134；因此不能用备份版本支持反驳在线最终键风险。",
+          "外置 IAM/bucket 写入条件或供应商策略可能阻止重放；未提供这些配置，未宣称真实部署已可利用。"
+        ],
+        "recommendation": "将客户端 PUT 仅授予独立暂存键；停止该暂存对象的写入后，核验并封存到上传主体不可写的最终身份，再交给审批和发行。可选方案须将已验证 VersionId/预期完整摘要或强制一次写入条件落实到所有读回与交付请求。仅启用版本历史、只存 ETag 或只修改数据库状态不能保证读到已验证版本。",
+        "validation": [
+          "在获授权的真实生产同类提供器隔离环境，用同一 single grant 分别在 complete 后、worker 成功后、发布后再次 PUT 不同字节；必须拒绝写入或所有消费者继续读取精确已验证版本。",
+          "覆盖小归档、file_index、chunk_index、封面/截图、rights_document、evidence、SBOM/runtime 和 APK；同时保留客户端拒绝摘要/ETag 不匹配的正向防护断言。",
+          "补充 multipart 完成后旧 part grant、版本化 bucket 最新版本变化、并发 PUT/complete 和验证期间替换的回归；固定验证使用与签名/交付相同的完整字节。"
+        ],
+        "verification_status": "source-confirmed conditional design gap; no live S3 request, exploit, deployment test or new automated probe executed"
+      }
+    },
+    {
+      "local_id": "OPS-08-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/OPS-08.json",
+      "requirement": "OPS-08",
+      "finding": {
+        "id": "OPS-08-F1",
+        "priority": "P2",
+        "kind": "implementation_mismatch",
+        "rule_ids": [
+          "OPS-08.01"
+        ],
+        "title": "Corrupt download blocks aggregate as transport failures",
+        "trigger": "Opted-in, attributable sample with successful queue delivery: a 206 response passes Range/ETag validation but contains an incorrect chunk digest.",
+        "code_refs": [
+          "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L198,L219-L234,L52-L59",
+          "android/app/src/main/java/org/nsa/hall/transfer/TransferFailure.kt:L14-L20,L28-L29",
+          "services/catalog/metrics.py:L84-L85,L97-L105",
+          "services/catalog/db.py:L66-L75; services/admin/app.js:L36"
+        ],
+        "impact": "CHUNK_HASH_MISMATCH occurs in downloading, so phase-only classification emits transfer/failed, not hash/failed. Aggregate keys omit code; the panel merges this integrity failure with transport failures for the same group.",
+        "controls": "The block is rejected before archive publication; the typed code remains in the local task and raw optional event. Complete-archive verification correctly uses hash. No integrity bypass is alleged.",
+        "recommendation": "Classify integrity errors by validated error meaning independently of execution phase, preserving phase as separate detail.",
+        "test": "Future regression: valid 206 headers with corrupt payload yields one hash failure; compare full-archive mismatch, network timeout, and user cancellation. Assert grouped results after accepted upload. Not executed."
+      }
+    },
+    {
+      "local_id": "OPS-08-F2",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/OPS-08.json",
+      "requirement": "OPS-08",
+      "finding": {
+        "id": "OPS-08-F2",
+        "priority": "P2",
+        "kind": "implementation_mismatch",
+        "rule_ids": [
+          "OPS-08.02"
+        ],
+        "title": "Final installation space rejection is absent from storage observations",
+        "trigger": "After the early space check passes, available space falls below the reserve before final installation commit; the optional sample is accepted.",
+        "code_refs": [
+          "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L107-L112,L152-L163,L244-L250",
+          "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt:L39,L49-L50",
+          "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L53-L59,L120-L126,L258",
+          "services/catalog/metrics.py:L84-L85,L97-L105; services/admin/app.js:L36"
+        ],
+        "impact": "Typed STORAGE_INSUFFICIENT propagates under installing and becomes install/failed plus retry/waiting. Only the earlier space helper emits storage/waiting; code is absent from aggregation, so operators cannot separate this actual installation-space rejection from other installation failures.",
+        "controls": "Final admission prevents activation, preserves the verified candidate, and retains the local error code. Earlier space waits are correctly observable.",
+        "recommendation": "Emit a storage observation for typed insufficient-space failures at final commit, or expose a bounded error dimension that preserves this cause across stages.",
+        "test": "Future regression: lower available bytes after candidate verification, assert no activation and one visible storage rejection; compare early storage wait and unrelated installation failure. Not executed."
+      }
+    }
+  ],
+  "instruction": "Try to refute each candidate. Preserve exact existing protections and scope. No original author self-review. Program/acceptance/deployment unchanged."
+}

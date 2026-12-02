@@ -1,0 +1,296 @@
+{
+  "schema": 1,
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "group": "B",
+  "candidates": [
+    {
+      "local_id": "DL-15-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/DL-15.json",
+      "requirement": "DL-15",
+      "finding": {
+        "id": "DL-15-F1",
+        "priority": "P2",
+        "kind": "implementation_gap",
+        "rule_ids": [
+          "DL-15.03"
+        ],
+        "title": "Background success does not send a completed notification",
+        "spec_refs": [
+          "docs/product/产品需求细则.md:L553"
+        ],
+        "code_refs": [
+          "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L45,L245,L258-L260",
+          "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L94-L105",
+          "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt:L50-L61",
+          "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt:L24-L26,L39-L43,L53-L55",
+          "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt:L22-L28",
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L371,L450"
+        ],
+        "trigger": "User enables completion reminders, permits OS notifications and the downloads channel, confirms a download, backgrounds the hall, and the task successfully installs. Completion reaches Room completed, but no success notification is posted. UIDT removes the ongoing job notification at job end; the legacy worker returns success without posting a terminal notification.",
+        "consequence": "The user receives no explicit successful-completion notification and must revisit the download history to learn the game is ready. This is independent of optional speed limits, ordering controls and auto-launch; it is not a P0 issue or merely a progress-stage wording discrepancy.",
+        "protections": [
+          "Completed state and ready installation remain persisted and are visible in the download history.",
+          "No completion path starts GameActivity or changes orientation; user interaction is required for game start.",
+          "Notification permission denial, a blocked channel or a disabled reminder preference can legitimately suppress optional terminal reminders; the finding assumes those permit delivery."
+        ],
+        "recommendation": "After durable successful completion, post a task-bound terminal notification respecting the user's reminder preference and OS notification permission/channel. Make completion delivery recoverable and deduplicated across journal replay; a tap should open the relevant hall task without automatically launching a game.",
+        "validation": {
+          "performed": "Static production-source tracing and targeted searches only; no tests or device execution.",
+          "proposed": [
+            "With reminders/permission/channel enabled, background one successful task on both scheduling branches and verify a completed notification remains after execution ends.",
+            "Replay completion recovery and verify one task-bound terminal notice; disable reminders or OS permission and verify suppression without surprise navigation/orientation."
+          ]
+        },
+        "confidence": "high"
+      }
+    },
+    {
+      "local_id": "PKG-08-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/PKG-08.json",
+      "requirement": "PKG-08",
+      "finding": {
+        "id": "PKG-08-F1",
+        "priority": "P2",
+        "kind": "implementation",
+        "rules": [
+          "PKG-08.04"
+        ],
+        "title": "Native pipeline record escapes cache-only cleanup into immutable resources",
+        "trigger": "Select the explicit hall Vulkan slot and reach its first replay submission. prewarm_start reads/rewrites package_root/vk_pipelines.bin before the DM_VK_NOPREWARM check, including the current fixed custom-driver configuration. Then use the advertised graphics-cache clearing action.",
+        "impact": "The action leaves generated pipeline metadata behind, so it cannot independently reset the complete native cache scope. For a signed file index excluding that generated file, a later otherwise-admitted exact file-set validation rejects the resource tree; callers through checkInstalledIntegrity mark it repair_required. That secondary consequence is conditional on full-validation admission, not claimed as observed device behavior or current Vulkan health acceptance.",
+        "spec_refs": [
+          "docs/product/产品需求细则.md:L676,L685",
+          "docs/engineering/04-transfer-install-save.md:L90",
+          "docs/engineering/decisions/0005-client-guardrails-and-cache.md:L13"
+        ],
+        "code_refs": [
+          "nxnative/dm/android/hall_adapter.c:L124-L127",
+          "nxnative/dm/android/gfx_vk_exec.c:L177-L178,L930-L942",
+          "devtools/hall_local.py:L100-L110",
+          "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L472,L492-L505,L448-L452",
+          "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt:L39-L49",
+          "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt:L45-L54,L85-L91,L98-L106"
+        ],
+        "recommendation": "For unified hall builds route vk_pipelines.bin through the same bound cache root as the opaque Vulkan cache. Preserve standalone behavior. Handle existing identified generated records with an ownership-checked migration that does not remove signed resources or user data.",
+        "verification": "Future native-consumer coverage should reach first replay with prewarm both disabled and enabled, assert generated files only under cache_root, clear cache and verify both records are removed/recreated independently, and check the signed package inventory and save/settings bytes remain unchanged. Exercise strict inventory validation against the real generated path. No test was run in this review.",
+        "refutation_checked": [
+          "DM_VK_NOPREWARM does not avoid the file read/rewrite because its check follows fopen/write at gfx_vk_exec.c:L941-L942.",
+          "front_android.c:L1253 preserves the pre-set hall DM_ROOT rather than redirecting it to cache_root.",
+          "The two public software-rendered originals do not execute this Vulkan consumer; finding scope is the explicitly selected hall Vulkan integration.",
+          "Current custom hall driver fallback is refused, so this finding does not assume an unsupported driver switch or unused alternative."
+        ]
+      }
+    },
+    {
+      "local_id": "PKG-08-F2",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/PKG-08.json",
+      "requirement": "PKG-08",
+      "finding": {
+        "id": "PKG-08-F2",
+        "priority": "P3",
+        "kind": "implementation",
+        "rules": [
+          "PKG-08.01",
+          "PKG-08.04"
+        ],
+        "title": "Native cache observations are not separately presented from content preparation",
+        "trigger": "Open S06 or launch a Vulkan-backed game with a cold, reused or rebuilt native pipeline cache.",
+        "impact": "The player sees content-transfer progress and generic module/window preparation, while available native-cache bytes/counts remain in logs. There is no independently observed cache creation/reuse/rebuild presentation, so the two required work types cannot be distinguished in the app.",
+        "spec_refs": [
+          "docs/product/产品需求细则.md:L682,L685"
+        ],
+        "code_refs": [
+          "porter/pipeline.py:L601-L619",
+          "nxnative/dm/android/gfx_vk_core.c:L314-L323",
+          "nxnative/dm/android/gfx_vk_exec.c:L1021-L1026",
+          "nxnative/dm/android/hall_adapter.c:L82-L99",
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L319-L324,L777-L783",
+          "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L34-L37"
+        ],
+        "recommendation": "Expose separate native-cache observations such as absent/reused/rebuilding/not-required, observed bytes or elapsed work, alongside preconverted shader-content information. Keep unknown totals indeterminate and preserve existing cancellation/timeout protection; exact native percentages are not required.",
+        "verification": "Future UI/native-event coverage should distinguish cold, reused, rejected/rebuilt and software-rendered-not-required states without deriving cache progress from download completion. No UI/device test was run.",
+        "refutation_checked": [
+          "Offline shader conversion already counts and displays translated/total shaders; the finding is the missing separate app-side native-cache presentation.",
+          "The launch phase panel, cancellation and 120-second warning are real implemented protections, not absent.",
+          "Maintenance byte previews measure deletion scope, not cache preparation/reuse."
+        ]
+      }
+    },
+    {
+      "local_id": "RUN-05-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/RUN-05.json",
+      "requirement": "RUN-05",
+      "finding": {
+        "id": "RUN-05-F1",
+        "kind": "implementation_gap",
+        "priority": "P2",
+        "title": "Detail promotes editor input metadata without per-mode verification",
+        "rules": [
+          "RUN-05.01"
+        ],
+        "location": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L303-L306",
+        "trigger": "An authorized editor leaves controller in input_modes for a visible experimental/unverified release without verified controller evidence; a player opens its detail.",
+        "impact": "The player sees controller as an operation method even when that mode has no verified support record. A generic unverified-game badge does not qualify each claimed input method. This is a reachable source declaration gap, not a claim about current deployed catalogue rows or proof that a particular controller fails.",
+        "evidence": [
+          "services/admin/app.js:L10",
+          "services/catalog/app.py:L159-L176",
+          "services/catalog/app.py:L289-L299",
+          "services/catalog/app.py:L545-L582",
+          "services/catalog/compatibility.py:L24-L32",
+          "docs/engineering/contracts/domain.schema.json:L981-L989",
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L303-L306",
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L700"
+        ],
+        "protections_and_refutation": "Exact compatibility evidence and honest experimental/unverified badges exist; independent approval and explicit limitations declaration protect publication. Neither joins input_modes to validated controller/mode evidence. touch_pad=false protects only virtual-pad settings. The CLI metadata also mentions controller, but its main() currently lacks limitations_declared/known_limitations and publish() rejects that before registration (content_tools/publish.py:L98-L100/L156-L159); therefore this finding does not rely on that CLI automatically publishing those defaults.",
+        "recommendation": "Represent verified/experimental/unsupported status and mandatory inputs per game/release/mode; bind physical support to actual controller and exact artifact evidence. Display only verified support or clearly qualify unknown modes, and remove unconditional controller defaults. Preserve complete touch play without requiring hardware.",
+        "test": "Proposed only: create a visible release with input_modes=[touch,controller] and no controller evidence, then with touch-only evidence; detail must not claim verified controller support. Add exact controller evidence and check only that declared scope is advertised. Verify declarations precede download. No such test was executed."
+      }
+    },
+    {
+      "local_id": "RUN-05-F2",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/RUN-05.json",
+      "requirement": "RUN-05",
+      "finding": {
+        "id": "RUN-05-F2",
+        "kind": "implementation_gap",
+        "priority": "P2",
+        "title": "Legacy detach and source changes do not invalidate retained physical input",
+        "rules": [
+          "RUN-05.02",
+          "RUN-05.03"
+        ],
+        "location": "nxnative/dm/android/front_android.c:L441-L445",
+        "trigger": "In an enabled legacy module, a mapped physical key/axis is nonzero, then that used controller disappears or touch resumes without a final release/neutral event and without entering the pause/reset path.",
+        "impact": "pad_watch restores the touch overlay but leaves g_btn/g_ax and HID P1 held state unchanged. touch_event writes the separate dm_input_set channel; HID fill continues to combine retained physical buttons/axes on every read, so touch takeover cannot guarantee stopping movement. Device-ID changes likewise do not form a reset boundary. This conditional source behavior is established; reproduction on a specific Bluetooth/USB controller and Android version is not.",
+        "evidence": [
+          "nxnative/dm/android/front_android.c:L278-L287",
+          "nxnative/dm/android/front_android.c:L399-L447",
+          "nxnative/dm/android/front_android.c:L885",
+          "nxnative/dm/android/front_android.c:L927-L928",
+          "nxnative/dm/android/front_android.c:L954-L987",
+          "nxnative/dm/host/hle_hid.c:L49-L64",
+          "nxnative/dm/host/hle_hid.c:L225-L245"
+        ],
+        "protections_and_refutation": "Mapped ACTION_UP and neutral motion release ordinary input. menu_open clears published held values; background/resume/queue loss invoke the epoch reset including HID state and stale-event rejection. But watcher removal calls none of those; polling HID consumes latches, not held values, and P1 is always present in dm_pad_players. OS-synthesized neutral/release events could mask this on some devices. Originals do discrete moves and do not retain this legacy physical-axis state. Internal legacy scope and absent physical acceptance reduce severity; no public-controller failure is claimed.",
+        "recommendation": "Make device removal, active-controller replacement and explicit touch takeover invalidate input on the owning input thread, clearing physical held values, axes, pending edges and touch ownership; gate stale events from the old device/generation. Preserve the working lifecycle reset and touch fallback. Route focus-only loss through an equally explicit input-release boundary.",
+        "test": "Proposed only: for the legacy event/consumer path, publish held direction/button, remove or replace the device without a final neutral event, resume touch, and assert successive HID reads remain neutral. Include one removed used device while another remains attached, stale queued events, focus-only loss, background/resume and fresh neutral gating. Physical AC-R03 must later use a specifically declared controller and exact APK; neither this test nor hardware acceptance was executed."
+      }
+    },
+    {
+      "local_id": "RUN-06-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/RUN-06.json",
+      "requirement": "RUN-06",
+      "finding": {
+        "id": "RUN-06-F1",
+        "kind": "implementation_gap",
+        "priority": "P2",
+        "title": "Common pause menu cannot open controls or return from portrait S17 in the same session",
+        "rules": [
+          "RUN-06.01",
+          "RUN-06.04"
+        ],
+        "location": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L143-L155",
+        "trigger": "During an entered game, use system Back and try to adjust the game's supported controls, picture or sound settings while retaining the running session.",
+        "consequence": "The pause dialog offers only continue or return to hall. There is no route to portrait S17 and back to the original paused session. Originals have no alternate native settings menu; the legacy layout editor is a separate landscape overlay and does not complete this flow. The player must end the session to reach ordinary hall management settings, losing any uncommitted in-memory progress if they choose that exit.",
+        "evidence": [
+          "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L143-L165",
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L328",
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L358-L367",
+          "android/app/src/main/java/org/nsa/hall/MainActivity.kt:L79-L85",
+          "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt:L27-L28"
+        ],
+        "refutation_checked": "Existing PlaybackGate/bootstrap/native pause logic does freeze input; no input-leak finding is asserted. Legacy menu Edit layout is real (front_android.c L504/L683-L699), but it stays in the landscape native Activity, has no hall bridge, and unified-hall Back deliberately returns unhandled to Java (L937-L940). Existing same-game Activity reuse is not a settings navigation action.",
+        "recommendation": "Add the declared controls action and an authenticated same-session S17 navigation/return flow. Keep the runtime paused across portrait settings and restore the same paused landscape session on apply/cancel/back, without another native start. Continue to expose only module-supported controls.",
+        "test": "On each original module and a pad-capable legacy module, enter a game, open system Back, open S17, apply/cancel/back, and verify unchanged session_id/generation/PID, one native start, frozen/stale-input rejection, portrait settings then landscape return, and unchanged values after cancelling a draft. Include session-ended and persistence-failure paths. These are proposed tests, not executed acceptance."
+      }
+    },
+    {
+      "local_id": "RUN-06-F2",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/RUN-06.json",
+      "requirement": "RUN-06",
+      "finding": {
+        "id": "RUN-06-F2",
+        "kind": "implementation_gap",
+        "priority": "P2",
+        "title": "Performance switch is rendered for original modules that never consume it",
+        "rules": [
+          "RUN-06.02"
+        ],
+        "location": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L366",
+        "trigger": "Manage 2048 or Fifteen, enable 显示性能信息, and start that game again.",
+        "consequence": "Room records show_performance and SessionController writes fps=1, but neither original module reads that file/key or renders performance data. The displayed setting has no effect even after the advertised next launch.",
+        "evidence": [
+          "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L361-L366",
+          "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L227-L241",
+          "android/native-games/2048/game.c:L176-L193",
+          "android/native-games/2048/game.c:L277-L289",
+          "android/native-games/fifteen/game.c:L183-L200",
+          "android/native-games/fifteen/game.c:L281-L293",
+          "docs/engineering/contracts/runtime-registry.schema.json:L67-L85"
+        ],
+        "refutation_checked": "OPT-88 correctly gates the unrelated touch-pad/haptics group with touch_pad=false (HallApp L362-L364; hall_local.py L82); it does not gate the performance group. Audio=false is consumed by both original modules. Legacy settings_load reads fps (front_android.c L99), dm_overlay_fps checks it (L468), and gfx_vk_present.c L582-L594/L679 draws measured FPS: this is a module-specific gap, not a universal no-op claim.",
+        "recommendation": "Declare performance-display support per runtime slot with a false/unsupported default, and generate S17 from that declaration; either hide this switch for originals or implement and verify their real performance display before advertising it. Preserve the existing touch_pad gate.",
+        "test": "Assert original slot capabilities produce no inert performance/pad/haptics controls and preserve their working audio control. For a declared FPS-capable legacy slot, toggle off/on, restart, verify the actual overlay follows the persisted value and shows measured/unknown data rather than a promised target. Include absent-capability and invalid-slot fallbacks. Proposed only."
+      }
+    },
+    {
+      "local_id": "UPD-03-F1",
+      "record": "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/UPD-03.json",
+      "requirement": "UPD-03",
+      "finding": {
+        "local_id": "UPD-03-F1",
+        "rule_ids": [
+          "UPD-03.03"
+        ],
+        "priority": "P2",
+        "kind": "code_gap",
+        "summary": "Explicit old-version collection omits advance disclosure of lost rollback choices.",
+        "trigger": "Three healthy compatible releases r0/r1/r2, r2 active, no save/backup reference to r0. Explicit deletion of local saves/backups can produce this state while retaining install health facts. Click Manage -> clean unreferenced old versions.",
+        "impact": "Collector retains r2 and one rollback candidate r1 but removes otherwise selectable r0 resources/row/health without explaining that loss beforehand. No silent sole-usable-version deletion is alleged.",
+        "recommendation": "Preview the concrete removal set and resulting recovery limits; require confirmation and revalidate health/references/scope before deletion.",
+        "test": "Proposed only, not run: three healthy compatible releases without backup references; preview must name r0 and lost recovery, cancel must retain it, confirm may remove it; pre-health collection must still reject.",
+        "spec_refs": [
+          {
+            "file": "docs/product/产品需求细则.md",
+            "start": 1077,
+            "end": 1077
+          }
+        ],
+        "code_refs": [
+          {
+            "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+            "start": 330,
+            "end": 330
+          },
+          {
+            "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+            "start": 98,
+            "end": 131
+          },
+          {
+            "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt",
+            "start": 38,
+            "end": 55
+          },
+          {
+            "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+            "start": 468,
+            "end": 470
+          },
+          {
+            "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+            "start": 505,
+            "end": 506
+          }
+        ],
+        "counterevidence": [
+          "The click is explicit, and current health/full integrity/no pending operations are required.",
+          "Active release, one qualified rollback and save/backup origins remain protected.",
+          "General destructive maintenance already previews and confirms its scope; that confirmation does not cover this direct collect call."
+        ],
+        "confidence": "high"
+      }
+    }
+  ],
+  "instruction": "Try to refute each candidate. Preserve exact existing protections and scope. No original author self-review. Program/acceptance/deployment unchanged."
+}

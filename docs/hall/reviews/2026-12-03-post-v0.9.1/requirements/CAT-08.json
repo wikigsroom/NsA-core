@@ -1,0 +1,140 @@
+{
+  "requirement_id": "CAT-08",
+  "priority": "P0",
+  "statement": "目录、封面与最近一次兼容结果可缓存。离线或目录更新失败时展示缓存时间；旧缓存不能覆盖本地已知的包撤回或严重故障限制。",
+  "source_commit": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "review_depth": "source-deep",
+  "review_scope": "All four CAT-08 rules; catalogue, detail, cover references, compatibility and durable policy cache paths only.",
+  "verdict": "partial",
+  "confidence": "high",
+  "specification": [
+    {"file": "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/CAT-08.json", "section": "Exact assigned requirement and four rules"},
+    {"file": "docs/product/产品需求细则.md", "start": 268, "end": 281},
+    {"file": "docs/engineering/05-data-state.md", "start": 32, "end": 34},
+    {"file": "docs/engineering/06-services-api.md", "start": 38, "end": 39},
+    {"file": "docs/engineering/06-services-api.md", "start": 55, "end": 63},
+    {"file": "docs/product/开发计划与验收矩阵.md", "start": 81, "end": 81, "acceptance": "AC-C04"},
+    {"file": "docs/product/开发计划与验收矩阵.md", "start": 259, "end": 259, "acceptance": "CON-13"}
+  ],
+  "rules": [
+    {
+      "id": "CAT-08.01",
+      "text": "缓存目录元数据、封面引用与支持结果，记录 etag、快照、采集时间及作用域。",
+      "verdict": "partial",
+      "evidence": [
+        {"file": "android/app/src/main/java/org/nsa/hall/data/CatalogueBinding.kt", "start": 6, "end": 17, "reason": "Endpoint/query/genre identity and matching intent/snapshot restoration."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 203, "end": 225, "reason": "Stores summaries with cover references, evaluated support, server updated_at and next_cursor in one transaction; raw snapshot_id, ETag and distinct fetched_at are not copied."},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt", "start": 7, "end": 17, "reason": "APK/registry/capability/runtime execution identity and conservative invalidation."},
+        {"file": "services/catalog/catalogue_query.py", "start": 54, "end": 106, "reason": "Server-side scope and generation binding; 900-second snapshot TTL clipped to rights boundaries."}
+      ],
+      "reasoning": "Substantial caching exists. The specified validator/identity record is incomplete; field differences alone are not a separate finding because server cursor checks protect normal page continuation. F1 establishes the consumed admission-continuity gap.",
+      "findings": ["CAT-08-F1"]
+    },
+    {
+      "id": "CAT-08.02",
+      "text": "离线读取最近可用缓存，标出时间；网络失败不把已缓存目录清空。",
+      "verdict": "implemented",
+      "evidence": [
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 142, "end": 157, "reason": "Restores the matching catalogue context and cached timestamp."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 187, "end": 200, "reason": "Changed requests are cleared to avoid mislabelling; matching requests retain their cached list."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 230, "end": 254, "reason": "Failure preserves catalogue; detail uses cache for transient errors but refuses authoritative 401/403/404/410."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 237, "end": 239, "reason": "S01 cache time and retry."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 411, "end": 411, "reason": "S27 actual cached time/count or explicit no-cache explanation."}
+      ],
+      "reasoning": "Implemented for assigned S01/S27 catalogue recovery. The separate APP-05 search-page timestamp candidate is cross-referenced rather than duplicated. A deliberately changed query/endpoint is not treated as a network failure of the old request."
+    },
+    {
+      "id": "CAT-08.03",
+      "text": "局部缓存更新以事务/快照替换，不能拼接不同资格或不同快照的数据。",
+      "verdict": "partial",
+      "evidence": [
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 180, "end": 225, "reason": "Revision, request binding, commit lock and atomic cache/game writes protect ordinary replacement; missing evaluation results are ignored."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 236, "end": 245, "reason": "Detail has the same unmatched-evaluation publication path."},
+        {"file": "services/catalog/app.py", "start": 261, "end": 288, "reason": "Cursor owner/scope/TTL checks and fresh page visibility recheck prevent cross-snapshot cursor reuse."},
+        {"file": "services/catalog/app.py", "start": 300, "end": 310, "reason": "A successful evaluation omits each release that has become invisible."}
+      ],
+      "reasoning": "Atomic storage and pagination protections do not cover the later admission response being incomplete for the earlier metadata. F1 is a concrete visibility-change timing, not a hypothetical cache-key collision.",
+      "findings": ["CAT-08-F1"]
+    },
+    {
+      "id": "CAT-08.04",
+      "text": "已知版本阻断与可信根更新单独保留，普通缓存清理不能清除这些记录。",
+      "verdict": "implemented",
+      "evidence": [
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Api.kt", "start": 114, "end": 124, "reason": "Policy response bound to actual authenticated endpoint and installation ID."},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/PolicyState.kt", "start": 7, "end": 33, "reason": "Epoch rollback/equal-epoch divergence rejected; absent entries from narrower scopes retain known blocks."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 375, "end": 413, "reason": "Separately persists visibility-scoped signed policy, endpoint-wide merged release restrictions and cumulative revocations; final session claim checks durable blocks."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 472, "end": 507, "reason": "Cache and temporary cleanup targets exclude policy facts and root assets."},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "start": 69, "end": 92, "reason": "Signature/revocation enforcement; trusted root set is packaged in the APK asset."}
+      ],
+      "reasoning": "Known safety facts have independent persistence and enforcement. No OTA root-addition mechanism is claimed; APK root-set updates and policy revocations cannot be erased by the reviewed ordinary cleanup actions."
+    }
+  ],
+  "findings": [
+    {
+      "id": "CAT-08-F1",
+      "priority": "P2",
+      "kind": "behavior",
+      "title": "A missing admission evaluation still publishes the earlier release metadata as current",
+      "rules": ["CAT-08.01", "CAT-08.03"],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 276, "end": 278},
+        {"file": "docs/engineering/06-services-api.md", "start": 63, "end": 63}
+      ],
+      "code_refs": [
+        {"file": "services/catalog/app.py", "start": 131, "end": 144, "reason": "Unlisted releases and expired rights fail current visibility."},
+        {"file": "services/catalog/app.py", "start": 300, "end": 310, "reason": "Invisible R is omitted from a successful evaluation response."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 203, "end": 225, "reason": "Catalogue keeps unmatched R, commits it and clears the error/stale state."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 236, "end": 245, "reason": "Detail also retains metadata when evaluation returns no matching result."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 154, "end": 161, "reason": "All/experimental filters consume the retained metadata."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 299, "end": 314, "reason": "Successful detail has no cached warning and unverified status still offers download."}
+      ],
+      "trigger": [
+        "Catalogue or detail GET returns currently visible release R.",
+        "Before the following compatibility/evaluate request, R is ordinarily unlisted or its approved rights expire.",
+        "Evaluation returns HTTP 200 without R; Android only merges existing results and treats the earlier R metadata as a successfully refreshed cache."
+      ],
+      "impact": "Unavailable content remains exposed as freshly current in all/experimental catalogue views and detail can offer a download which subsequent live authorization rejects. This can persist across cache restoration; no unauthorized bytes or launch is established.",
+      "protections": [
+        "Fresh server catalogue pages recheck visibility; valid cursors cannot be moved between owners/scopes/snapshots (app.py:261-288).",
+        "Known severe blocks override summaries through localSupport/reconcileKnownBlocks and final session creation (HallRepository.kt:257-300,401-413).",
+        "Manifest and new grant checks re-evaluate availability before durable enqueue (HallRepository.kt:318-327; app.py:311-329).",
+        "F1 deliberately uses unlisting or rights expiry: policy reconciliation only maps blocked states, and policy.py:44-49 does not encode rights expiry."
+      ],
+      "recommendation": "Return explicit admission outcomes for every requested release and require complete, mutually compatible responses before committing a fresh cache. On admission omission restart a coherent snapshot or retain the old cache with stale presentation; preserve network-failure fallback.",
+      "test": "Not executed: insert a barrier after catalogue/detail GET; unlist or expire R before evaluation; return an empty evaluations array; assert no newly-current persisted catalogue/detail contains R, including after restart, while transient fallback and fresh grant refusal remain intact.",
+      "confidence": "high",
+      "validation": "source-only; not independently refuted in this assigned pass"
+    }
+  ],
+  "paths_walked": [
+    "MainActivity.initialize:45-55 -> HallRepository.initialize:128-164 -> restoreCatalogueContext -> persisted items/time -> S01/S27 cache explanation.",
+    "HallRepository.refresh:180-231 -> catalogue metadata -> separate compatibility/evaluate -> conditional merge -> localSupport -> revision/endpoint/transaction commit -> catalogue filter/card consumers.",
+    "HallRepository.detail:233-255 -> live detail -> separate evaluation -> localSupport -> GameRecord upsert; transient error -> cached detail; authoritative refusal -> no fallback.",
+    "Server catalogue_query.scope_key/snapshot_for -> owner-bound cursor -> current visible check -> evaluation omits later-invisible release -> Android incomplete merge.",
+    "Api.policyResponse -> signed scope/epoch acceptance -> endpoint-wide merged block/revocation facts -> reconcileKnownBlocks -> UI block set/final session policy check.",
+    "maintenancePlan/executeMaintenance -> explicit runtime-cache or temporary filesystem targets -> retained Room policy facts/APK trusted-key assets."
+  ],
+  "searched": [
+    {"scope": "Production Android hall and services/catalog", "patterns": ["cache|Cache|ETag|etag|scope|Scope|TTL|ttl|snapshot", "CatalogueBinding|restoreCatalogueContext"], "result": "Located and read catalogue/detail persistence, API metadata transport, request binding and the server materialized-snapshot implementation. Resource-transfer ETags are separate."},
+    {"scope": "services/catalog/app.py, catalogue_query.py, auth.py, policy.py", "patterns": ["visible|rights_allow|scope_key|snapshot_for|CAT_SCOPE_DENIED|internal", "If-None-Match|ETag|Cache-Control"], "result": "Read owner/scope/TTL and current visibility enforcement, evaluation omission, credential renewal and signed policy visibility. Ordinary refresh credentials retain scopes; invitation expiry alone is not asserted to downgrade an existing installation. JSON path emits no metadata ETag and middleware uses no-store."},
+    {"scope": "Production Android persistence/security/cleanup", "patterns": ["policy-revoked|trusted-keys|deleteFacts|clearAllTables", "reconcileKnownBlocks|compatibility-cache-identity|clearCache"], "result": "Read cumulative policy records, block overlay, signature roots and cleanup targets. No reviewed ordinary cleanup clears policy facts or APK root assets."},
+    {"scope": "Existing Android/service test sources", "patterns": ["CatalogueBinding|restoreCatalogueContext|acceptPolicy|mergeReleasePolicies|snapshot_id"], "result": "Located DevelopmentRoundTest, RecoveryBoundaryTest, test_completion_round and test_distribution; read CompatibilityCacheTest. No tests executed and no existing test result is claimed as new validation."}
+  ],
+  "ttl_and_cover_notes": [
+    "Server snapshot/cursor TTL is 900 seconds and can end at an earlier rights boundary (catalogue_query.py:94-102).",
+    "Server capability_context expires after 3600 seconds (app.py:300-310). It is reobtained for new grants; it is not a local presentation-cache TTL.",
+    "defaults.json:19-20 specifies 900-second cursor and 3600-second refresh defaults. MainActivity.kt:53-55 refreshes only policy on cached startup; the reviewed local catalogue restore applies no age limit. Age alone is not an independent finding because offline cache retention is permitted.",
+    "Cover object reference/URL are persisted with metadata. Image grant lifetime is 900 seconds (app.py:195-208), and HallApp.kt:618-639 provides failure placeholders. Offline raster availability and Coil internals were not established."
+  ],
+  "cross_references": [
+    "APP-05 active review: search-page cached-time presentation candidate; no duplicate CAT-08 finding.",
+    "CAT-05 active review: completed GPU-probe display invalidation candidate; no duplicate CAT-08 finding."
+  ],
+  "unverified": [
+    "No app, unit/instrumentation test, API probe, browser, phone/ADB, virtualization or deployment execution was performed.",
+    "Actual transport timing, production region/credential transitions, image-loader disk behavior and APK trust-root rollover were not exercised.",
+    "The metadata ETag/snapshot/acquisition-field mismatch is recorded in CAT-08.01 but is not independently promoted without consumer impact.",
+    "This assigned pass did not perform independent finding refutation and does not change acceptance or delivery ledgers."
+  ]
+}

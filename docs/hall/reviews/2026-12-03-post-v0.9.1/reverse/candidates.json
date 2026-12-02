@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "method": "reverse reading of delivery/navigation behavior; candidates await independent code and specification challenges; no additional full requirement verdicts",
+  "candidates": [
+    {
+      "local_id": "REV-DOC-F1",
+      "title": "Current validation navigation still points at previous execution record",
+      "priority": "P3",
+      "kind": "docs_gap",
+      "trigger": "A reader follows Current execution status in README.md or 本批实际测试数量 in README.zh-CN.md, or the Chinese version-notes row.",
+      "impact": "Readers are sent to v0.8.0 validation or v0.6.1 release notes rather than current v0.9.1; top-of-page current links already exist, so this is contradictory navigation and localization drift, not false device acceptance.",
+      "source_refs": [
+        "README.md:L165",
+        "README.zh-CN.md:L163",
+        "README.zh-CN.md:L186"
+      ],
+      "protections": [
+        "README.md:L3-L17 correctly records current scope/counts",
+        "README.zh-CN.md:L3-L17 correctly records current scope/counts",
+        "Historical device table is explicitly labeled 2026-11-07; do not remove provenance.",
+        "docs/hall/requirement-coverage.md:L9 explicitly preserves historical review status; those old partial labels alone are not a new source gap."
+      ],
+      "recommendation": "Centralize current validation/release links in paired language entries; preserve historical tables and exact artifact identity. Add a focused parity check for current version/record destinations.",
+      "validation": "Both current status anchors resolve to v0.9.1/v0.9.0 execution scopes as appropriate, both version rows lead to current notes, and historical device identities remain labeled."
+    },
+    {
+      "local_id": "REV-FEEDBACK-F1",
+      "title": "Feedback editing and draft persistence can race with completion",
+      "priority": "P2",
+      "kind": "code_gap",
+      "trigger": "While a feedback request is in flight the description/contact/category/diagnostic fields remain editable; user changes the draft before success. A later completion calls outbox.completed(), clears the entire encrypted state and navigates away, regardless of whether the draft is newer. A delayed draft save can conversely run after the clear.",
+      "impact": "A newer draft can be lost or an already-submitted draft can reappear; this concerns local draft lifecycle, not the already-fixed stable idempotency key. Exact UI interleaving is source-derived, not physically reproduced.",
+      "source_refs": [
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L807-L847",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L849-L864",
+        "android/app/src/main/java/org/nsa/hall/data/FeedbackOutbox.kt:L12-L26",
+        "android/app/src/main/java/org/nsa/hall/MainActivity.kt:L58"
+      ],
+      "protections": [
+        "FeedbackOutbox methods share a lock, preventing torn writes; it does not associate clear with intent/draft generation.",
+        "HallViewModel actionLock serializes perform actions; the LaunchedEffect draft saver runs independently.",
+        "Submit button is disabled while working; fields have no corresponding enabled gate.",
+        "Unchanged pending feedback keeps exact body/key/diagnostic upload; changing the body is explicitly a new intent."
+      ],
+      "recommendation": "Define draft revision ownership. Freeze editing through submission or preserve newer revisions; clear only the acknowledged intent/draft revision and coordinate or cancel/deconflict delayed saves. Include leaving-page behavior in the same state machine.",
+      "validation": "Hold feedback response, edit or leave/reopen, release success and verify the intended revision is retained/cleared. Force delayed persistence to finish on both sides of completion. Retry still reuses exact pending key/body/diagnostic."
+    },
+    {
+      "local_id": "REV-FEEDBACK-F2",
+      "title": "Feedback page leaving does not consult dirty/in-flight draft state",
+      "priority": "P2",
+      "kind": "code_gap",
+      "trigger": "Enter a nonempty feedback draft or start feedback submission, then use system Back/top navigation/privacy action before the operation ends.",
+      "impact": "The generic route/back functions navigate directly. FeedbackForm has no callback exposing dirty or in-flight status to that navigation; required leave confirmation is missing. Draft persistence/saveable state mitigate losses, but do not themselves provide the specified choice, and the submission callback may navigate later from a different page. Actual UI interleaving was not executed.",
+      "source_refs": [
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L164-L165",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L204",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L382",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L805-L873",
+        "android/app/src/main/java/org/nsa/hall/MainActivity.kt:L58"
+      ],
+      "spec_refs": [
+        "docs/product/页面与交互验收规格.md:L475"
+      ],
+      "protections": [
+        "Feedback draft debounced encrypted save and rememberSaveableStateHolder preserve many same-page returns.",
+        "Submit button is disabled while working.",
+        "Explicit new-intent confirmation protects unresolved request deduplication; it addresses a different transition from leaving the page."
+      ],
+      "recommendation": "Give S21 an explicit dirty/submitting/draft-revision owner; route all leaving actions through save/discard/stay or the specified confirmation, and suppress stale submission navigation after the owner page has changed. Coordinate with acknowledged-revision clearing from REV-FEEDBACK-F1.",
+      "validation": "Exercise Back, top back, privacy navigation and repeated entry with a dirty draft and held request; verify confirmation choices, exact draft persistence, stable request identity and absence of late page jumps."
+    }
+  ]
+}

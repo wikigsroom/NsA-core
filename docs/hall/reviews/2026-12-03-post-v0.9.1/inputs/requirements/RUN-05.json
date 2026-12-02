@@ -1,0 +1,39 @@
+{
+  "id": "RUN-05",
+  "priority": "P0",
+  "statement": "标注并验证游戏所需的输入方式；对已声明支持的物理手柄，连接、断开和切到触屏时释放旧按键，不出现持续移动。蓝牙或 USB 手柄不成为触屏可玩的前置要求。",
+  "rules": [
+    {
+      "id": "RUN-05.01",
+      "text": "详情声明触屏、手柄及每游戏必需输入，未验证能力不显示支持。"
+    },
+    {
+      "id": "RUN-05.02",
+      "text": "物理手柄接入、断开、切后台或切到触屏时清空原按键与摇杆状态。"
+    },
+    {
+      "id": "RUN-05.03",
+      "text": "手柄焦点可到达暂停/返回入口，断连后可通过触屏继续操作。"
+    },
+    {
+      "id": "RUN-05.04",
+      "text": "需要特定外设的内容在下载前说明，不能完成大包下载后才告知缺少必须输入。"
+    }
+  ],
+  "screens": [
+    "S17",
+    "S20"
+  ],
+  "owner": "Android / 原生运行层",
+  "acceptance": [
+    "AC-R03"
+  ],
+  "work_items": [
+    "T-14"
+  ],
+  "technical_document": "../../engineering/03-runtime-integration.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [],
+  "review_depth": "source-deep"
+}

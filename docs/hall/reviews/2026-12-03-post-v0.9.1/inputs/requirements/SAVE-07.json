@@ -1,0 +1,38 @@
+{
+  "id": "SAVE-07",
+  "priority": "P1",
+  "statement": "账号和云存档后续加入；同步需有游戏/版本/内容哈希、修改时间与冲突副本。离线可保存，联网冲突由用户选择，不默认用最后上传者覆盖本地。",
+  "rules": [
+    {
+      "id": "SAVE-07.01",
+      "text": "云存档和账号同步为 P1，P0 无隐式上传。"
+    },
+    {
+      "id": "SAVE-07.02",
+      "text": "同步记录保存组、来源版本、摘要、提交序号和时间，不能只用文件修改时间决定覆盖。"
+    },
+    {
+      "id": "SAVE-07.03",
+      "text": "联网冲突保留本地与远端两份，展示来源并由用户选择；离线继续本地提交。"
+    },
+    {
+      "id": "SAVE-07.04",
+      "text": "账号退出、删除和多设备迁移需要另行定义隐私与保留策略后开发。"
+    }
+  ],
+  "screens": [
+    "S15"
+  ],
+  "owner": "Android / 存档层",
+  "acceptance": [
+    "AC-S05"
+  ],
+  "work_items": [
+    "T-24"
+  ],
+  "technical_document": "../../engineering/04-transfer-install-save.md",
+  "implementation_status": "not_accepted",
+  "scope": "P1 deferred; requires scope change before implementation",
+  "supplemental_acceptance": [],
+  "review_depth": "source-deep"
+}

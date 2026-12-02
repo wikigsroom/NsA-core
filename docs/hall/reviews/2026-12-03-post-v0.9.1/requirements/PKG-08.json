@@ -1,0 +1,185 @@
+{
+  "requirement_id": "PKG-08",
+  "priority": "P0",
+  "review_date": "2026-12-03",
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "input": "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/PKG-08.json",
+  "scope": "Bounded source-only review of all four PKG-08 rules: release-time shader conversion versus on-device cache work; actual Android descriptor/native cache consumers; current slot/driver selection; first preparation/reuse, invalidation and cache-only repair. No source/test/ledger edits, tests, builds, device, ADB, browser, deployment, private materials or virtualization.",
+  "verdict": "partial",
+  "confidence": "high",
+  "statement": "首次创建本机图形缓存可显示独立准备状态，后续复用缓存；缓存键包含对应运行模块、图形驱动、着色器与系统条件。损坏缓存可重建，不能要求用户重下完整游戏才能清缓存。",
+  "document_refs": [
+    {"ref": "docs/product/产品需求细则.md:L676,L682-L687", "reason": "Exact requirement, four mandatory rules, AC-P07 and T-12."},
+    {"ref": "docs/engineering/04-transfer-install-save.md:L88-L90", "quote": "cache key=release+runtime/profile+shader+driver+GPU+OS；变更只失效对应缓存。clear-cache不动save/settings/package。"},
+    {"ref": "docs/engineering/decisions/0005-client-guardrails-and-cache.md:L13", "reason": "Runtime cache must be separate from immutable resources, with actual library/driver/OS binding; hall cache environment redirects the pipeline cache."},
+    {"ref": "docs/product/页面与交互验收规格.md:L101-L112,L199-L210", "reason": "S06 real preparation stages/cancellation and S13 separate cache/resource/save scope."},
+    {"ref": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md:L13", "reason": "Pinned custom hall driver fails closed; standalone fallback is outside hall binding."}
+  ],
+  "rules": [
+    {
+      "id": "PKG-08.01",
+      "text": "发布前着色器转换与手机本机管线缓存分开计量和展示。",
+      "spec_refs": ["docs/product/产品需求细则.md:L682"],
+      "verdict": "partial",
+      "confidence": "high",
+      "code_refs": [
+        "porter/pipeline.py:L601-L619",
+        "nxnative/dm/android/gfx_vk_core.c:L314-L323",
+        "nxnative/dm/android/gfx_vk_exec.c:L1021-L1026",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L319-L324,L777-L783",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L34-L37",
+        "nxnative/dm/android/hall_adapter.c:L82-L99"
+      ],
+      "reason": "Offline conversion fingerprints its tools/profile/inputs and records translated/total shader count and bundle size. Native pipeline-cache bytes and pipeline counts exist separately in logs. The Android S06/launch consumers expose transfer bytes and generic module/window phases, with no separately observed device-cache creation/reuse/rebuild metric or status. This is missing presentation, not a requirement for fabricated percentages.",
+      "finding_ids": ["PKG-08-F2"]
+    },
+    {
+      "id": "PKG-08.02",
+      "text": "缓存键至少含 release、runtime/profile、shader、driver、GPU 和系统构建。",
+      "spec_refs": ["docs/product/产品需求细则.md:L683", "docs/engineering/04-transfer-install-save.md:L90"],
+      "verdict": "undecidable",
+      "confidence": "medium",
+      "code_refs": [
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L103-L105",
+        "android/app/src/main/java/org/nsa/hall/security/Trust.kt:L93-L110,L116-L128",
+        "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt:L51-L58",
+        "android/app/src/main/cpp/bootstrap.c:L150-L188",
+        "nxnative/dm/android/gfx_vk_shader.c:L261-L337",
+        "nxnative/dm/android/gfx_vk_exec.c:L1019-L1021",
+        "devtools/hall_native.py:L63-L72"
+      ],
+      "reason": "The directory binding includes runtime/profile/module/shader-chain metadata, actual verified runtime-library SHA, system-probe GPU/driver marker and OS fingerprint. GPU marker includes vendor, device, driver version and pipeline-cache UUID. It omits explicit release and shader-content identity and does not use the separately registered custom-driver file SHA. Current SPIR-V and complete requested pipeline state still reach the Vulkan cache consumer. The proprietary/packaged driver's internal lookup and rejection behavior was not inspected; source alone does not demonstrate a harmful reuse collision. No finding is made merely for an absent field or unsupported dynamic-driver switching.",
+      "finding_ids": [],
+      "open_question": "Establish whether internal Vulkan shader/state/driver cache identities provide equivalent isolation across same-runtime releases or custom-driver-only APK updates. No wrong-reuse outcome was established in this bounded review."
+    },
+    {
+      "id": "PKG-08.03",
+      "text": "驱动/模块改变时只失效对应缓存，不删除游戏资源和存档。",
+      "spec_refs": ["docs/product/产品需求细则.md:L684", "docs/engineering/04-transfer-install-save.md:L90"],
+      "verdict": "implemented",
+      "confidence": "medium",
+      "code_refs": [
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L100-L105,L398-L399,L455-L510",
+        "android/app/src/main/java/org/nsa/hall/transfer/OwnedCleanup.kt:L15-L42,L58-L80",
+        "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt:L24-L45",
+        "nxnative/dm/android/gfx_vk_core.c:L139-L161",
+        "devtools/hall_local.py:L73-L110"
+      ],
+      "reason": "For the current bound pipeline-cache paths, changed runtime/library identity or measured system-driver/OS identity selects another cache directory. Invalidation has no resource/save deletion side effect. Explicit cache maintenance targets only the game's runtime-cache tree, checks idle sessions and the kernel lease, verifies owned no-link paths and refreshes the plan before deleting. The current optional custom Vulkan slot uses one packaged fixed driver and refuses fallback; public originals use software rendering. Cross-APK custom-driver equivalence is retained under rule .02, not assumed proven.",
+      "finding_ids": [],
+      "limits": ["This verdict establishes the resource/save isolation of current invalidation and maintenance paths; it does not resolve rule .02's internal driver-cache equivalence question."]
+    },
+    {
+      "id": "PKG-08.04",
+      "text": "缓存损坏可单独重建，首次准备允许取消并有真实阶段与超时恢复。",
+      "spec_refs": ["docs/product/产品需求细则.md:L685", "docs/product/页面与交互验收规格.md:L101-L112"],
+      "verdict": "partial",
+      "confidence": "high",
+      "code_refs": [
+        "nxnative/dm/android/gfx_vk_core.c:L314-L345,L1277",
+        "nxnative/dm/android/gfx_vk_present.c:L1047-L1049",
+        "nxnative/dm/android/gfx_vk_exec.c:L177-L178,L930-L945",
+        "nxnative/dm/android/hall_adapter.c:L93-L99,L124-L134",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L421,L537-L554",
+        "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:L80-L96,L143-L148",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L183-L198,L282-L327,L344-L379"
+      ],
+      "reason": "Vulkan initial cache rejection retries without data; explicit cache clearing preserves package/save/settings and next run recreates the directory. Native preparation emits actual module/window lifecycle phases, has a cancellation panel, and the controller warns after 120 seconds and offers cancel/retry. Session/lease protection persists until termination is confirmed. However, vk_pipelines.bin is still created/read/rewritten under package_root before prewarm-disable is checked, so clearing the advertised cache scope cannot reset all generated native cache metadata. Stage evidence does not establish cache-specific metering.",
+      "finding_ids": ["PKG-08-F1", "PKG-08-F2"]
+    }
+  ],
+  "production_paths": [
+    {
+      "name": "Descriptor to actual Vulkan cache and shaders",
+      "path": "SessionController.kt:L224-L243 -> GameActivity.kt:L47-L62,L101 -> bootstrap.c:L212-L230 -> hall_adapter.c:L124-L134 -> gfx_vk_core.c:L314-L345; gfx_vk_shader.c:L261-L337 -> gfx_vk_exec.c:L1019-L1021.",
+      "result": "Distinct owned cache root reaches the real native cache read/write and current shader/pipeline consumers."
+    },
+    {
+      "name": "Reuse, corruption fallback and saving",
+      "path": "gfx_vk_core.c:L314-L319 reads prior opaque data and retries empty on driver rejection; L336-L345 writes temporary/rename; gfx_vk_present.c:L1047-L1049 periodically saves; core:L1277 drains/saves.",
+      "result": "Best-effort cache reuse/rebuild exists; no guarantee about proprietary internal cache hits or crash durability is inferred."
+    },
+    {
+      "name": "User cache-only action",
+      "path": "HallApp.kt:L328,L421,L537-L554 -> HallRepository.kt:L489-L510 -> maintenanceUnderLock:L455-L487 -> OwnedCleanup.kt:L15-L42,L58-L80 and DurableDirectories.kt:L24-L45.",
+      "result": "Owned bytes/scope are previewed and refreshed; only runtime-cache/<game> is deleted; active sessions and runtime lease block modification; remaining bytes are reported."
+    },
+    {
+      "name": "Escaped pipeline record",
+      "path": "gfx_vk_core.c:L1003 -> gfx_vk_exec.c:L177-L178 -> prewarm_start:L930-L942 -> DM_ROOT/vk_pipelines.bin; hall_adapter.c:L124 sets DM_ROOT to package_root.",
+      "result": "Generated record remains in the immutable package tree even with current fixed-slot DM_VK_NOPREWARM=1."
+    },
+    {
+      "name": "Conditional strict inventory conflict",
+      "path": "ContentHealth.kt:L54,L91,L106 or ContentRollback.kt:L66 or HallRepository.kt:L538 -> validateInstalledUnderOperationLock:L416-L417 -> checkInstalledIntegrity:L448-L452 -> StorageReconciliation.kt:L39-L49.",
+      "result": "If an otherwise-admitted full validation is performed on a release that did not index vk_pipelines.bin, the generated extra file fails exact inventory and can mark repair_required. This review does not assert that the experimental Vulkan slot already satisfies health admission."
+    }
+  ],
+  "findings": [
+    {
+      "id": "PKG-08-F1",
+      "priority": "P2",
+      "kind": "implementation",
+      "rules": ["PKG-08.04"],
+      "title": "Native pipeline record escapes cache-only cleanup into immutable resources",
+      "trigger": "Select the explicit hall Vulkan slot and reach its first replay submission. prewarm_start reads/rewrites package_root/vk_pipelines.bin before the DM_VK_NOPREWARM check, including the current fixed custom-driver configuration. Then use the advertised graphics-cache clearing action.",
+      "impact": "The action leaves generated pipeline metadata behind, so it cannot independently reset the complete native cache scope. For a signed file index excluding that generated file, a later otherwise-admitted exact file-set validation rejects the resource tree; callers through checkInstalledIntegrity mark it repair_required. That secondary consequence is conditional on full-validation admission, not claimed as observed device behavior or current Vulkan health acceptance.",
+      "spec_refs": ["docs/product/产品需求细则.md:L676,L685", "docs/engineering/04-transfer-install-save.md:L90", "docs/engineering/decisions/0005-client-guardrails-and-cache.md:L13"],
+      "code_refs": [
+        "nxnative/dm/android/hall_adapter.c:L124-L127",
+        "nxnative/dm/android/gfx_vk_exec.c:L177-L178,L930-L942",
+        "devtools/hall_local.py:L100-L110",
+        "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:L472,L492-L505,L448-L452",
+        "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt:L39-L49",
+        "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt:L45-L54,L85-L91,L98-L106"
+      ],
+      "recommendation": "For unified hall builds route vk_pipelines.bin through the same bound cache root as the opaque Vulkan cache. Preserve standalone behavior. Handle existing identified generated records with an ownership-checked migration that does not remove signed resources or user data.",
+      "verification": "Future native-consumer coverage should reach first replay with prewarm both disabled and enabled, assert generated files only under cache_root, clear cache and verify both records are removed/recreated independently, and check the signed package inventory and save/settings bytes remain unchanged. Exercise strict inventory validation against the real generated path. No test was run in this review.",
+      "refutation_checked": [
+        "DM_VK_NOPREWARM does not avoid the file read/rewrite because its check follows fopen/write at gfx_vk_exec.c:L941-L942.",
+        "front_android.c:L1253 preserves the pre-set hall DM_ROOT rather than redirecting it to cache_root.",
+        "The two public software-rendered originals do not execute this Vulkan consumer; finding scope is the explicitly selected hall Vulkan integration.",
+        "Current custom hall driver fallback is refused, so this finding does not assume an unsupported driver switch or unused alternative."
+      ]
+    },
+    {
+      "id": "PKG-08-F2",
+      "priority": "P3",
+      "kind": "implementation",
+      "rules": ["PKG-08.01", "PKG-08.04"],
+      "title": "Native cache observations are not separately presented from content preparation",
+      "trigger": "Open S06 or launch a Vulkan-backed game with a cold, reused or rebuilt native pipeline cache.",
+      "impact": "The player sees content-transfer progress and generic module/window preparation, while available native-cache bytes/counts remain in logs. There is no independently observed cache creation/reuse/rebuild presentation, so the two required work types cannot be distinguished in the app.",
+      "spec_refs": ["docs/product/产品需求细则.md:L682,L685"],
+      "code_refs": [
+        "porter/pipeline.py:L601-L619",
+        "nxnative/dm/android/gfx_vk_core.c:L314-L323",
+        "nxnative/dm/android/gfx_vk_exec.c:L1021-L1026",
+        "nxnative/dm/android/hall_adapter.c:L82-L99",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L319-L324,L777-L783",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L34-L37"
+      ],
+      "recommendation": "Expose separate native-cache observations such as absent/reused/rebuilding/not-required, observed bytes or elapsed work, alongside preconverted shader-content information. Keep unknown totals indeterminate and preserve existing cancellation/timeout protection; exact native percentages are not required.",
+      "verification": "Future UI/native-event coverage should distinguish cold, reused, rejected/rebuilt and software-rendered-not-required states without deriving cache progress from download completion. No UI/device test was run.",
+      "refutation_checked": [
+        "Offline shader conversion already counts and displays translated/total shaders; the finding is the missing separate app-side native-cache presentation.",
+        "The launch phase panel, cancellation and 120-second warning are real implemented protections, not absent.",
+        "Maintenance byte previews measure deletion scope, not cache preparation/reuse."
+      ]
+    }
+  ],
+  "searched": [
+    {"scope": "android/app/src/main/java/org/nsa/hall and android/app/src/main/cpp", "pattern": "cacheRoot|cache_root|graphicsCache|pipelineCache|Build.FINGERPRINT", "result": "HallRepository owns the binding; SessionController supplies the descriptor; GameActivity/bootstrap validate and transfer it. No separate native-cache task/model consumer found."},
+    {"scope": "nxnative/dm/android production C", "pattern": "DM_HALL_CACHE_ROOT|vk_pipeline_cache.bin|vk_pipelines.bin", "result": "Only gfx_vk_core reads the hall cache root; gfx_vk_exec prewarm still reads/writes DM_ROOT/vk_pipelines.bin. hall_adapter exports both roots separately."},
+    {"scope": "android/app/src/main/java/org/nsa/hall/ui and runtime", "pattern": "shader|pipeline|着色器|管线", "result": "No UI cache metric display. Runtime matches are descriptor identity/root fields. HallApp has graphics-cache clearing and generic preparation/transfer UI."},
+    {"scope": "devtools/hall_local.py, devtools/hall_native.py, Trust.kt and gfx_vk_core.c", "pattern": "approved_driver_ids|execution_driver|driver_digest|DM_VK_DRIVER|DM_VK_NOPREWARM", "result": "Two public originals use software-rgba/system registration. Optional custom Vulkan slot pins one packaged Turnip driver, whose file SHA is separately registered/verified and hall fallback is refused; cacheRoot does not consume this execution binding."},
+    {"scope": "Android production transfer/data sources", "pattern": "validateInstalledUnderOperationLock|installationProblem|full = true|requireIdle", "result": "Read strict inventory validation, health/rollback callers and runtime lease guards. Exact file-set checks reject unindexed files; normal lightweight launch checks do not enumerate extra files."},
+    {"scope": "porter/pipeline.py and native gfx consumers", "pattern": "Vulkan shaders|shaders.dmsv.key|PROG|vkCreateShaderModule|vkCreateGraphicsPipelines", "result": "Offline fingerprints/counts and real shader modules/pipeline-cache consumers confirmed. No unsupported assertion that namespace field omission by itself produces stale pipelines."}
+  ],
+  "open_questions": [
+    "Whether driver-internal cache identities provide release/shader/custom-driver equivalence despite missing explicit binding fields; harmful incorrect reuse was not established.",
+    "Actual device cold/warm latency, cache hit rates, cancellation responsiveness, driver corruption behavior and process-kill recovery remain unmeasured; missing device evidence alone is not a source finding."
+  ],
+  "acceptance": {"unchanged": true, "requirement_status": "not_accepted", "cases": ["AC-P07", "CON-06"], "not_promoted": "No test, device, game, APK, performance or deployment acceptance is claimed."},
+  "writes": ["docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/PKG-08.json", "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/PKG-08.md"]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "UPD-04",
+  "priority": "P0",
+  "statement": "自动回退只适用于已声明内容与存档兼容的情况；不兼容时保留备份并提供说明，不把“回退引擎”当作任意存档格式都可读取。",
+  "rules": [
+    {
+      "id": "UPD-04.01",
+      "text": "自动回退前核对旧 package、内置模块、驱动及存档组/备份均可用。"
+    },
+    {
+      "id": "UPD-04.02",
+      "text": "只在已声明并验证兼容的组合自动回退，记录失败原因与实际切换结果。"
+    },
+    {
+      "id": "UPD-04.03",
+      "text": "条件不成立时停止自动回退并展示恢复选项，原存档和备份保留。"
+    },
+    {
+      "id": "UPD-04.04",
+      "text": "回退不会将故障版本重新标记为新版本，后续重试仍需独立健康检查。"
+    }
+  ],
+  "screens": [
+    "S26",
+    "S16"
+  ],
+  "owner": "Android / 发布服务",
+  "acceptance": [
+    "AC-U03"
+  ],
+  "work_items": [
+    "T-16"
+  ],
+  "technical_document": "../../engineering/07-build-release-operations.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [],
+  "review_depth": "source-deep"
+}

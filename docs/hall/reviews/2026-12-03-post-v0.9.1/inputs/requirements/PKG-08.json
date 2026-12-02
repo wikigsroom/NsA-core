@@ -1,0 +1,41 @@
+{
+  "id": "PKG-08",
+  "priority": "P0",
+  "statement": "首次创建本机图形缓存可显示独立准备状态，后续复用缓存；缓存键包含对应运行模块、图形驱动、着色器与系统条件。损坏缓存可重建，不能要求用户重下完整游戏才能清缓存。",
+  "rules": [
+    {
+      "id": "PKG-08.01",
+      "text": "发布前着色器转换与手机本机管线缓存分开计量和展示。"
+    },
+    {
+      "id": "PKG-08.02",
+      "text": "缓存键至少含 release、runtime/profile、shader、driver、GPU 和系统构建。"
+    },
+    {
+      "id": "PKG-08.03",
+      "text": "驱动/模块改变时只失效对应缓存，不删除游戏资源和存档。"
+    },
+    {
+      "id": "PKG-08.04",
+      "text": "缓存损坏可单独重建，首次准备允许取消并有真实阶段与超时恢复。"
+    }
+  ],
+  "screens": [
+    "S06",
+    "S13"
+  ],
+  "owner": "制作链 / 安装层",
+  "acceptance": [
+    "AC-P07"
+  ],
+  "work_items": [
+    "T-12"
+  ],
+  "technical_document": "../../engineering/04-transfer-install-save.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [
+    "CON-06"
+  ],
+  "review_depth": "source-deep"
+}

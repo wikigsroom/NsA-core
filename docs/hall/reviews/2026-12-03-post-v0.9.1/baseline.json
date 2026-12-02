@@ -1,0 +1,32 @@
+{
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "source_tool_release": "0.9.1",
+  "source_tool_tag_commit": "4ec747fa8ee412efe27c2185893e7029798382de",
+  "android_version_name": "0.6.0",
+  "android_version_code": 6,
+  "private_candidate_compilation_source": "89ea2afb3a251adf0ce888149edd7b53a7a86e80",
+  "prior_host_evidence": {
+    "services": 192,
+    "jvm": 55,
+    "core": 149,
+    "local_posix_skips": 5,
+    "contract_groups": 8,
+    "lint_errors": 0,
+    "lint_warnings": 29,
+    "instrumentation": "compiled only; not executed",
+    "source_record": "docs/hall/verification/completion-v0.9.1-2026-12-03.json",
+    "candidate_record": "docs/hall/verification/completion-v0.9.0-2026-12-02.json",
+    "rerun_this_review": false
+  },
+  "public_companion_readback_record": "docs/hall/verification/release-v0.9.1.json",
+  "phone_and_deployment": "deferred_by_user; not executed this review",
+  "formal_android_apk": "not publicly released/accepted",
+  "existing_media": "2026-11-07 historical phone material; exact identities preserved; not a current-candidate acceptance",
+  "ledger_summary": {
+    "total": 75,
+    "accepted": 2,
+    "pending": 12,
+    "deferred_by_user": 61
+  },
+  "rule_acceptance": "360 rules in each of three acceptance files remain unverified_current_candidate; no promotion from source review"
+}

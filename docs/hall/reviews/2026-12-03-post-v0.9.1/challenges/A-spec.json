@@ -1,0 +1,153 @@
+{
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "perspective": "spec",
+  "reviewer": "challenge091_a_spec",
+  "results": [
+    {
+      "local_id": "APP-05-F1",
+      "disposition": "retain",
+      "priority": "P3",
+      "kind": "code_gap",
+      "reason": "APP-05.01 requires an update time when cached catalogue content is shown; CAT-08.02 independently requires time disclosure for offline cache use. These are current P0 behaviors. S02's narrower association list does not exempt cached online search results from the general rule. The missing time is therefore a real presentation omission.",
+      "counterevidence": "S02 explicitly requires retaining input and previously returned results after failure. Removing those rows would contradict that protection. Discovery/recovery already show time, and query binding prevents another query's results from leaking into this one. The specification does not prescribe a separate badge, particular wording, or a new cache-history feature. Source inspection establishes the omission, not an executed offline scenario.",
+      "spec_refs": [
+        { "path": "docs/product/产品需求细则.md", "line_start": 89, "line_end": 100 },
+        { "path": "docs/product/产品需求细则.md", "line_start": 270, "line_end": 278 },
+        { "path": "docs/product/页面与交互验收规格.md", "line_start": 51, "line_end": 56 },
+        { "path": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md", "line_start": 11, "line_end": 11 }
+      ],
+      "final_claim": "Retain P3 for missing original cache update time on reused search results; data loss, fabricated results and admission bypass are outside this finding.",
+      "recommendation": "Show the existing bound snapshot time on search while preserving its input, rows and query-isolation behavior."
+    },
+    {
+      "local_id": "APP-07-F1",
+      "disposition": "narrow",
+      "priority": "P3",
+      "kind": "code_gap",
+      "reason": "APP-07.01/.02 explicitly require unified primary-action decisions and consistent executable actions. The Android action table ranks known blocking above ready installation; the finalized S07 blocked state prohibits ordinary start. Keeping resources ready after blocking is compatible with the specification, but deriving an enabled Continue action from readiness alone is not.",
+      "counterevidence": "The independent code review identifies a blocked badge on the featured card, a reason on detail, and policy checks during preflight and final session claim. Those controls refute missing-warning and blocked-content-launch claims. There is no requirement to destroy the ready InstallRecord or erase progress when blocking arrives. The consequence established here is a contradictory button and avoidable rejected action, supporting P3 rather than P2. No device transition was executed.",
+      "spec_refs": [
+        { "path": "docs/product/产品需求细则.md", "line_start": 129, "line_end": 130 },
+        { "path": "docs/engineering/02-android-client.md", "line_start": 27, "line_end": 40 },
+        { "path": "docs/design/obsidian-portrait/03-screen-specs.md", "line_start": 303, "line_end": 309 },
+        { "path": "docs/design/obsidian-portrait/04-state-interaction.md", "line_start": 18, "line_end": 29 }
+      ],
+      "final_claim": "The featured library button contradicts its blocked state and detail action; execution remains protected.",
+      "recommendation": "Share policy-aware action presentation across library and detail, retaining resources, saves and command-time validation."
+    },
+    {
+      "local_id": "APP-07-F2",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "code_gap",
+      "reason": "APP-07.02 names detail, library, tasks and notifications together and requires consistent identity, phase, progress, version and executable actions. The design also separates completed transfer from verification/preparation and requires truthful phase presentation. Raw detail states and a notification that receives no phase refresh during verification/installation violate current presentation requirements; these are not optional notification polish.",
+      "counterevidence": "Persisted bytes, task identity, installed/target version separation and scheduler ownership remain protected. An old downloaded-byte count can remain numerically true and does not itself claim ready installation. Pause is supported at executor checkpoints, so differing availability must not be described as an unsafe command. Exact wording and layout need not match across compact and full surfaces. OS rendering and timing were not observed.",
+      "spec_refs": [
+        { "path": "docs/product/产品需求细则.md", "line_start": 123, "line_end": 132 },
+        { "path": "docs/design/obsidian-portrait/04-state-interaction.md", "line_start": 5, "line_end": 14 },
+        { "path": "docs/design/obsidian-portrait/04-state-interaction.md", "line_start": 47, "line_end": 55 },
+        { "path": "docs/engineering/02-android-client.md", "line_start": 52, "line_end": 52 }
+      ],
+      "final_claim": "Retain P2 for normal-path cross-surface identity/phase/action inconsistency, bounded to presentation rather than corrupt work or false installation success.",
+      "recommendation": "Use a shared translated task presentation and update notifications on actual phase transitions while preserving checkpoint and generation checks."
+    },
+    {
+      "local_id": "APP-07-F3",
+      "disposition": "narrow",
+      "priority": "P3",
+      "kind": "code_gap",
+      "reason": "APP-07.04 and the finalized error rules require an understandable account of what happened, what remains preserved and an executable next step. A bare Failed requirement message for an unsupported backup schema does not meet that obligation. S16 separately requires rejecting incompatible backups, so the rejection itself is correct.",
+      "counterevidence": "The candidate and independent review establish inspection before import, retained live saves, a retained draft and an available cancellation route. Cancellation permits choosing another file; the user is not irrecoverably trapped. Retrying a retained archive is legitimate for transient failures and is not generally forbidden. For this permanent schema failure it supplies poor guidance. These protections reduce the issue to P3 copy/recovery guidance; no malformed ZIP or picker interaction was executed.",
+      "spec_refs": [
+        { "path": "docs/product/产品需求细则.md", "line_start": 132, "line_end": 132 },
+        { "path": "docs/product/页面与交互验收规格.md", "line_start": 233, "line_end": 250 },
+        { "path": "docs/design/obsidian-portrait/04-state-interaction.md", "line_start": 100, "line_end": 104 },
+        { "path": "docs/engineering/decisions/0007-policy-runtime-save-recovery.md", "line_start": 33, "line_end": 35 }
+      ],
+      "final_claim": "Unsupported schema is safely rejected with inadequate player-facing reason and reselection/preservation guidance.",
+      "recommendation": "Classify the permanent format error and explain unchanged saves plus cancel/reselect, preserving preinspection and confirmation."
+    },
+    {
+      "local_id": "CAT-05-F1",
+      "disposition": "narrow",
+      "priority": "P3",
+      "kind": "implementation_gap",
+      "reason": "CAT-05.02/.04 bind compatibility to the execution/device conditions and require reassessment when applicability changes. ADR 0015 requires exact measured-field applicability; ADR 0016 treats historical captures as provenance rather than current admission. Thus a terminal retry that changes the effective tuple or leaves current graphics unknown cannot keep displaying prior proof as current indefinitely.",
+      "counterevidence": "The text does not require invalidation after every retry: an identical successful tuple can reuse applicable evidence. A failed probe also does not establish a physical hardware change. Fresh catalogue/detail evaluation, enqueue authorization and launch minimum checks remain conservative, and historical snapshots are not loaded as live graphics. These safeguards reduce the source-established consequence to stale displayed support/evidence, supporting P3. Real probe failure and visible device behavior remain unexecuted.",
+      "spec_refs": [
+        { "path": "docs/product/产品需求细则.md", "line_start": 228, "line_end": 231 },
+        { "path": "docs/engineering/06-services-api.md", "line_start": 55, "line_end": 57 },
+        { "path": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md", "line_start": 11, "line_end": 11 },
+        { "path": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md", "line_start": 19, "line_end": 19 }
+      ],
+      "final_claim": "Changed or newly unknown current capabilities can leave loaded compatibility presentation stale; authorization bypass is unestablished.",
+      "recommendation": "Compare terminal applicability identity, invalidate affected loaded proof and reassess while preserving search/navigation context."
+    },
+    {
+      "local_id": "CAT-08-F1",
+      "disposition": "narrow",
+      "priority": "P3",
+      "kind": "contract_gap",
+      "reason": "CAT-08.03 forbids mixing qualifications or snapshots; retaining one frozen GET payload after an omitted evaluation does not alone establish that violation. ADR 0014 explicitly preserves frozen pages with withdrawal rechecks. However, the candidate's all-omitted example returns an empty evaluations array, contrary to CompatibilityResponse's current minItems:1. Accepting that malformed response as a completed fresh combined refresh remains a narrower supported defect.",
+      "counterevidence": "The response contract does not require one result for every requested ID and carries no catalogue snapshot identity. Ordinary partial omission is therefore not a specified tombstone or proof of mixed snapshots. Fresh manifest/grant checks reject unavailable content, serious blocks remain independent, and restored discovery discloses cached status. These protections refute unauthorized bytes and universal fresh presentation after restoration. No interleaving was executed.",
+      "spec_refs": [
+        { "path": "docs/product/产品需求细则.md", "line_start": 270, "line_end": 279 },
+        { "path": "docs/engineering/06-services-api.md", "line_start": 55, "line_end": 63 },
+        { "path": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "line_start": 21, "line_end": 21 },
+        { "path": "docs/engineering/contracts/openapi.json", "line_start": 351, "line_end": 370 },
+        { "path": "docs/engineering/contracts/domain.schema.json", "line_start": 659, "line_end": 695 }
+      ],
+      "final_claim": "Retain P3 for treating the existing empty-200 admission example as a successful refresh; the broad CAT-08.03 claim is unproven.",
+      "recommendation": "Honor the required response shape; explicitly specify completeness/tombstone semantics before requiring a result for every requested ID."
+    },
+    {
+      "local_id": "REV-DOC-F1",
+      "disposition": "retain",
+      "priority": "P3",
+      "kind": "docs_gap",
+      "reason": "ADR 0011 requires bilingual documentation to describe the same implementation, and ADR 0012 requires reconciling current and historical statements. The English current-status sentence and Chinese current-batch sentence still link v0.8.0; the Chinese release navigation points to v0.6.1 while English points to v0.9.1. Their current wording makes this documentation drift rather than merely retained historical links.",
+      "counterevidence": "Both headers already expose the current patch record and v0.9.0 Android batch, with explicit deferred phone/deployment acceptance. The dated 2026-11-07 table and requirement-coverage history must retain their actual identities. No rule requires replacing every historical link with the latest version or relabeling an old APK. Alternate correct entrances limit practical consequence to P3 navigation/localization inconsistency. This assessment inspected local destinations only.",
+      "spec_refs": [
+        { "path": "docs/engineering/decisions/0011-public-source-and-authoring-release.md", "line_start": 11, "line_end": 17 },
+        { "path": "docs/engineering/decisions/0012-android-distribution-and-complete-development.md", "line_start": 7, "line_end": 22 },
+        { "path": "README.md", "line_start": 3, "line_end": 7 },
+        { "path": "README.zh-CN.md", "line_start": 3, "line_end": 7 },
+        { "path": "docs/hall/requirement-coverage.md", "line_start": 9, "line_end": 13 }
+      ],
+      "final_claim": "Retain the three stale current-navigation targets; there is no false new-device acceptance finding.",
+      "recommendation": "Align current links by patch versus Android execution scope and language, retaining explicitly dated historical evidence."
+    },
+    {
+      "local_id": "REV-FEEDBACK-F1",
+      "disposition": "narrow",
+      "priority": "P3",
+      "kind": "code_gap",
+      "reason": "ADR 0016 freezes an exact user-confirmed intent and treats changed content as a new intent; design/page rules preserve the feedback draft. Completion of the frozen payload therefore cannot establish that later permitted edits were acknowledged. The source path clearing the entire persisted state without comparing acknowledged content is a supported ownership gap.",
+      "counterevidence": "The specification does not mandate revision counters, editable submission fields, or clearing every form field after success. SaveableStateHolder can retain later edits; leaving cancels a waiting LaunchedEffect, so inevitable visible loss and an arbitrary post-clear save race are not established. Old form reappearance alone is not expressly forbidden. Outbox locking and exact pending body/key/diagnostic reuse remain implemented. These limits support P3, with process-loss/order consequences still needing execution evidence.",
+      "spec_refs": [
+        { "path": "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md", "line_start": 45, "line_end": 45 },
+        { "path": "docs/product/页面与交互验收规格.md", "line_start": 12, "line_end": 12 },
+        { "path": "docs/product/页面与交互验收规格.md", "line_start": 317, "line_end": 320 },
+        { "path": "docs/design/obsidian-portrait/03-screen-specs.md", "line_start": 741, "line_end": 752 }
+      ],
+      "final_claim": "Acknowledgement clearing lacks ownership of the particular draft content; unconditional new-draft loss is unproven.",
+      "recommendation": "Either suspend edits during submission or preserve later content when clearing the acknowledged intent, coordinating persistent and saveable state."
+    },
+    {
+      "local_id": "REV-FEEDBACK-F2",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "code_gap",
+      "reason": "INT-06 explicitly requires draft leave confirmation for S21/S29. The introductory text makes these component interactions mandatory additions to the typical design states. Direct Back/top/privacy departure from a nonempty draft therefore leaves a current requirement unmet; encrypted autosave is not an equivalent implementation of the specified confirmation decision.",
+      "counterevidence": "Draft persistence and saveable state mitigate loss, and submission deduplication remains independently implemented. INT-06 does not prescribe a particular three-button save/discard/stay layout, require confirmation for a pristine form, or require cancelling an accepted server request on departure. The source-feasible late completion navigation is useful lifecycle context, not proof of an observed page jump or a separately specified feedback revision protocol. Phone execution remains deferred under ADR 0012.",
+      "spec_refs": [
+        { "path": "docs/product/页面与交互验收规格.md", "line_start": 464, "line_end": 475 },
+        { "path": "docs/product/页面与交互验收规格.md", "line_start": 317, "line_end": 320 },
+        { "path": "docs/design/obsidian-portrait/03-screen-specs.md", "line_start": 741, "line_end": 747 },
+        { "path": "docs/engineering/decisions/0012-android-distribution-and-complete-development.md", "line_start": 7, "line_end": 7 }
+      ],
+      "final_claim": "Retain P2 for missing required confirmation when leaving an actual feedback draft, without alleging automatic loss.",
+      "recommendation": "Route draft departures through confirmation, preserve the exact pending request, and associate completion navigation with the still-relevant form."
+    }
+  ]
+}

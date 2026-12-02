@@ -1,0 +1,144 @@
+{
+  "requirement_id": "OPS-08",
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "review_date": "2026-12-03",
+  "review_type": "source-deep; four rules; no execution",
+  "verdict": "partial",
+  "confidence": "high",
+  "specification": {
+    "input": "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/OPS-08.json",
+    "sources": [
+      "docs/product/产品需求细则.md:L1278-L1291",
+      "docs/engineering/06-services-api.md:L105-L111",
+      "docs/engineering/decisions/0014-health-admission-signing-and-operations.md:L19",
+      "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md:L49",
+      "docs/hall/completion-operations-2026-12-02.md:L66-L72",
+      "docs/hall/operations-v0.8.0-2026-12-02.md:L62"
+    ],
+    "instructions_read": [
+      "E:/dev/sandbox/游戏移植/AGENTS.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "C:/Users/carzy/.codex/skills/spec-to-code-compliance/SKILL.md"
+    ],
+    "acceptance": ["AC-O05", "CON-16"],
+    "acceptance_effect": "None; deployment and device acceptance remain deferred."
+  },
+  "rules": [
+    {
+      "rule_id": "OPS-08.01",
+      "text": "面板分开统计传输失败、校验失败、安装失败、启动失败、运行崩溃和用户取消。",
+      "spec_ref": "docs/product/产品需求细则.md:L1286",
+      "verdict": "partial",
+      "evidence": [
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L45-L65,L101-L126,L251-L259",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:L205-L208,L247-L248,L305-L313,L367-L370",
+        "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt:L79-L89",
+        "services/catalog/metrics.py:L84-L107; services/admin/app.js:L33-L42"
+      ],
+      "finding_ids": ["OPS-08-F1"]
+    },
+    {
+      "rule_id": "OPS-08.02",
+      "text": "观察链接续签率、Range 异常、CDN 可用性、任务重试与安装空间失败，定义告警负责人。",
+      "spec_ref": "docs/product/产品需求细则.md:L1287",
+      "verdict": "partial",
+      "evidence": [
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L54-L61,L120-L145,L211-L226",
+        "services/catalog/app.py:L729-L738,L764-L773",
+        "services/catalog/operations_health.py:L26-L71,L74-L109",
+        "services/config/alert-rules.json:L3-L10; services/worker/main.py:L236-L252",
+        "docs/hall/completion-operations-2026-12-02.md:L70-L72"
+      ],
+      "finding_ids": ["OPS-08-F2"]
+    },
+    {
+      "rule_id": "OPS-08.03",
+      "text": "聚合按精确版本和支持设备分组，不能把全站均值覆盖某款游戏持续失败。",
+      "spec_ref": "docs/product/产品需求细则.md:L1288",
+      "verdict": "implemented",
+      "qualification": "Source-specific controlled buckets, not all-player or exact hardware success rates. Server authorization observations have separate unknown App/device dimensions.",
+      "evidence": [
+        "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt:L55-L64",
+        "services/catalog/metrics.py:L59-L85,L94-L107",
+        "services/catalog/db.py:L66-L75; services/admin/app.js:L33-L36",
+        "services/catalog/app.py:L764-L773"
+      ],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "OPS-08.04",
+      "text": "真实周期不足只显示样本与观察窗口，不提前宣称月可用率达标。",
+      "spec_ref": "docs/product/产品需求细则.md:L1289",
+      "verdict": "implemented",
+      "qualification": "Reviewed source presentation only; no availability acceptance established.",
+      "evidence": [
+        "services/catalog/app.py:L511-L529,L720-L727",
+        "services/catalog/metrics.py:L91-L107",
+        "services/admin/app.js:L33-L42",
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L389"
+      ],
+      "finding_ids": []
+    }
+  ],
+  "paths_walked": [
+    "Settings/default-off -> UsageObservations.consent/record -> bounded generation-scoped outbox/flush -> /v1/observations -> accept/deduplicate/retention -> OperationalCounter -> scoped health summary -> metricTable.",
+    "TransferRunner failure/cancel/space/renewal/validated Range -> optional observation; SessionController preflight/event/finish -> SessionDiagnostics -> optional launch/runtime/cancel observation.",
+    "Authorization/renewal route -> server-resolved metric_release -> response counter; maintenance worker -> verified fixed-object GET/hash/Range probe -> persistent oncall dashboard alerts; /healthz -> database SELECT 1."
+  ],
+  "findings": [
+    {
+      "id": "OPS-08-F1",
+      "priority": "P2",
+      "kind": "implementation_mismatch",
+      "rule_ids": ["OPS-08.01"],
+      "title": "Corrupt download blocks aggregate as transport failures",
+      "trigger": "Opted-in, attributable sample with successful queue delivery: a 206 response passes Range/ETag validation but contains an incorrect chunk digest.",
+      "code_refs": [
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L198,L219-L234,L52-L59",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferFailure.kt:L14-L20,L28-L29",
+        "services/catalog/metrics.py:L84-L85,L97-L105",
+        "services/catalog/db.py:L66-L75; services/admin/app.js:L36"
+      ],
+      "impact": "CHUNK_HASH_MISMATCH occurs in downloading, so phase-only classification emits transfer/failed, not hash/failed. Aggregate keys omit code; the panel merges this integrity failure with transport failures for the same group.",
+      "controls": "The block is rejected before archive publication; the typed code remains in the local task and raw optional event. Complete-archive verification correctly uses hash. No integrity bypass is alleged.",
+      "recommendation": "Classify integrity errors by validated error meaning independently of execution phase, preserving phase as separate detail.",
+      "test": "Future regression: valid 206 headers with corrupt payload yields one hash failure; compare full-archive mismatch, network timeout, and user cancellation. Assert grouped results after accepted upload. Not executed."
+    },
+    {
+      "id": "OPS-08-F2",
+      "priority": "P2",
+      "kind": "implementation_mismatch",
+      "rule_ids": ["OPS-08.02"],
+      "title": "Final installation space rejection is absent from storage observations",
+      "trigger": "After the early space check passes, available space falls below the reserve before final installation commit; the optional sample is accepted.",
+      "code_refs": [
+        "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt:L107-L112,L152-L163,L244-L250",
+        "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt:L39,L49-L50",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L53-L59,L120-L126,L258",
+        "services/catalog/metrics.py:L84-L85,L97-L105; services/admin/app.js:L36"
+      ],
+      "impact": "Typed STORAGE_INSUFFICIENT propagates under installing and becomes install/failed plus retry/waiting. Only the earlier space helper emits storage/waiting; code is absent from aggregation, so operators cannot separate this actual installation-space rejection from other installation failures.",
+      "controls": "Final admission prevents activation, preserves the verified candidate, and retains the local error code. Earlier space waits are correctly observable.",
+      "recommendation": "Emit a storage observation for typed insufficient-space failures at final commit, or expose a bounded error dimension that preserves this cause across stages.",
+      "test": "Future regression: lower available bytes after candidate verification, assert no activation and one visible storage rejection; compare early storage wait and unrelated installation failure. Not executed."
+    }
+  ],
+  "searched": [
+    {"patterns": "UsageObservations|recordSessionDiagnostic", "scope": "android/app/src/main/java/org/nsa/hall", "result": "Producers are TransferRunner and SessionDiagnostics; Installation has no optional observation producer."},
+    {"patterns": "STORAGE_INSUFFICIENT|\"storage\"", "scope": "TransferRunner.kt; Installation.kt; metrics.py; admin/app.js", "result": "Dedicated storage producer only at TransferRunner:L125; final admission throws and propagates at Installation:L112,L163."},
+    {"patterns": "OperationalCounter|metric_release|metrics_summary|metricTable", "scope": "services/catalog/{app,metrics,db}.py; services/admin/app.js", "result": "Scoped release/App/device/source/category/outcome groups found; no error-code group in persisted counter or rendered rows."},
+    {"patterns": "monthly|month|uptime|99\\.5|可用率", "scope": "services/catalog/{metrics,operations_health}.py; services/admin/{app.js,index.html}", "result": "0 matches; explicit sample/window disclaimers traced separately."}
+  ],
+  "controls_and_unknowns": [
+    "Explicit consent is independent and defaults off; generation/dedup, upload cancellation, 128-event/256-KiB client limits and seven-day retention bound the cohort (UsageObservations.kt:L24-L115; metrics.py:L42-L88,L110-L112). Findings assume successful participating-sample delivery and do not demand universal telemetry.",
+    "retry/waiting is emitted before DAO terminal/retry choice (TransferRunner:L54-L61; Database.kt:L49-L50); it is not a count of executed retries and cannot serve as that denominator.",
+    "Probe failure_stage already distinguishes safe configuration/GET/Range/DNS/TLS/timeout failures (operations_health.py:L39-L63; ADR0016:L49). No OPT-91 defect is repeated.",
+    "Probe scope is configured origin, not deployed CDN or player paths. Actual owners, destinations, drills, production availability and supported-device evidence remain unverified deployment/device acceptance, not findings here."
+  ],
+  "validation_and_limits": {
+    "executed": ["Read-only source/specification tracing", "HEAD identity check", "Review artifact JSON parse and four-rule/finding-reference check"],
+    "not_executed": ["Tests or runtime probes", "Phone/ADB", "Docker/WSL/VM/emulator", "Browser", "Deployment", "Private-material inspection"],
+    "writes": ["docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/OPS-08.json", "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/OPS-08.md"]
+  }
+}

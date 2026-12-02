@@ -1,0 +1,41 @@
+{
+  "id": "DL-06",
+  "priority": "P0",
+  "statement": "采用 HTTP Range 与稳定对象标识恢复；ETag、长度或版本改变时不得拼接两份内容。链接过期可续签同一不可变对象，已校验分段继续复用。",
+  "rules": [
+    {
+      "id": "DL-06.01",
+      "text": "Range 请求固定 object_id、长度、摘要和强 ETag 条件；临时 URL 只是访问位置。"
+    },
+    {
+      "id": "DL-06.02",
+      "text": "恢复接受匹配的 206/Content-Range；非零偏移收到 200 不允许追加。"
+    },
+    {
+      "id": "DL-06.03",
+      "text": "416 需核对长度并完整校验，不能直接视为下载成功；错误页不能写进分段文件。"
+    },
+    {
+      "id": "DL-06.04",
+      "text": "URL 续签只能授予同一对象，身份改变需新版本任务并显式处理旧临时数据。"
+    }
+  ],
+  "screens": [
+    "S05"
+  ],
+  "owner": "Android / 传输调度",
+  "acceptance": [
+    "AC-D04"
+  ],
+  "work_items": [
+    "T-11",
+    "T-18"
+  ],
+  "technical_document": "../../engineering/04-transfer-install-save.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [
+    "CON-04"
+  ],
+  "review_depth": "source-deep"
+}

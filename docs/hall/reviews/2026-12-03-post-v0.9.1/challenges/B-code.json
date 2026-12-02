@@ -1,0 +1,210 @@
+{
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "perspective": "code",
+  "reviewer": "challenge091_b_code",
+  "results": [
+    {
+      "local_id": "DL-15-F1",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "implementation_gap",
+      "reason": "Tracing installation through its journal committer confirms that completion updates Room and cleans downloads without posting a notification. TransferRunner notifies at preparation and downloaded-byte updates, then records successful installation without a terminal notification call. Both production scheduling branches consume that same runner.",
+      "counterevidence": [
+        "Ongoing notifications and task-bound hall navigation exist. UIDT explicitly selects JOB_END_NOTIFICATION_POLICY_REMOVE and calls jobFinished; the legacy worker returns Result.success after its foreground runner finishes.",
+        "Installation readiness and completed history survive. Notification permission, channel blocking and the reminder preference legitimately limit optional reminders; no automatic game launch is present in the traced completion path."
+      ],
+      "source_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 43, "end": 45},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 245, "end": 260},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 94, "end": 105},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt", "start": 50, "end": 61},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt", "start": 24, "end": 55},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt", "start": 22, "end": 28},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt", "start": 91, "end": 107},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 369, "end": 371}
+      ],
+      "final_claim": "With reminders and OS delivery allowed, successful background installation has no explicit completed notification on either scheduling branch. This is a terminal-reminder gap, not lost completion state or demonstrated delivery failure on a particular device.",
+      "recommendation": "Post a recoverable, deduplicated task completion notice after durable completion, respecting reminder and OS settings; retain navigation to the hall without starting a game."
+    },
+    {
+      "local_id": "PKG-08-F1",
+      "disposition": "narrow",
+      "priority": "P2",
+      "kind": "implementation",
+      "reason": "The hall adapter binds DM_ROOT to package_root. First replay invokes prewarm_start, which opens package_root/vk_pipelines.bin for rewriting before testing DM_VK_NOPREWARM. The frontend preserves that binding. Cache maintenance only removes runtime-cache/game, so a successful generated write survives cache clearing.",
+      "counterevidence": [
+        "The opaque vk_pipeline_cache.bin correctly uses DM_HALL_CACHE_ROOT; this is specifically the pipeline-record file. The public software originals do not enter this replay consumer.",
+        "Ordinary preflight, reconciliation and repair do not enumerate unexpected files. Exact inventory rejection requires full validation; health confirmation first requires an admitted session with interactive, save and clean-return evidence. Therefore an automatic next-launch repair_required result is not established."
+      ],
+      "source_refs": [
+        {"file": "nxnative/dm/android/hall_adapter.c", "start": 124, "end": 127},
+        {"file": "nxnative/dm/android/front_android.c", "start": 1253, "end": 1253},
+        {"file": "nxnative/dm/android/gfx_vk_exec.c", "start": 177, "end": 178},
+        {"file": "nxnative/dm/android/gfx_vk_exec.c", "start": 930, "end": 942},
+        {"file": "nxnative/dm/android/gfx_vk_core.c", "start": 314, "end": 344},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 472, "end": 472},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 492, "end": 505},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt", "start": 34, "end": 49},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt", "start": 31, "end": 54},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 384, "end": 395},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 428, "end": 451}
+      ],
+      "final_claim": "In an explicitly enabled hall Vulkan replay, a writable resource directory receives generated pipeline records outside cache cleanup. If absent from the signed index, those records also fail an otherwise-admitted full inventory check; current health acceptance and device failure are unproven.",
+      "recommendation": "Bind the record file to cache_root for hall builds and migrate only positively identified generated records, preserving signed resources, standalone behavior and user data."
+    },
+    {
+      "local_id": "PKG-08-F2",
+      "disposition": "narrow",
+      "priority": "P3",
+      "kind": "implementation",
+      "reason": "The actual Vulkan cache consumers log loaded bytes, prewarm counts and pipeline builds. Hall events expose general graphics preparation and window entry, while SessionController accepts only its fixed lifecycle event set. S06 renders content-transfer bytes and state; neither that screen nor the launch status consumes native cache observations.",
+      "counterevidence": [
+        "Offline conversion already reports translated/total shaders and bundle size. The app also has real launch phases, indeterminate preparation, cancellation and a 120-second warning; these protections are not missing.",
+        "The software originals have no Vulkan cache requirement. Cache deletion previews measure storage scope, and the legacy FPS overlay measures presented frames; neither is a creation/reuse/rebuild indicator."
+      ],
+      "source_refs": [
+        {"file": "porter/pipeline.py", "start": 601, "end": 619},
+        {"file": "nxnative/dm/android/gfx_vk_core.c", "start": 314, "end": 323},
+        {"file": "nxnative/dm/android/gfx_vk_exec.c", "start": 925, "end": 945},
+        {"file": "nxnative/dm/android/gfx_vk_exec.c", "start": 1021, "end": 1026},
+        {"file": "nxnative/dm/android/hall_adapter.c", "start": 82, "end": 99},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 34, "end": 37},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 190, "end": 196},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 285, "end": 309},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 319, "end": 324},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 429, "end": 434},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 777, "end": 783},
+        {"file": "nxnative/dm/android/gfx_vk_present.c", "start": 582, "end": 594}
+      ],
+      "final_claim": "For enabled hall Vulkan modules, app-side cache creation, reuse or rebuilding is not separately presented from content installation and generic graphics preparation. This does not establish missing cache computation, cancellation, all preparation progress, or any need for exact percentages.",
+      "recommendation": "Expose bounded native cache observations separately, retaining unknown totals and the existing launch protections; show not-required for software modules."
+    },
+    {
+      "local_id": "RUN-05-F1",
+      "disposition": "narrow",
+      "priority": "P3",
+      "kind": "implementation_gap",
+      "reason": "Detail projects game-level input_modes unchanged and translates controller/gamepad to the operation-method label. The schema stores strings without per-mode status; evidence selection and public input_passed are scoped to a release/execution combination, without a machine-readable association to each advertised input method. Admin creation prefills controller, but this is editable metadata rather than proof of published support.",
+      "counterevidence": [
+        "The detail prominently labels unverified/experimental compatibility, shows limitations, and can display input_passed and scene scope. Independent approval and verified evidence for official publication are real protections, so the UI does not literally assert every listed controller is verified.",
+        "The CLI's controller default cannot establish a current published row: its supplied metadata lacks the limitations declaration that publish rejects before registration. No deployed catalogue or physical-controller failure was inspected."
+      ],
+      "source_refs": [
+        {"file": "services/admin/app.js", "start": 10, "end": 10},
+        {"file": "services/catalog/app.py", "start": 159, "end": 176},
+        {"file": "services/catalog/app.py", "start": 289, "end": 299},
+        {"file": "services/catalog/app.py", "start": 685, "end": 693},
+        {"file": "services/catalog/compatibility.py", "start": 24, "end": 32},
+        {"file": "services/catalog/compatibility.py", "start": 49, "end": 72},
+        {"file": "docs/engineering/contracts/domain.schema.json", "start": 981, "end": 989},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 303, "end": 306},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 700, "end": 725},
+        {"file": "content_tools/publish.py", "start": 98, "end": 100},
+        {"file": "content_tools/publish.py", "start": 156, "end": 159}
+      ],
+      "final_claim": "Declared input methods lack mode-specific verification association or qualification in the detail projection. Treat this as a declaration/evidence presentation gap, not established false verified-controller advertising.",
+      "recommendation": "Distinguish declared, verified and unknown input scope, and bind verified physical support to its actual controller/artifact evidence while preserving existing compatibility warnings."
+    },
+    {
+      "local_id": "RUN-05-F2",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "implementation_gap",
+      "reason": "pad_watch removal changes overlay visibility and haptics without resetting input. Physical keys/axes publish to P1; touch publishes to dm_input_set. HID repeatedly merges retained physical values with touch. Device replacement updates g_pad_in without a reset; dm_pad_players always retains P1.",
+      "counterevidence": [
+        "Ordinary release/neutral events, native menu opening, lifecycle transitions and queue destruction provide effective release/reset paths. The epoch reset clears held values and edges, rejects old timestamps and requires fresh neutral axes.",
+        "The external-input loop's 20–100 ms expiry clears only its press latch; it neither expires P1 physical held values nor runs when no external surface is active. Android may synthesize release events on particular devices. Originals use discrete moves and are outside this retained-axis claim."
+      ],
+      "source_refs": [
+        {"file": "nxnative/dm/android/front_android.c", "start": 162, "end": 179},
+        {"file": "nxnative/dm/android/front_android.c", "start": 278, "end": 282},
+        {"file": "nxnative/dm/android/front_android.c", "start": 441, "end": 447},
+        {"file": "nxnative/dm/android/front_android.c", "start": 469, "end": 476},
+        {"file": "nxnative/dm/android/front_android.c", "start": 879, "end": 885},
+        {"file": "nxnative/dm/android/front_android.c", "start": 927, "end": 928},
+        {"file": "nxnative/dm/android/front_android.c", "start": 954, "end": 987},
+        {"file": "nxnative/dm/android/front_android.c", "start": 992, "end": 1008},
+        {"file": "nxnative/dm/android/front_android.c", "start": 1133, "end": 1154},
+        {"file": "nxnative/dm/host/hle_hid.c", "start": 49, "end": 64},
+        {"file": "nxnative/dm/host/hle_hid.c", "start": 225, "end": 245}
+      ],
+      "final_claim": "An enabled legacy module can retain published physical state across detach or touch/source replacement when no release/neutral event or existing reset occurs. This is conditional source behavior, not reproduced stuck movement on declared hardware.",
+      "recommendation": "Make removal and source replacement request an input-thread reset that clears physical/touch ownership and edges and rejects stale device events; preserve existing lifecycle and fallback protections."
+    },
+    {
+      "local_id": "RUN-06-F1",
+      "disposition": "narrow",
+      "priority": "P2",
+      "kind": "implementation_gap",
+      "reason": "Every Android system-Back entry leads to GameActivity.pauseMenu, whose entered-game actions are continue and return to hall. It has no controls action or S17 routing context. Hall S17 is reached from Manage and declares next-start application. Existing protocol commands and MainActivity navigation do not supply a pause-to-settings return flow.",
+      "counterevidence": [
+        "Playback is paused before the dialog, so input-freeze absence is refuted. The legacy native menu genuinely changes overlay/FPS/mode and opens a working draft layout editor inside the existing landscape Activity.",
+        "The native hall build deliberately passes system Back to Java, so that alternate menu does not complete the shared Back-to-portrait-S17 flow. SessionController can reconnect/reuse an existing session, but that capability is not wired to a controls action. These alternatives preclude claiming all settings require session exit."
+      ],
+      "source_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt", "start": 99, "end": 99},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt", "start": 143, "end": 172},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 328, "end": 328},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 358, "end": 367},
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 79, "end": 85},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt", "start": 27, "end": 27},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 174, "end": 181},
+        {"file": "nxnative/dm/android/front_android.c", "start": 498, "end": 511},
+        {"file": "nxnative/dm/android/front_android.c", "start": 683, "end": 699},
+        {"file": "nxnative/dm/android/front_android.c", "start": 937, "end": 945}
+      ],
+      "final_claim": "The common Android system-Back pause menu lacks the specified controls action and portrait S17 round-trip to the same paused session. No universal inability to change native settings or observed lost progress is established.",
+      "recommendation": "Wire an authenticated controls action and same-session return path, preserving pause, orientation, native alternatives and one-start ownership."
+    },
+    {
+      "local_id": "RUN-06-F2",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "implementation_gap",
+      "reason": "S17 always renders show_performance and persists it. SessionController exports both settings_json and fps in settings.txt, but the complete original-module startup and render paths consume only audio preference and game state/rules; neither displays performance data. Bootstrap passes the context through and does not render a shared performance overlay.",
+      "counterevidence": [
+        "touch_pad=false correctly hides the unrelated pad/haptics group for originals, and their audio preference is effective. This prevents a broader claim that all displayed settings or capability gates are broken.",
+        "The legacy frontend reads fps, dm_overlay_fps gates its counter, and Vulkan presentation measures actual frames over time, including an unknown initial value. Thus a real consumer exists for legacy modules, but it is not linked into the software originals."
+      ],
+      "source_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 359, "end": 367},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 227, "end": 241},
+        {"file": "android/app/src/main/cpp/bootstrap.c", "start": 211, "end": 216},
+        {"file": "android/native-games/2048/game.c", "start": 176, "end": 193},
+        {"file": "android/native-games/2048/game.c", "start": 277, "end": 289},
+        {"file": "android/native-games/fifteen/game.c", "start": 183, "end": 200},
+        {"file": "android/native-games/fifteen/game.c", "start": 281, "end": 293},
+        {"file": "devtools/hall_local.py", "start": 79, "end": 82},
+        {"file": "docs/engineering/contracts/runtime-registry.schema.json", "start": 67, "end": 85},
+        {"file": "nxnative/dm/android/front_android.c", "start": 95, "end": 99},
+        {"file": "nxnative/dm/android/front_android.c", "start": 468, "end": 468},
+        {"file": "nxnative/dm/android/gfx_vk_present.c", "start": 582, "end": 594},
+        {"file": "nxnative/dm/android/gfx_vk_present.c", "start": 679, "end": 679}
+      ],
+      "final_claim": "2048 and Fifteen expose a performance-display preference with no production consumer or display, even on the advertised next launch. The gap is module-specific and does not imply absent real FPS measurement everywhere.",
+      "recommendation": "Declare performance-display capability with unsupported default and hide this switch for originals until they implement an actual measured display; retain working audio and pad gating."
+    },
+    {
+      "local_id": "UPD-03-F1",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "code_gap",
+      "reason": "Manage directly calls collect and only reports released bytes afterward. Collection retains the active version, one qualified prior version and save/backup origins, then deletes other installation trees, rows and health facts. S26 independently exposes multiple healthy older releases, so an unreferenced additional healthy version can be selectable before collection and unavailable afterward.",
+      "counterevidence": [
+        "Collection requires idle state, no pending transfer/install/save operation, current local health and full integrity. It preserves current content, a validated rollback and every readable save/backup origin, and refuses uncertain backup origins or unresolved prior health. Sole-usable-version deletion is not established.",
+        "General resources/saves/cache maintenance has a measured preview and separate confirmation, but the direct old-version collector never calls that flow. Explicit save/backup deletion removes save references without deleting content-health facts, making the stated three-healthy-version condition source-reachable."
+      ],
+      "source_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 330, "end": 331},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt", "start": 98, "end": 131},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt", "start": 29, "end": 55},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 468, "end": 470},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 505, "end": 506},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 172, "end": 174},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 437, "end": 444}
+      ],
+      "final_claim": "Explicit old-version collection omits advance disclosure of the concrete removed versions and corresponding lost rollback choices. Existing conservative retention remains effective; this is not silent deletion of the only usable version.",
+      "recommendation": "Preview the actual removal set and resulting recovery limits, then confirm and revalidate the same health/reference scope before deleting."
+    }
+  ]
+}

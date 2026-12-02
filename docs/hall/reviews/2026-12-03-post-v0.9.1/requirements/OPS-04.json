@@ -1,0 +1,239 @@
+{
+  "requirement_id": "OPS-04",
+  "title": "上传后真实回验、签名与不可变私有对象",
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "review_date": "2026-12-03",
+  "review_type": "source-deep; one requirement, four rules",
+  "verdict": "partial",
+  "confidence": "high",
+  "specification": {
+    "statement": "上传对象存储后完成真实下载、摘要和解包验证，生成签名发行清单。对象采用不可变版本地址，禁止原地替换一个已发布 release 的字节内容。",
+    "sources": [
+      "docs/product/data/requirements.json:L2893-L2912",
+      "docs/product/产品需求细则.md:L1214-L1227",
+      "docs/engineering/06-services-api.md:L65-L77",
+      "docs/engineering/07-build-release-operations.md:L23,L31-L66,L99,L119",
+      "docs/engineering/decisions/0004-large-content-and-public-demo.md:L10-L28",
+      "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md:L11",
+      "docs/engineering/decisions/0014-health-admission-signing-and-operations.md:L7-L11",
+      "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md:L5,L11",
+      "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md:L7-L9"
+    ],
+    "instructions_read": [
+      "E:/dev/sandbox/游戏移植/AGENTS.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "C:/Users/carzy/.codex/skills/spec-to-code-compliance/SKILL.md",
+      "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/ANALYSIS_FORMAT.md",
+      "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/DOMAIN_NOTES.md",
+      "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/DIVERGENCE_RUBRIC.md"
+    ]
+  },
+  "rules": [
+    {
+      "rule_id": "OPS-04.01",
+      "text": "对象地址不可变，字节变化创建新 object_id/release_id，不覆盖已发布对象。",
+      "spec_lines": ["docs/product/data/requirements.json:L2898-L2899", "docs/product/产品需求细则.md:L1222"],
+      "verdict": "partial",
+      "confidence": "high",
+      "demand": "完成验证并被使用的对象，其可交付字节必须持续绑定该 object_id/release_id；旧上传授权不能修改最终字节。",
+      "enforcement": [
+        "随机新 object_id、记录主键和 CAS 防止通过正常登记复用身份：services/catalog/app.py:L46-L47,L595-L609; services/catalog/db.py:L13-L20,L90-L110。",
+        "制作/发布客户端拒绝已存在归档、变化的请求指纹和发行输入，重用检查点对象而非替换已发布 release：content_tools/package.py:L39-L46; content_tools/publish.py:L37-L47,L85-L97,L113-L119。",
+        "本地 PUT 校验 HMAC 中的对象/方法/期限，读取 uploading/pending、owner 和期限；流式暂存后以原 revision/state/expiry 的数据库条件更新锁住发布，再替换目标：services/catalog/crypto.py:L55-L65; services/catalog/app.py:L841-L884。已提交 verified 状态后的旧 PUT 重放被拒绝。",
+        "S3 multipart 只签 upload_part，绑定 upload_id/part_number，完成需每段齐全并由服务端合并；不会向 multipart 客户端授予最终键 put_object：services/catalog/app.py:L96-L100,L600-L615,L627-L631。"
+      ],
+      "gap": "S3 single PUT 授权直接指向最终键，900 秒内没有由 verified 状态驱动的撤销、签入的预期摘要/条件写入、封存到另一不可写键或 VersionId 绑定；完成、签名和交付都不改变此能力。见 OPS-04-F1。",
+      "finding_ids": ["OPS-04-F1"]
+    },
+    {
+      "rule_id": "OPS-04.02",
+      "text": "上传完成后从对象服务真实下载验证长度、完整 SHA-256、索引和解包一致性。",
+      "spec_lines": ["docs/product/data/requirements.json:L2902-L2903", "docs/product/产品需求细则.md:L1223"],
+      "verdict": "implemented",
+      "confidence": "high",
+      "demand": "校验存储的实际完整字节，并核对归档、索引及解压后的每个文件；不能信任 complete 声明或仅信 ETag。",
+      "enforcement": [
+        "complete 在有序齐全 multipart 合并后调用 Objects.size_hash，以 get_object Body 或本地实际文件读完 SHA-256，并比较实际长度；成功后才 verified：services/catalog/app.py:L627-L648; services/catalog/storage.py:L36-L45。",
+        "worker 拒绝非 verified 构建工件，重新读回非内容归档工件并比较完整长度/摘要，解析唯一 SBOM 提议，核对 release/game/channel/build profile/slot 及 manifest 三对象引用：services/worker/main.py:L53-L89。",
+        "S3 索引和归档以 download_file 下载到临时验证文件；本地提供器直接打开受控对象目录中的实际文件，不回读制作源目录：services/catalog/storage.py:L59-L71; services/worker/main.py:L90-L99。",
+        "IndexStore 校验 JSON 精确字段、重复/碰撞路径、数量/总量、分块顺序和 8 MiB 几何；verify_archive 校验 ZIP 元数据预算、每个展开文件长度和 SHA-256、精确 entry 集、总展开长度、每块及归档完整长度和 SHA-256：services/catalog/index_store.py:L119-L205; services/catalog/packages.py:L13-L54。",
+        "验证作业以可续租 owner、原发行 revision/state 和 CAS 提交 manifest，丢失租约、异常或较新发行状态不会提交成功：services/worker/main.py:L24-L50,L104-L158。验证阶段只验证 Schema，不签未批准内容：services/worker/main.py:L100-L102。"
+      ],
+      "qualification": "此 verdict 确认源码确实执行真实回验。回验结果不能保证后续仍是同一字节，因 OPS-04-F1 的键可变性；索引先 size_hash 后 download_path 的两次读取也没有版本绑定。未执行生产 S3 回验。",
+      "finding_ids": []
+    },
+    {
+      "rule_id": "OPS-04.03",
+      "text": "通过验证再签名候选清单并开放内测，正式上架再完成范围/兼容/审批门槛。",
+      "spec_lines": ["docs/product/data/requirements.json:L2906-L2907", "docs/product/产品需求细则.md:L1224"],
+      "verdict": "implemented",
+      "confidence": "high",
+      "demand": "未验证发行不能获独立审批、发布、签名或下载；内部资格、有效范围与正式兼容证据分开检查。",
+      "enforcement": [
+        "路由由 OPENAPI 注册，管理入口在 dispatch 前验证契约角色，handler 再检查 action 与项目/对象范围：services/catalog/app.py:L741-L764,L836-L839; services/catalog/auth.py:L23-L44,L51-L85; services/catalog/artifact_access.py:L57-L79。",
+        "reviewRelease 需要 verified/rejected/blocked/已发布历史状态，并拒绝发行作者自审；publishRelease 需要 approved、当前精确 affirmative approval、有效独立审批范围、manifest 和 official verified evidence：services/catalog/app.py:L650-L698。",
+        "审批摘要绑定发行内容、manifest SHA-256、rights revision、证据 ID/revision/内容摘要和游戏限制声明；缺少 game 明确失败；肯定声明必须是布尔 true：services/catalog/approvals.py:L21-L74。",
+        "内部一次性 access_grant、internal_content scope、rights 时窗/地域、当前可见状态在 manifest 和下载路径检查；下载还绑定 capability context、精确 manifest/object、实际适用兼容证据或显式内部实验同意：services/catalog/app.py:L131-L151,L236-L248,L311-L345。",
+        "生产 API/worker 不加载签名私钥；RemoteSigner 请求 target_id 和预期 digest，验证固定公钥 pin、目的、回传字节和签名；独立 signer 重新读取 committed published/unlisted release、精确审批、有效 rights 和 verified manifest 后才签名：services/catalog/config.py:L79-L95; services/catalog/crypto.py:L49-L53; services/catalog/remote_signer.py:L18-L61; services/signing/main.py:L48-L70,L122-L141。",
+        "v0.9.1 的完整 SQL 与增量迁移都允许 signer 只读 game；它仍不能读 artifact/feedback/diagnostic/roles 等，并只可写 policy_sequence/policy_snapshot 与审计：services/signing/postgresql-boundary.sql:L6-L8,L29-L35; services/signing/migrations/0001-game-declaration-read.sql:L1-L7。"
+      ],
+      "qualification": "channel=internal 的已发布记录提供内测交付，签名在获取 manifest 时生成。这里确认已验证/已批准事实的签发门槛，不宣称签名前已封存 S3 字节；原上传授权绕过的是对象存储能力，见 OPS-04-F1。v0.9.1 已修复的 game 读取遗漏不作为新缺陷。真实 PostgreSQL 角色配置未运行。",
+      "finding_ids": []
+    },
+    {
+      "rule_id": "OPS-04.04",
+      "text": "私有对象不开放公共列表，临时 URL 不记录到不可变清单或公开 Git。",
+      "spec_lines": ["docs/product/data/requirements.json:L2910-L2911", "docs/product/产品需求细则.md:L1225"],
+      "verdict": "partial",
+      "confidence": "medium",
+      "demand": "只能按受权对象发短时能力；不可变 manifest 保存身份/摘要，不保存临时凭据；私有 bucket 的列表权限须由实际部署配置证实。",
+      "enforcement": [
+        "不存在公开 raw artifact/bucket 列表路由；本地 /objects 只有 GET/PUT，生产返回 404；按对象 getArtifactAccess 需 verified、角色与 owner/assigned-artifact/项目范围：services/catalog/app.py:L539-L544,L836-L885; services/catalog/artifact_access.py:L7-L19,L57-L79。",
+        "release manifest 的 archive/file_index/chunk_index 只引用闭合 Artifact（object_id/bytes/sha256），manifest 自身闭合；App 更新也使用该 Artifact：docs/engineering/contracts/domain.schema.json:L237-L255; docs/engineering/contracts/release-manifest.schema.json:L80-L88,L155; docs/engineering/contracts/app-update.schema.json:L37-L39,L71。",
+        "短时 URL 只在请求响应生成，审计只存 reason/revision/reference；HTTP idempotency response 加密，发布 journal 由 ADR 0004 明确为私有检查点；默认生成位置 .gamedump、services/local 被忽略：services/catalog/app.py:L96-L120,L378-L380,L813-L815; services/catalog/receipts.py:L19-L43; content_tools/publish.py:L30-L47,L85-L93,L160-L163; .gitignore:L23-L24,L46-L53; docs/engineering/decisions/0004-large-content-and-public-demo.md:L23-L28。",
+        "Android 持久化下载身份白名单不含 URL/credential，实际下载仍用临时响应 grant：android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt:L14-L31; android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L129-L144。",
+        "限定源码/工程文档扫描未发现带 X-Amz-Signature/X-Amz-Credential 或长 grant 值的现成 URL；该模式扫描不能证明整个 Git 历史不存在临时 URL。"
+      ],
+      "qualification": "应用代码已实施私有访问与清单 URL 隔离。生产 bucket、IAM/ACL、Block Public Access、CDN 和网络入口由运营提供；仓库不含可核实的部署策略且本次不访问生产，故不把全规则标为已证实。未发现公共列表已开放的证据，也不将此未核实状态计作新漏洞。",
+      "finding_ids": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "OPS-04-F1",
+      "priority": "P1",
+      "kind": "conditional-authorized-uploader-integrity-and-availability",
+      "title": "S3 single PUT 的旧授权仍可改写已验证对象的最终键",
+      "rule_ids": ["OPS-04.01"],
+      "confidence": "high source evidence; production reachability conditional",
+      "spec_refs": ["docs/product/产品需求细则.md:L1216,L1222", "docs/engineering/06-services-api.md:L69", "docs/engineering/07-build-release-operations.md:L58-L61,L119"],
+      "source_refs": [
+        "services/catalog/app.py:L96-L103,L595-L609,L616-L648",
+        "services/catalog/storage.py:L36-L86",
+        "services/worker/main.py:L53-L102,L149-L155",
+        "services/catalog/approvals.py:L21-L38,L57-L74",
+        "services/signing/main.py:L48-L61",
+        "services/catalog/app.py:L187-L203,L311-L345,L378-L380,L404-L425,L479-L498,L539-L544"
+      ],
+      "trigger": [
+        "生产配置选用接受同一未到期预签名 PutObject 请求再次写入的 S3/S3 兼容提供器，且没有另行强制的不可覆盖存储策略。",
+        "具备 upload 权限的 builder/editor/qa/admin 为其新对象取得 single 授权（声明长度小于 64 MiB），或者后来持有该原始授权；不需要获取 bucket 全局写凭据或选择其他人的对象键。",
+        "先提交原定字节并完成验证；对象被构建/图片/证据/范围/App 更新引用，必要时由正常独立审核和发布流程接受。",
+        "在原 900 秒 PUT URL 仍有效期间再次向同一最终键上传不同字节；该请求直接到 S3，不经过 API 的 row.state/revision/owner 检查。可发生在 worker 回验后或已发布后。"
+      ],
+      "mechanism": "createArtifactUpload 生成新 ID，但 single 上传和后续读回/交付使用同一个最终 Key。presign 的显式参数只有 Bucket/Key（单 PUT 无额外 checksum、ContentLength、If-None-Match），complete 仅更新数据库 verified 并保存 ETag。没有将上传区封存到另一最终键，也没有存入并在 get_object/download_file/GET grant 使用 VersionId。审批和 signer 读取数据库已验证事实而不重新读取对象；原授权无法因这些数据库事实改变而失效。",
+      "impact": [
+        "同一 object_id/release_id 的可读字节可与已登记/已审查/已签名身份分离，违反不可原地替换的要求。",
+        "归档/索引/APK 的不同字节会被 Android 的强 ETag、完整长度/SHA-256、分块和 APK 证书校验拒绝，实际影响是下载/更新失败及重新获取损坏对象，不能据此声称已获得客户端任意代码执行。",
+        "封面/截图的 image_admission 和 MIME 来自原图；图片 URL 直接交给 AsyncImage，后续不逐次核对摘要，新字节可绕过原图片入库检查。",
+        "rights/evidence/runtime/SBOM 的按 ID 原始审阅 URL 会返回新字节；数据库范围/证据摘要与审批的 revision/facts 不因原始对象变化自动改变。后续未执行的 worker 回验能发现相关构建工件变化，但回验完成后的替换和未进入构建回验的图片/材料仍有窗口。"
+      ],
+      "existing_protection": [
+        "需要原对象上传能力且受 15 分钟期限约束；随机键、OIDC/RBAC、owner、对象范围和独立 reviewer/publisher 门槛均真实存在，普通玩家不能随意选择已发布键获取上传能力。",
+        "本地提供器旧 PUT 在 verified 后被状态检查拒绝，正在传输的 PUT 在最终 rename 前也有 revision/state/expiry 条件锁；不能把生产 S3 缺口泛化为本地直接重放成功。",
+        "multipart 客户端只有绑定 upload_id 的 upload_part 能力，完成合并后不能把它等同于最终键的独立 PutObject；本次不主张已完成 multipart 也能用原 part grant 改写。",
+        "真实完整回验、worker CAS/租约、肯定精确审批和独立签名仍有效；它们保护检查时刻的字节/数据库事实，不能撤销外部 PUT。",
+        "生产备份工具要求 bucket versioning 并记录版本，但版本仅写入备份 inventory，未进入运行时对象登记、签名引用或 GET 请求：devtools/hall_backup.py:L118-L134；因此不能用备份版本支持反驳在线最终键风险。",
+        "外置 IAM/bucket 写入条件或供应商策略可能阻止重放；未提供这些配置，未宣称真实部署已可利用。"
+      ],
+      "recommendation": "将客户端 PUT 仅授予独立暂存键；停止该暂存对象的写入后，核验并封存到上传主体不可写的最终身份，再交给审批和发行。可选方案须将已验证 VersionId/预期完整摘要或强制一次写入条件落实到所有读回与交付请求。仅启用版本历史、只存 ETag 或只修改数据库状态不能保证读到已验证版本。",
+      "validation": [
+        "在获授权的真实生产同类提供器隔离环境，用同一 single grant 分别在 complete 后、worker 成功后、发布后再次 PUT 不同字节；必须拒绝写入或所有消费者继续读取精确已验证版本。",
+        "覆盖小归档、file_index、chunk_index、封面/截图、rights_document、evidence、SBOM/runtime 和 APK；同时保留客户端拒绝摘要/ETag 不匹配的正向防护断言。",
+        "补充 multipart 完成后旧 part grant、版本化 bucket 最新版本变化、并发 PUT/complete 和验证期间替换的回归；固定验证使用与签名/交付相同的完整字节。"
+      ],
+      "verification_status": "source-confirmed conditional design gap; no live S3 request, exploit, deployment test or new automated probe executed"
+    }
+  ],
+  "consumer_trace": [
+    {
+      "consumer": "release archive/index",
+      "path": "Publisher.upload -> complete -> build -> release verify -> worker.verify -> Objects reads -> IndexStore/verify_archive -> manifest CAS -> review/publish -> getReleaseManifest -> signer -> create/renewDownloadSession -> presigned GET -> Android TransferRunner",
+      "refs": ["content_tools/publish.py:L49-L83,L103-L140", "services/worker/main.py:L53-L102,L139-L155", "services/catalog/app.py:L311-L345,L378-L380,L650-L698", "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:L151-L175,L203-L234,L250-L253"],
+      "protection_and_limit": "Before-worker changes are rehashed; downloaded indexes/chunks/complete archive reject changed identities. Key-only S3 reads after successful verification can still retrieve replacements."
+    },
+    {
+      "consumer": "cover/screenshot",
+      "path": "complete -> inspect_image -> verified/image_admission -> admit_game_images -> image_url -> AsyncImage",
+      "refs": ["services/catalog/app.py:L187-L203,L289-L299,L583-L589,L643-L648", "services/catalog/media.py:L6-L25", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:L308,L619-L625"],
+      "protection_and_limit": "8 MiB/raster/pixel restrictions at admission; later image GET relies on saved admission and URL, without client SHA-256."
+    },
+    {
+      "consumer": "rights/evidence/raw build artifacts",
+      "path": "verified artifact -> scope-checked rights/build/evidence registration/review -> approval facts digest -> getArtifactAccess -> presigned GET",
+      "refs": ["services/catalog/app.py:L539-L582,L650-L665", "services/catalog/artifact_access.py:L7-L19,L57-L79", "services/catalog/approvals.py:L21-L38"],
+      "protection_and_limit": "Role/scope and verified metadata checks remain; approval hashes evidence JSON and rights revision, not a fresh read of raw attachments. Other build artifacts are rehashed by worker only when verification runs."
+    },
+    {
+      "consumer": "App APK",
+      "path": "verified app_apk -> create/review candidate -> publishAppUpdate -> approved_payload(app_update) -> getAppUpdateArtifact -> AppUpdater.prepare",
+      "refs": ["services/catalog/app.py:L229-L235,L404-L425,L479-L498", "services/signing/main.py:L62-L69", "android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt:L51-L91"],
+      "protection_and_limit": "Exact approved metadata, length/hash/package/version/certificate checks prevent accepting changed APK; key replacement can make the update unavailable."
+    },
+    {
+      "consumer": "provider helper and maintenance",
+      "path": "Objects.put; worker._maintenance; hall_backup.backup",
+      "refs": ["services/catalog/storage.py:L73-L86", "services/worker/main.py:L166-L195", "devtools/hall_backup.py:L118-L134"],
+      "protection_and_limit": "Objects.put also replaces a key but no caller was found in services/devtools/content_tools. Maintenance deletes expired diagnostics, not published artifact keys. Backup captures version IDs without binding live reads. No unauthenticated arbitrary Objects.put route is alleged."
+    }
+  ],
+  "searches": [
+    {
+      "patterns": "OPS-04 in requirements.json and product detail; upload/object/sign/S3/immutable in decisions",
+      "scope": "docs/product; docs/engineering/decisions",
+      "result": "Exact parent statement and four rule identities found. ADR 0004, 0013, 0014, 0015 and 0016 refine readback, approvals and isolated signing without relaxing object immutability."
+    },
+    {
+      "patterns": "createArtifactUpload|completeArtifactUpload|authorizeUploadParts|abortArtifactUpload|verifyReleaseArtifacts|publishRelease; /objects; @app; add_api_route",
+      "scope": "services/catalog/app.py; contracts/openapi.json; content_tools; services/admin",
+      "result": "Walked all four upload operations, read access, verification, review/publication, player manifest/new/renewal routes and local raw transport; no public bucket/raw-artifact list route found. Upload callers are content_tools/publish.py and services/admin/app.js."
+    },
+    {
+      "patterns": "objects.put/read/size_hash/download_path/presign; .s3.; generate_presigned_url",
+      "scope": "services; devtools; content_tools (Python)",
+      "result": "Storage readers/callers are complete, diagnostic verification, worker verification, grant/image transport, diagnostic maintenance and backup. No Objects.put call site found; helper alone does not create an attack entry point."
+    },
+    {
+      "patterns": "VersionId|version_id|IfNoneMatch|IfMatch|ObjectLock|ChecksumSHA256|ContentMD5|ACL|copy_object|put_bucket|get_bucket_policy|get_public_access_block|list_objects",
+      "scope": "services; content_tools (Python/SQL/JSON), then devtools",
+      "result": "0 hits in services/content_tools for these sealing, pinned-version, conditional-write and bucket-policy controls. Expanded devtools search found VersionId/version_id only in hall_backup.py:L124,L126; backup is not a live read/registration path."
+    },
+    {
+      "patterns": "sha256|hash|ETag|cover_url|screenshots|download_url",
+      "scope": "Android TransferProtocol, TransferRunner, AppUpdater, HallApp",
+      "result": "Strong object identity, renewal/Range, index/chunk/archive and APK verification found; covers/screenshots go to AsyncImage by URL without digest binding."
+    },
+    {
+      "patterns": "nsa_signer_read|limitations_declared|game_visible|approved_payload",
+      "scope": "services/signing; services/catalog/approvals.py; services/tests",
+      "result": "Full SQL and additive v0.9.1 migration include game; unavailable game is denied. test_review_followups_round.py:L184-L214 exercises actual SQL allowlist with visible/missing game and rejects non-boolean declarations; these are host contract test definitions, not PostgreSQL runtime evidence."
+    },
+    {
+      "patterns": "X-Amz-(Signature|Credential)=|[?&]grant=[A-Za-z0-9._-]{30,}",
+      "scope": "services; content_tools; docs/engineering; docs/product; .github (py/js/md/json/yml; filenames only)",
+      "result": "0 matching files. This bounded present-tree marker scan does not prove all historical commits or arbitrary credential encodings clean."
+    }
+  ],
+  "counterevidence_considered": [
+    "New random object IDs and record uniqueness block selecting an old key through create; they do not invalidate the original single PUT capability.",
+    "Local post-verification state/row-lock guards do exist; production raw /objects returns 404 because upload/download use S3 directly.",
+    "Multipart session-bound grants are distinct from single PutObject and are not asserted vulnerable after completion.",
+    "Full worker rehashing and downstream Android validation narrow timing and consequence; no arbitrary-byte installation or code execution is claimed.",
+    "Independent approval/signer constraints, including the v0.9.1 game-read correction, are present and not re-reported.",
+    "Backup versioning preserves recoverable versions; live GET requests do not pin those versions.",
+    "External write-once IAM/bucket policies might defeat the conditional S3 trigger; no such production configuration was available."
+  ],
+  "open_questions": [
+    "Actual production provider overwrite behavior, bucket IAM/ACL/Block Public Access, credential role scope, CDN and short-URL enforcement were not exercised or supplied. No deployed exploit or public-list exposure is established.",
+    "Local PUT final publication has state/revision fencing, but complete hashes before changing the row to verified (app.py:L643-L648). Concurrent replacement in that interval was not executed; the confirmed S3 finding must not be read as an all-interleavings proof for the local provider.",
+    "SQL templates and host allowlist tests cannot prove real PostgreSQL role ownership/BYPASSRLS/grants; the supplied v0.9.1 policy still needs separate authorized deployment acceptance.",
+    "Current-tree URL marker scan and ignore rules are bounded evidence, not a complete Git-history secret review."
+  ],
+  "validation_and_limits": {
+    "executed": ["Read-only source/specification searches and line-by-line caller/callee tracing", "HEAD confirmed equal to source_revision", "JSON/Markdown review artifact consistency check"],
+    "not_executed": ["Application/service test suite or new runtime probe", "Live S3 or PostgreSQL role checks", "Browser or network/deployment actions", "Phone/ADB/device testing", "Docker/WSL/VM/emulator"],
+    "writes": ["docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/OPS-04.json", "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/OPS-04.md"],
+    "acceptance_effect": "None. No source, tests, ledgers, deployment, release or artifact identities changed."
+  }
+}

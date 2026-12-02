@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-03",
+  "requirement_id": "NFR-10",
+  "requirement_priority": "P0",
+  "source_commit": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "source_root": "E:/dev/sandbox/游戏移植/nx2android",
+  "mode": "all4rules; bounded source-deep review",
+  "status": "partial",
+  "confidence": "high for F1 and diagnostic boundaries; deployment facts undecidable",
+  "spec_refs": [
+    {"path": "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/NFR-10.json", "line_start": 1, "line_end": 40},
+    {"path": "docs/product/产品需求细则.md", "line_start": 1473, "line_end": 1484},
+    {"path": "docs/engineering/05-data-state.md", "line_start": 119, "line_end": 123},
+    {"path": "docs/engineering/07-build-release-operations.md", "line_start": 97, "line_end": 113},
+    {"path": "docs/engineering/08-quality-governance.md", "line_start": 7, "line_end": 15}
+  ],
+  "rules": [
+    {
+      "id": "NFR-10.01",
+      "text": "关键日志带 request/task/install/session 与精确版本信息，错误码稳定且可分阶段统计。",
+      "status": "partial",
+      "spec_refs": [{"path": "docs/product/产品需求细则.md", "line_start": 1481, "line_end": 1481}],
+      "evidence": [
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/DiagnosticFields.kt", "line_start": 8, "line_end": 27, "observation": "Filtered task/release/request/error-phase and manifest/runtime fingerprints."},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "line_start": 194, "line_end": 200, "observation": "Durable install journal reuses transfer identity with game/release/manifest."},
+        {"path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "line_start": 234, "line_end": 243, "observation": "Frozen runtime/library/core/profile/module/manifest identity enters session trace."},
+        {"path": "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt", "line_start": 20, "line_end": 89, "observation": "Bounded per-phase trace preserves origin App version and known codes; usage bridge omits code."}
+      ],
+      "finding_ids": ["NFR-10-F1"]
+    },
+    {
+      "id": "NFR-10.02",
+      "text": "默认本地滚动上限 50MiB/7天，上传诊断30天；到期清理可配置并审计，不能永久无限增长。",
+      "status": "implemented",
+      "scope": "source policy/enforcement; actual device/provider deletion unverified",
+      "spec_refs": [{"path": "docs/product/产品需求细则.md", "line_start": 1482, "line_end": 1482}],
+      "evidence": [
+        {"path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "line_start": 219, "line_end": 221, "observation": "Launch requires old native logs <=8 MiB, reserving 40 MiB active and 2 MiB structured."},
+        {"path": "nxnative/dm/android/hall_adapter.c", "line_start": 31, "line_end": 78, "observation": "Bounded pipe/filter rotates four <=10 MiB active files."},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/SessionLogRetention.kt", "line_start": 13, "line_end": 32, "observation": "Deletes oldest/over-seven-day files, counts actual deletion failures and residual bytes."},
+        {"path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "line_start": 514, "line_end": 528, "observation": "Cleanup receipts have completion/deleted/residual/failure totals, max100/seven days."},
+        {"path": "services/catalog/config.py", "line_start": 99, "line_end": 101, "observation": "Diagnostic days default30, bounded1..365; attempt history default30, bounded1..90."},
+        {"path": "services/worker/main.py", "line_start": 184, "line_end": 225, "observation": "Deletes bytes before expired state/revision timestamp; failures recorded separately, then retried."}
+      ],
+      "finding_ids": []
+    },
+    {
+      "id": "NFR-10.03",
+      "text": "诊断包默认≤10MiB，剔除敏感路径、签名查询、凭证、存档和原始程序。",
+      "status": "implemented",
+      "spec_refs": [{"path": "docs/product/产品需求细则.md", "line_start": 1483, "line_end": 1483}],
+      "evidence": [
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 852, "line_end": 895, "observation": "Explicit per-submit preview/confirmation, <=1 MiB filtered JSON, digest recheck, upload finally deletes local file."},
+        {"path": "services/catalog/app.py", "line_start": 351, "line_end": 367, "observation": "<=10 MiB grant, owner/size/hash readback and schema verification before verified."},
+        {"path": "services/catalog/diagnostics.py", "line_start": 9, "line_end": 23, "observation": "Single unencrypted <=1 MiB diagnostic.json or bounded gzip; strict schema rejects additional fields."}
+      ],
+      "finding_ids": []
+    },
+    {
+      "id": "NFR-10.04",
+      "text": "日志策略及服务数据地区在部署前按 DEC-09 确定，运营默认值修改经变更记录。",
+      "status": "undecidable",
+      "spec_refs": [{"path": "docs/product/产品需求细则.md", "line_start": 1484, "line_end": 1484}],
+      "evidence": [
+        {"path": "docs/product/data/defaults.json", "line_start": 68, "line_end": 73, "observation": "Engineering defaults retain unresolved data-region decision."},
+        {"path": "docs/product/游戏大厅二次开发需求说明书.md", "line_start": 398, "line_end": 398, "observation": "DEC-09 freezes region/budget/retention before deployment."},
+        {"path": "services/worker/main.py", "line_start": 173, "line_end": 183, "observation": "Policy change audit records old/new configuration and expected revision without extending existing upload deadlines."}
+      ],
+      "reason": "Source audit mechanism exists; actual operator approval, deployment policy and data region were not inspected. Deferred deployment is not itself a code defect.",
+      "finding_ids": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "NFR-10-F1",
+      "priority": "P2",
+      "kind": "implementation_gap",
+      "rule_ids": ["NFR-10.01"],
+      "title": "Runtime usage observations omit available stable failure codes",
+      "location": {"path": "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt", "line_start": 79, "line_end": 89},
+      "trigger": "With usage opt-in enabled and a known release, game-process death with released RuntimeLease reaches connectionLost -> finish(crashed) -> recordSessionDiagnostic(crashed).",
+      "path_evidence": [
+        "runtime/SessionController.kt:154-158,369-370 selects crashed after confirmed process loss.",
+        "runtime/SessionDiagnostics.kt:60-65 stores RUNTIME_CRASHED or known event.error_code in the local phase.",
+        "runtime/SessionDiagnostics.kt:79-89 calls UsageObservations.record with category/outcome only.",
+        "data/UsageObservations.kt:49-64 defaults code empty and consequently omits event.code.",
+        "services/catalog/metrics.py:81-85 retains the received raw event without recovering its missing code."
+      ],
+      "impact": "Consented phase failure counts survive, but raw observations cannot classify these runtime failures by their existing stable code.",
+      "existing_protections": "Local trace and explicitly attached filtered diagnostics retain the code. Runtime identity and stage remain. Optional reporting does not modify gameplay/saves; consent and retention bounds remain enforced.",
+      "recommendation": "Forward a whitelisted effective trace/event error code, including synthesized terminal codes, through the runtime observation bridge; keep private exception/context data excluded.",
+      "suggested_verification": "Later cover crashed and known-code fatal events with consent on/off: trace and permitted outbox must carry the same code, retain deduplication, and stop producing/transmitting after withdrawal.",
+      "verification_level": "source-confirmed caller/callee; no execution; independent refutation pending",
+      "refutation_notes": "The local error code is present; the finding is limited to its loss at the opt-in observation bridge. Server contract permits code but cannot infer an omitted value. OPS-08 hash/commit-storage classification candidates are not repeated."
+    }
+  ],
+  "paths_walked": [
+    "launch -> preflight/install identity -> trim8MiB -> frozen context -> session phases -> terminal trace -> optional observation -> server raw event",
+    "startup/completion/12h idle maintenance -> collectSessionLogs -> actual deletion/residual receipt; active RuntimeLease avoids writer collection",
+    "diagnostic checkbox -> preview -> filtered ZIP -> digest-bound upload -> owner/readback/schema completion -> retention_until -> independent worker deletion -> expired revision/update -> bounded attempt audit",
+    "usage opt-in/off -> upload generation/cancellation gate -> bounded outbox -> consented service accept -> seven-day reap"
+  ],
+  "searched": [
+    {"scope": "Android main and native hall adapter", "pattern": "SessionLogRetention|trimSessionLogs|log_root|rotate|log_privacy", "result": "Found launch/startup/completion/maintenance paths, four-file writer, complete-record privacy filter and cleanup receipts; read callers/callees."},
+    {"scope": "Android diagnostic producers, operations-extension schema and diagnostic service", "pattern": "diagnosticTransfer|diagnosticSession|DiagnosticReport|additionalProperties|prepareDiagnostic|verify_diagnostic", "result": "Found bounded allowlists, full preview, digest recheck, owner/readback/schema validation; raw native files are not attachments."},
+    {"scope": "services/catalog and worker", "pattern": "retention_until|retention_policy_changed|maintenance_rows|retention_attempt", "result": "Found bounded defaults, preserved completion retry deadline, pending TTL, old/new policy audit, delete-before-expired state and independent safe failure history."},
+    {"scope": "Android observation producer/gate/API and service metrics", "pattern": "usageMetrics|recordSessionDiagnostic|error_code|code|ObservationUploadGate", "result": "Default off;128 events/256KiB,4096 dedup IDs/seven days; withdrawal cancels flights/work and clears queue. Runtime bridge does not forward code; raw server cap100000/seven days."},
+    {"scope": "defaults and governance/deployment documents", "pattern": "DEC-09|data_region|retention", "result": "Region remains explicitly unresolved; deployment approval is an external prerequisite, not inferred from defaults."},
+    {"scope": "assigned source/spec paths", "pattern": "git rev-parse HEAD; git diff --quiet -- android services nxnative docs/product docs/engineering", "result": "Assigned commit matches; no tracked source/spec differences during inspection."}
+  ],
+  "protections": [
+    "Structured session histories <=16KiB each, max100 with active protection and seven-day expiry; origin App version is not relabelled during recovery (Database.kt:71-72; SessionDiagnostics.kt:44-49,75-77).",
+    "Local native 8+40MiB reservation plus <2MiB traces; no maintenance collection while RuntimeLease held; scheduling opportunity is documented (ADR0005:15; MaintenanceWorker.kt:21-29).",
+    "Expired diagnostic object deletion records row state/revision/update; safe failures/attempts and overdue backlog are separately visible (db.py:99-105; maintenance_health.py:14-50).",
+    "Local late upload publication and retention serialize on row revision/state/expiry (app.py:872-883; worker/main.py:187-195).",
+    "Separate optional usage consent, coarse buckets, generation fence, bounded queues/retention, and explicit all-user denominator limitation (UsageObservations.kt:27-104; ObservationUploadGate.kt:7-18; metrics.py:42-112)."
+  ],
+  "open_questions": [
+    "DEC-09 operator approval, actual service data region and final privacy/log policy remain deployment evidence; default30-day UI text must be reconciled before any configured production variation.",
+    "Actual object-store lifecycle/version deletion and physical bytes, device maintenance opportunities and long active-session timing were not exercised; no provider or punctual-erasure guarantee is made.",
+    "F1 awaits independent code/spec refutation; it may later share remediation with OPS-08 observation-fidelity work without duplicating that requirement's raw findings."
+  ],
+  "tests": {"executed": [], "reason": "Review-only assignment; existing retention/diagnostic test definitions were read without execution."},
+  "not_checked": ["All other requirement verdicts", "Broad log inventory", "APK/device/G0/performance/fault acceptance", "Actual deployment, private configuration or materials", "Browser, ADB, Docker, WSL, VM or emulator operations"],
+  "writes": ["docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/NFR-10.json", "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/NFR-10.md"],
+  "acceptance_status_changed": false
+}

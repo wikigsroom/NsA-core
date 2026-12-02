@@ -8,6 +8,8 @@ The current development batch implements **all 35 OPT-57–91 source follow-ups*
 
 [简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.9.1 version notes](docs/releases/v0.9.1.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
 
+[Post-v0.9.1 systematic review](docs/hall/post-release-review-v0.9.1-2026-12-03.md) · [中文复查](docs/hall/post-release-review-v0.9.1-2026-12-03.zh-CN.md). Scope: 18 requirements / 72 rules deeply reviewed; remaining requirements inventoried. Program follow-ups and deferred acceptance are recorded separately.
+
 **One Android app: discover a supported game, download its resources, and play locally.** NsA adds a portrait game hall, content delivery, installation, saves and operations services to the native nx2android/nxnative runtime.
 
 The interface follows the finalized **Obsidian** design: dark surfaces, restrained accents and portrait navigation. A game switches to landscape only when its runtime takes over; leaving it restores the portrait hall.
@@ -162,7 +164,7 @@ The hall targets Android API 31+, arm64-v8a. The tested phone has 4096-byte page
 
 ## Verification and known limits
 
-Current execution status, actual counts, failures and candidate identities are in the [0.8.0 verification record](docs/hall/verification/completion-v0.8.0-2026-12-02.json). Prior [0.7.0 host results](docs/hall/verification/completion-2026-12-02-host.json) remain historical. The table below retains historical 2026-11-07 device identities and does not accept a new candidate.
+Current service/source validation is in the [0.9.1 patch record](docs/hall/verification/completion-v0.9.1-2026-12-03.json); Android/native checks and exact private candidates are in the [0.9.0 execution record](docs/hall/verification/completion-v0.9.0-2026-12-02.json). Prior [0.8.0](docs/hall/verification/completion-v0.8.0-2026-12-02.json) and [0.7.0](docs/hall/verification/completion-2026-12-02-host.json) results retain their historical scope. The table below retains historical 2026-11-07 device identities and does not accept a new candidate.
 
 | Evidence | Actual scope |
 |---|---|

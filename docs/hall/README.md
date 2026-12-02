@@ -2,6 +2,8 @@
 
 Current source/desktop companion **v0.9.1** is published with four independently verified assets and 668 exact tagged docs/media per archive. [Release](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1) · [Read-back / 回验](verification/release-v0.9.1.json) · [RLS migration / 权限迁移](operations-v0.9.1-2026-12-03.md). Android 0.6.0/code 6 candidates retain source 89ea2af; phone/deployment acceptance remains deferred.
 
+Latest systematic review: [中文](post-release-review-v0.9.1-2026-12-03.zh-CN.md) · [English](post-release-review-v0.9.1-2026-12-03.md) · [Records](reviews/2026-12-03-post-v0.9.1/README.md).
+
 Current source implements all 35 OPT-57–91 follow-ups: Android 0.6.0/code 6, projection 4, HTTP extensions 1.5.0, Room 4 and ABI 1. [Implementation / 实施对照](completion-v0.9.0-2026-12-02.md) · [Operations / 中英操作](operations-v0.9.0-2026-12-02.md) · [Verification / 实际记录](verification/completion-v0.9.0-2026-12-02.json). Phone/deployment acceptance remains user-deferred; older release and media identities below remain historical.
 
 Previous Android **0.5.0 / code 5**: [25-item implementation](completion-v0.8.0-2026-12-02.md), [complete operations/migration](operations-v0.8.0-2026-12-02.md), [execution record](verification/completion-v0.8.0-2026-12-02.json). Management offers explicit version/save recovery; details expand redacted evidence, updates label historical targets, and initially disabled observations cancel registered calls on withdrawal. The 0.4.0, release and phone records below retain their historical scopes.

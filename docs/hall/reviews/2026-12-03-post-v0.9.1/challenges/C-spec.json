@@ -1,0 +1,120 @@
+{
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "perspective": "spec",
+  "reviewer": "challenge091_c_spec",
+  "results": [
+    {
+      "local_id": "NFR-01-F1",
+      "disposition": "drop",
+      "priority": "P3",
+      "kind": "optional_measurement_enhancement",
+      "reason": "NFR-01.01 and AC-N01 prescribe measured endpoints, environments and independent samples; they do not prescribe an internal startup marker or require catalogue diagnostics to supply the entire benchmark. Quality governance explicitly defines desktop-click-to-interaction and request-to-operable-page intervals. External measurement can satisfy those boundaries. Api.kt:L132-L146 measures a narrower HTTP interval, so its existing fields alone cannot prove compliance, but that limitation does not establish a missing mandatory source behavior.",
+      "counterevidence": [
+        "HallRepository.kt:L203-L225 performs compatibility evaluation and persistence after the measured response; HallApp.kt:L875-L880 exports the timing without claiming it measures interaction. Server timing exists at services/catalog/app.py:L709-L728.",
+        "NFR-01.02 prohibits unsupported performance claims; ADR 0016:L3,L51 expressly retains deferred phone/performance acceptance. No latency failure or false acceptance is established."
+      ],
+      "spec_refs": [
+        "docs/product/产品需求细则.md:L1331-L1342",
+        "docs/product/开发计划与验收矩阵.md:L160",
+        "docs/engineering/08-quality-governance.md:L70-L75",
+        "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md:L3,L51"
+      ],
+      "final_claim": "Drop the source-defect inference. Existing diagnostic intervals are insufficient benchmark evidence; the already-deferred AC-N01 measurement gate remains open.",
+      "recommendation": "Optionally add correlated interaction markers. During the authorized campaign, measure normative endpoints externally or internally and distinguish measured transport/service intervals from residual overhead."
+    },
+    {
+      "local_id": "NFR-01-F2",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "lazy_search_composition_gap",
+      "reason": "NFR-01.04 requires pagination and lazy images; the Android engineering chapter additionally requires lazy cards, lists and images. Search is therefore covered even though NFR-01's performance examples name startup pages. HallApp.kt:L286-L294 renders every matching loaded row inside ScrollPage, an ordinary scrolling Column at L585. Each GameRow invokes Cover and constructs its HTTPS AsyncImage consumer at L618-L625,L685. Repository pagination appends results at HallRepository.kt:L202-L225 rather than replacing previous pages.",
+      "counterevidence": [
+        "Requests fetch twenty-four entries, snapshots are bounded, and user action controls further pages. This refutes unbounded-response and automatic-full-catalogue claims, but a finite eager list still contradicts the explicit lazy-list requirement.",
+        "Discover/library use LazyColumn; cover bounds and runtime-handoff cover release exist. No particular request count, oversized decode, OOM, latency breach or failed device benchmark is established."
+      ],
+      "spec_refs": [
+        "docs/product/产品需求细则.md:L1337-L1340",
+        "docs/engineering/02-android-client.md:L5-L7",
+        "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md:L11"
+      ],
+      "final_claim": "The accumulated search results lack the required lazy row/image-consumer composition; the defect is independent of unmeasured device performance.",
+      "recommendation": "Use stable keyed lazy search items, preserving query/filter and scroll restoration. Keep future viewport/request measurements separate from acceptance claims."
+    },
+    {
+      "local_id": "NFR-10-F1",
+      "disposition": "drop",
+      "priority": "P3",
+      "kind": "optional_observation_detail",
+      "reason": "NFR-10.01 requires correlated precise logs, stable error codes and phase statistics; AC-N06 checks their version association. It does not explicitly require every optional usage event to repeat the code. SessionDiagnostics.kt:L22-L35,L44-L65 retains session/release/runtime identities, phases and whitelisted effective failure codes. Its L79-L89 bridge reports launch/runtime failure categories without codes. That omission is real, but phase statistics survive and the mandatory code-bearing local trace is not missing.",
+      "counterevidence": [
+        "The UsageObservation contract explicitly requires category, outcome and artifact attribution at operations-extension.schema.json:L445-L456 while code remains optional at L507-L510. ADR 0014:L19 specifies voluntary phase/outcome reporting without a per-event code mandate.",
+        "HallApp.kt:L878-L880 includes the filtered trace in explicitly selected diagnostics. Supplying code alone would not create a code dimension in current aggregate counters; automatic diagnostic upload is not required."
+      ],
+      "spec_refs": [
+        "docs/product/产品需求细则.md:L1475-L1484",
+        "docs/product/开发计划与验收矩阵.md:L165",
+        "docs/engineering/decisions/0014-health-admission-signing-and-operations.md:L19",
+        "docs/engineering/contracts/operations-extension.schema.json:L442-L456,L507-L510"
+      ],
+      "final_claim": "Drop a mandatory-source-compliance defect. Optional runtime observations could preserve more diagnostic detail; existing local stable-code logging and stage reporting refute the broader inference.",
+      "recommendation": "Treat forwarding the effective whitelisted code as an optional enhancement unless the event contract is deliberately strengthened; preserve consent and bounded collection."
+    },
+    {
+      "local_id": "OPS-04-F1",
+      "disposition": "narrow",
+      "priority": "P2",
+      "kind": "conditional_final_object_immutability_gap",
+      "reason": "OPS-04.01 and AC-O02 explicitly forbid replacing published bytes under the old identity. S3 single uploads receive a PUT for the same final key later read by consumers: app.py:L96-L100,L595-L609; storage.py:L36-L86. Completion verifies current bytes but only updates database state/ETag at app.py:L643-L648. No verified VersionId or sealed destination is bound to later reads. A provider accepting replay of that still-valid grant can therefore violate the obligation after verification or publication.",
+      "counterevidence": [
+        "Reachability requires the original authorized upload capability, an unexpired fifteen-minute grant and a provider/policy allowing overwrite. Random owned keys, RBAC, independent review and signer checks remain; local state-checked PUT and completed multipart-part grants do not demonstrate this replay.",
+        "Worker revalidation and client digest/ETag/certificate defenses reject changed packages/APKs. Images/material review URLs can still read changed bytes. Backup version history alone does not pin online reads; actual deployment exploitability is unverified."
+      ],
+      "spec_refs": [
+        "docs/product/产品需求细则.md:L1216-L1225",
+        "docs/product/开发计划与验收矩阵.md:L151",
+        "docs/engineering/06-services-api.md:L67-L73",
+        "docs/engineering/07-build-release-operations.md:L56-L62,L119"
+      ],
+      "final_claim": "Retain only a conditional authorized-uploader final-byte integrity/availability gap, not a demonstrated public-access bypass, deployed exploit or client code execution.",
+      "recommendation": "Seal staging into an uploader-inaccessible final identity, or bind every consumer to enforced once-only writes or the exact verified version."
+    },
+    {
+      "local_id": "OPS-08-F1",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "integrity_failure_classification_gap",
+      "reason": "OPS-08.01 explicitly requires the panel to count verification failures separately from transfer failures; AC-O05 requires checking backend classification. This is a cause distinction, not permission to classify every error solely by execution phase. A validated 206 payload with the wrong digest throws CHUNK_HASH_MISMATCH while phase remains downloading at TransferRunner.kt:L198,L219-L234. Its catch at L51-L59 consequently emits transfer/failed. metrics.py:L84-L85,L97-L105 and admin/app.js:L33-L36 aggregate/display that category without a code dimension.",
+      "counterevidence": [
+        "The corrupted temporary block is rejected before archive publication; the typed code survives locally and in an accepted raw optional event. Whole-archive mismatch under verifying already becomes hash/failed.",
+        "Consent, attribution, bounded queue delivery and server acceptance are prerequisites. ADR 0014's voluntary sampling restrictions prevent an all-player-rate claim, but do not authorize misclassifying a sample that is counted."
+      ],
+      "spec_refs": [
+        "docs/product/产品需求细则.md:L1280-L1289",
+        "docs/product/开发计划与验收矩阵.md:L154",
+        "docs/engineering/07-build-release-operations.md:L113",
+        "docs/engineering/decisions/0014-health-admission-signing-and-operations.md:L19"
+      ],
+      "final_claim": "An accepted corrupt-block sample is merged into transfer failures rather than separately counted as verification failure. Integrity enforcement itself remains effective.",
+      "recommendation": "Classify trusted integrity codes as verification failures independently of execution phase; retain phase separately and preserve existing rejection controls."
+    },
+    {
+      "local_id": "OPS-08-F2",
+      "disposition": "retain",
+      "priority": "P2",
+      "kind": "late_storage_failure_observation_gap",
+      "reason": "OPS-08.02 explicitly requires observation of installation-space failures, not merely early space waits. ADR 0016:L33 additionally requires final admission checks and preservation of a verified candidate. Installation.kt:L107-L112,L152-L163 propagates typed STORAGE_INSUFFICIENT from final admission; InstallCommit.kt:L39,L49-L50 also checks before publication/activation. TransferRunner.kt:L53-L54 sees installing and emits install/failed plus retry/waiting. Unlike its early helper at L120-L126, it emits no storage observation. The existing panel has no code dimension to recover this cause.",
+      "counterevidence": [
+        "Final admission prevents activation and retains the verified candidate; local task/error details and accepted raw observations preserve the stable code. Earlier insufficient-space waits are correctly observable.",
+        "The scenario requires space to fall after an earlier check, and a consented attributable sample to reach the service. Neither actual device incidence, data loss nor mandatory reporting from opted-out players is alleged."
+      ],
+      "spec_refs": [
+        "docs/product/产品需求细则.md:L1286-L1289",
+        "docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md:L33",
+        "docs/engineering/decisions/0014-health-admission-signing-and-operations.md:L19",
+        "docs/engineering/07-build-release-operations.md:L113"
+      ],
+      "final_claim": "A counted final-admission space rejection is indistinguishable from other installation failures in the panel, despite a functioning space guard.",
+      "recommendation": "Expose a deduplicated storage cause for final-admission failures, through a storage observation or bounded cause dimension actually consumed by the panel."
+    }
+  ]
+}

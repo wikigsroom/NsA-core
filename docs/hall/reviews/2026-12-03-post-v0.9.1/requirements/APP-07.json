@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-03",
+  "requirement_id": "APP-07",
+  "requirement_priority": "P0",
+  "source_commit": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "source_root": "E:/dev/sandbox/游戏移植/nx2android",
+  "mode": "source-deep; bounded read-only implementation review",
+  "status": "partial",
+  "confidence": "high for F1-F3; APP-07.03 remains undecidable",
+  "statement": "面向玩家的按钮使用“下载、准备中、开始游戏、返回大厅”等可理解语言。构建 ID、图形环境变量和目录细节放在高级诊断中。",
+  "spec_refs": [
+    {"path": "docs/hall/reviews/2026-12-03-post-v0.9.1/inputs/requirements/APP-07.json", "line_start": 1, "line_end": 40},
+    {"path": "docs/product/产品需求细则.md", "line_start": 121, "line_end": 134},
+    {"path": "docs/engineering/02-android-client.md", "line_start": 13, "line_end": 40},
+    {"path": "docs/product/页面与交互验收规格.md", "line_start": 59, "line_end": 98}
+  ],
+  "rules": [
+    {
+      "id": "APP-07.01",
+      "text": "主按钮从统一 action resolver 输出，使用下载、查看任务、准备中、开始、继续、修复等标准文案。",
+      "status": "partial",
+      "spec_refs": [{"path": "docs/product/产品需求细则.md", "line_start": 129, "line_end": 129}],
+      "evidence": [
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 249, "line_end": 272, "observation": "Library featured action is computed locally from ready installation state; pending library games reuse TransferCard."},
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 310, "line_end": 315, "observation": "Detail independently checks blockedVersions, installation state, compatibility, route and pending transfer before choosing actions."},
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 603, "line_end": 604, "observation": "PrimaryButton and SecondaryButton share styling but receive preselected labels and callbacks; neither resolves actions."},
+        {"path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "line_start": 401, "line_end": 445, "observation": "Execution independently enforces policy and readiness, limiting the UI inconsistency to an unavailable advertised action."}
+      ],
+      "reason": "Understandable action labels exist, but selection is duplicated rather than produced by the specified resolver. The blocked-installation transition demonstrates a behavioral mismatch rather than a naming-only absence.",
+      "finding_ids": ["APP-07-F1"]
+    },
+    {
+      "id": "APP-07.02",
+      "text": "同一对象的名称、阶段、进度、版本和可执行动作在详情、库、任务与通知一致。",
+      "status": "partial",
+      "spec_refs": [{"path": "docs/product/产品需求细则.md", "line_start": 130, "line_end": 130}],
+      "evidence": [
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 521, "line_end": 532, "observation": "VersionFacts distinguishes installed/catalogue/task versions and reads persisted byte counts, but emits task.state verbatim except an intent=pause override."},
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 272, "line_end": 278, "observation": "Library pending tasks and download centre use the same TransferRecord/TransferCard source."},
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 778, "line_end": 796, "observation": "TransferCard maps stage names, reports bytes and target version, and restricts pause to queued/downloading."},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt", "line_start": 91, "line_end": 107, "observation": "Notification title is generic; its inputs cannot carry game name/version or a resolved action set. Pause and cancel are always attached for nonempty task IDs."},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "line_start": 244, "line_end": 258, "observation": "Notification bytes are updated after download chunks; verifying and installing are durable state transitions without notification stage updates."}
+      ],
+      "reason": "Persistent task identity, byte counts and version separation are present, but stage/action presentation diverges in ordinary detail and notification paths. The blocked-installation action mismatch also affects this rule.",
+      "finding_ids": ["APP-07-F1", "APP-07-F2"]
+    },
+    {
+      "id": "APP-07.03",
+      "text": "开发路径、编译参数、环境变量与堆栈只进入脱敏诊断，不作为玩家操作要求。",
+      "status": "undecidable",
+      "spec_refs": [{"path": "docs/product/产品需求细则.md", "line_start": 131, "line_end": 131}],
+      "evidence": [
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/DiagnosticFields.kt", "line_start": 7, "line_end": 27, "observation": "Rebuilds transfer diagnostics from allowed IDs, hashes and phases; excludes arbitrary exception strings, paths and runtime context."},
+        {"path": "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt", "line_start": 20, "line_end": 38, "observation": "Rebuilds session diagnostics from bounded allowlisted identity/phase/code fields, omitting runtime roots and nonce."},
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 865, "line_end": 883, "observation": "Technical diagnostic report is exposed only in an explicit attachment preview/confirmation flow."},
+        {"path": "android/app/src/main/java/org/nsa/hall/data/Api.kt", "line_start": 150, "line_end": 154, "observation": "HTTP errors ignore server-provided message text and filter request IDs before choosing player copy."},
+        {"path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "line_start": 58, "line_end": 58, "observation": "Generic local exceptions can become notice text without a domain mapping."},
+        {"path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "line_start": 230, "line_end": 231, "observation": "Catalogue failures also retain exception.message."},
+        {"path": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "line_start": 247, "line_end": 248, "observation": "Launch failures forward exception.message; the review established no concrete development path/parameter/environment/stack disclosure from this catch."}
+      ],
+      "reason": "Explicit diagnostic isolation and HTTP protections are source-supported. Generic local exception forwarding prevents a complete isolation claim, but a catch site alone is insufficient evidence of a reachable prohibited disclosure. Actual platform exception output and deployed editorial text were not inspected; no leak finding is asserted.",
+      "finding_ids": []
+    },
+    {
+      "id": "APP-07.04",
+      "text": "未知大小或 ETA 显示尚未确定；错误提示说明发生什么、保留什么和可做什么。",
+      "status": "partial",
+      "spec_refs": [{"path": "docs/product/产品需求细则.md", "line_start": 132, "line_end": 132}],
+      "evidence": [
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 781, "line_end": 787, "observation": "Unknown total/ETA and unsampled speed use pending/estimation copy; no arbitrary countdown is generated."},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/TransferFailure.kt", "line_start": 12, "line_end": 29, "observation": "Transfer failures map ordinary local exceptions to phase copy, retain trustworthy progress/current installs/saves, and classify retry permanence."},
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 408, "line_end": 414, "observation": "Network recovery explains retained local content/cache and offers reconnect, system settings and library actions."},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/SaveFormat.kt", "line_start": 38, "line_end": 40, "observation": "All-fields-present unsupported save_schema reaches require without a player error message."},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt", "line_start": 99, "line_end": 112, "observation": "Retry re-inspects an already copied import file, so the unsupported format remains unchanged."},
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 459, "line_end": 473, "observation": "Failed draft text is the stored exception string, with retry/cancel but no independent explanation that inspection preserved the current save."}
+      ],
+      "reason": "Progress uncertainty and several recoverable failures have suitable copy. Unsupported backup-format validation is a concrete counterexample to the required explanation and useful next step. No unknown-size defect is alleged merely from a default zero field: valid detail/task sizes originate from required manifest byte counts.",
+      "finding_ids": ["APP-07-F3"]
+    }
+  ],
+  "findings": [
+    {
+      "id": "APP-07-F1",
+      "priority": "P2",
+      "kind": "code_gap",
+      "rule_ids": ["APP-07.01", "APP-07.02"],
+      "title": "Blocked installed release still advertises Continue in the featured library card",
+      "trigger": "A ready installed release is subsequently included in a valid blocking policy, and that game is the featured installed library item. reconcileKnownBlocks updates presentation/blockedVersions but leaves the ready InstallRecord intact.",
+      "impact": "Library offers Continue while detail suppresses it and explains the block. Clicking is later rejected, forcing an avoidable failed launch interaction. No policy bypass or data loss is established.",
+      "source_refs": [
+        {"path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "line_start": 285, "line_end": 300},
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 249, "line_end": 262},
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 310, "line_end": 315},
+        {"path": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "line_start": 401, "line_end": 445}
+      ],
+      "spec_refs": [{"path": "docs/product/产品需求细则.md", "line_start": 129, "line_end": 130}, {"path": "docs/engineering/02-android-client.md", "line_start": 27, "line_end": 40}],
+      "existing_protections": "Final preflight and final session claim both enforce the known policy. The detail branch already displays player-readable preservation context for blocked installations.",
+      "recommendation": "Implement the specified shared action resolver for library/detail, including blocking, readiness, session and task facts. Preserve independent command-time validation.",
+      "suggested_verification": "Later verify policy-published -> blocked for an installed ready game: library/detail advertise the same allowed action/reason before any click, execution remains blocked, and resources/saves remain intact. Cover repair, pending update and active-session cases in the same shared resolver matrix.",
+      "verification_level": "source-confirmed transition; no runtime execution",
+      "refutation_notes": "Read reconcileKnownBlocks to rule out a hidden InstallRecord state change and walked actual UI -> ViewModel -> SessionController -> repository policy rejection. Shared PrimaryButton only styles supplied labels/callbacks."
+    },
+    {
+      "id": "APP-07-F2",
+      "priority": "P2",
+      "kind": "code_gap",
+      "rule_ids": ["APP-07.02"],
+      "title": "Task stage and available actions diverge between detail, cards and notifications",
+      "trigger": "Create an ordinary valid download task and view detail/its task card. Let the downloaded archive transition into whole-file verification and installation while its foreground/UIDT notification remains present.",
+      "impact": "Detail can display raw queued/downloading/verifying/installing labels while cards show Chinese stages. Notification omits game name/version, retains last downloaded-byte text through later phases, and offers pause even when the page omits it. This obscures which game/phase the notification represents and presents different command sets.",
+      "source_refs": [
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 521, "line_end": 532},
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 778, "line_end": 796},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt", "line_start": 91, "line_end": 107},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "line_start": 43, "line_end": 45},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "line_start": 244, "line_end": 258},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "line_start": 204, "line_end": 204}
+      ],
+      "spec_refs": [{"path": "docs/product/产品需求细则.md", "line_start": 130, "line_end": 130}],
+      "existing_protections": "Cards and VersionFacts read the same persisted task bytes and separate installed/target versions. Notification task IDs are preserved, cancellation opens confirmation, and UIDT update callbacks check generation/current job identity. The notification does not explicitly claim installation completion.",
+      "recommendation": "Build a shared task presentation from TransferRecord plus game/install metadata. Reuse its translated stage, game name, target version, bytes/uncertainty and allowed commands in detail/cards/notifications; publish on phase changes as well as byte progress.",
+      "suggested_verification": "Later compare all surfaces for one task at queued, downloading, verifying, installing, paused, failed and completed stages on API 31-33 and API 34+. Hold verification/installation long enough to observe notification freshness and compare available commands. Check two queued games can be identified by name/version.",
+      "verification_level": "source-confirmed presentation mismatch; no UI/device execution",
+      "refutation_notes": "Searched every transferNotification/notify caller. TransferRunner has only pre-work and downloaded-chunk notification calls; neither scheduler branch subscribes notifications to Room task-phase changes."
+    },
+    {
+      "id": "APP-07-F3",
+      "priority": "P2",
+      "kind": "code_gap",
+      "rule_ids": ["APP-07.04"],
+      "title": "Unsupported save-backup schema reaches assertion copy and repeated validation of the same invalid draft",
+      "trigger": "Through the import picker select a normal structurally valid ZIP with a nonempty backup.json, all current metadata fields and numeric save_schema=2. ZIP structural checks and strict JSON parsing pass; SaveFormat.validate rejects the unsupported schema at its bare require.",
+      "impact": "The default Kotlin assertion message Failed requirement. is stored and displayed in the failed-draft dialog and general notice. It does not explain the unsupported format or that inspection left the current save intact. Retry inspects the same retained invalid ZIP, so it cannot recover without cancellation/reselection.",
+      "source_refs": [
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 186, "line_end": 193},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "line_start": 189, "line_end": 215},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/SaveFormat.kt", "line_start": 38, "line_end": 40},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt", "line_start": 24, "line_end": 25},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt", "line_start": 55, "line_end": 80},
+        {"path": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt", "line_start": 99, "line_end": 112},
+        {"path": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "line_start": 58, "line_end": 61},
+        {"path": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "line_start": 459, "line_end": 473}
+      ],
+      "spec_refs": [{"path": "docs/product/产品需求细则.md", "line_start": 132, "line_end": 132}],
+      "existing_protections": "Inspection rejects the backup before confirmation/importVerified and does not replace live saves. A failed draft is retained; the user has a cancellation action. This is a messaging/recovery-guidance defect, not an unsafe import acceptance.",
+      "recommendation": "Convert unsupported schema/backup validation failures into stable player errors explaining the rejected format and retained live save/draft. Offer cancel/reselect a supported backup rather than encouraging retry of a permanent invalid file. Keep technical exception details in filtered diagnostics.",
+      "suggested_verification": "Later exercise a valid ZIP with unsupported numeric schema through the real picker. Confirm readable reason, explicit retained-data explanation, no repeated-invalid-file retry guidance, unchanged current save and successful selection of a compatible backup after cancelling the invalid draft.",
+      "verification_level": "source-confirmed caller/callee path; malformed input was described but not generated or executed",
+      "refutation_notes": "Read both the top-level operation dialog and retained-draft dialog. Their surrounding text/buttons add no format or preservation explanation for this case. Retry's existing-file branch calls copyAndInspect rather than reopening the picker."
+    }
+  ],
+  "paths_walked": [
+    {"path": "valid policy -> updatePolicies -> reconcileKnownBlocks -> featured library action / detail action -> startGame -> HallViewModel.launch -> SessionController.beginLaunch -> preflight -> requireLaunchPolicy", "result": "Known block updates presentation, leaves ready installation, causes mismatched advertised action, and still blocks execution (F1)."},
+    {"path": "detail VersionFacts / library pending TransferCard / Downloads TransferCard -> one TransferRecord; TransferRunner -> notification callback -> TransferWorker or TransferJobService -> transferNotification", "result": "Shared data identity but separate stage/action text; runner phase transitions do not update notification (F2)."},
+    {"path": "OpenDocument result -> HallViewModel.saveResult -> SaveExchange.result -> copyAndInspect -> SaveManager.inspect -> ZIP/strict JSON -> SaveFormat.validate -> failed store/rethrow -> notice and failed draft -> retry/cancel", "result": "Unsupported numeric schema reaches bare require and ineffective same-copy retry; current saves are not imported at this stage (F3)."},
+    {"path": "HTTP service boundary/ApiError -> Api.send -> mapped ApiException -> transfer failure or catalogue/support UI", "result": "Android ignores raw server error messages; safe request IDs can be shown as support receipts."},
+    {"path": "diagnosticTransfer/diagnosticSession -> prepareDiagnostic -> explicit preview -> confirmed upload", "result": "Build identity stays in an intentional diagnostic report; path/nonce/arbitrary exception text are omitted by allowlists."},
+    {"path": "server getGameDetail -> description/size metadata -> Android detail; compatibility limitations/evidence -> player context", "result": "Editorial descriptions/limitations/scenes are intended content, not automatically classified as technical leakage; deployed values were not read."}
+  ],
+  "searched": [
+    {"scope": "repository/ancestor instructions and specification", "pattern": "AGENTS.md, CLAUDE.md; APP-07 in requirement input and 产品需求细则.md", "result": "Read applicable instructions, baseline indexes, exact statement/four rules at lines 123/129-132, and S00/S03/S05/engineering action order. No Android-nested instruction file was found."},
+    {"scope": "android/app/src/main -g '*.kt'", "pattern": "resolvePrimary|PrimaryAction|label_key|view_task|resume_game|continue_game|action resolver|primaryAction", "result": "0 hits. Followed actual PrimaryButton/Featured/TransferCard call sites; shared styling exists, action selection is inline."},
+    {"scope": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "pattern": "PrimaryButton|Featured|VersionFacts|TransferCard|notice|launchMessage|networkError", "result": "Read relevant library/detail/task/operation/runtime/recovery surfaces. Located inline library/detail actions, raw task state in VersionFacts and direct notice/draft error sinks."},
+    {"scope": "android/app/src/main/java/org/nsa/hall/transfer", "pattern": "transferNotification|notify\\(", "result": "All callers: TransferJobService initial/update; TransferWorker initial/update; TransferRunner pre-work and downloaded-chunk calls; factory in TransferScheduling. No verifying/installing phase notification update exists."},
+    {"scope": "Android main sources", "pattern": "error.message|localizedMessage|stackTrace|build_id|module_build|core_revision|profile_digest|VK_|MESA_|absolutePath", "result": "Found raw local exception forwarding and runtime/config/diagnostic identity construction. Read diagnostic allowlists and explicit upload preview; no concrete player-facing development path/parameter/environment/stack disclosure was established. Runtime accessor and logs were not treated as rendered UI."},
+    {"scope": "services/catalog -g '*.py' excluding tests; data/Api.kt", "pattern": "known_limitations|description|download_bytes|request_id|error responses", "result": "Read detail producer app.py:289-299, sanitized generic boundary:710-719 and error handlers:819-833. Api.kt:150-154 replaces server error text with client copy. Editorial fields remain server-provided player context."},
+    {"scope": "SaveExchange.kt; SaveManager.kt; SaveFormat.kt; ZipMetadata.kt; HallApp.kt", "pattern": "copyAndInspect|inspect|save_schema|failed|retry|pending-save", "result": "Walked normal import picker, structural ZIP checks, exact-schema assertion, both error sinks and same-file retry. Did not generate an archive or execute this path."},
+    {"scope": "HallApp.kt; HallRepository.kt; API detail producer and manifest contracts", "pattern": "total <= 0|总量待确认|剩余时间待确认|download_bytes|TransferRecord", "result": "ETA/total fallback is explicit; valid tasks receive manifest archive bytes at HallRepository.kt:328 and detail sizes derive from manifest fields. No malformed/unknown-size API state was assumed reachable."},
+    {"scope": "android/app/src/test/java/org/nsa/hall", "pattern": "TransferFailure|diagnosticTransfer|SaveFormat|blocked", "result": "Located relevant definition-level regression coverage in BoundedDeliveryTest and RecoveryBoundaryTest. No tests were run and no UI/notification coverage result is inferred."},
+    {"scope": "repository source/spec paths", "pattern": "git rev-parse HEAD; git diff --quiet -- android services docs/product docs/engineering", "result": "HEAD matches assigned commit; source/spec paths had no tracked differences during review. Only the two assigned review files were written."}
+  ],
+  "open_questions": [
+    {"id": "APP-07-O1", "type": "isolation_gap", "question": "APP-07.03 cannot be fully decided from this bounded pass: generic local platform/file exceptions are forwarded by several sinks, but no exact prohibited development-path/parameter/environment/stack payload was proved reachable. Validate actual failure text before escalating a leak finding."},
+    {"id": "APP-07-O2", "type": "content_boundary", "question": "Descriptions, known limitations, release notes and evidence scene text are editorial/server content. Production values were not inspected; neither compliant editorial wording nor a leak is asserted for arbitrary deployed content."},
+    {"id": "APP-07-O3", "type": "device_gap", "question": "AC-A02, notification visibility/lifecycle on both scheduler branches, visual wording and accessibility announcements remain unverified. No device/ADB/browser/emulator was used."},
+    {"id": "APP-07-O4", "type": "progress_boundary", "question": "No reachable unknown-size defect was established from current required manifest byte counts. If a future contract permits unknown download size, header/progress rendering must be assessed with that reachable contract state."}
+  ],
+  "tests": {"executed": [], "reason": "Read-only bounded review; no builds, tests, probes or device operations authorized for this subtask."},
+  "not_checked": ["Other requirement verdicts", "Complete UI copy inventory", "Production editorial content", "APK/device/accessibility acceptance", "Production deployment or signing", "Secrets, game material and private save data", "Docker/WSL/VM/emulator execution"],
+  "writes": ["docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/APP-07.json", "docs/hall/reviews/2026-12-03-post-v0.9.1/requirements/APP-07.md"],
+  "acceptance_status_changed": false
+}

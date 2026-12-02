@@ -1,0 +1,39 @@
+{
+  "id": "NFR-01",
+  "priority": "P0",
+  "statement": "大厅在参考机有缓存时冷启动到可交互的 p95 目标不超过 3 秒；网络请求不能阻塞主线程。正式目录第一页正常网络下可见内容的 p95 目标不超过 2 秒，服务端响应与网络时间分别记录。",
+  "rules": [
+    {
+      "id": "NFR-01.01",
+      "text": "参考机缓存冷启动到可交互 p95≤3s；目录首屏正常网络 p95≤2s，分别记录网络和服务耗时。"
+    },
+    {
+      "id": "NFR-01.02",
+      "text": "性能测试注明样本数、冷热状态、网络与设备；缺少参考机和足够样本时不宣称达标。"
+    },
+    {
+      "id": "NFR-01.03",
+      "text": "UI 主线程不得执行包校验、解包、长网络或同步 Vulkan 探测。"
+    },
+    {
+      "id": "NFR-01.04",
+      "text": "分页、惰性图片和尺寸匹配解码，进入游戏前释放无用大图和动画。"
+    }
+  ],
+  "screens": [
+    "S00",
+    "S01"
+  ],
+  "owner": "对应工程与测试负责人",
+  "acceptance": [
+    "AC-N01"
+  ],
+  "work_items": [
+    "T-22"
+  ],
+  "technical_document": "../../engineering/08-quality-governance.md",
+  "implementation_status": "not_accepted",
+  "scope": "P0 required",
+  "supplemental_acceptance": [],
+  "review_depth": "source-deep"
+}

@@ -1,0 +1,2835 @@
+{
+  "inventory_schema": 1,
+  "source_revision": "98f2921d03681ce39f196d0c61ed43a18104cd3e",
+  "requirements": [
+    {
+      "id": "APP-01",
+      "priority": "P0",
+      "rule_ids": [
+        "APP-01.01",
+        "APP-01.02",
+        "APP-01.03",
+        "APP-01.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#app-01",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/AndroidManifest.xml",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "APP-02",
+      "priority": "P0",
+      "rule_ids": [
+        "APP-02.01",
+        "APP-02.02",
+        "APP-02.03",
+        "APP-02.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#app-02",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/AndroidManifest.xml",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "APP-03",
+      "priority": "P0",
+      "rule_ids": [
+        "APP-03.01",
+        "APP-03.02",
+        "APP-03.03",
+        "APP-03.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#app-03",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/AndroidManifest.xml",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "APP-04",
+      "priority": "P0",
+      "rule_ids": [
+        "APP-04.01",
+        "APP-04.02",
+        "APP-04.03",
+        "APP-04.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#app-04",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/AndroidManifest.xml",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "APP-05",
+      "priority": "P0",
+      "rule_ids": [
+        "APP-05.01",
+        "APP-05.02",
+        "APP-05.03",
+        "APP-05.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#app-05",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/security/PolicyState.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/policy.py",
+          "exists": true
+        },
+        {
+          "reference": "recovery-round-2026-11-07.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "APP-06",
+      "priority": "P0",
+      "rule_ids": [
+        "APP-06.01",
+        "APP-06.02",
+        "APP-06.03",
+        "APP-06.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#app-06",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/AndroidManifest.xml",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "APP-07",
+      "priority": "P0",
+      "rule_ids": [
+        "APP-07.01",
+        "APP-07.02",
+        "APP-07.03",
+        "APP-07.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#app-07",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/AndroidManifest.xml",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "APP-08",
+      "priority": "P0",
+      "rule_ids": [
+        "APP-08.01",
+        "APP-08.02",
+        "APP-08.03",
+        "APP-08.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#app-08",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/RuntimeLease.kt",
+          "exists": true
+        },
+        {
+          "reference": "recovery-round-2026-11-07.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "CAT-01",
+      "priority": "P0",
+      "rule_ids": [
+        "CAT-01.01",
+        "CAT-01.02",
+        "CAT-01.03",
+        "CAT-01.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#cat-01",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "CAT-02",
+      "priority": "P0",
+      "rule_ids": [
+        "CAT-02.01",
+        "CAT-02.02",
+        "CAT-02.03",
+        "CAT-02.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#cat-02",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "CAT-03",
+      "priority": "P0",
+      "rule_ids": [
+        "CAT-03.01",
+        "CAT-03.02",
+        "CAT-03.03",
+        "CAT-03.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#cat-03",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "CAT-04",
+      "priority": "P0",
+      "rule_ids": [
+        "CAT-04.01",
+        "CAT-04.02",
+        "CAT-04.03",
+        "CAT-04.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#cat-04",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "CAT-05",
+      "priority": "P0",
+      "rule_ids": [
+        "CAT-05.01",
+        "CAT-05.02",
+        "CAT-05.03",
+        "CAT-05.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#cat-05",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "CAT-06",
+      "priority": "P0",
+      "rule_ids": [
+        "CAT-06.01",
+        "CAT-06.02",
+        "CAT-06.03",
+        "CAT-06.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#cat-06",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "CAT-07",
+      "priority": "P0",
+      "rule_ids": [
+        "CAT-07.01",
+        "CAT-07.02",
+        "CAT-07.03",
+        "CAT-07.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#cat-07",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "CAT-08",
+      "priority": "P0",
+      "rule_ids": [
+        "CAT-08.01",
+        "CAT-08.02",
+        "CAT-08.03",
+        "CAT-08.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#cat-08",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "CAT-09",
+      "priority": "P0",
+      "rule_ids": [
+        "CAT-09.01",
+        "CAT-09.02",
+        "CAT-09.03",
+        "CAT-09.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#cat-09",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "CAT-10",
+      "priority": "P1",
+      "rule_ids": [
+        "CAT-10.01",
+        "CAT-10.02",
+        "CAT-10.03",
+        "CAT-10.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#cat-10",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-01",
+      "priority": "P0",
+      "rule_ids": [
+        "DL-01.01",
+        "DL-01.02",
+        "DL-01.03",
+        "DL-01.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-01",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-02",
+      "priority": "P0",
+      "rule_ids": [
+        "DL-02.01",
+        "DL-02.02",
+        "DL-02.03",
+        "DL-02.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-02",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-03",
+      "priority": "P0",
+      "rule_ids": [
+        "DL-03.01",
+        "DL-03.02",
+        "DL-03.03",
+        "DL-03.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-03",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-04",
+      "priority": "P0",
+      "rule_ids": [
+        "DL-04.01",
+        "DL-04.02",
+        "DL-04.03",
+        "DL-04.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-04",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-05",
+      "priority": "P0",
+      "rule_ids": [
+        "DL-05.01",
+        "DL-05.02",
+        "DL-05.03",
+        "DL-05.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-05",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-06",
+      "priority": "P0",
+      "rule_ids": [
+        "DL-06.01",
+        "DL-06.02",
+        "DL-06.03",
+        "DL-06.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-06",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        },
+        {
+          "reference": "transfer-install-review-2026-11-07.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-07",
+      "priority": "P0",
+      "rule_ids": [
+        "DL-07.01",
+        "DL-07.02",
+        "DL-07.03",
+        "DL-07.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-07",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        },
+        {
+          "reference": "transfer-install-review-2026-11-07.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-08",
+      "priority": "P0",
+      "rule_ids": [
+        "DL-08.01",
+        "DL-08.02",
+        "DL-08.03",
+        "DL-08.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-08",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-09",
+      "priority": "P0",
+      "rule_ids": [
+        "DL-09.01",
+        "DL-09.02",
+        "DL-09.03",
+        "DL-09.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-09",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-10",
+      "priority": "P0",
+      "rule_ids": [
+        "DL-10.01",
+        "DL-10.02",
+        "DL-10.03",
+        "DL-10.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-10",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-11",
+      "priority": "P0",
+      "rule_ids": [
+        "DL-11.01",
+        "DL-11.02",
+        "DL-11.03",
+        "DL-11.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-11",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-12",
+      "priority": "P0",
+      "rule_ids": [
+        "DL-12.01",
+        "DL-12.02",
+        "DL-12.03",
+        "DL-12.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-12",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-13",
+      "priority": "P0",
+      "rule_ids": [
+        "DL-13.01",
+        "DL-13.02",
+        "DL-13.03",
+        "DL-13.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-13",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-14",
+      "priority": "P0",
+      "rule_ids": [
+        "DL-14.01",
+        "DL-14.02",
+        "DL-14.03",
+        "DL-14.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-14",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "DL-15",
+      "priority": "P1",
+      "rule_ids": [
+        "DL-15.01",
+        "DL-15.02",
+        "DL-15.03",
+        "DL-15.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#dl-15",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "PKG-01",
+      "priority": "P0",
+      "rule_ids": [
+        "PKG-01.01",
+        "PKG-01.02",
+        "PKG-01.03",
+        "PKG-01.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#pkg-01",
+          "exists": true
+        },
+        {
+          "reference": "../../content_tools/package.py",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "PKG-02",
+      "priority": "P0",
+      "rule_ids": [
+        "PKG-02.01",
+        "PKG-02.02",
+        "PKG-02.03",
+        "PKG-02.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#pkg-02",
+          "exists": true
+        },
+        {
+          "reference": "../../content_tools/package.py",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "PKG-03",
+      "priority": "P0",
+      "rule_ids": [
+        "PKG-03.01",
+        "PKG-03.02",
+        "PKG-03.03",
+        "PKG-03.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#pkg-03",
+          "exists": true
+        },
+        {
+          "reference": "../../content_tools/package.py",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "PKG-04",
+      "priority": "P0",
+      "rule_ids": [
+        "PKG-04.01",
+        "PKG-04.02",
+        "PKG-04.03",
+        "PKG-04.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#pkg-04",
+          "exists": true
+        },
+        {
+          "reference": "../../content_tools/package.py",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "PKG-05",
+      "priority": "P0",
+      "rule_ids": [
+        "PKG-05.01",
+        "PKG-05.02",
+        "PKG-05.03",
+        "PKG-05.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#pkg-05",
+          "exists": true
+        },
+        {
+          "reference": "../../content_tools/package.py",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "PKG-06",
+      "priority": "P0",
+      "rule_ids": [
+        "PKG-06.01",
+        "PKG-06.02",
+        "PKG-06.03",
+        "PKG-06.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#pkg-06",
+          "exists": true
+        },
+        {
+          "reference": "../../content_tools/package.py",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "exists": true
+        },
+        {
+          "reference": "transfer-install-review-2026-11-07.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "PKG-07",
+      "priority": "P0",
+      "rule_ids": [
+        "PKG-07.01",
+        "PKG-07.02",
+        "PKG-07.03",
+        "PKG-07.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#pkg-07",
+          "exists": true
+        },
+        {
+          "reference": "../../content_tools/package.py",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "PKG-08",
+      "priority": "P0",
+      "rule_ids": [
+        "PKG-08.01",
+        "PKG-08.02",
+        "PKG-08.03",
+        "PKG-08.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#pkg-08",
+          "exists": true
+        },
+        {
+          "reference": "../../content_tools/package.py",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "PKG-09",
+      "priority": "P0",
+      "rule_ids": [
+        "PKG-09.01",
+        "PKG-09.02",
+        "PKG-09.03",
+        "PKG-09.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#pkg-09",
+          "exists": true
+        },
+        {
+          "reference": "../../content_tools/package.py",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "RUN-01",
+      "priority": "P0",
+      "rule_ids": [
+        "RUN-01.01",
+        "RUN-01.02",
+        "RUN-01.03",
+        "RUN-01.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#run-01",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/cpp/bootstrap.c",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "RUN-02",
+      "priority": "P0",
+      "rule_ids": [
+        "RUN-02.01",
+        "RUN-02.02",
+        "RUN-02.03",
+        "RUN-02.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#run-02",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/cpp/bootstrap.c",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "RUN-03",
+      "priority": "P0",
+      "rule_ids": [
+        "RUN-03.01",
+        "RUN-03.02",
+        "RUN-03.03",
+        "RUN-03.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#run-03",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/cpp/bootstrap.c",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "RUN-04",
+      "priority": "P0",
+      "rule_ids": [
+        "RUN-04.01",
+        "RUN-04.02",
+        "RUN-04.03",
+        "RUN-04.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#run-04",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/cpp/bootstrap.c",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "RUN-05",
+      "priority": "P0",
+      "rule_ids": [
+        "RUN-05.01",
+        "RUN-05.02",
+        "RUN-05.03",
+        "RUN-05.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#run-05",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/cpp/bootstrap.c",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "RUN-06",
+      "priority": "P0",
+      "rule_ids": [
+        "RUN-06.01",
+        "RUN-06.02",
+        "RUN-06.03",
+        "RUN-06.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#run-06",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/cpp/bootstrap.c",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "RUN-07",
+      "priority": "P0",
+      "rule_ids": [
+        "RUN-07.01",
+        "RUN-07.02",
+        "RUN-07.03",
+        "RUN-07.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#run-07",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/cpp/bootstrap.c",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "RUN-08",
+      "priority": "P0",
+      "rule_ids": [
+        "RUN-08.01",
+        "RUN-08.02",
+        "RUN-08.03",
+        "RUN-08.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#run-08",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/cpp/bootstrap.c",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "RUN-09",
+      "priority": "P0",
+      "rule_ids": [
+        "RUN-09.01",
+        "RUN-09.02",
+        "RUN-09.03",
+        "RUN-09.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#run-09",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/cpp/bootstrap.c",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "RUN-10",
+      "priority": "P0",
+      "rule_ids": [
+        "RUN-10.01",
+        "RUN-10.02",
+        "RUN-10.03",
+        "RUN-10.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#run-10",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/cpp/bootstrap.c",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "RUN-11",
+      "priority": "P0",
+      "rule_ids": [
+        "RUN-11.01",
+        "RUN-11.02",
+        "RUN-11.03",
+        "RUN-11.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#run-11",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/cpp/bootstrap.c",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "RUN-12",
+      "priority": "P1",
+      "rule_ids": [
+        "RUN-12.01",
+        "RUN-12.02",
+        "RUN-12.03",
+        "RUN-12.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#run-12",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/cpp/bootstrap.c",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "SAVE-01",
+      "priority": "P0",
+      "rule_ids": [
+        "SAVE-01.01",
+        "SAVE-01.02",
+        "SAVE-01.03",
+        "SAVE-01.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#save-01",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "SAVE-02",
+      "priority": "P0",
+      "rule_ids": [
+        "SAVE-02.01",
+        "SAVE-02.02",
+        "SAVE-02.03",
+        "SAVE-02.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#save-02",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "SAVE-03",
+      "priority": "P0",
+      "rule_ids": [
+        "SAVE-03.01",
+        "SAVE-03.02",
+        "SAVE-03.03",
+        "SAVE-03.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#save-03",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "SAVE-04",
+      "priority": "P0",
+      "rule_ids": [
+        "SAVE-04.01",
+        "SAVE-04.02",
+        "SAVE-04.03",
+        "SAVE-04.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#save-04",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/SaveSwap.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/SaveFormat.kt",
+          "exists": true
+        },
+        {
+          "reference": "recovery-round-2026-11-07.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "SAVE-05",
+      "priority": "P0",
+      "rule_ids": [
+        "SAVE-05.01",
+        "SAVE-05.02",
+        "SAVE-05.03",
+        "SAVE-05.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#save-05",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "SAVE-06",
+      "priority": "P0",
+      "rule_ids": [
+        "SAVE-06.01",
+        "SAVE-06.02",
+        "SAVE-06.03",
+        "SAVE-06.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#save-06",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "SAVE-07",
+      "priority": "P1",
+      "rule_ids": [
+        "SAVE-07.01",
+        "SAVE-07.02",
+        "SAVE-07.03",
+        "SAVE-07.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#save-07",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "SAVE-08",
+      "priority": "P0",
+      "rule_ids": [
+        "SAVE-08.01",
+        "SAVE-08.02",
+        "SAVE-08.03",
+        "SAVE-08.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#save-08",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "UPD-01",
+      "priority": "P0",
+      "rule_ids": [
+        "UPD-01.01",
+        "UPD-01.02",
+        "UPD-01.03",
+        "UPD-01.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#upd-01",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "UPD-02",
+      "priority": "P0",
+      "rule_ids": [
+        "UPD-02.01",
+        "UPD-02.02",
+        "UPD-02.03",
+        "UPD-02.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#upd-02",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "UPD-03",
+      "priority": "P0",
+      "rule_ids": [
+        "UPD-03.01",
+        "UPD-03.02",
+        "UPD-03.03",
+        "UPD-03.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#upd-03",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "UPD-04",
+      "priority": "P0",
+      "rule_ids": [
+        "UPD-04.01",
+        "UPD-04.02",
+        "UPD-04.03",
+        "UPD-04.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#upd-04",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "UPD-05",
+      "priority": "P0",
+      "rule_ids": [
+        "UPD-05.01",
+        "UPD-05.02",
+        "UPD-05.03",
+        "UPD-05.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#upd-05",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "UPD-06",
+      "priority": "P0",
+      "rule_ids": [
+        "UPD-06.01",
+        "UPD-06.02",
+        "UPD-06.03",
+        "UPD-06.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#upd-06",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "UPD-07",
+      "priority": "P0",
+      "rule_ids": [
+        "UPD-07.01",
+        "UPD-07.02",
+        "UPD-07.03",
+        "UPD-07.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#upd-07",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "UPD-08",
+      "priority": "P1",
+      "rule_ids": [
+        "UPD-08.01",
+        "UPD-08.02",
+        "UPD-08.03",
+        "UPD-08.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#upd-08",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "exists": true
+        },
+        {
+          "reference": "../../android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "OPS-01",
+      "priority": "P0",
+      "rule_ids": [
+        "OPS-01.01",
+        "OPS-01.02",
+        "OPS-01.03",
+        "OPS-01.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#ops-01",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/worker/main.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/admin/app.js",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "OPS-02",
+      "priority": "P0",
+      "rule_ids": [
+        "OPS-02.01",
+        "OPS-02.02",
+        "OPS-02.03",
+        "OPS-02.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#ops-02",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/worker/main.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/admin/app.js",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "OPS-03",
+      "priority": "P0",
+      "rule_ids": [
+        "OPS-03.01",
+        "OPS-03.02",
+        "OPS-03.03",
+        "OPS-03.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#ops-03",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/worker/main.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/admin/app.js",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "OPS-04",
+      "priority": "P0",
+      "rule_ids": [
+        "OPS-04.01",
+        "OPS-04.02",
+        "OPS-04.03",
+        "OPS-04.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#ops-04",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/worker/main.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/admin/app.js",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "OPS-05",
+      "priority": "P0",
+      "rule_ids": [
+        "OPS-05.01",
+        "OPS-05.02",
+        "OPS-05.03",
+        "OPS-05.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#ops-05",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/worker/main.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/admin/app.js",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "OPS-06",
+      "priority": "P0",
+      "rule_ids": [
+        "OPS-06.01",
+        "OPS-06.02",
+        "OPS-06.03",
+        "OPS-06.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#ops-06",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/worker/main.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/admin/app.js",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "OPS-07",
+      "priority": "P0",
+      "rule_ids": [
+        "OPS-07.01",
+        "OPS-07.02",
+        "OPS-07.03",
+        "OPS-07.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#ops-07",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/worker/main.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/admin/app.js",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "OPS-08",
+      "priority": "P0",
+      "rule_ids": [
+        "OPS-08.01",
+        "OPS-08.02",
+        "OPS-08.03",
+        "OPS-08.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#ops-08",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/worker/main.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/admin/app.js",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "OPS-09",
+      "priority": "P0",
+      "rule_ids": [
+        "OPS-09.01",
+        "OPS-09.02",
+        "OPS-09.03",
+        "OPS-09.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#ops-09",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/worker/main.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/admin/app.js",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "OPS-10",
+      "priority": "P0",
+      "rule_ids": [
+        "OPS-10.01",
+        "OPS-10.02",
+        "OPS-10.03",
+        "OPS-10.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#ops-10",
+          "exists": true
+        },
+        {
+          "reference": "../../services/catalog/app.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/worker/main.py",
+          "exists": true
+        },
+        {
+          "reference": "../../services/admin/app.js",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "NFR-01",
+      "priority": "P0",
+      "rule_ids": [
+        "NFR-01.01",
+        "NFR-01.02",
+        "NFR-01.03",
+        "NFR-01.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#nfr-01",
+          "exists": true
+        },
+        {
+          "reference": "../development.md#consolidated-checks",
+          "exists": true
+        },
+        {
+          "reference": "implementation-status.md",
+          "exists": true
+        },
+        {
+          "reference": "../engineering/08-quality-governance.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "NFR-02",
+      "priority": "P0",
+      "rule_ids": [
+        "NFR-02.01",
+        "NFR-02.02",
+        "NFR-02.03",
+        "NFR-02.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#nfr-02",
+          "exists": true
+        },
+        {
+          "reference": "../development.md#consolidated-checks",
+          "exists": true
+        },
+        {
+          "reference": "implementation-status.md",
+          "exists": true
+        },
+        {
+          "reference": "../engineering/08-quality-governance.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "NFR-03",
+      "priority": "P0",
+      "rule_ids": [
+        "NFR-03.01",
+        "NFR-03.02",
+        "NFR-03.03",
+        "NFR-03.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#nfr-03",
+          "exists": true
+        },
+        {
+          "reference": "../development.md#consolidated-checks",
+          "exists": true
+        },
+        {
+          "reference": "implementation-status.md",
+          "exists": true
+        },
+        {
+          "reference": "../engineering/08-quality-governance.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "NFR-04",
+      "priority": "P0",
+      "rule_ids": [
+        "NFR-04.01",
+        "NFR-04.02",
+        "NFR-04.03",
+        "NFR-04.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#nfr-04",
+          "exists": true
+        },
+        {
+          "reference": "../development.md#consolidated-checks",
+          "exists": true
+        },
+        {
+          "reference": "implementation-status.md",
+          "exists": true
+        },
+        {
+          "reference": "../engineering/08-quality-governance.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "NFR-05",
+      "priority": "P0",
+      "rule_ids": [
+        "NFR-05.01",
+        "NFR-05.02",
+        "NFR-05.03",
+        "NFR-05.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#nfr-05",
+          "exists": true
+        },
+        {
+          "reference": "../development.md#consolidated-checks",
+          "exists": true
+        },
+        {
+          "reference": "implementation-status.md",
+          "exists": true
+        },
+        {
+          "reference": "../engineering/08-quality-governance.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "NFR-06",
+      "priority": "P0",
+      "rule_ids": [
+        "NFR-06.01",
+        "NFR-06.02",
+        "NFR-06.03",
+        "NFR-06.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#nfr-06",
+          "exists": true
+        },
+        {
+          "reference": "../development.md#consolidated-checks",
+          "exists": true
+        },
+        {
+          "reference": "implementation-status.md",
+          "exists": true
+        },
+        {
+          "reference": "../engineering/08-quality-governance.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "NFR-07",
+      "priority": "P0",
+      "rule_ids": [
+        "NFR-07.01",
+        "NFR-07.02",
+        "NFR-07.03",
+        "NFR-07.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#nfr-07",
+          "exists": true
+        },
+        {
+          "reference": "../development.md#consolidated-checks",
+          "exists": true
+        },
+        {
+          "reference": "implementation-status.md",
+          "exists": true
+        },
+        {
+          "reference": "../engineering/08-quality-governance.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "NFR-08",
+      "priority": "P0",
+      "rule_ids": [
+        "NFR-08.01",
+        "NFR-08.02",
+        "NFR-08.03",
+        "NFR-08.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#nfr-08",
+          "exists": true
+        },
+        {
+          "reference": "../development.md#consolidated-checks",
+          "exists": true
+        },
+        {
+          "reference": "implementation-status.md",
+          "exists": true
+        },
+        {
+          "reference": "../engineering/08-quality-governance.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "NFR-09",
+      "priority": "P0",
+      "rule_ids": [
+        "NFR-09.01",
+        "NFR-09.02",
+        "NFR-09.03",
+        "NFR-09.04"
+      ],
+      "review_depth": "inventory-only",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#nfr-09",
+          "exists": true
+        },
+        {
+          "reference": "../development.md#consolidated-checks",
+          "exists": true
+        },
+        {
+          "reference": "implementation-status.md",
+          "exists": true
+        },
+        {
+          "reference": "../engineering/08-quality-governance.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    },
+    {
+      "id": "NFR-10",
+      "priority": "P0",
+      "rule_ids": [
+        "NFR-10.01",
+        "NFR-10.02",
+        "NFR-10.03",
+        "NFR-10.04"
+      ],
+      "review_depth": "source-deep",
+      "source_navigation_row_present": true,
+      "source_navigation_references": [
+        {
+          "reference": "../product/产品需求细则.md#nfr-10",
+          "exists": true
+        },
+        {
+          "reference": "../development.md#consolidated-checks",
+          "exists": true
+        },
+        {
+          "reference": "implementation-status.md",
+          "exists": true
+        },
+        {
+          "reference": "../engineering/08-quality-governance.md",
+          "exists": true
+        }
+      ],
+      "device_acceptance": "not_executed_this_review",
+      "deployment_acceptance": "not_executed_this_review"
+    }
+  ],
+  "counts": {
+    "requirements": 90,
+    "rules": 360,
+    "deep_selected": 18,
+    "inventory_only": 72,
+    "missing_navigation_rows": 0,
+    "broken_navigation_targets": 0
+  },
+  "limit": "Navigation and identity inventory only; links to source do not prove enforcement. No acceptance promoted."
+}
