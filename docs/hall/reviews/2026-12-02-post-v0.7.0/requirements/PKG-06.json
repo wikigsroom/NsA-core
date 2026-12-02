@@ -1,0 +1,579 @@
+{
+  "requirement_id": "PKG-06",
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "review_date": "2026-12-02",
+  "scope": "Dedicated read-only review of PKG-06.01–.04 at the parent-supplied source revision. Verdicts describe source enforcement, not device acceptance. No git operations or executable probes were used.",
+  "document_refs": [
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 644,
+      "end": 644,
+      "quote": "安装使用不可变版本目录和提交记录。文件完整落盘并完成标记后，才能切换有效版本；任意阶段断电或进程退出，都能恢复为旧版可用或新版本待恢复。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 650,
+      "end": 650,
+      "quote": "候选安装经过创建、展开、验证、目录发布、DB 激活和清理的持久提交日志。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 651,
+      "end": 651,
+      "quote": "READY 记录绑定清单摘要和校验结果，文件落盘后同卷 rename，再事务更新 active_release。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 652,
+      "end": 652,
+      "quote": "文件系统与数据库不构成一个原子事务，重启按日志和目录对账完成或回滚。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 653,
+      "end": 653,
+      "quote": "旧版本到新版本健康与回退条件成立后才回收，不能凭 UI 显示完成就删唯一可用版。"
+    },
+    {
+      "file": "docs/engineering/04-transfer-install-save.md",
+      "start": 61,
+      "end": 70,
+      "quote": "提交最短临界区不任意取消。用户取消持久记录，待临界区结束按记录决定回退/完成；不在DB激活前删资源，也不留下可启动半包。清理引用：active、pending、session、rollback、唯一备份分别检查。"
+    },
+    {
+      "file": "docs/engineering/04-transfer-install-save.md",
+      "start": 68,
+      "end": 68,
+      "quote": "rename与Room不是跨系统原子事务。每一边界故障注入；冷启动根据日志、READY、清单摘要、真实目录和active pointer对账。孤立完整候选不能自动盖过有效旧版；缺失/不一致记录为repair_required或恢复中。文件/父目录同步失败必须上报，不能用“已调用rename”宣称耐断电。"
+    },
+    {
+      "file": "docs/engineering/04-transfer-install-save.md",
+      "start": 74,
+      "end": 76,
+      "quote": "新版本健康至少有进入真实可操作场景、无阻断运行错误和存档兼容记录；首帧只表示呈现，不自动释放回退资源。"
+    },
+    {
+      "file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md",
+      "start": 7,
+      "end": 7,
+      "quote": "Only acknowledged cleanup or committed installation completion clears ownership."
+    },
+    {
+      "file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md",
+      "start": 23,
+      "end": 25,
+      "quote": "Their game/release/transfer IDs and verified manifest identity must match the persisted task before recovery."
+    },
+    {
+      "file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md",
+      "start": 27,
+      "end": 33,
+      "quote": "After DB_ACTIVATED, recovery only completes the task and garbage collection; it never reactivates an older release over a newer active pointer."
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "start": 5,
+      "end": 5,
+      "quote": "Cleanup preserves the active release, current/pending sessions and journals, one compatible healthy rollback version and save/backup references. It cannot remove the sole usable old copy before current health."
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "start": 13,
+      "end": 13,
+      "quote": "Current/previous installation journals remain discoverable across retry interruption; legacy previous-only records are recovered only after ownership validation. Invalid recovery fixtures must first be corrected to the complete current index/manifest contract."
+    },
+    {
+      "file": "docs/hall/completion-round-2026-12-02.zh-CN.md",
+      "start": 17,
+      "end": 18,
+      "quote": "重试复制并同步历史日志，保留当前日志；发现并校验旧 `.previous`；取消/完成按顺序退役两份日志"
+    },
+    {
+      "file": "docs/hall/completion-round-2026-12-02.zh-CN.md",
+      "start": 73,
+      "end": 73,
+      "quote": "Android 仪器测试包已编译，未在设备执行。"
+    },
+    {
+      "file": "docs/engineering/contracts/local-records.schema.json",
+      "start": 44,
+      "end": 57,
+      "quote": "\"file_index_sha256\""
+    },
+    {
+      "file": "docs/engineering/contracts/README.md",
+      "start": 12,
+      "end": 12,
+      "quote": "local-records 新增 AndroidInstallJournalV2 分支，原 record_schema:1 DTO 和既有示例保持兼容；这不表示全部命令 revision/receipt 规则已实现。"
+    }
+  ],
+  "rules": [
+    {
+      "id": "PKG-06.01",
+      "verdict": "implemented",
+      "confidence": "high",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 245,
+          "end": 262,
+          "reason": "Creates an owned persisted TransferRecord only after manifest verification, fixed identity and authorization; release roots derive from game/release IDs at line 90."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 17,
+          "end": 27,
+          "reason": "Every phase write uses a synced temporary file, atomic rename and parent directory fsync; directory fsync errors are not swallowed here."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 122,
+          "end": 192,
+          "reason": "Persists CREATED before manipulating staging, EXTRACTED after complete extraction, and VERIFIED after index/READY writes plus directory/ancestor synchronization."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt",
+          "start": 22,
+          "end": 57,
+          "reason": "Publication writes DIRECTORY_PUBLISHED, executes activation, then DB_ACTIVATED, performs cleanup, writes CLEANED and retires the journal."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 30,
+          "end": 36,
+          "reason": "The executor holds TransferLease across initialization and the complete runner lifetime."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 237,
+          "end": 247,
+          "reason": "The installation call is under operationLock and requireIdle, after complete archive validation."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt",
+          "start": 7,
+          "end": 38,
+          "reason": "Synchronizes new directory entries and descendants/ancestors; private-tree deletion rejects symlinks."
+        },
+        {
+          "file": "android/app/src/test/java/org/nsa/hall/TransferBoundaryTest.kt",
+          "start": 115,
+          "end": 150,
+          "reason": "Existing definitions cover named publication/cleanup boundaries, missing candidates and directory-barrier failures. Read only; no test execution in this review."
+        }
+      ],
+      "paths_walked": [
+        "HallRepository.enqueue:245–262 -> TransferScheduling.submit:30–66 / wakeLegacy:68–71 -> TransferJobService:33–43 / TransferWorker:15–28 -> TransferRunner.run:30–80 -> perform:177–247 -> Installation.install:122–197.",
+        "Installation.install -> atomicJson:17–23 / durableMkdirs + syncDirectoryTree + syncAncestors (DurableDirectories.kt:7–38) -> Installation.finish:102–118 -> committer:77–88 -> InstallCommit.recover:27–58 -> Installation.activate:199–207 -> HallDatabase.withTransaction / HallDao.putInstall + putGame.",
+        "InstallCommit.recover -> completeTransfer (Database.kt:53) -> cleanupDownload/removeOwnedTree (Installation.kt:30–34,66,85–87) -> deletePrivateTree (DurableDirectories.kt:21–26) -> CLEANED and journal deletion."
+      ],
+      "searched": [
+        {
+          "pattern": "Installation\\(|installer\\.|InstallExecutor|fun .*Install|recover\\(|abandon\\(|finish\\(",
+          "paths": [
+            "android/app/src/main/java/org/nsa/hall"
+          ],
+          "result": "Located every production Installation construction and install/recover/cancel/repair call; no alternate installer entry bypassing this protocol was found in this source subtree."
+        },
+        {
+          "pattern": "fun (durableMkdirs|syncAncestors|syncDirectoryTree|deletePrivateTree)|class TransferLease|completeTransfer|acknowledgeCancellation|transferProgress",
+          "paths": [
+            "android/app/src/main/java/org/nsa/hall"
+          ],
+          "result": "Resolved persistence helpers, kernel writer lifetime and DAO terminal transitions; their implementations were read."
+        }
+      ],
+      "open_questions": []
+    },
+    {
+      "id": "PKG-06.02",
+      "verdict": "implemented",
+      "confidence": "high",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 177,
+          "end": 188,
+          "reason": "Rechecks pinned runtime slot and signed file/chunk indexes before installation; enqueue verified the signed manifest, and lines 237–245 verify the complete archive before the installation lock."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 153,
+          "end": 192,
+          "reason": "Rejects invalid archive entries, verifies every declared file size/SHA while synchronizing file data, persists the signed-index bytes and a READY manifest digest/file count, then synchronizes nested directories and ancestors before VERIFIED."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+          "start": 18,
+          "end": 47,
+          "reason": "The readiness consumer binds READY release/digest/count to the persisted manifest and digest-checked file index; full mode checks every file SHA and the exact declared file set."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt",
+          "start": 118,
+          "end": 190,
+          "reason": "IndexStore validates schema/identity/roles/count/total and raw or explicitly legacy-canonical signed index identity; the three-field READY marker is not accepted as sufficient evidence on its own."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt",
+          "start": 31,
+          "end": 48,
+          "reason": "Checks a full candidate, syncs it, renames between sibling paths on the same private filesDir volume, revalidates/syncs published target, then invokes DB activation."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 199,
+          "end": 207,
+          "reason": "Installs the ready record and changes activeRelease in one Room transaction after readiness validation."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "start": 114,
+          "end": 127,
+          "reason": "The normal install caller checks slot/profile/shader/module/driver compatibility and actual native library hash."
+        },
+        {
+          "file": "android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt",
+          "start": 193,
+          "end": 240,
+          "reason": "Current fixture includes index_schema, release_id, resource role, counts, totals and matching signed-index bytes; it first asserts a valid complete candidate, then rejects an extra file and same-size content corruption. Read only."
+        }
+      ],
+      "paths_walked": [
+        "HallRepository.enqueue:248–253 -> Trust.verify:112–113 -> verifySignedPayload:69–82 and Trust.slot:114–127 -> persisted manifest identity -> TransferRunner.perform:177–188,237–245.",
+        "Installation.install:153–192 -> IndexStore.checkFiles:79–80 / check seen set -> per-file fd.sync + SHA -> signed .file-index.json + atomic .ready.json -> syncDirectoryTree/syncAncestors -> VERIFIED.",
+        "Installation.finish:102–109 -> InstallCommit.recover:31–48 -> valid:64–65 -> StorageReconciliation.installationProblem(full=true):18–47 -> IndexStore.open:118–190 / sha256Checked (StreamingHash.kt:10–14) -> sibling rename -> Installation.activate:199–207."
+      ],
+      "searched": [
+        {
+          "pattern": "\\.ready\\.json|record_kind.*ready|file_index_sha256|profile_digest|verified_at",
+          "paths": [
+            "android/app/src/main/java/org/nsa/hall",
+            "android/app/src/androidTest/java/org/nsa/hall"
+          ],
+          "result": "Located the sole production READY writer (Installation.kt:188), readiness consumer (StorageReconciliation.kt:18–47), startup/preflight uses and synthetic fixtures. Full consumer verification closes the unsafe-activation interpretation."
+        },
+        {
+          "pattern": "READY|ReadyMarker|ready\\.json|private|adapter|适配|持久",
+          "paths": [
+            "docs/engineering/contracts/README.md",
+            "docs/engineering/04-transfer-install-save.md",
+            "docs/engineering/05-data-state.md",
+            "docs/engineering/decisions/0005-client-guardrails-and-cache.md",
+            "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md",
+            "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+            "docs/hall/completion-round-2026-12-02.zh-CN.md"
+          ],
+          "result": "ADR 0008 and the contract README expressly map the Android journal adapter; no corresponding explicit three-field READY adapter mapping was found in the searched current engineering texts."
+        }
+      ],
+      "open_questions": [
+        {
+          "question": "Should the private .ready.json format receive an explicit Android adapter mapping to normative ReadyMarker?",
+          "evidence": [
+            {
+              "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+              "start": 188,
+              "end": 188,
+              "reason": "Writes release_id, manifest_sha256 and file_count only."
+            },
+            {
+              "file": "docs/engineering/contracts/local-records.schema.json",
+              "start": 44,
+              "end": 57,
+              "reason": "The normative ReadyMarker lists eleven required fields, including schema, game, signed file-index identity, runtime/profile and verification time."
+            }
+          ],
+          "bounded_conclusion": "Documentation/storage-contract clarification, not a confirmed PKG-06 behavioral failure: marker creation follows file verification and the actual consumer independently checks signed index identity, counts, file hashes and exact membership before publication/activation. No unsafe activation is inferred from the format difference."
+        }
+      ]
+    },
+    {
+      "id": "PKG-06.03",
+      "verdict": "implemented",
+      "confidence": "high",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 43,
+          "end": 46,
+          "reason": "Hall entry waits for repository initialization/recovery."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 97,
+          "end": 114,
+          "reason": "Initialization is serialized; operationLock protects recovery against content mutation."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 151,
+          "end": 159,
+          "reason": "Install recovery runs after live-session ownership reconciliation and before storage reconciliation/readiness publication."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 39,
+          "end": 62,
+          "reason": "Previous-only journals are validated against persisted transfer/game/release/manifest identity before atomic restoration; staging/replaced paths are derived, with legacy names retained."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 128,
+          "end": 149,
+          "reason": "Retry attempts the current journal, copies and fd-syncs history, renames/syncs history without removing current, then atomically writes a new CREATED journal."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 209,
+          "end": 236,
+          "reason": "Scans .previous before .json, isolates bad journals, handles cancellation/pause/failed drafts, computes activation ownership and backfills legacy terminal archive cleanup."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt",
+          "start": 27,
+          "end": 58,
+          "reason": "CREATED/EXTRACTED cannot activate; VERIFIED/published require an allowed non-abandoned operation and valid complete candidate; DB_ACTIVATED/CLEANED only complete cleanup and never rewrite the active pointer."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 257,
+          "end": 307,
+          "reason": "Abandonment is persisted before destructive draft cleanup; cancellation can finish already published valid content; history retires before current, and unknown/sole old copies are retained."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 43,
+          "end": 55,
+          "reason": "Progress/failure are fenced from cancelled intent; ownership remains until committed completion or cleanup acknowledgement, with per-game uniqueness at lines 11–15."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 274,
+          "end": 287,
+          "reason": "User intent is persisted before cancelling scheduled execution or submitting maintenance cleanup."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt",
+          "start": 16,
+          "end": 28,
+          "reason": "Maintenance shares TransferLease and operationLock, waits for no live session, recovers journals, then acknowledges remaining cancel tasks through Installation.cancel."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 98,
+          "end": 115,
+          "reason": "The normal executor's cancel is under operationLock; checkpoints stop stale generations, stopped runners and changed intents before the publication handoff."
+        },
+        {
+          "file": "android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt",
+          "start": 26,
+          "end": 46,
+          "reason": "Current definitions cover previous-only discovery and retiring both journal generations on cancel; read only."
+        },
+        {
+          "file": "android/app/src/test/java/org/nsa/hall/TransferBoundaryTest.kt",
+          "start": 115,
+          "end": 150,
+          "reason": "Current definitions cover fault boundaries, preserving journal on cleanup failure, no delayed older reactivation and retaining sole invalid old content; read only."
+        }
+      ],
+      "paths_walked": [
+        "HallViewModel.initialize:43–46 -> HallRepository.initialize:97–164 -> operationLock -> reconcileStoppedSessionsUnderOperationLock -> Installation.recover:209–236 -> restorePrevious:39–55 / finish:102–118 / cancel:278–307 -> StorageReconciliation.reconcile:52–79 -> ready.value.",
+        "TransferRunner.perform:241–245 (under TransferLease + operationLock) -> Installation.install:128–149 -> restorePrevious + validated current retry -> copy .previous.new + fd.sync -> rename to .previous + sync -> atomic new current.",
+        "HallRepository.transferAction:274–287 -> HallDao.cancelTransfer:47 (durable intent/generation) -> scheduler cancelJob + cleanup:73–88 -> MaintenanceWorker:16–28 -> Installation.recover/cancel -> ownsPublication or abandon -> completeTransfer:53 / acknowledgeCancellation:54.",
+        "Installation.finish -> InstallCommit.recover -> publication/DB activation before DB_ACTIVATED; subsequent recovery of DB_ACTIVATED/CLEANED invokes completion/GC only. Exceptions retain the journal and warning; unrelated bad journals do not stop the scan.",
+        "Installation.cancel -> restorePrevious -> validated identity -> finish already-published valid candidate or atomic abandoned marker -> own archive/staging cleanup -> preserve replaced unless target verifies -> validate/retire history + sync -> retire current + sync -> cancellation acknowledgement.",
+        "TransferWorker.doWork:15–38 / TransferJobService:33–70 -> runner stopped/coroutine unwind -> kernel lease stays within run's use block; system stop records pause. No user checkpoint is injected into the final InstallCommit publication sequence."
+      ],
+      "searched": [
+        {
+          "pattern": "install.journal|install_journal|installJournal|InstallJournal|previousJournal|previous_journal|abandonInstall|finishInstall|recoverInstall|OPT20|OPT21",
+          "paths": [
+            "android",
+            "nxnative",
+            "docs/hall",
+            "docs/engineering"
+          ],
+          "result": "Located current Installation.kt, current instrumentation definitions and relevant historical records; findings rely on current source, not the historical review."
+        },
+        {
+          "pattern": "Installation\\(|installer\\.|InstallExecutor|fun .*Install|recover\\(|abandon\\(|finish\\(",
+          "paths": [
+            "android/app/src/main/java/org/nsa/hall"
+          ],
+          "result": "Read every production install/recover/cancel/hasPending caller, including startup, runner and maintenance; repair was separately checked and does not publish content."
+        },
+        {
+          "pattern": "InstallCommit|candidate-published|database-committed|DB_ACTIVATED|CLEANED|CREATED|\\.previous|reclaimFailed|ContentHealth|collect\\(|rollback\\(|deleteResources|deleteInstall|healthy",
+          "paths": [
+            "android/app/src/test",
+            "android/app/src/androidTest",
+            "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+            "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt"
+          ],
+          "result": "Resolved boundary tests, both journal-generation regressions, explicit cleanup/rollback and all relevant UI callers. Tests were not run."
+        }
+      ],
+      "open_questions": []
+    },
+    {
+      "id": "PKG-06.04",
+      "verdict": "implemented",
+      "confidence": "high",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 90,
+          "end": 100,
+          "reason": "Before switching a different release with existing save files, checks declared save compatibility and creates a durable local backup."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt",
+          "start": 50,
+          "end": 57,
+          "reason": "Automatic install cleanup removes only this attempt's archive/staging and same-release replaced copy after valid target verification; it does not enumerate/delete another release."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 315,
+          "end": 324,
+          "reason": "Only a normally ended session stages a content-health candidate after return-to-hall diagnostics."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+          "start": 26,
+          "end": 66,
+          "reason": "Requires normal exit, no error, real first_frame/interactive/native save/exit/return phases and matching save provenance; explicit confirmation additionally checks exact manifest/App/registry, full installed files and committed nonempty compatible save before healthy=true."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+          "start": 69,
+          "end": 86,
+          "reason": "Rollback candidates must have matching current manifest/App/registry health, same save group, current policy/runtime compatibility and full resources."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+          "start": 90,
+          "end": 122,
+          "reason": "GC is explicit, excludes pending owned operations/journals/sessions/save operations, requires current health and full validation, then retains active, one usable rollback, save source and every backup source. An unreadable backup or unresolved historical healthy rollback prevents collection."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 424,
+          "end": 436,
+          "reason": "Rollback checks pending work, selects/rechecks a healthy compatible candidate, recovers/backs up save state and atomically records/switches the chosen release."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 374,
+          "end": 391,
+          "reason": "Whole-game resource deletion is a separate explicit operation, blocked by live runtime, owned transfer, install journals and pending save; it is not tied to UI installation completion."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 279,
+          "end": 285,
+          "reason": "Health confirmation, old-version collection, rollback and whole-game deletion are separate user actions."
+        },
+        {
+          "file": "android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt",
+          "start": 47,
+          "end": 62,
+          "reason": "Current test definition proves staging a normal saved session candidate does not set healthy; no current device execution claimed."
+        }
+      ],
+      "paths_walked": [
+        "Installation.install/finish -> prepareActivation:90–100 -> SaveManager.backupUnderOperationLock:99–108 -> createExportUnderOperationLock:54–96 (fsynced ZIP) -> same-volume rename + source/destination directory sync -> activate, leaving distinct old release directory/record present.",
+        "SessionController.finish:295–328 -> normal ended diagnostics + ContentHealth.stageUnderOperationLock:26–37 -> explicit management confirmation (HallApp.kt:392) -> ContentHealth.confirm:40–66 -> exact identity/full resources/save check -> Room healthy record/fact.",
+        "HallApp management collect:283 -> ContentHealth.collect:90–124 -> requireIdle (HallRepository.kt:326–327) + activeTransfer + Installation.hasPending:309–310 -> current healthy/full validation -> rollbackCandidate:76–86 -> retained active/rollback/save-index/backup release IDs -> delete only other install directories/rows.",
+        "HallApp management rollback:284 -> HallRepository.rollback:424–436 -> rollbackCandidate -> validateInstalledUnderOperationLock:343–352 -> Trust.verify + current signed policy + Trust.slot/full hash -> save recovery/backup -> transaction switches pointer.",
+        "HallApp delete confirmation:403 -> HallRepository.deleteResources:374–391 is explicit resource deletion with independent confirmation; automatic install completion/maintenance never calls it."
+      ],
+      "searched": [
+        {
+          "pattern": "deleteInstall\\(|gameRelease\\(|copy\\(activeRelease|activeRelease =|Installation\\(",
+          "paths": [
+            "android/app/src/main/java/org/nsa/hall"
+          ],
+          "result": "All install-row removal/active-pointer mutation sites resolved to installation activation, explicit rollback, explicit resource deletion and ContentHealth collection; no automatic healthy=true on first frame or install completion was found."
+        },
+        {
+          "pattern": "InstallCommit|candidate-published|database-committed|DB_ACTIVATED|CLEANED|CREATED|\\.previous|reclaimFailed|ContentHealth|collect\\(|rollback\\(|deleteResources|deleteInstall|healthy",
+          "paths": [
+            "android/app/src/test",
+            "android/app/src/androidTest",
+            "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+            "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt"
+          ],
+          "result": "Found the health-candidate regression and explicit management callers. No device rollback/GC execution was performed by this review."
+        }
+      ],
+      "open_questions": []
+    }
+  ],
+  "findings": [],
+  "historical_fixes_rechecked": [
+    {
+      "id": "OPT-20",
+      "status": "source correction present; not repeated as an open finding",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 39,
+          "end": 55,
+          "reason": "Validated previous-only discovery"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 128,
+          "end": 149,
+          "reason": "Copy/sync history while retaining current"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 267,
+          "end": 275,
+          "reason": "History-first retirement on abandonment"
+        },
+        {
+          "file": "android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt",
+          "start": 26,
+          "end": 46,
+          "reason": "Current previous-only and cancel definitions"
+        }
+      ]
+    },
+    {
+      "id": "OPT-21",
+      "status": "current candidate fixture meets the actual index/candidate verification contract; not repeated",
+      "evidence": [
+        {
+          "file": "android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt",
+          "start": 193,
+          "end": 213,
+          "reason": "Index schema/release/role/count/bytes plus digest-consistent metadata"
+        },
+        {
+          "file": "android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt",
+          "start": 227,
+          "end": 240,
+          "reason": "Valid positive control precedes extra-file and same-size-corruption negatives"
+        }
+      ]
+    }
+  ],
+  "not_checked": [
+    "Requirements outside PKG-06.01–.04, including the wider command revision/receipt model explicitly left open by ADR 0008.",
+    "Formal two-game G0, gameplay/performance/audio/input compatibility, production distribution/signing/operations acceptance.",
+    "Whole test suites, builds, emulator/VM/Docker/WSL/USB/device/browser operations and deployment; none were invoked.",
+    "No synthetic host probe was needed or executed; no production/App source was modified."
+  ],
+  "unverified": [
+    "Real Android filesystem power loss, storage-controller/fsync behavior and kill/reboot at each persistence boundary remain unverified. Source ordering and Error-injection test definitions are not physical durability evidence.",
+    "Android instrumentation tests were read, not executed; the current completion report itself says their APK was compiled without device execution (completion-round-2026-12-02.zh-CN.md:73,81).",
+    "Current exact-artifact two-version gameplay, player health confirmation, rollback, backup retention and interrupted old-release collection were not exercised on a device.",
+    "The supplied source revision is recorded as review identity; this read-only review did not run git commands to independently resolve it.",
+    "The private three-field READY storage format has no explicit adapter mapping in the searched current contract/ADR texts. This remains a bounded documentation question, separate from the source safety verdict."
+  ]
+}

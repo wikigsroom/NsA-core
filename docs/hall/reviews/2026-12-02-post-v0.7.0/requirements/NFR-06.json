@@ -1,0 +1,1599 @@
+{
+  "requirement_id": "NFR-06",
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "scope": "All four NFR-06 rules; read-only source/contract/defensive-control analysis. No application changes, external requests, browser, USB, virtualization, Git writes or subagents.",
+  "document_refs": [
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 1409,
+      "end": 1422,
+      "quote": "### NFR-06 · P0\n\n采用 HTTPS、发行清单验签、完整性校验和后台身份验证。发布私钥、prod.keys、APK 签名材料不下发到玩家端；用户提交的诊断先脱敏，上传由用户主动选择。\n\n责任：对应工程与测试负责人。页面：[S04](../design/obsidian-portrait/03-screen-specs.md#s04)、[S06](../design/obsidian-portrait/03-screen-specs.md#s06)、[S21](../design/obsidian-portrait/03-screen-specs.md#s21)、[S24](../design/obsidian-portrait/03-screen-specs.md#s24)。\n\n| 规则 | 必须满足的行为 |\n| --- | --- |\n| NFR-06.01 | 生产全部 API/对象传输使用 HTTPS，内容受可信签名及完整性约束，管理端独立鉴权。 |\n| NFR-06.02 | 随机凭证存安全本地存储，日志默认脱敏，不使用证书校验关闭或硬编码管理 token。 |\n| NFR-06.03 | 签名根、轮换和撤销有版本与恢复流程；不接受 payload 自带未知根直接建立信任。 |\n| NFR-06.04 | 用户可预览诊断并选择上传，私钥和原始游戏数据不进入玩家端或 Git。 |\n\n验收：AC-N04；工作项：T-19。实现前核对关联技术章与页面条件；结果登记在版本验收记录，不能把“预期”改成无证据“通过”。"
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "start": 3,
+      "end": 3,
+      "quote": "Date: 2026-12-02. Status: implementation decision for OPT-14–31 under the user's instruction to complete the whole batch. Phone and actual deployment acceptance remain deferred. Original requirement and acceptance identities are preserved."
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "start": 11,
+      "end": 11,
+      "quote": "Production API and workers do not load a signing private key. An authenticated, purpose-restricted signing provider independently resolves approved committed facts, checks the submitted digest and returns a verifiable envelope. Local keys remain a development/test provider. The independent signer has its own service identity and key access; it does not expose key bytes or sign arbitrary caller-supplied payloads. Schema validation during candidate verification is not a request to sign unapproved content. No specific cloud/HSM vendor is required."
+    },
+    {
+      "file": "docs/hall/completion-round-2026-12-02.zh-CN.md",
+      "start": 15,
+      "end": 15,
+      "quote": "| OPT-18 | 生产 API/worker 不读取签名私钥；独立进程按用途核验已提交审核事实和摘要；App 更新新增候选及独立审核；提供独立配置和 PostgreSQL 权限示例 | `services/signing/` | 真实 HTTP 签名进程的受控本地测试；生产隔离、TLS、数据库角色和密钥托管待部署 |"
+    },
+    {
+      "file": "docs/hall/completion-round-2026-12-02.zh-CN.md",
+      "start": 58,
+      "end": 69,
+      "quote": "## 数据与部署迁移\n\n1. 备份现有数据库、对象版本与服务秘密，另由独立签名身份托管私钥；保留旧候选和旧媒体。生产服务备份 schema 2 只保存签名 key_id/公钥 pin，不读取或附带私钥；旧 schema 1 的本地含钥备份仍可隔离解包。\n2. 在维护窗口停止 API/worker；使用迁移身份执行 `services/migrate.py` 或 `hall_ops.py migrate`。投影由 2 升至 **3**：新增地区投影、全局目录代次及运营计数表，重建派生字段。原始 payload、revision、审计及已验证对象不因此改写。历史证据缺少新身份的继续作为历史，禁止批量补假 SHA 或自动提升。\n3. 生产 API/worker 配置 `services/production.env.example` 中的 signer HTTPS 地址、用途凭据、公钥 DER SHA-256 与 key_id；清除旧 `NSA_SIGNING_KEY`，否则启动拒绝。签名进程使用单独的 `services/signer.env.example`、OS 身份与密钥目录，业务身份不得有读取权限。\n4. DBA 审核并按真实角色应用 `services/signing/postgresql-boundary.sql` 示例。签名身份仅能读必要事实、写策略序列/缓存及插入审计；业务身份不能替换签名策略缓存或推进序列。示例要求非表所有者、非超级用户、无 BYPASSRLS；不能直接拿管理员数据库账户运行服务。密钥隔离并不保证被攻陷的业务数据库审批事实仍可信，生产仍须保护数据库写权限与审核身份。\n5. 签名进程启动在受控的回环/私网服务之后，由部署方提供 HTTPS、网络访问限制、秘密注入和系统服务管理。先检查公钥 pin，再启动 API/worker。生产无法降级为本地新建密钥。\n6. App 更新采用“builder/editor 建候选 → 不同 reviewer 审核 → publisher 发布”；元数据与 APK 不可暗改，正式 APK 仍受独立 G0/签名/分发门槛。旧已发布元数据不自动伪造独立审核，后续版本应走新流程。\n7. 旧 Android Room **4 不变**；新增事实采用 `content-health*`、`usage-*`、`app-update-lease:*` 等前缀。旧安装不自动变成本机可用，旧更新记录重新获取信封；旧 previous-only 安装日志按所有权校验恢复。\n8. 过期快照删除不等于数据库文件立即缩小；数据库维护及物理容量规划由实际部署决定。默认每快照最多 10000 游戏 / 16 MiB 负载估算，全局 200000 行 / 128 MiB、4096 份快照。估算含 UTF-8 上界与每行余量，不是物理磁盘硬配额；查询 SQL 还需生产执行计划和并发容量验收。\n\n地区接入、签名部署及性能采集的具体步骤见[操作手册](completion-operations-2026-12-02.md)。当前文档不代表上述生产命令已执行。"
+    },
+    {
+      "file": "docs/hall/completion-operations-2026-12-02.md",
+      "start": 5,
+      "end": 13,
+      "quote": "These are operator procedures for source 0.7.0 / Android 0.4.0. Actual deployment and phone acceptance remain deferred; the commands below have not been executed against production or the user's phone. All private environments, keys, captures and output stay under `.gamedump/Hall/` in the user-selected 游戏移植 workspace. Use native host tools; no Docker, WSL, emulator or VM is required.\n\n以下为后续操作步骤，不能视为已经部署或完成手机验收。示例中的身份、域名、SHA 和时间必须替换为实物记录。源码/桌面配套工具版本、Android versionCode、内容发行、ABI 与签名 key_id 是不同身份，不能互相替代。\n\n## 1. Independent signer / 独立签名进程\n\nCopy `services/signer.env.example` into a private deployment directory and fill it under the signer OS identity. The key must already exist at an absolute path; production never generates it. `NSA_SIGNER_DATABASE_URL` belongs to a separate restricted PostgreSQL role. `NSA_SIGNER_CLIENTS_JSON` maps SHA-256 hashes of service tokens to explicit purposes: `public_key`, `release`, `app_update`, `policy:official`, `policy:internal`. Generate long random tokens privately; never put raw credentials into tracked configuration or command arguments.\n\n签名身份应独立于 API/worker，并独占私钥文件读取权限。数据库迁移使用迁移账户；运行签名进程使用受限账户。DBA 需根据真实角色审阅 [RLS/权限示例](../../services/signing/postgresql-boundary.sql)，确认非超级用户、非表所有者、没有 BYPASSRLS；该文件是部署示例，不会被程序自动执行。业务数据库审批事实本身仍需保护，不能因为私钥隔离就免除数据库与审核身份的保护。"
+    },
+    {
+      "file": "docs/hall/completion-operations-2026-12-02.md",
+      "start": 20,
+      "end": 24,
+      "quote": "`identity` outputs only the public document and SHA-256 of its DER public key. Copy the key ID and public-key pin into the API/worker environment. `serve` runs in the foreground, bound to `127.0.0.1:8090` by default; use the operator's native service manager and private HTTPS reverse proxy. Disable public access, enforce network restrictions and inject separate service tokens. The API refuses redirects, mismatched public-key pins, different signed payloads and unavailable providers.\n\n`identity` 不输出私钥。API/worker 填写独立的 `NSA_SIGNER_ENDPOINT`、`NSA_SIGNER_TOKEN`、`NSA_SIGNER_PUBLIC_KEY_SHA256`、`NSA_KEY_ID`，并移除旧 `NSA_SIGNING_KEY`，否则生产启动拒绝。生产 API 只提交用途、已审核对象标识、摘要和请求号，签名进程独立读取已提交事实。worker 校验未审核候选时不请求签名。开发/测试模式继续使用本地开发密钥，与生产隔离。\n\nProduction backups use schema 2 and include the signer identity pin, not a private key. Escrow and restore the signer key separately under its OS identity; then verify the same public pin before bringing API/workers back. Legacy local schema 1 backups still require their included local key and can only be extracted into a new isolated directory."
+    },
+    {
+      "file": "docs/engineering/06-services-api.md",
+      "start": 15,
+      "end": 29,
+      "quote": "## 2. 身份和访问范围\n\n| 主体 | 获得身份 | 能做什么 | 必须拒绝 |\n| --- | --- | --- | --- |\n| 未联网访客 | 本地档案即可进入 App | 看本地库、许可、设置；离线启动允许内容 | 首屏强制注册、无网卡死启动 |\n| 匿名安装 | bootstrap 生成安装凭据，非注册账号 | 浏览开放目录、申请允许内容、提交自己的反馈 | 仅改 channel、安装 ID 或设备字符串获得内测/管理权限 |\n| 内测安装 | 服务端批准的一次性 access_grant 或受控准入记录 | 访问被授予的 internal 范围 | 公开目录泄露候选游戏、私有材料或其他测试人资格 |\n| 管理人员 | OIDC 身份，后端验证 issuer/audience/签名/到期 | 执行其角色和对象范围内的管理操作 | 客户端隐藏按钮替代服务端授权、自己审核自己作品 |\n| worker / signer | 独立最小服务身份 | 读取已审核输入、写指定产物或签名用途 | 使用玩家令牌、获得不必要的角色管理权限 |\n\nbootstrap 每次新安装使用随机 nonce 和至少 128 位随机幂等键。它只能新建凭据或在受保护的短期幂等窗口重放同一新建结果，不能仅凭公开 installation_id/nonce 找回历史凭据。首次响应的短期重放数据加密保存，工程默认窗口 10 分钟，随后清除敏感响应并要求新建安装；此类重放不沿用普通 24 小时响应保留。安装凭据不恢复本地存档。\n\naccess token 工程默认 1 小时，refresh token 空闲有效期 30 天；刷新轮换并检测旧 token 重用。服务端只保存 refresh 摘要，客户端用受保护存储；单飞刷新防止并发轮换冲突。刷新请求用原幂等键处理丢失响应，短时仅允许同次结果重放；成功后立即丢弃旧 refresh。失效后开放内容可重新建立匿名身份，未确认的受限资格不自动继承。\n\n管理 Web 使用 OIDC Authorization Code + PKCE；不得在前端嵌入 client secret。浏览器 token 仅内存持有，若采用会话 cookie 则服务端 BFF、HttpOnly/Secure/SameSite、CSRF 与 Origin 检查成套实施；二者不得拼成 token 长期存 localStorage 的快捷方案。发行方、管理员初始化和 MFA 是部署门槛，开发者不能造一个默认 admin/admin 账户发布。"
+    },
+    {
+      "file": "docs/engineering/06-services-api.md",
+      "start": 87,
+      "end": 101,
+      "quote": "| publisher | 发布、普通下架、经审核解除阻断 | 无权跳过审核；不能自行解除自己创建的阻断而无独立复核 |\n| oncall | 反馈处理、聚合健康、精确版本紧急阻断/下架 | 不自动赋予发布、签名或资料修改权 |\n| admin | 身份和角色配置、受审计恢复 | 角色不取消双人审核条件；禁止自提权 |\n\n后台必须提供列表/筛选/详情、当前 revision、证据引用、审核结论和原因输入；返回等待/进行/通过/失败真实作业状态。编辑器保存失败保留草稿；版本冲突显示重载和差异，不最后写入覆盖他人。危险操作精确显示 game/release/范围和影响，提交后回查权威结果。截图上的成功 toast 不替代已提交审计。\n\n发布事务必须检查：范围材料已批准且当前有效、构建来源完整、对象真实校验通过、App 注册表有匹配 slot、兼容证据满足发布层级、审核人与制作人分离、manifest 已签、目标 scope 不越界。通过后 revision 更新并产生目录/策略 outbox。unblock 由 publisher/admin 提交，仍要求独立 reviewer 审核和新证据；不能因为原阻断人在线就取消保护。\n\n后台不是玩家导航第五入口，管理路由和凭据不打包进 Android 产品。上线时不接受开放注册自动成为管理人员。内部原始输入、prod.keys、账号凭据或完整游戏包不得进入 Git、反馈附件或公开后台资料。\n\n## 7. 反馈和诊断\n\n反馈 description 去首尾空白后 10～2000 字符；类别必填、联系信息可选不超过 254。先本地验证，再服务验证；只写“已提交”于收到真实 ticket_id 后。网络失败保留草稿并使用同一个幂等键重试，不能产生多张工单。\n\n诊断默认不上传。玩家选择后先看预览/清单和大小，包含 App/模块/内容版本、错误码、脱敏日志与必要能力摘要；不含密钥、签名 URL、序列号、存档/ROM、自由目录内容。分配最多 10 MiB 的上传位置，上传后 complete 验证归属/大小/哈希，只有 ready 状态可关联该安装的工单。附件失败可让用户选择纯文字提交，不静默上传重试。"
+    },
+    {
+      "file": "docs/engineering/07-build-release-operations.md",
+      "start": 45,
+      "end": 49,
+      "quote": "验证先检查外层大小/固定算法/用途/key_id，再严格 Base64 解码、校验摘要与签名，随后解析 payload、验证 Schema 和语义依赖。不得把 JSON 解析重排后再验签。payload 最多 2 MiB，envelope 最多 3 MiB；签名使用的原字节不得被 CDN/网关变换。[Ed25519 标准](https://www.rfc-editor.org/rfc/rfc8032)。\n\n发布根公钥及 purpose scope 由 APK 可信配置固定，私钥不下发客户端。内容、策略和 App 更新可以分用途/环境 key；测试 key 不能进入生产信任列表。信任根轮换需经现有信任链授权或新 App，不能从未验证 manifest 的 URL 下载新根并立即信任。\n\n策略有单调 epoch，阻断状态和 revoked_keys 在普通缓存清理后仍保留。恢复旧目录缓存不降低策略；同 epoch 不同摘要拒绝。已知 revoked key 不能验证新内容；已安装内容如何处理由签名策略的精确 release 状态决定，不扩大删除全部游戏/存档。离线不能得知尚未同步的新阻断，产品说明不得宣称能瞬间远程停用所有离线设备。"
+    },
+    {
+      "file": "docs/product/页面与交互验收规格.md",
+      "start": 316,
+      "end": 321,
+      "quote": "| 事实来源 | FeedbackDraft、可选联系、诊断预览、提交幂等键 |\n| 页面命令 | submit；previewAttachment；cancel |\n| 条件与限制 | 描述10–2000字符；联系可选≤254；附加默认未选≤10MiB；失败留草稿 |\n| 返回与恢复 | 服务真实受理才转S29；离线保留草稿不生成虚假工单号 |\n| 典型状态 | default、invalid |\n| 关联需求 | OPS-09、NFR-06、NFR-10 |"
+    }
+  ],
+  "rules": [
+    {
+      "id": "NFR-06.01",
+      "verdict": "undecidable",
+      "confidence": "medium",
+      "scope_note": "HTTPS, cryptographic integrity and separate management identity have source guards. The complete trusted-approval guarantee remains undecidable in this first pass because NFR06-C01 awaits independent refutation. Real deployment is separately deferred, not missing implementation.",
+      "evidence": [
+        {
+          "file": "services/catalog/config.py",
+          "start": 12,
+          "end": 31,
+          "quote": "def https_endpoint(value: str, setting: str, *, production=False):\n    \"\"\"Validate without echoing a possibly credential-bearing configured value.\"\"\"\n    try:\n        parsed = urlsplit(value)\n        valid = (parsed.scheme == 'https' and parsed.hostname and not parsed.username and not parsed.password\n                 and not parsed.query and not parsed.fragment and '\\\\' not in value and not any(c.isspace() or ord(c) < 32 for c in value)\n                 and (parsed.port is None or 1 <= parsed.port <= 65535))\n        if production and valid:\n            host = parsed.hostname.rstrip('.').lower()\n            valid = host != 'localhost' and not host.endswith(('.localhost', '.invalid', '.example'))\n            try:\n                address = ipaddress.ip_address(host)\n                valid = valid and not (address.is_loopback or address.is_unspecified or address.is_link_local)\n            except ValueError:\n                pass\n        if not valid:\n            raise ValueError()\n    except (ValueError, TypeError) as error:\n        raise RuntimeError(setting + ' must be an explicit HTTPS endpoint without credentials, query or fragment') from error\n    return value.rstrip('/')",
+          "explanation": "HTTPS endpoint parsing rejects credentials/query/fragment and unsuitable production hosts."
+        },
+        {
+          "file": "services/catalog/config.py",
+          "start": 79,
+          "end": 95,
+          "quote": "        if mode == 'production':\n            if not os.environ.get('NSA_LOCAL_ROOT') or not Path(os.environ['NSA_LOCAL_ROOT']).is_absolute() or not os.environ.get('NSA_KEY_ID'):\n                raise RuntimeError('Production requires an absolute local root and an explicit signing key ID')\n            if (not os.environ.get('NSA_SIGNER_ENDPOINT') or len(os.environ.get('NSA_SIGNER_TOKEN', '')) < 32\n                    or not re.fullmatch(r'[0-9a-f]{64}', os.environ.get('NSA_SIGNER_PUBLIC_KEY_SHA256', ''))):\n                raise RuntimeError('Production requires an independent signer endpoint, service credential and pinned public key digest')\n            https_endpoint(os.environ['NSA_SIGNER_ENDPOINT'], 'NSA_SIGNER_ENDPOINT', production=True)\n            if os.environ.get('NSA_SIGNING_KEY'):\n                raise RuntimeError('The production API/worker must not receive NSA_SIGNING_KEY; configure it only in the isolated signer')\n            if not database.startswith('postgresql') or not all((issuer, audience, jwks, bucket)):\n                raise RuntimeError('Production requires PostgreSQL, OIDC issuer/audience/JWKS and S3 bucket')\n            for name, value in [('NSA_OIDC_ISSUER', issuer), ('NSA_OIDC_JWKS_URL', jwks),\n                                ('NSA_S3_ENDPOINT', os.environ.get('NSA_S3_ENDPOINT', '')),\n                                ('NSA_OIDC_AUTHORIZATION_ENDPOINT', os.environ.get('NSA_OIDC_AUTHORIZATION_ENDPOINT', '')),\n                                ('NSA_OIDC_TOKEN_ENDPOINT', os.environ.get('NSA_OIDC_TOKEN_ENDPOINT', ''))]:\n                if value:\n                    https_endpoint(value, name, production=True)",
+          "explanation": "Production requires separate signer HTTPS/token/pin, rejects NSA_SIGNING_KEY and requires PostgreSQL/OIDC/S3."
+        },
+        {
+          "file": "services/catalog/crypto.py",
+          "start": 49,
+          "end": 53,
+          "quote": "def signing_provider(settings):\n    if settings.mode == 'production':\n        from .remote_signer import RemoteSigner\n        return RemoteSigner(settings)\n    return Signer(settings)",
+          "explanation": "Platform uses RemoteSigner only in production; local PEM signing is selected only for development/test."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 67,
+          "end": 79,
+          "quote": "class Platform:\n    def __init__(self, settings):\n        self.settings = settings\n        self.engine, self.sessions = connect(settings.database_url)\n        if settings.mode != 'production':\n            migrate_schema(self.engine)\n            initialize_policy_sequence(self.sessions)\n        else: require_schema(self.engine)\n        self.signer, self.objects, self.auth = signing_provider(settings), Objects(settings), Auth(settings)\n        self.receipts = ReceiptCipher(settings.secret)\n        with self.sessions() as db:\n            if db.get(Record, ('revoked_key', settings.key_id)) is not None:\n                raise RuntimeError('The configured signing key has been permanently revoked')",
+          "explanation": "API and worker Platform constructors select the provider and reject an already revoked active key."
+        },
+        {
+          "file": "services/catalog/remote_signer.py",
+          "start": 22,
+          "end": 32,
+          "quote": "        self._opener = build_opener(NoRedirect(), HTTPSHandler())\n        document = self._request('/v1/public-key')\n        keys = document.get('keys', [])\n        if len(keys) != 1 or keys[0].get('key_id') != self.key_id:\n            raise RuntimeError('Signer identity does not match the configured key')\n        raw = base64.b64decode(keys[0]['public_key_base64'], validate=True)\n        if not hmac.compare_digest(digest(raw), settings.signer_public_key_sha256):\n            raise RuntimeError('Signer public key does not match the configured pin')\n        self.public_key = serialization.load_der_public_key(raw)\n        if not isinstance(self.public_key, Ed25519PublicKey):\n            raise RuntimeError('Signer public key is not Ed25519')",
+          "explanation": "System TLS with no redirects; configured key ID and DER-public-key SHA-256 pin are checked."
+        },
+        {
+          "file": "services/catalog/remote_signer.py",
+          "start": 46,
+          "end": 61,
+          "quote": "    def _checked(self, response, purpose, expected=None):\n        validate(response, 'signed-envelope.schema.json')\n        raw = base64.b64decode(response['payload_base64'], validate=True)\n        if (response['purpose'] != purpose or response['key_id'] != self.key_id or digest(raw) != response['payload_sha256']\n                or expected is not None and raw != canonical(expected)):\n            raise RuntimeError('Signing provider returned a different identity')\n        self.public_key.verify(base64.b64decode(response['signature_base64'], validate=True), b'NSA/' + purpose.encode() + b'/v1\\0' + raw)\n        return response\n\n    def envelope(self, purpose, payload):\n        if purpose not in ('release', 'app_update'):\n            raise ValueError('Policy signing uses the independently resolved policy operation')\n        validate(payload, ('release-manifest' if purpose == 'release' else 'app-update') + '.schema.json')\n        target = payload['release_id'] if purpose == 'release' else payload['application_id'] + '-' + payload.get('channel', 'official') + '-' + str(payload['version_code'])\n        return self._checked(self._request('/v1/sign', {'purpose': purpose, 'target_id': target,\n            'payload_sha256': digest(canonical(payload)), 'request_id': 'sign-' + uuid.uuid4().hex}), purpose, payload)",
+          "explanation": "The returned envelope purpose, key identity, digest, exact requested payload and Ed25519 signature are checked."
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 81,
+          "end": 87,
+          "quote": "    def authorize(request, purpose):\n        header = request.headers.get('Authorization', '')\n        if not header.startswith('Bearer ') or len(header) > 1024: raise PermissionError()\n        supplied = hashlib.sha256(header[7:].encode()).hexdigest()\n        allowed = next((set(v) for k, v in settings.token_hashes.items() if hmac.compare_digest(k, supplied)), set())\n        if purpose not in allowed: raise PermissionError()\n        return 'signer-client-' + supplied[:24]",
+          "explanation": "Signer hashes bearer credentials and restricts each service identity to explicit purposes."
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 123,
+          "end": 130,
+          "quote": "                with sessions.begin() as db:\n                    write_fence(db)\n                    if db.get(Record, ('revoked_key', settings.key_id)): raise PermissionError()\n                    payload = approved_payload(db, data['purpose'], data['target_id'])\n                    if digest(canonical(payload)) != data['payload_sha256']: raise PermissionError()\n                    envelope = signer.envelope(data['purpose'], payload)\n                    audit(db, actor, data['purpose'], data['target_id'], data['request_id'], envelope)\n                    return envelope",
+          "explanation": "Signer independently reads committed facts under a write fence; checks revocation and submitted digest before signing."
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 47,
+          "end": 69,
+          "quote": "def approved_payload(db, purpose, target):\n    if purpose == 'release':\n        release = db.get(Record, ('release', target))\n        if release is None or release.state not in ('published', 'unlisted'):\n            raise PermissionError()\n        reviewer = release.data().get('reviewer_id')\n        if not reviewer or reviewer == release.owner: raise PermissionError()\n        rights = db.get(Record, ('rights', release.data()['rights_record_id']))\n        now = utc_bound(datetime.now(timezone.utc).isoformat(), '')\n        if (rights is None or rights.state != 'approved' or rights.valid_from > now or rights.valid_until < now\n                or not rights.data().get('reviewer_id') or rights.data()['reviewer_id'] == rights.owner):\n            raise PermissionError()\n        manifest = db.get(Record, ('manifest', target))\n        if manifest is None or manifest.state != 'verified': raise PermissionError()\n        return manifest.data()\n    if purpose == 'app_update':\n        update = db.get(Record, ('app_update', target))\n        candidate = db.get(Record, ('app_update_candidate', target))\n        if (update is None or update.state != 'published' or candidate is None or candidate.state not in ('approved', 'published')\n                or candidate.data().get('reviewer_id') in (None, candidate.owner)\n                or candidate.data().get('metadata_sha256') != digest(canonical(update.data()))):\n            raise PermissionError()\n        return update.data()",
+          "explanation": "Release checks published/unlisted, independent reviewer identities, current rights and verified manifest. App updates additionally require an approved/published candidate with matching metadata digest."
+        },
+        {
+          "file": "services/worker/main.py",
+          "start": 99,
+          "end": 102,
+          "quote": "        result = verify_archive(path, manifest, *indexes, checkpoint=checkpoint)\n    # A verified candidate is not yet independently approved for signing.\n    validate(manifest, 'release-manifest.schema.json')\n    return result, manifest",
+          "explanation": "Verification only validates the manifest schema; it does not sign an unreviewed candidate."
+        },
+        {
+          "file": "services/catalog/auth.py",
+          "start": 51,
+          "end": 80,
+          "quote": "    def actor(self, db, authorization: str, admin: bool):\n        if not authorization.startswith('Bearer '):\n            raise PermissionError('A bearer credential is required')\n        token = authorization[7:]\n        if not admin:\n            record = db.get(Record, ('credential', token_hash(token)))\n            if not record or record.state != 'active' or record.data()['expires'] <= time.time():\n                raise CredentialExpired('Installation credential expired')\n            data = record.data()\n            return Actor(data['installation_id'], set(), set(data.get('scopes', [])), True)\n        if self.settings.mode != 'production':\n            # These tokens are generated locally and never supplied in frontend assets.\n            record = db.get(Record, ('dev_admin', token_hash(token)))\n            if record and record.state == 'active':\n                data = record.data()\n                assigned = db.get(Record, ('roles', data['subject']))\n                permissions = assigned.data() if assigned else data\n                return Actor(data['subject'], set(permissions['roles']), {'internal_content'},\n                             game_ids=set(permissions.get('game_ids', [])), artifact_ids=set(permissions.get('artifact_ids', [])),\n                             all_games=permissions.get('all_games', True))\n        if not self.jwks:\n            raise PermissionError('OIDC is required for operations access')\n        key = self.jwks.get_signing_key_from_jwt(token).key\n        claims = jwt.decode(token, key, algorithms=['RS256', 'ES256'], audience=self.settings.oidc_audience,\n                            issuer=self.settings.oidc_issuer, options={'require': ['exp', 'iat', 'sub', 'iss', 'aud']})\n        roles = db.get(Record, ('roles', claims['sub']))\n        permissions = roles.data() if roles else {'roles': ['viewer']}\n        return Actor(claims['sub'], set(permissions['roles']), set(claims.get('scope', '').split()),\n                     game_ids=set(permissions.get('game_ids', [])), artifact_ids=set(permissions.get('artifact_ids', [])),\n                     all_games=permissions.get('all_games', False))",
+          "explanation": "Installation credentials and management credentials take distinct paths. Production management uses configured OIDC JWKS/issuer/audience/algorithms/required claims plus DB role assignment."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 681,
+          "end": 690,
+          "quote": "                admin = path.startswith('/admin/')\n                public = operation.get('security') == []\n                def execute():\n                    # Object read-back, OIDC and database work must not block the ASGI loop.\n                    with platform.sessions() as db:\n                        actor = Actor('bootstrap', set(), set(), True) if public else platform.auth.actor(db, request.headers.get('Authorization', ''), admin)\n                        if not public and not admin:\n                            actor.region = request_region(platform.settings.region_assertion_secret, request.headers.get('Authorization', ''),\n                                                          request.headers.get('X-NSA-Region-Assertion', ''))\n                        if admin: require_contract_roles(actor, operation)",
+          "explanation": "Admin routing is derived from registered contract paths and applies contract-role checks before dispatch/replay."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 753,
+          "end": 756,
+          "quote": "    for path, methods in OPENAPI['paths'].items():\n        for method, operation in methods.items():\n            if method.lower() in ('get', 'post', 'patch', 'delete', 'put'):\n                app.add_api_route(path, endpoint(operation, path), methods=[method.upper()], name=operation['operationId'])",
+          "explanation": "Every merged normative operation is registered through that endpoint wrapper."
+        },
+        {
+          "file": "services/catalog/record_access.py",
+          "start": 20,
+          "end": 39,
+          "quote": "def can_read_record(db, actor, row):\n    if actor.installation: return False\n    if actor.all_games or 'admin' in canonical_roles(actor) or row.owner == actor.identity: return True\n    data = row.data()\n    if row.kind == 'app_update_candidate' and data.get('metadata', {}).get('apk', {}).get('object_id') in actor.artifact_ids: return True\n    if data.get('diagnostic_upload_id') in actor.artifact_ids: return True\n    games = record_games(db, row)\n    if games.intersection(actor.game_ids): return True\n    for game_id in games:\n        game = db.get(Record, ('game', game_id))\n        if game is not None and game.owner == actor.identity: return True\n    if row.kind == 'operation':\n        for kind in ('game', 'release', 'rights', 'build', 'evidence', 'app_update_candidate'):\n            target = db.get(Record, (kind, data.get('target_id', '')))\n            if target is not None and can_read_record(db, actor, target): return True\n    return False\n\n\ndef require_record_access(db, actor, row):\n    if not can_read_record(db, actor, row): raise PermissionError('This record is outside the assigned project or support scope')",
+          "explanation": "Record access requires admin/all-games, ownership, explicit artifact or assigned game scope; unrelated records fail closed."
+        },
+        {
+          "file": "services/catalog/artifact_access.py",
+          "start": 56,
+          "end": 68,
+          "quote": "def require_artifact_read(db, actor, row):\n    kind = row.data().get('kind')\n    if actor.installation or not canonical_roles(actor).intersection(ARTIFACT_ROLES.get(kind, set())):\n        raise PermissionError('This role cannot access this artifact kind')\n    # An uploader can inspect their own bytes. Cross-owner review is explicitly\n    # supported; it is not replaced by an owner-only rule.\n    if row.owner == actor.identity or row.identity in actor.artifact_ids:\n        return\n    referenced, games = referenced_scope(db, row.identity)\n    owns_game = any((game := db.get(Record, ('game', game_id))) is not None and game.owner == actor.identity for game_id in games)\n    if referenced and (actor.all_games or games.intersection(actor.game_ids) or owns_game):\n        return\n    raise PermissionError('This artifact is outside the assigned review or production scope')",
+          "explanation": "Raw artifact read requires a purpose-specific role and owner/explicit object/referenced game scope."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 497,
+          "end": 509,
+          "quote": "            require_reference_access(db, actor, body)\n            if kind == 'rights' and any(not REGION_CODE.fullmatch(region) for region in body.get('regions', [])):\n                raise ValueError('Rights regions must be uppercase two-letter region codes')\n            if kind in ('rights', 'release'): require_record_access(db, actor, needed(db, 'game', body['game_id']))\n            if kind == 'build':\n                for obj in body['artifact_ids']:\n                    if needed(db, 'artifact', obj).state != 'verified': raise Conflict('Build references an unverified artifact')\n            if kind == 'release':\n                rights, build = needed(db, 'rights', body['rights_record_id']), needed(db, 'build', body['build_id'])\n                require_record_access(db, actor, rights); require_record_access(db, actor, build)\n                # Validate before adding a release association. Otherwise that\n                # association itself can turn a foreign build into \"my game\".\n                require_reference_access(db, actor, build.data())",
+          "explanation": "Creation checks object and transitive build references before adding a game/release association."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 387,
+          "end": 397,
+          "quote": "        if op == 'getDiagnosticAccess':\n            require(actor, 'feedback')\n            ticket = needed(db, 'feedback', path['ticket_id'])\n            require_record_access(db, actor, ticket)\n            diagnostic_id = ticket.data().get('diagnostic_upload_id')\n            if not diagnostic_id: raise ApiError('NOT_FOUND', 'This ticket has no diagnostic attachment', 404)\n            if not (actor.all_games or diagnostic_id in actor.artifact_ids or ticket.data().get('game_id') in actor.game_ids):\n                raise PermissionError('This diagnostic ticket is outside the assigned support scope')\n            row = needed(db, 'diagnostic', diagnostic_id)\n            if row.state != 'verified' or row.data().get('retention_until', 0) < time.time(): raise ApiError('NOT_FOUND', 'Diagnostic retention has ended', 404)\n            return {**artifact(row), 'content_type': row.data()['content_type'], 'download_url': self.signed_url(row.identity, actor.identity), 'expires_at': utc(time.time() + 900)}",
+          "explanation": "Diagnostic bytes require a support action, readable ticket, explicitly assigned diagnostic/game scope, verified state and retention."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "start": 54,
+          "end": 78,
+          "quote": "    val client: OkHttpClient by lazy {\n        val builder = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).writeTimeout(30, TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false)\n        if (BuildConfig.DEBUG) {\n            runCatching { context.assets.open(\"local-ca.pem\").use { stream ->\n                val ca = CertificateFactory.getInstance(\"X.509\").generateCertificate(stream)\n                val store = KeyStore.getInstance(KeyStore.getDefaultType()).apply { load(null); setCertificateEntry(\"local\", ca) }\n                val trust = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply { init(store) }.trustManagers.single() as X509TrustManager\n                // Keep system trust for public endpoints, local CA is only used by the localhost debug client.\n                localTrust = trust\n            } }\n        }\n        builder.build()\n    }\n    private var localTrust: X509TrustManager? = null\n    private fun httpFor(url: String): OkHttpClient {\n        val standard = client\n        val parsed = url.toHttpUrlOrNull() ?: error(\"无效的服务地址\")\n        require(parsed.isHttps) { \"服务连接必须使用 HTTPS\" }\n        if (BuildConfig.DEBUG && parsed.host in setOf(\"localhost\", \"127.0.0.1\") && localTrust != null) {\n            val ssl = SSLContext.getInstance(\"TLS\").apply { init(null, arrayOf(localTrust!!), SecureRandom()) }\n            return standard.newBuilder().sslSocketFactory(ssl.socketFactory, localTrust!!).build()\n        }\n        return standard\n    }\n    suspend fun endpoint() = preferences.get().endpoint.trimEnd('/').also { val u = it.toHttpUrlOrNull(); require(u != null && u.isHttps && u.username.isEmpty() && u.password.isEmpty() && u.query == null && u.fragment == null && '\\\\' !in it) }",
+          "explanation": "Android uses system TLS, disables redirects and requires HTTPS for API and object requests; the debug CA branch retains real certificate validation and is localhost-only."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "start": 69,
+          "end": 82,
+          "quote": "internal fun verifySignedPayload(raw: ByteArray, keys: JSONArray, revokedKeys: Set<String>, purpose: String, expected: String? = null, installedPayload: Boolean = false): JSONObject {\n    require(raw.size <= 3 * 1024 * 1024) { \"签名响应过大\" }\n    val envelope = JSONObject(String(raw, Charsets.UTF_8))\n    require(envelope.getInt(\"envelope_schema\") == 1 && envelope.getString(\"purpose\") == purpose && envelope.getString(\"algorithm\") == \"Ed25519\")\n    require(!installedPayload || (purpose == \"release\" && expected != null))\n    require(installedPayload || envelope.getString(\"key_id\") !in revokedKeys) { \"此内容签名密钥已撤销\" }\n    val key = (0 until keys.length()).map { keys.getJSONObject(it) }.single { it.getString(\"key_id\") == envelope.getString(\"key_id\") }\n    require((0 until key.getJSONArray(\"purposes\").length()).any { key.getJSONArray(\"purposes\").getString(it) == purpose })\n    val payload = java.util.Base64.getDecoder().decode(envelope.getString(\"payload_base64\"))\n    require(payload.size <= 2 * 1024 * 1024)\n    val digest = sha256(payload)\n    require(digest == envelope.getString(\"payload_sha256\") && (expected == null || digest == expected)) { \"内容签名摘要不匹配\" }\n    require(verifyEd25519(java.util.Base64.getDecoder().decode(key.getString(\"public_key_base64\")), java.util.Base64.getDecoder().decode(envelope.getString(\"signature_base64\")), \"NSA/$purpose/v1\\u0000\".toByteArray(Charsets.UTF_8) + payload)) { \"内容签名验证失败\" }\n    return strictObject(payload)",
+          "explanation": "Bundled-key lookup, purpose, digest, expected digest and Ed25519 verification protect content."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 216,
+          "end": 223,
+          "quote": "                                val digest = MessageDigest.getInstance(\"SHA-256\"); var received = 0L\n                                it.body!!.byteStream().use { input -> temporary.outputStream().use { sink ->\n                                    val buffer = ByteArray(65536)\n                                    while (true) { checkpoint(id); val n = input.read(buffer); if (n < 0) break; received = Math.addExact(received, n.toLong()); require(received <= bytes); digest.update(buffer, 0, n); sink.write(buffer, 0, n) }\n                                } }\n                                if (received != bytes || digest.digest().joinToString(\"\") { \"%02x\".format(it) } != chunk.sha256) throw TransferProtocolException(\"下载分块校验失败，可信进度保留\", code = \"CHUNK_HASH_MISMATCH\")\n                                checkpoint(id); output.seek(offset)\n                                temporary.inputStream().use { input -> val buffer = ByteArray(65536); while (true) { checkpoint(id); val n = input.read(buffer); if (n < 0) break; output.write(buffer, 0, n) } }",
+          "explanation": "Each received archive segment is hash checked."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 239,
+          "end": 244,
+          "quote": "        phase = \"verifying\"\n        if (sha256Checked(archive) { checkpoint(id) } != manifest.getJSONObject(\"archive\").getString(\"sha256\")) throw TransferProtocolException(\"完整文件校验失败，可信分块保留\", code = \"PACKAGE_HASH_MISMATCH\")\n        repository.operationLock.withLock {\n            repository.requireIdle(); checkpoint(id)\n            UsageObservations(repository).transfer(id, \"hash\", \"succeeded\")\n            UsageObservations(repository).transfer(id, \"install\", \"started\")",
+          "explanation": "The complete archive hash is checked before install."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 165,
+          "end": 177,
+          "quote": "                var count = 0L; val digest = MessageDigest.getInstance(\"SHA-256\")\n                zip.getInputStream(entry).use { input -> outputFile.outputStream().use { output ->\n                    val buffer = ByteArray(1024 * 1024)\n                    while (true) {\n                        checkpoint()\n                        val n = input.read(buffer); if (n < 0) break\n                        count = Math.addExact(count, n.toLong()); require(count <= bytes)\n                        require(Math.addExact(total, count) <= checkedBytes(manifest.getString(\"unpacked_bytes\")))\n                        digest.update(buffer, 0, n); output.write(buffer, 0, n)\n                    }\n                    output.fd.sync()\n                } }\n                require(count == bytes && digest.digest().joinToString(\"\") { \"%02x\".format(it) } == expected.sha256) { \"展开文件校验失败\" }",
+          "explanation": "Extracted files are hashed and checked against indexed size/digest."
+        },
+        {
+          "file": "services/signing/postgresql-boundary.sql",
+          "start": 1,
+          "end": 16,
+          "quote": "-- DBA-reviewed deployment example. Run only after provisioning these separate\n-- non-owner, non-superuser roles and the explicit schema migration.\n-- Do not give any service BYPASSRLS, schema ownership or shared credentials.\nGRANT USAGE ON SCHEMA public TO nsa_api, nsa_worker, nsa_signer;\nGRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO nsa_api, nsa_worker;\nREVOKE ALL ON ALL TABLES IN SCHEMA public FROM nsa_signer;\nGRANT SELECT, INSERT, UPDATE ON records TO nsa_signer;\nGRANT INSERT ON audit TO nsa_signer;\nALTER TABLE records ENABLE ROW LEVEL SECURITY;\nCREATE POLICY nsa_business_read ON records FOR SELECT TO nsa_api, nsa_worker USING (true);\nCREATE POLICY nsa_business_insert ON records FOR INSERT TO nsa_api, nsa_worker\n  WITH CHECK (kind NOT IN ('policy_sequence','policy_snapshot','schema'));\nCREATE POLICY nsa_business_update ON records FOR UPDATE TO nsa_api, nsa_worker\n  USING (kind NOT IN ('policy_snapshot','schema')) WITH CHECK (kind NOT IN ('policy_snapshot','schema'));\nCREATE POLICY nsa_business_delete ON records FOR DELETE TO nsa_api, nsa_worker\n  USING (kind NOT IN ('policy_sequence','policy_snapshot','schema'));",
+          "explanation": "RLS example restricts service identities and protected record kinds; it explicitly assumes pre-provisioned non-owner/non-superuser roles."
+        },
+        {
+          "file": "services/signing/postgresql-boundary.sql",
+          "start": 19,
+          "end": 35,
+          "quote": "CREATE FUNCTION nsa_protect_policy_sequence() RETURNS trigger LANGUAGE plpgsql AS $$\nBEGIN\n  IF current_user IN ('nsa_api','nsa_worker') AND OLD.kind='policy_sequence'\n     AND to_jsonb(NEW) IS DISTINCT FROM to_jsonb(OLD) THEN\n    RAISE EXCEPTION 'The policy sequence is signer-owned';\n  END IF;\n  RETURN NEW;\nEND $$;\nCREATE TRIGGER nsa_policy_sequence_guard BEFORE UPDATE ON records\n  FOR EACH ROW EXECUTE FUNCTION nsa_protect_policy_sequence();\nCREATE POLICY nsa_signer_read ON records FOR SELECT TO nsa_signer\n  USING (kind IN ('schema','release','rights','manifest','app_update','app_update_candidate','revoked_key','policy_sequence','policy_snapshot'));\nCREATE POLICY nsa_signer_policy_insert ON records FOR INSERT TO nsa_signer\n  WITH CHECK (kind = 'policy_snapshot' AND identity IN ('official','internal'));\nCREATE POLICY nsa_signer_policy_update ON records FOR UPDATE TO nsa_signer\n  USING ((kind='policy_sequence' AND identity='global') OR (kind='policy_snapshot' AND identity IN ('official','internal')))\n  WITH CHECK ((kind='policy_sequence' AND identity='global') OR (kind='policy_snapshot' AND identity IN ('official','internal')));",
+          "explanation": "Only the signer may advance policy sequence/replace policy snapshots; API/worker no-op fence is allowed. This is a deployment example, not an automatic migration."
+        }
+      ],
+      "paths_walked": [
+        {
+          "entry": "Production API and worker initialization",
+          "chain": [
+            "Settings.load",
+            "Platform.__init__",
+            "signing_provider",
+            "RemoteSigner",
+            "create_signer_app",
+            "approved_payload"
+          ],
+          "result": "Independent process/provider implemented; actual OS key ACL, private TLS ingress, restricted DB role and S3 configuration not exercised."
+        },
+        {
+          "entry": "All 42 merged /admin operations",
+          "chain": [
+            "contracts.py:12-13 merges contract files",
+            "app.py:753-756 registers",
+            "endpoint admin detection",
+            "Auth.actor(admin=True)",
+            "require_contract_roles",
+            "admin action + record/object scope"
+          ],
+          "result": "No public admin operation found in the current merged route table; public operations are bootstrap/refresh only, with 13 other player operations."
+        },
+        {
+          "entry": "Release/new content",
+          "chain": [
+            "getReleaseManifest",
+            "visible/held_grant",
+            "RemoteSigner.envelope",
+            "signer approved_payload",
+            "Trust.verify",
+            "TransferRunner indexes/chunks/archive",
+            "Installation file hashes"
+          ],
+          "result": "Cryptographic chain present. Independent approval invariant on resumed publication is flagged separately and remains unverified."
+        },
+        {
+          "entry": "Raw protected data",
+          "chain": [
+            "getArtifactAccess -> require_artifact_read",
+            "createRelease -> require_record_access + require_reference_access",
+            "getDiagnosticAccess -> support ticket/object scope"
+          ],
+          "result": "Purpose and record-scope guards traced only for documented raw artifact and diagnostic access paths."
+        }
+      ],
+      "searched": [
+        {
+          "roots": [
+            "services/catalog",
+            "services/signing",
+            "services/worker"
+          ],
+          "patterns": [
+            "signing_provider",
+            "Signer(",
+            "NSA_SIGNING_KEY",
+            "signer.envelope",
+            "policy_snapshot",
+            "approved_payload",
+            "approve",
+            "reviewer_id"
+          ],
+          "result": "Production provider selection is implemented; worker candidate verification has no signing call. Approval and publication guards were read, not inferred from names."
+        },
+        {
+          "roots": [
+            "docs/engineering/contracts/openapi.json",
+            "docs/engineering/contracts/extensions-v1.1.json",
+            "services/catalog/contracts.py",
+            "services/catalog/app.py"
+          ],
+          "patterns": [
+            "/admin/",
+            "security",
+            "x-allowed-roles",
+            "add_api_route",
+            "admin = path.startswith"
+          ],
+          "result": "Read-only merged JSON inventory: 42 admin operations all adminBearer and explicit roles; two public player credential operations; 13 protected player operations."
+        },
+        {
+          "roots": [
+            "services/catalog",
+            "android/app/src/main/java",
+            "services/admin"
+          ],
+          "patterns": [
+            "verify=False",
+            "CERT_NONE",
+            "check_hostname",
+            "hostnameVerifier",
+            "TrustAll",
+            "X509TrustManager",
+            "http://"
+          ],
+          "result": "No certificate-validation disabling implementation found in these Hall source roots; Android debug trust manager uses a supplied CA and normal hostname checks."
+        }
+      ],
+      "open_questions": [
+        "Independent code/spec reviewers must resolve NFR06-C01 before treating the complete trusted-approval condition as implemented.",
+        "Actual TLS ingress, object transport, OIDC trust configuration, signer filesystem ACLs, PostgreSQL role membership/RLS and backup drills remain deployment acceptance explicitly deferred by the user."
+      ]
+    },
+    {
+      "id": "NFR-06.02",
+      "verdict": "implemented",
+      "confidence": "high",
+      "scope_note": "Source-level controls traced; this is not a device Keystore or production logging acceptance claim.",
+      "evidence": [
+        {
+          "file": "services/catalog/app.py",
+          "start": 87,
+          "end": 93,
+          "quote": "    def credentials(self, db, installation_id, scopes):\n        access, refresh = secrets.token_urlsafe(48), secrets.token_urlsafe(64)\n        expires = int(time.time()) + 3600\n        data = {'installation_id': installation_id, 'expires': expires, 'scopes': scopes}\n        create(db, 'credential', token_hash(access), data, installation_id, 'active')\n        create(db, 'refresh', token_hash(refresh), {**data, 'expires': int(time.time()) + 30 * 86400}, installation_id, 'active')\n        return {'installation_id': installation_id, 'access_token': access, 'expires_at': utc(expires), 'refresh_token': refresh}",
+          "explanation": "Access/refresh credentials are generated with secrets.token_urlsafe and only token hashes are used as stored lookup IDs."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "start": 36,
+          "end": 46,
+          "quote": "class Vault(context: Context) {\n    private val preferences = context.getSharedPreferences(\"credentials\", Context.MODE_PRIVATE)\n    private val key: SecretKey by lazy {\n        val store = KeyStore.getInstance(\"AndroidKeyStore\").apply { load(null) }\n        (store.getKey(\"nsa-credentials\", null) as? SecretKey) ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, \"AndroidKeyStore\").apply {\n            init(KeyGenParameterSpec.Builder(\"nsa-credentials\", KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT).setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build())\n        }.generateKey()\n    }\n    fun write(value: JSONObject) { val cipher = Cipher.getInstance(\"AES/GCM/NoPadding\"); cipher.init(Cipher.ENCRYPT_MODE, key); val encrypted = cipher.doFinal(value.toString().toByteArray()); require(preferences.edit().putString(\"value\", Base64.encodeToString(cipher.iv + encrypted, Base64.NO_WRAP)).commit()) { \"无法保存安装凭据，请检查可用空间\" } }\n    fun read(): JSONObject? = runCatching { val bytes = Base64.decode(preferences.getString(\"value\", null) ?: return null, Base64.NO_WRAP); val cipher = Cipher.getInstance(\"AES/GCM/NoPadding\"); cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, bytes.copyOfRange(0, 12))); JSONObject(String(cipher.doFinal(bytes.copyOfRange(12, bytes.size)))) }.getOrNull()\n    fun clear() { require(preferences.edit().clear().commit()) { \"无法更新安装凭据\" } }",
+          "explanation": "AES-GCM credentials are stored in private preferences with a key generated/read through AndroidKeyStore."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "start": 79,
+          "end": 104,
+          "quote": "    private suspend fun credentials(force: Boolean = false, failedToken: String? = null, network: android.net.Network? = null): JSONObject = credentialLock.withLock {\n        val endpoint = endpoint()\n        val current = vault.read()?.takeIf { it.optString(\"endpoint\") == endpoint }\n        if (current?.has(\"access_token\") == true && ((!force && current.optLong(\"local_expiry\") > System.currentTimeMillis() + 30000) || (force && failedToken != null && current.getString(\"access_token\") != failedToken))) return@withLock current\n        val result = if (current?.has(\"refresh_token\") == true) {\n            val key = current.optString(\"pending_refresh_key\").ifBlank { UUID.randomUUID().toString() }\n            vault.write(current.put(\"pending_refresh_key\", key))\n            try { send(\"/v1/credentials/refresh\", JSONObject().put(\"refresh_token\", current.getString(\"refresh_token\")), null, key, network = network) }\n            catch (error: ApiException) {\n                // Connectivity, rate limiting and server faults retain the exact\n                // pending receipt. Only an authoritative rejection resets identity.\n                if (error.status != 401 || error.code != \"AUTH_EXPIRED\") throw error\n                vault.clear(); bootstrap(null, network)\n            }\n        } else bootstrap(current, network)\n        result.put(\"endpoint\", endpoint).put(\"local_expiry\", java.time.Instant.parse(result.getString(\"expires_at\")).toEpochMilli())\n        vault.write(result); result\n    }\n    private suspend fun bootstrap(existing: JSONObject?, network: android.net.Network?): JSONObject {\n        val grant = if (BuildConfig.DEBUG) runCatching { context.assets.open(\"internal-grant.txt\").bufferedReader().use { it.readText().trim() } }.getOrNull() else null\n        val grantDigest = sha256((grant ?: \"\").toByteArray())\n        val pending = existing?.takeIf { it.has(\"bootstrap_body\") && it.optString(\"bootstrap_grant_digest\") == grantDigest } ?: JSONObject().put(\"endpoint\", endpoint()).put(\"bootstrap_key\", UUID.randomUUID().toString()).put(\"bootstrap_grant_digest\", grantDigest).put(\"bootstrap_body\",\n            JSONObject().put(\"app_version_code\", BuildConfig.VERSION_CODE).put(\"installation_nonce\", UUID.randomUUID().toString() + UUID.randomUUID().toString()).put(\"locale\", preferences.get().language).put(\"channel\", if (grant != null) \"internal\" else \"official\").apply { if (grant != null) put(\"access_grant\", grant) })\n        vault.write(pending)\n        val body = pending.getJSONObject(\"bootstrap_body\")\n        return send(\"/v1/bootstrap\", body, null, pending.getString(\"bootstrap_key\"), network = network)",
+          "explanation": "Credential refresh/bootstrap is serialized and pending retry material is saved through the encrypted Vault."
+        },
+        {
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "start": 10,
+          "end": 12,
+          "quote": "    <application android:name=\".HallApplication\" android:label=\"NsA\" android:icon=\"@drawable/ic_launcher\"\n        android:allowBackup=\"false\" android:dataExtractionRules=\"@xml/data_extraction_rules\" android:theme=\"@style/HallTheme\" android:usesCleartextTraffic=\"false\"\n        android:networkSecurityConfig=\"@xml/network_security\" android:extractNativeLibs=\"true\" android:enableOnBackInvokedCallback=\"true\">",
+          "explanation": "Backup is disabled and cleartext traffic is prohibited."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/DiagnosticFields.kt",
+          "start": 7,
+          "end": 27,
+          "quote": "/** Only these references, never runtime context, paths, nonce or exception text. */\nfun diagnosticTransfer(record: TransferRecord): JSONObject {\n    val result = JSONObject().put(\"state\", record.state).put(\"bytes\", record.bytes.toString()).put(\"failures\", record.failures)\n    val id = Regex(\"[A-Za-z0-9][A-Za-z0-9._-]{0,159}\"); val sha = Regex(\"[0-9a-f]{64}\")\n    listOf(\"task_id\" to record.id, \"game_id\" to record.gameId, \"release_id\" to record.releaseId).forEach { (key, value) -> if (id.matches(value)) result.put(key, value) }\n    if (record.errorCode.matches(Regex(\"[A-Z][A-Z0-9_]{0,63}\"))) result.put(\"error_code\", record.errorCode)\n    if (record.errorPhase in listOf(\"preparing\", \"index\", \"downloading\", \"verifying\", \"installing\", \"cleanup\")) result.put(\"error_phase\", record.errorPhase)\n    if (record.requestId.matches(id)) result.put(\"request_id\", record.requestId)\n    runCatching { JSONObject(record.manifest) }.getOrNull()?.let { manifest ->\n        manifest.optString(\"_verified_sha256\").takeIf(sha::matches)?.let { result.put(\"manifest_sha256\", it) }\n        manifest.optJSONObject(\"runtime\")?.let { runtime ->\n            runtime.optString(\"runtime_slot_id\").takeIf(id::matches)?.let { result.put(\"runtime_slot_id\", it) }\n            runtime.optString(\"profile_digest\").takeIf(sha::matches)?.let { result.put(\"profile_digest\", it) }\n            val modules = runtime.optJSONArray(\"module_build_ids\")\n            if (modules != null && modules.length() in 1..32) {\n                val safe = (0 until modules.length()).map { modules.optString(it) }\n                if (safe.all(sha::matches)) result.put(\"module_build_ids\", JSONArray(safe))\n            }\n        }\n    }\n    return result",
+          "explanation": "Transfer diagnostics reconstruct an explicit ID/hash/phase/error whitelist; runtime context, paths, nonce and arbitrary exception text are omitted."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt",
+          "start": 19,
+          "end": 38,
+          "quote": "/** Rebuild from a whitelist even when reading existing local history. */\nfun diagnosticSession(source: JSONObject): JSONObject {\n    val result = JSONObject().put(\"trace_schema\", 1)\n    listOf(\"session_id\", \"game_id\", \"release_id\", \"runtime_slot_id\").forEach { key -> source.optString(key).takeIf(diagnosticId::matches)?.let { result.put(key, it) } }\n    listOf(\"profile_digest\", \"manifest_sha256\", \"library_sha256\").forEach { key -> source.optString(key).takeIf(diagnosticSha::matches)?.let { result.put(key, it) } }\n    source.optString(\"core_revision\").takeIf { it.matches(Regex(\"[0-9a-f]{40}|[0-9a-f]{64}\")) }?.let { result.put(\"core_revision\", it) }\n    val modules = source.optJSONArray(\"module_build_ids\")\n    if (modules != null && modules.length() in 1..32 && (0 until modules.length()).all { diagnosticSha.matches(modules.optString(it)) }) result.put(\"module_build_ids\", JSONArray(modules.toString()))\n    for (key in listOf(\"app_version_code\", \"observer_app_version_code\")) if (source.optInt(key) > 0) result.put(key, source.getInt(key))\n    val phases = JSONArray(); val history = source.optJSONArray(\"phases\") ?: JSONArray()\n    for (n in maxOf(0, history.length() - 24) until history.length()) {\n        val item = history.optJSONObject(n) ?: continue; val phase = item.optString(\"phase\")\n        if (phase !in diagnosticPhases) continue\n        val at = item.optString(\"observed_at\"); if (runCatching { Instant.parse(at) }.isFailure) continue\n        val safe = JSONObject().put(\"phase\", phase).put(\"observed_at\", at)\n        listOf(\"host_elapsed_ms\", \"runtime_elapsed_ms\", \"seq\").forEach { key -> decimal(item.optString(key))?.let { safe.put(key, it) } }\n        item.optString(\"error_code\").takeIf { org.nsa.hall.transfer.TransferFailure.knownCode(it) }?.let { safe.put(\"error_code\", it) }\n        phases.put(safe)\n    }\n    return result.put(\"phases\", phases)",
+          "explanation": "Session diagnostics rebuild a bounded whitelist of identities, hashes and controlled phases/errors."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 641,
+          "end": 646,
+          "quote": "            response = await call_next(request)\n        except Exception:\n            # Exception details can contain storage paths or credentials; do not return them.\n            response = JSONResponse({'request_id': request.state.request_id, 'code': 'INTERNAL_ERROR', 'message': 'The operation failed. Retry using the request ID.'}, status_code=500)\n        response.headers.update({'X-Request-ID': request.state.request_id, 'X-Content-Type-Options': 'nosniff',\n                                 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY'})",
+          "explanation": "Unhandled exceptions return a generic stable response instead of paths/credentials."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 742,
+          "end": 748,
+          "quote": "            except ValidationError as error:\n                # Only contract locations are logged, never request values or credentials.\n                logger.warning('Contract rejected request=%s route=%s validator=%s received_type=%s path=%s schema=%s', request_id, path,\n                               error.validator, type(error.instance).__name__, json.dumps(list(error.absolute_path)), json.dumps(list(error.absolute_schema_path)))\n                return JSONResponse({'request_id': request_id, 'code': 'REQUEST_INVALID', 'message': 'Request validation failed'}, status_code=422)\n            except (ValueError, KeyError) as error:\n                return JSONResponse({'request_id': request_id, 'code': 'REQUEST_INVALID', 'message': 'Request validation failed'}, status_code=422)",
+          "explanation": "Schema error logging stores validator/type/locations, not request field values."
+        },
+        {
+          "file": "devtools/hall_ops.py",
+          "start": 164,
+          "end": 168,
+          "quote": "            import uvicorn\n            # Public TLS is terminated by the operator's reverse proxy. The\n            # application binds only the local host, with access logs disabled.\n            server = uvicorn.Server(uvicorn.Config('catalog.app:create_app', factory=True, host='127.0.0.1', port=int(os.environ.get('NSA_API_PORT', '8080')), access_log=False))\n            async def serve():",
+          "explanation": "Documented API launcher disables access logs that could otherwise retain signed URLs."
+        },
+        {
+          "file": "devtools/hall_signer.py",
+          "start": 28,
+          "end": 34,
+          "quote": "            key = document['keys'][0]\n            print(json.dumps({'key_id': key['key_id'], 'public_key_sha256': hashlib.sha256(base64.b64decode(key['public_key_base64'], validate=True)).hexdigest(),\n                              'public_document': document}, sort_keys=True))\n        else:\n            import uvicorn\n            uvicorn.run(create_signer_app(settings), host=os.environ.get('NSA_SIGNER_BIND', '127.0.0.1'),\n                        port=int(os.environ.get('NSA_SIGNER_PORT', '8090')), access_log=False)",
+          "explanation": "Signer identity command prints public identity only; signer access logs are disabled."
+        },
+        {
+          "file": "services/admin/app.js",
+          "start": 3,
+          "end": 3,
+          "quote": "let token = '', cursor = null, collection = 'releases', action = null, config, operator = null;",
+          "explanation": "No embedded management credential: bearer token starts empty in memory."
+        },
+        {
+          "file": "services/admin/app.js",
+          "start": 67,
+          "end": 71,
+          "quote": "$('connect').onclick=async()=>{token=$('token').value;$('token').value='';try{await connectOperator();}catch(e){token='';operator=null;$('login-status').textContent=e.message;}};\n$('logout').onclick=()=>{token='';operator=null;$('items').replaceChildren();$('payload').value='';$('login').hidden=false;$('workspace').hidden=true;$('editor').hidden=true;status('');};$('reload').onclick=()=>load();$('more').onclick=()=>load(true);$('cancel').onclick=()=>{$('editor').hidden=true;};$('new').onclick=()=>collection==='artifact-uploads'?upload():edit('/admin/v1/'+collection,'POST',structuredClone(templates[collection]),'新建'+groups[collection]);\n$('submit').onclick=async()=>{try{const result=await api(action.path,action.method,JSON.parse($('payload').value));status(JSON.stringify(result,null,2));$('editor').hidden=true;await load();}catch(e){status(e.message);}};\n$('oidc').onclick=async()=>{try{config=await (await fetch('/operations-config')).json();if(!config.client_id)throw Error('未配置组织 OIDC 客户端');const verifier=Array.from(crypto.getRandomValues(new Uint8Array(48))).map(v=>v.toString(16).padStart(2,'0')).join('');const state=crypto.randomUUID();sessionStorage.setItem('nsa-pkce',JSON.stringify({verifier,state,created:Date.now()}));const challenge=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');const url=new URL(config.authorization_endpoint);url.search=new URLSearchParams({client_id:config.client_id,response_type:'code',redirect_uri:location.origin+'/operations/',scope:'openid profile',state,code_challenge:challenge,code_challenge_method:'S256'});location.assign(url);}catch(e){$('login-status').textContent=e.message;}};\n(async()=>{const params=new URLSearchParams(location.search);if(!params.has('code'))return;try{const pending=JSON.parse(sessionStorage.getItem('nsa-pkce')||'null');sessionStorage.removeItem('nsa-pkce');if(!pending||pending.state!==params.get('state')||Date.now()-pending.created>600000)throw Error('登录校验已过期');history.replaceState(null,'','/operations/');const cfg=await(await fetch('/operations-config')).json();const response=await fetch(cfg.token_endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',code:params.get('code'),redirect_uri:location.origin+'/operations/',client_id:cfg.client_id,code_verifier:pending.verifier})});const result=await response.json();if(!response.ok)throw Error('登录失败');token=result.access_token;await connectOperator();}catch(e){token='';operator=null;$('login-status').textContent=e.message;}})();",
+          "explanation": "Local input is cleared, logout clears bearer memory; production web login uses PKCE and stores only transient verifier/state in sessionStorage."
+        },
+        {
+          "file": "services/catalog/auth.py",
+          "start": 61,
+          "end": 75,
+          "quote": "        if self.settings.mode != 'production':\n            # These tokens are generated locally and never supplied in frontend assets.\n            record = db.get(Record, ('dev_admin', token_hash(token)))\n            if record and record.state == 'active':\n                data = record.data()\n                assigned = db.get(Record, ('roles', data['subject']))\n                permissions = assigned.data() if assigned else data\n                return Actor(data['subject'], set(permissions['roles']), {'internal_content'},\n                             game_ids=set(permissions.get('game_ids', [])), artifact_ids=set(permissions.get('artifact_ids', [])),\n                             all_games=permissions.get('all_games', True))\n        if not self.jwks:\n            raise PermissionError('OIDC is required for operations access')\n        key = self.jwks.get_signing_key_from_jwt(token).key\n        claims = jwt.decode(token, key, algorithms=['RS256', 'ES256'], audience=self.settings.oidc_audience,\n                            issuer=self.settings.oidc_issuer, options={'require': ['exp', 'iat', 'sub', 'iss', 'aud']})",
+          "explanation": "Locally generated admin credentials are only accepted outside production. Production requires signed OIDC identities."
+        }
+      ],
+      "paths_walked": [
+        {
+          "entry": "Installation identity",
+          "chain": [
+            "Platform.credentials",
+            "token_hash",
+            "Api.credentials/credentialLock",
+            "Vault.write/read",
+            "AndroidKeyStore AES-GCM"
+          ],
+          "result": "Random server credentials protected by encrypted local storage; refresh/retry shares that vault."
+        },
+        {
+          "entry": "Hall logs and submitted diagnostics",
+          "chain": [
+            "SessionDiagnostics",
+            "diagnosticTransfer",
+            "FeedbackForm preview",
+            "API generic error boundary",
+            "contract logger",
+            "documented API/signer launchers"
+          ],
+          "result": "Positive whitelists and generic errors avoid raw payload/credential logging. Legacy native debug logging and operator proxy logs were not exhaustively audited."
+        },
+        {
+          "entry": "Management login",
+          "chain": [
+            "Auth.actor production OIDC",
+            "admin app PKCE",
+            "memory-only token",
+            "empty token at initial page load"
+          ],
+          "result": "No hardcoded production management token identified in read sources."
+        }
+      ],
+      "searched": [
+        {
+          "roots": [
+            "services/catalog",
+            "services/worker",
+            "services/signing",
+            "services/admin",
+            "android/app/src/main/java",
+            "devtools/hall_ops.py",
+            "devtools/hall_signer.py"
+          ],
+          "patterns": [
+            "logging.",
+            "logger.",
+            "Log.",
+            "token",
+            "credential",
+            "access_log",
+            "redact",
+            "diagnosticTransfer",
+            "diagnosticSession"
+          ],
+          "result": "Reviewed the actual Hall logging/diagnostic constructors and process launchers; no arbitrary request-body/token logging found there."
+        },
+        {
+          "roots": [
+            "services/catalog",
+            "services/signing",
+            "services/admin",
+            "android/app/src/main/java"
+          ],
+          "patterns": [
+            "verify=False",
+            "CERT_NONE",
+            "hostnameVerifier",
+            "TrustAll",
+            "X509TrustManager"
+          ],
+          "result": "Normal TLS and restricted debug CA configuration found; no trust-all implementation found in reviewed Hall roots."
+        }
+      ],
+      "open_questions": [
+        "Device-level Keystore persistence/recovery and final release network-security behavior have not been executed in this read-only pass.",
+        "Operator-controlled reverse proxy, OIDC provider, object provider and system-service logs were not available; their actual redaction is deployment acceptance."
+      ]
+    },
+    {
+      "id": "NFR-06.03",
+      "verdict": "implemented",
+      "confidence": "high",
+      "scope_note": "Versioned roots/policy, new-App trust rollout, sticky revocation and a separate escrow/restore procedure exist. No production rotation/recovery drill was performed.",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "start": 69,
+          "end": 81,
+          "quote": "internal fun verifySignedPayload(raw: ByteArray, keys: JSONArray, revokedKeys: Set<String>, purpose: String, expected: String? = null, installedPayload: Boolean = false): JSONObject {\n    require(raw.size <= 3 * 1024 * 1024) { \"签名响应过大\" }\n    val envelope = JSONObject(String(raw, Charsets.UTF_8))\n    require(envelope.getInt(\"envelope_schema\") == 1 && envelope.getString(\"purpose\") == purpose && envelope.getString(\"algorithm\") == \"Ed25519\")\n    require(!installedPayload || (purpose == \"release\" && expected != null))\n    require(installedPayload || envelope.getString(\"key_id\") !in revokedKeys) { \"此内容签名密钥已撤销\" }\n    val key = (0 until keys.length()).map { keys.getJSONObject(it) }.single { it.getString(\"key_id\") == envelope.getString(\"key_id\") }\n    require((0 until key.getJSONArray(\"purposes\").length()).any { key.getJSONArray(\"purposes\").getString(it) == purpose })\n    val payload = java.util.Base64.getDecoder().decode(envelope.getString(\"payload_base64\"))\n    require(payload.size <= 2 * 1024 * 1024)\n    val digest = sha256(payload)\n    require(digest == envelope.getString(\"payload_sha256\") && (expected == null || digest == expected)) { \"内容签名摘要不匹配\" }\n    require(verifyEd25519(java.util.Base64.getDecoder().decode(key.getString(\"public_key_base64\")), java.util.Base64.getDecoder().decode(envelope.getString(\"signature_base64\")), \"NSA/$purpose/v1\\u0000\".toByteArray(Charsets.UTF_8) + payload)) { \"内容签名验证失败\" }",
+          "explanation": "Only a matching key_id in the externally supplied trusted-key array may verify the envelope; no payload-provided root is consulted."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "start": 85,
+          "end": 90,
+          "quote": "class Trust(private val context: Context) {\n    @Volatile var revokedKeys: Set<String> = emptySet()\n    val registry: JSONObject by lazy { JSONObject(context.assets.open(\"runtime-registry.json\").bufferedReader().use { it.readText() }) }\n    val registryHash: String by lazy { sha256(context.assets.open(\"runtime-registry.json\").use { it.readBytes() }) }\n    val appBuildId: String by lazy { sha256(File(context.applicationInfo.sourceDir)) }\n    private val keys by lazy { JSONObject(context.assets.open(\"trusted-keys.json\").bufferedReader().use { it.readText() }).getJSONArray(\"keys\") }",
+          "explanation": "Actual trusted keys are loaded from APK assets/trusted-keys.json."
+        },
+        {
+          "file": "devtools/hall_distribution.py",
+          "start": 33,
+          "end": 52,
+          "quote": "    registry_file, trust_file = root / 'assets/runtime-registry.json', root / 'assets/trusted-keys.json'\n    registry, trust = strict_json(registry_file.read_bytes()), strict_json(trust_file.read_bytes())\n    validate_contract(registry, 'runtime-registry.schema.json')\n    if registry['app_version_code'] != version or provenance['app_version_code'] != version:\n        raise ValueError('Android version, registry and public provenance differ')\n    if digest(trust_file) != provenance['trusted_keys_sha256'] or digest(registry_file) != provenance['registry_sha256']:\n        raise ValueError('Public trust/registry changed after review')\n    keys = trust.get('keys', [])\n    if not keys or len({k['key_id'] for k in keys}) != len(keys): raise ValueError('Explicit unique production trust is required')\n    from cryptography.hazmat.primitives.serialization import load_der_public_key\n    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey\n    for key in keys:\n        if key['key_id'].lower().startswith(('local', 'dev', 'test')): raise ValueError('Development signing trust cannot enter a production APK')\n        if not isinstance(load_der_public_key(base64.b64decode(key['public_key_base64'], validate=True)), Ed25519PublicKey): raise ValueError('Ed25519 trust is required')\n    if not {'release', 'policy', 'app_update'}.issubset({p for k in keys for p in k['purposes']}):\n        raise ValueError('Production trust must cover release, policy and app updates')\n    development = ROOT / 'android/app/src/debug/assets/trusted-keys.json'\n    if development.exists():\n        dev_keys = {key['public_key_base64'] for key in strict_json(development.read_bytes())['keys']}\n        if dev_keys.intersection(key['public_key_base64'] for key in keys): raise ValueError('Production and development content keys must differ')",
+          "explanation": "Production trust/registry must match reviewed provenance; duplicate key IDs, development IDs/keys and wrong key types are rejected."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 398,
+          "end": 409,
+          "quote": "        if op in ('getSigningKeyStatus', 'revokeSigningKey'):\n            require(actor, 'keys')\n            if op == 'getSigningKeyStatus':\n                return {'active_key_id': self.settings.key_id, 'revoked_key_ids': sorted(r.identity for r in rows(db, 'revoked_key'))}\n            key_id = path['key_id']\n            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,159}', key_id): raise ValueError('Invalid signing key identity')\n            if key_id == self.settings.key_id:\n                raise Conflict('Install and activate a replacement trust root before revoking the active signing key')\n            write_fence(db)\n            row = create(db, 'revoked_key', key_id, {'key_id': key_id, 'reason': body['reason'], 'revoked_at': utc()}, actor.identity, 'revoked')\n            self.audit(db, actor, op, key_id, request_id, body)\n            return self.admin_result(db, row, request_id)",
+          "explanation": "Key status is admin-only, active-key revocation requires replacement rollout first, and retired roots are inserted as revoked with audit."
+        },
+        {
+          "file": "services/catalog/policy.py",
+          "start": 41,
+          "end": 61,
+          "quote": "    sequence = write_fence(db)\n    scope = 'internal' if internal else 'official'\n    releases = sorted(({'release_id': r.identity, 'state': r.state,\n                        'reason_code': r.data().get('policy_reason', 'publication_state')}\n                       for r in rows(db, 'release') if r.state in ('published', 'blocked', 'unlisted')\n                       and (r.data()['channel'] != 'internal' or internal)), key=lambda item: item['release_id'])\n    semantic = {'visibility_scope': scope, 'releases': releases,\n                'revoked_key_ids': sorted(r.identity for r in rows(db, 'revoked_key'))}\n    fingerprint = digest(canonical(semantic))\n    previous = db.get(Record, ('policy_snapshot', scope))\n    if previous is not None and previous.data()['semantic_sha256'] == fingerprint:\n        return previous.data()['envelope']\n    epoch = max(sequence.data()['epoch'] + 1, time.time_ns() // 1_000_000)\n    change(db, sequence, sequence.revision, {'epoch': epoch})\n    payload = {'policy_schema': 1, 'epoch': epoch,\n               'issued_at': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'), **semantic}\n    saved = {'semantic_sha256': fingerprint, 'envelope': signer.envelope('policy', payload)}\n    if previous is None:\n        create(db, 'policy_snapshot', scope, saved)\n    else:\n        change(db, previous, previous.revision, saved)",
+          "explanation": "Policy snapshot serializes via durable global sequence, includes revoked keys and reuses unchanged signed snapshots."
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 123,
+          "end": 128,
+          "quote": "                with sessions.begin() as db:\n                    write_fence(db)\n                    if db.get(Record, ('revoked_key', settings.key_id)): raise PermissionError()\n                    payload = approved_payload(db, data['purpose'], data['target_id'])\n                    if digest(canonical(payload)) != data['payload_sha256']: raise PermissionError()\n                    envelope = signer.envelope(data['purpose'], payload)",
+          "explanation": "Signer refuses signing with a revoked active key."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/PolicyState.kt",
+          "start": 7,
+          "end": 18,
+          "quote": "fun acceptPolicy(previous: JSONObject?, incoming: JSONObject, signedDigest: String, scope: String): JSONObject {\n    require(signedDigest.matches(Regex(\"[0-9a-f]{64}\")))\n    require(incoming.getInt(\"policy_schema\") == 1 && incoming.getLong(\"epoch\") >= 0)\n    if (previous != null) {\n        val oldEpoch = previous.getLong(\"epoch\")\n        require(incoming.getLong(\"epoch\") >= oldEpoch) { \"拒绝过期的目录策略\" }\n        if (incoming.getLong(\"epoch\") == oldEpoch) {\n            val original = JSONObject(previous.toString()).apply { remove(\"_signed_digest\"); remove(\"_scope\") }\n            require(if (previous.has(\"_signed_digest\")) previous.getString(\"_signed_digest\") == signedDigest else jsonEquivalent(original, incoming)) { \"相同策略序列的内容发生变化，已保留原有安全记录\" }\n        }\n    }\n    return JSONObject(incoming.toString()).put(\"_signed_digest\", signedDigest).put(\"_scope\", scope)",
+          "explanation": "Older policy epochs and conflicting payloads at the same epoch are rejected."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 304,
+          "end": 324,
+          "quote": "    suspend fun updatePolicies(network: android.net.Network? = null) {\n        val response = api.policyResponse(network)\n        policyLock.withLock { database.withTransaction {\n            val envelope = response.envelope\n            val incoming = trust.verify(envelope.toString().toByteArray(), \"policy\")\n            val visibility = incoming.optString(\"visibility_scope\", \"legacy\")\n            require(visibility in setOf(\"official\", \"internal\", \"legacy\"))\n            val scope = response.scope + \":\" + visibility\n            val old = dao.fact(\"policy:$scope\")?.value?.let(::JSONObject)\n            val accepted = acceptPolicy(old, incoming, envelope.getString(\"payload_sha256\"), scope)\n            val key = sha256(response.endpoint.toByteArray())\n            var previous = dao.fact(\"policy-releases:$key\")?.value?.let(::JSONArray) ?: JSONArray()\n            if (previous.length() == 0 && response.endpoint == api.endpoint()) currentPolicy()?.let { previous = mergeReleasePolicies(previous, it) }\n            val merged = mergeReleasePolicies(previous, incoming)\n            dao.putFact(Fact(\"policy:$scope\", accepted.toString()))\n            dao.putFact(Fact(\"policy-active:$key\", scope))\n            dao.putFact(Fact(\"policy-releases:$key\", merged.toString()))\n            val revoked = (dao.fact(\"policy-revoked:$key\")?.value?.let(::JSONArray)?.strings().orEmpty() + accepted.getJSONArray(\"revoked_key_ids\").strings()).toSortedSet()\n            dao.putFact(Fact(\"policy-revoked:$key\", JSONArray(revoked.toList()).toString()))\n            if (response.endpoint == api.endpoint()) trust.revokedKeys = revoked\n        } }",
+          "explanation": "Policy is signature checked before acceptance; revocations are unioned into durable endpoint facts and the current Trust state."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 146,
+          "end": 151,
+          "quote": "        org.nsa.hall.transfer.IndexStore.reap(File(context.cacheDir, \"indexes\"))\n        dao.expireSessionDiagnostics(System.currentTimeMillis() - 7L * 86400000); dao.trimSessionDiagnostics()\n        WorkManager.getInstance(context).enqueueUniquePeriodicWork(\"local-maintenance\", ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<org.nsa.hall.transfer.MaintenanceWorker>(12, java.util.concurrent.TimeUnit.HOURS).build())\n        try { UsageObservations(this@HallRepository).resume() } catch (error: CancellationException) { throw error } catch (_: Exception) { /* Optional observations cannot prevent local recovery. */ }\n        currentPolicy()?.let { policy -> trust.revokedKeys = policy.getJSONArray(\"revoked_key_ids\").strings().toSet() + (dao.fact(\"policy-revoked:${endpointKey()}\")?.value?.let(::JSONArray)?.strings().orEmpty()) }\n        when (reconcileStoppedSessionsUnderOperationLock()) {",
+          "explanation": "Repository initialization reloads durable policy revocations."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt",
+          "start": 24,
+          "end": 30,
+          "quote": "    private fun verify(envelope: JSONObject) = repository.trust.verify(envelope.toString().toByteArray(), \"app_update\").also {\n        require(it.getString(\"application_id\") == repository.context.packageName && it.getLong(\"version_code\") > BuildConfig.VERSION_CODE) { \"此更新不适用于当前应用\" }\n    }\n    private suspend fun retainedEnvelope(attempt: JSONObject): JSONObject {\n        val envelope = attempt.optJSONObject(\"envelope\") ?: repository.api.request(\"/v1/app-update\" + query(attempt.getJSONObject(\"metadata\").getLong(\"version_code\")))\n        require(org.nsa.hall.security.jsonEquivalent(verify(envelope), attempt.getJSONObject(\"metadata\"))) { \"待安装更新的授权已变化，请重新检查更新\" }\n        return envelope",
+          "explanation": "Pending metadata retains/refetches an exact signed envelope and re-verifies the current known revocation state."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt",
+          "start": 94,
+          "end": 107,
+          "quote": "        val envelope = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {\n            val retained = retainedEnvelope(attempt)\n            require(file.canonicalFile.parentFile == File(repository.context.filesDir, \"updates\").canonicalFile && !Files.isSymbolicLink(file.toPath()))\n            require(file.name == metadata.getJSONObject(\"apk\").getString(\"sha256\") + \".apk\" && sha256(file) == metadata.getJSONObject(\"apk\").getString(\"sha256\"))\n            @Suppress(\"DEPRECATION\") val next = activity.packageManager.getPackageArchiveInfo(file.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES) ?: error(\"无效的应用更新包\")\n            @Suppress(\"DEPRECATION\") val current = activity.packageManager.getPackageInfo(activity.packageName, PackageManager.GET_SIGNING_CERTIFICATES)\n            val approved = metadata.getString(\"signing_certificate_sha256\")\n            require(next.packageName == activity.packageName && next.longVersionCode == metadata.getLong(\"version_code\") && next.signingInfo!!.apkContentsSigners.any { sha256(it.toByteArray()) == approved } && current.signingInfo!!.apkContentsSigners.any { sha256(it.toByteArray()) == approved })\n            retained\n        }\n        repository.operationLock.withLock {\n        repository.requireIdle()\n        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { backupChangedSavesUnderOperationLock(attempt) }\n        verify(envelope)",
+          "explanation": "Installation re-verifies the envelope and exact APK digest/package/version/current signing certificate before system handoff."
+        },
+        {
+          "file": "devtools/hall_backup.py",
+          "start": 129,
+          "end": 139,
+          "quote": "        manifest = {'backup_schema': 2, 'database_kind': kind, 'created_at': int(time.time()),\n                    'database_sha256': database_digest,\n                    'signing_mode': 'independent_signer' if settings.mode == 'production' else 'local_key',\n                    'signer_identity': {'key_id': settings.key_id, 'public_key_sha256': settings.signer_public_key_sha256} if settings.mode == 'production' else None,\n                    'objects': inventory, 's3_bucket': settings.s3_bucket if settings.mode == 'production' else None,\n                    'restore_requirements': 'Keep listed S3 versions and separately escrow the backup key; verify every restored object digest. Production signer key escrow belongs to its separate OS identity; restore the pinned signer before API startup.'}\n        with zipfile.ZipFile(work / 'backup.zip', 'w', compression=zipfile.ZIP_STORED, allowZip64=True) as archive:\n            archive.write(work / 'database.dump', 'database.dump')\n            archive.writestr('backup-manifest.json', json.dumps(manifest, separators=(',', ':')))\n            archive.writestr('private/service-secret.bin', settings.secret)\n            if settings.mode != 'production': archive.write(settings.signing_key, 'private/signing-key.pem')",
+          "explanation": "Production backup schema 2 records signer key ID/public pin and excludes private signing-key bytes."
+        },
+        {
+          "file": "devtools/hall_backup.py",
+          "start": 193,
+          "end": 203,
+          "quote": "        required = {'database.dump', 'backup-manifest.json', 'private/service-secret.bin'}\n        if not required.issubset(seen): raise ValueError('Incomplete backup')\n        with (extracted / 'backup-manifest.json').open('rb') as source: manifest = strict_json(source.read(16 * 1024**2 + 1), 16 * 1024**2)\n        if manifest.get('backup_schema') not in (1, 2): raise ValueError('Unsupported backup schema')\n        signing_mode = manifest.get('signing_mode', 'local_key')\n        if signing_mode == 'local_key':\n            if 'private/signing-key.pem' not in seen: raise ValueError('Local signing key is missing')\n        elif signing_mode == 'independent_signer':\n            pin = manifest.get('signer_identity', {})\n            if 'private/signing-key.pem' in seen or not pin.get('key_id') or not re.fullmatch(r'[0-9a-f]{64}', pin.get('public_key_sha256', '')): raise ValueError('Independent signer recovery identity differs')\n        else: raise ValueError('Unknown signing backup mode')",
+          "explanation": "Restore distinguishes legacy local-key and independent-signer modes; rejects a private key in independent-signer backups and requires a valid pinned identity."
+        },
+        {
+          "file": "docs/hall/completion-operations-2026-12-02.md",
+          "start": 22,
+          "end": 24,
+          "quote": "`identity` 不输出私钥。API/worker 填写独立的 `NSA_SIGNER_ENDPOINT`、`NSA_SIGNER_TOKEN`、`NSA_SIGNER_PUBLIC_KEY_SHA256`、`NSA_KEY_ID`，并移除旧 `NSA_SIGNING_KEY`，否则生产启动拒绝。生产 API 只提交用途、已审核对象标识、摘要和请求号，签名进程独立读取已提交事实。worker 校验未审核候选时不请求签名。开发/测试模式继续使用本地开发密钥，与生产隔离。\n\nProduction backups use schema 2 and include the signer identity pin, not a private key. Escrow and restore the signer key separately under its OS identity; then verify the same public pin before bringing API/workers back. Legacy local schema 1 backups still require their included local key and can only be extracted into a new isolated directory.",
+          "explanation": "Runbook gives independent signer pin/credential startup and separate key escrow/restore order."
+        }
+      ],
+      "paths_walked": [
+        {
+          "entry": "Trust initialization and rotation",
+          "chain": [
+            "reviewed production trusted-keys.json",
+            "release-only Gradle input set",
+            "Trust asset key lookup",
+            "purpose-specific Ed25519 verification"
+          ],
+          "result": "New roots require reviewed trusted APK input/new App under tech07:47; no online unknown-root self-trust path identified."
+        },
+        {
+          "entry": "Revocation",
+          "chain": [
+            "admin signing-keys/revoke",
+            "revoked_key durable record",
+            "policy epoch/signed scope",
+            "HallRepository acceptPolicy",
+            "durable union",
+            "Trust rejection of new content and AppUpdater pending recheck"
+          ],
+          "result": "Installed-content exception is deliberately limited to an already expected release payload; signed exact-release blocking still governs launch. This matches tech07:49."
+        },
+        {
+          "entry": "Recovery",
+          "chain": [
+            "production backup schema 2 identity pin",
+            "restore schema validation",
+            "separate signer escrow",
+            "verify pin before API/worker restart"
+          ],
+          "result": "Procedure and tools are present; actual escrow and recovery remain deferred."
+        }
+      ],
+      "searched": [
+        {
+          "roots": [
+            "services/catalog",
+            "services/signing",
+            "android/app/src/main/java",
+            "devtools/hall_distribution.py",
+            "devtools/hall_backup.py",
+            "docs/hall/completion-operations-2026-12-02.md"
+          ],
+          "patterns": [
+            "trusted-keys",
+            "key_id",
+            "revoked_key",
+            "revokedKeys",
+            "policy_sequence",
+            "epoch",
+            "restore",
+            "signer_identity"
+          ],
+          "result": "Traced fixed APK keys, signed policy generation and persistence, revocation consumer and pending update recheck; production key is separately escrowed."
+        }
+      ],
+      "open_questions": [
+        "Production root inventory, replacement-App trust rollout and escrow/restore drills have not been independently accepted.",
+        "A long-offline device cannot know an unsynchronized revocation; docs explicitly retain this limitation and do not promise instant remote revocation."
+      ]
+    },
+    {
+      "id": "NFR-06.04",
+      "verdict": "implemented",
+      "confidence": "high",
+      "scope_note": "Diagnostics and public APK input boundaries have source enforcement. Final production artifact contents and complete Git history are not certified by this pass.",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 612,
+          "end": 627,
+          "quote": "@Composable private fun FeedbackForm(repository: HallRepository, model: HallViewModel, privacy: () -> Unit, submit: (String, String, String, DiagnosticAttachment?) -> Unit) {\n    var description by rememberSaveable { mutableStateOf(\"\") }; var contact by rememberSaveable { mutableStateOf(\"\") }; var diagnostics by rememberSaveable { mutableStateOf(false) }; var category by rememberSaveable { mutableStateOf(\"other\") }\n    var preview by remember { mutableStateOf<DiagnosticAttachment?>(null) }\n    ScrollPage { PageHeading(\"帮助与反馈\", \"把问题描述清楚，帮助我们定位\")\n        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(\"download\" to \"下载\", \"game_runtime\" to \"运行\", \"save\" to \"存档\", \"other\" to \"其他\").forEach { (key, label) -> FilterChip(category == key, { category = key }, label = { Text(label) }) } }\n        OutlinedTextField(description, { description = it.take(2000) }, label = { Text(\"问题描述（至少 10 个字）\") }, minLines = 6, modifier = Modifier.fillMaxWidth(), supportingText = { Text(\"${description.length} / 2000\") })\n        OutlinedTextField(contact, { contact = it.take(254) }, label = { Text(\"联系方式（可选）\") }, singleLine = true, modifier = Modifier.fillMaxWidth())\n        CheckRow(\"本次附加经过筛选的诊断信息\", diagnostics) { diagnostics = it }\n        TextButton(privacy) { Text(\"查看诊断内容与保留期限\") }\n        Button({\n            if (!diagnostics) submit(category, description.trim(), contact.trim(), null)\n            else model.perform {\n                val attachment = prepareDiagnostic(repository)\n                withContext(Dispatchers.Main) { preview = attachment }\n            }\n        }, Modifier.fillMaxWidth().height(56.dp), enabled = description.trim().length in 10..2000 && preview == null) { Text(if (diagnostics) \"预览诊断并提交\" else \"提交反馈\") }",
+          "explanation": "Per-feedback diagnostic attachment defaults false; without selection the handler submits text only, while selection creates a preview attachment."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 629,
+          "end": 638,
+          "quote": "    preview?.let { attachment ->\n        fun discard() { attachment.file.delete(); preview = null }\n        AlertDialog(onDismissRequest = ::discard, title = { Text(\"确认本次诊断附件\") },\n            text = { Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {\n                Text(\"压缩后 ${formatBytes(attachment.file.length())} · diagnostic.json · 保留 30 天\")\n                Text(\"以下为将要上传的完整诊断内容。确认后上传这份附件。\", color = Secondary)\n                Text(attachment.report, fontSize = 12.sp)\n            } },\n            confirmButton = { TextButton({ preview = null; submit(category, description.trim(), contact.trim(), attachment) }) { Text(\"确认附件并提交\") } },\n            dismissButton = { TextButton(::discard) { Text(\"取消\") } })",
+          "explanation": "Full readable report, size and retention are displayed; upload is triggered only by explicit confirmation and cancel deletes the temporary archive."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 642,
+          "end": 662,
+          "quote": "private suspend fun prepareDiagnostic(repository: HallRepository): DiagnosticAttachment {\n    val directory = File(repository.context.cacheDir, \"diagnostics\").apply { mkdirs() }; val archive = File(directory, \"diagnostic-${System.currentTimeMillis()}.zip\")\n    directory.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 86400000L }?.forEach { it.delete() }\n    val report = JSONObject().put(\"report_schema\", 2).put(\"app_version\", BuildConfig.VERSION_NAME).put(\"app_version_code\", BuildConfig.VERSION_CODE).put(\"capability\", repository.capability()).put(\"transfers\", org.json.JSONArray(repository.dao.allTransfers().takeLast(100).map { org.nsa.hall.transfer.diagnosticTransfer(it) }))\n    repository.api.catalogueTiming?.let { report.put(\"catalogue_timing\", JSONObject(it.toString())) }\n    report.put(\"sessions\", org.json.JSONArray(repository.dao.recentSessionDiagnostics().map { org.nsa.hall.runtime.diagnosticSession(JSONObject(it.payload)) }))\n    val readable = report.toString(2)\n    require(readable.toByteArray(Charsets.UTF_8).size <= 1024 * 1024) { \"诊断报告超过大小上限，请减少任务记录后重试\" }\n    ZipOutputStream(archive.outputStream()).use { zip -> zip.putNextEntry(ZipEntry(\"diagnostic.json\")); zip.write(readable.toByteArray(Charsets.UTF_8)); zip.closeEntry() }\n    return DiagnosticAttachment(archive, readable, sha256(archive))\n}\n\nprivate suspend fun uploadDiagnostic(repository: HallRepository, attachment: DiagnosticAttachment): String {\n    val archive = attachment.file\n    try {\n        require(archive.isFile && sha256(archive) == attachment.digest) { \"诊断附件已改变，请重新预览\" }\n        val grant = repository.api.request(\"/v1/diagnostic-uploads\", JSONObject().put(\"bytes\", archive.length().toString()).put(\"sha256\", attachment.digest).put(\"content_type\", \"application/zip\").put(\"consent_version\", \"1\").put(\"consented_at\", Instant.now().toString()))\n        repository.api.upload(grant.getString(\"upload_url\"), archive)\n        repository.api.request(\"/v1/diagnostic-uploads/${grant.getString(\"upload_id\")}/complete\", JSONObject().put(\"sha256\", attachment.digest))\n        return grant.getString(\"upload_id\")\n    } finally { archive.delete() }",
+          "explanation": "Diagnostic constructor uses capability plus whitelisted transfer/session summaries; upload checks the exact previewed archive digest before creating the grant and sends consent metadata."
+        },
+        {
+          "file": "services/catalog/diagnostics.py",
+          "start": 9,
+          "end": 23,
+          "quote": "def verify_diagnostic(raw, content_type='application/zip'):\n    try:\n        if content_type == 'application/gzip':\n            with gzip.GzipFile(fileobj=io.BytesIO(raw), mode='rb') as stream:\n                report = strict_json(stream.read(1024 * 1024 + 1), 1024 * 1024)\n            validate(report, 'operations-extension.schema.json#/$defs/DiagnosticReport')\n            return report\n        if content_type != 'application/zip': raise ValueError('Unsupported diagnostic media type')\n        with zipfile.ZipFile(io.BytesIO(raw)) as archive:\n            entries = archive.infolist()\n            if len(entries) != 1 or entries[0].filename != 'diagnostic.json' or entries[0].file_size > 1024 * 1024 or entries[0].flag_bits & 1:\n                raise ValueError('Diagnostic archive must contain one bounded report')\n            report = strict_json(archive.read(entries[0]), 1024 * 1024)\n            validate(report, 'operations-extension.schema.json#/$defs/DiagnosticReport')\n            return report",
+          "explanation": "Service accepts one bounded diagnostic.json or bounded legacy gzip and validates the explicit report schema."
+        },
+        {
+          "file": "docs/engineering/contracts/operations-extension.schema.json",
+          "start": 37,
+          "end": 59,
+          "quote": "    \"DiagnosticReport\": {\n      \"type\": \"object\",\n      \"additionalProperties\": false,\n      \"required\": [\n        \"app_version\",\n        \"capability\",\n        \"transfers\"\n      ],\n      \"properties\": {\n        \"app_version\": {\n          \"type\": \"string\",\n          \"pattern\": \"^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(?:-(?:dev|candidate))?$\",\n          \"maxLength\": 64\n        },\n        \"capability\": {\n          \"$ref\": \"domain.schema.json#/$defs/Capability\"\n        },\n        \"transfers\": {\n          \"type\": \"array\",\n          \"maxItems\": 100,\n          \"items\": {\n            \"type\": \"object\",\n            \"additionalProperties\": false,",
+          "explanation": "Report and per-transfer schemas reject additional properties."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 303,
+          "end": 322,
+          "quote": "        if op == 'completeDiagnosticUpload':\n            row = needed(db, 'diagnostic', path['upload_id'])\n            if row.owner != actor.identity: raise PermissionError('Diagnostic owner differs')\n            if row.state == 'verified':\n                if row.data()['sha256'] != body['sha256']: raise Conflict('Diagnostic digest changed')\n                return {'upload_id': row.identity, 'verified': True, 'retention_until': utc(row.data()['retention_until'])}\n            if row.state != 'pending' or row.data()['expires'] < time.time(): raise PermissionError('Diagnostic upload has expired')\n            size, sha = self.objects.size_hash(row.identity)\n            if sha != body['sha256'] or sha != row.data()['sha256'] or size != int(row.data()['bytes']): raise ValueError('Diagnostic read-back verification failed')\n            verify_diagnostic(self.objects.read(row.identity, 10 * 1024 * 1024), row.data()['content_type'])\n            change(db, row, row.revision, {**row.data(), 'retention_until': int(time.time()) + self.settings.diagnostic_retention_days * 86400}, 'verified')\n            return {'upload_id': row.identity, 'verified': True, 'retention_until': utc(row.data()['retention_until'])}\n        if op == 'submitFeedback':\n            if body.get('diagnostic_upload_id'):\n                diagnostic = needed(db, 'diagnostic', body['diagnostic_upload_id'])\n                if diagnostic.owner != actor.identity or diagnostic.state != 'verified': raise PermissionError('Diagnostic is not a verified upload owned by this installation')\n            ticket = identity('feedback-')\n            received = utc()\n            create(db, 'feedback', ticket, {**body, 'ticket_id': ticket, 'received_at': received, 'status': 'open'}, actor.identity, 'open')\n            return {'ticket_id': ticket, 'received_at': received, 'diagnostic_attached': bool(body.get('diagnostic_upload_id'))}",
+          "explanation": "Completion verifies owner, state, expiry, readback size/digest and report content; feedback may only attach a verified upload owned by the same installation."
+        },
+        {
+          "file": "android/app/build.gradle.kts",
+          "start": 45,
+          "end": 50,
+          "quote": "    sourceSets {\n        getByName(\"androidTest\") { assets.srcDir(\"$projectDir/schemas\") }\n        getByName(\"main\") { assets.setSrcDirs(emptyList<String>()); jniLibs.setSrcDirs(emptyList<String>()) }\n        getByName(\"debug\") { assets.setSrcDirs(listOf(\"src/debug/assets\")); jniLibs.setSrcDirs(listOf(\"src/debug/jniLibs\")) }\n        getByName(\"candidate\") { assets.setSrcDirs(listOf(\"src/debug/assets\")); jniLibs.setSrcDirs(listOf(\"src/debug/jniLibs\")) }\n        getByName(\"release\") { assets.setSrcDirs(listOf(releaseInputs.resolve(\"assets\"))); jniLibs.setSrcDirs(listOf(releaseInputs.resolve(\"jniLibs\"))) }",
+          "explanation": "Release assets/JNI inputs are isolated from generated debug inputs."
+        },
+        {
+          "file": "android/app/build.gradle.kts",
+          "start": 65,
+          "end": 75,
+          "quote": "val verifyProductionInputs by tasks.registering(Exec::class) {\n    group = \"verification\"\n    val python = providers.environmentVariable(\"NSA_PYTHON\").orElse(rootProject.file(\"../services/.venv/Scripts/python.exe\").absolutePath)\n    commandLine(python.get(), rootProject.file(\"../devtools/hall_distribution.py\"), \"validate\", \"--input\", releaseInputs.absolutePath,\n        \"--endpoint\", hallCatalogueUrl, \"--version-code\", appVersion.getProperty(\"versionCode\"))\n    doFirst {\n        require(!signingStore.isNullOrBlank() && file(signingStore).isFile && signingConfigsComplete()) { \"Production APK requires an explicit keystore and all four NSA_ANDROID signing settings\" }\n    }\n}\nfun signingConfigsComplete() = listOf(\"NSA_ANDROID_STORE_PASSWORD\", \"NSA_ANDROID_KEY_ALIAS\", \"NSA_ANDROID_KEY_PASSWORD\").all { !System.getenv(it).isNullOrBlank() }\ntasks.configureEach { if (name == \"preReleaseBuild\") dependsOn(verifyProductionInputs) }",
+          "explanation": "Release build depends on validated public inputs and explicit production keystore injection."
+        },
+        {
+          "file": "devtools/hall_distribution.py",
+          "start": 53,
+          "end": 84,
+          "quote": "    # Only reviewed original sources are eligible; no downloaded native slots.\n    selected = {item['runtime_slot_id'] for item in registry['slots']}\n    if selected != set(PUBLIC_GAMES) or selected != set(provenance['allowed_runtime_slots']):\n        raise ValueError('Public runtime scope is not approved for this distribution')\n    if provenance.get('source_inventory') != source_inventory(): raise ValueError('Public source/license inventory differs')\n    expected = {'assets/runtime-registry.json', 'assets/trusted-keys.json', 'distribution.json'}\n    libraries = provenance['libraries']\n    for relative, raw in notice_bundle({Path(item['path']).name: item['sha256'] for item in libraries}).items():\n        path = root / 'assets' / relative\n        if path.read_bytes() != raw: raise ValueError('Offline notices differ from reviewed runtime dependencies')\n        expected.add('assets/' + relative)\n    if len(libraries) != len({item['path'] for item in libraries}): raise ValueError('Duplicate public library record')\n    for item in libraries:\n        relative = item['path']\n        if relative not in {'jniLibs/arm64-v8a/libnsa_bootstrap.so', *('jniLibs/arm64-v8a/' + game['library_name'] for game in PUBLIC_GAMES.values())} or item.get('license') != 'MIT':\n            raise ValueError('Unexpected or unlicensed public native input')\n        path = root / relative\n        if digest(path) != item['sha256']: raise ValueError('Public native bytes differ from reviewed provenance')\n        expected.add(relative)\n    if {item['path'] for item in libraries} != {'jniLibs/arm64-v8a/libnsa_bootstrap.so', *('jniLibs/arm64-v8a/' + game['library_name'] for game in PUBLIC_GAMES.values())}:\n        raise ValueError('The public bootstrap and selected runtime must both be recorded')\n    for item in registry['slots']:\n        game = PUBLIC_GAMES[item['runtime_slot_id']]\n        if item['profile_digest'] != source_digest(game['slug']) or item['supported_module_build_ids'] != [source_digest(game['slug'])]: raise ValueError('Public runtime source identity differs')\n        library = root / 'jniLibs/arm64-v8a' / item['library_name']\n        if digest(library) != item['library_sha256']: raise ValueError('Public runtime digest differs')\n        verify_compiled_identity(library.read_bytes(), item)\n    actual = set()\n    for path in root.rglob('*'):\n        if path.is_symlink(): raise ValueError('Public input symlinks are not accepted')\n        if path.is_file(): actual.add(path.relative_to(root).as_posix())\n    if actual != expected: raise ValueError('Public inputs contain missing or unreviewed files')",
+          "explanation": "Public APK inputs allow exactly the two reviewed original runtimes and expected files; extra files and symlinks are rejected."
+        },
+        {
+          "file": ".gitignore",
+          "start": 16,
+          "end": 24,
+          "quote": "# Keys: never committed\n*-signing-key.json\n*.keystore\nprod.keys\ntitle.keys\n/devtools/device.json\n\n# Game dumps: NSPs decompressed from NSZ, the ports made from them (APK, data pack, build folders); one folder per game, .gamedump/<game>/\n/.gamedump/",
+          "explanation": "Signing stores, prod.keys/title.keys and game dumps are ignored."
+        },
+        {
+          "file": ".gitignore",
+          "start": 32,
+          "end": 53,
+          "quote": "# Unified hall: local credentials, generated runtimes and build caches\n/android/.gradle/\n/android/.kotlin/\n/android/**/build/\n/android/local.properties\n/android/app/src/main/jniLibs/\n/android/app/src/debug/assets/local-ca.pem\n/android/app/src/debug/assets/internal-grant.txt\n/android/app/src/main/assets/runtime-registry.json\n/android/app/src/main/assets/trusted-keys.json\n/android/app/src/debug/assets/runtime-registry.json\n/android/app/src/debug/assets/notices/\n/android/app/src/debug/assets/trusted-keys.json\n/android/app/src/debug/jniLibs/\n/services/.venv/\n/services/local/\n/output/hall/\n/output/review-*/\n/output/hall-*.log\n.pytest_cache/\n*.pyc\n.env",
+          "explanation": "Generated assets, local service state, environments and review output are ignored."
+        }
+      ],
+      "paths_walked": [
+        {
+          "entry": "Feedback diagnostic choice",
+          "chain": [
+            "FeedbackForm defaults false",
+            "prepareDiagnostic positive field projection",
+            "full preview",
+            "explicit confirm",
+            "uploadDiagnostic exact digest",
+            "create/completeDiagnosticUpload",
+            "submitFeedback owned verified upload"
+          ],
+          "result": "Default non-upload and preview-to-byte binding implemented."
+        },
+        {
+          "entry": "Private/raw data boundary",
+          "chain": [
+            "Vault/private service state outside APK inputs",
+            "release source set isolation",
+            "hall_distribution expected-file/native allowlist",
+            "Git ignore private roots",
+            "tracked filename/private-key-header read-only scan"
+          ],
+          "result": "No matching sensitive key-store/ROM extension or PEM private-key-header tracked file was returned by the limited current-tree scan. Approved runtime resources are distinct from prohibited original dumps/keys."
+        }
+      ],
+      "searched": [
+        {
+          "roots": [
+            "android/app/src/main/java/org/nsa/hall",
+            "services/catalog",
+            "docs/engineering/contracts/operations-extension.schema.json"
+          ],
+          "patterns": [
+            "prepareDiagnostic",
+            "uploadDiagnostic",
+            "diagnosticTransfer",
+            "diagnosticSession",
+            "DiagnosticReport",
+            "additionalProperties"
+          ],
+          "result": "Read full preview/upload constructors and report validator, plus owner/digest/expiry completion and ticket attachment checks."
+        },
+        {
+          "roots": [
+            "current tracked Git tree"
+          ],
+          "patterns": [
+            "git ls-files *.nsp *.nsz *.xci *.xcz *.nro *.nca *.keystore *.jks *.p12 *.pfx *prod.keys *title.keys *.env",
+            "git grep -I -l PEM PRIVATE KEY headers excluding local output/.gamedump/reviews"
+          ],
+          "result": "No matches returned. File-name/header checks only, not a binary-content or history audit."
+        }
+      ],
+      "open_questions": [
+        "Final signed production APK and every source/tool release asset need their existing exact-artifact review; these were not rebuilt or extracted here.",
+        "Current limited tracked-tree checks do not establish absence of secrets or original game bytes throughout Git history or arbitrary opaque binary content."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "NFR06-C01",
+      "priority": "P1",
+      "title": "独立审核结论与恢复发布状态之间缺少一致的批准凭证（待独立复核）",
+      "trigger": "受权管理流程恢复 blocked 发行时，普通 publish 的批准状态前提没有在 unblock 或 signer 的 release 审核事实判断中以同一不可变结论/摘要表达。reviewer_id 本身会在批准与拒绝两种审核结果中写入。该问题仅涉及具备相应操作与项目范围的管理流程；publisher 单角色不能执行 block。",
+      "consequence": "如果独立复核确认这些状态能产生未获批准的恢复发布，目录/详情/新授权会把 published 当作可分发，且 signer 以审核人身份存在代替明确批准事实可能无法阻止该发行取得可信签名。它会削弱独立批准这一控制；本轮未证明已发生签名、下载、外部访问或生产影响。",
+      "evidence": [
+        {
+          "file": "services/catalog/app.py",
+          "start": 589,
+          "end": 600,
+          "quote": "        elif op in ('reviewRightsRecord', 'reviewRelease'):\n            write_fence(db)\n            kind, key = ('rights', 'rights_record_id') if op == 'reviewRightsRecord' else ('release', 'release_id')\n            require(actor, 'rights_review' if kind == 'rights' else 'review')\n            row = needed(db, kind, path[key])\n            require_record_access(db, actor, row)\n            if row.owner == actor.identity: raise PermissionError('A different reviewer must approve this record')\n            if kind == 'release' and row.state not in ('verified', 'rejected'): raise Conflict('Release must pass artifact verification before review')\n            if kind == 'rights':\n                for obj in row.data()['material_object_ids']:\n                    if needed(db, 'artifact', obj).state != 'verified': raise Conflict('Rights document is not verified')\n            row = change(db, row, body['expected_revision'], {**row.data(), 'reviewer_id': actor.identity, 'review_reason': body['reason']}, 'approved' if body['verdict'] == 'approve' else 'rejected')",
+          "explanation": "Same assignment saves reviewer_id for approve and reject; state is the present approval distinction."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 611,
+          "end": 625,
+          "quote": "        elif op in ('publishRelease', 'unlistRelease', 'blockRelease', 'unblockRelease'):\n            write_fence(db)\n            action = {'publishRelease': 'publish', 'unlistRelease': 'unlist', 'blockRelease': 'block', 'unblockRelease': 'unblock'}[op]\n            require(actor, action)\n            row = needed(db, 'release', path['release_id']); require_record_access(db, actor, row); data = row.data()\n            rights = needed(db, 'rights', data['rights_record_id'])\n            state = {'publish': 'published', 'unlist': 'unlisted', 'block': 'blocked', 'unblock': 'published'}[action]\n            if action == 'publish' and row.state != 'approved': raise Conflict('Release needs independent approval before publication')\n            if action == 'unblock' and row.state != 'blocked': raise Conflict('Release is not blocked')\n            if action in ('publish', 'unblock'):\n                if rights.state != 'approved' or rights.data().get('valid_until', '9999') < utc() or rights.data()['valid_from'] > utc(): raise Conflict('Rights are not valid')\n                if not self.manifest(db, row): raise Conflict('Verified manifest is missing')\n                evidence = [needed(db, 'evidence', e).data() for e in data.get('evidence_ids', [])]\n                if data['channel'] == 'official' and not any(e['result'] == 'verified' for e in evidence): raise Conflict('Official publication requires verified device evidence')\n            row = change(db, row, body['expected_revision'], {**data, 'published_at': data.get('published_at', utc()), 'policy_reason': body['reason']}, state)",
+          "explanation": "publish requires approved; unblock requires blocked plus rights/manifest/evidence, then writes published. No new independent decision is checked in this branch."
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 47,
+          "end": 61,
+          "quote": "def approved_payload(db, purpose, target):\n    if purpose == 'release':\n        release = db.get(Record, ('release', target))\n        if release is None or release.state not in ('published', 'unlisted'):\n            raise PermissionError()\n        reviewer = release.data().get('reviewer_id')\n        if not reviewer or reviewer == release.owner: raise PermissionError()\n        rights = db.get(Record, ('rights', release.data()['rights_record_id']))\n        now = utc_bound(datetime.now(timezone.utc).isoformat(), '')\n        if (rights is None or rights.state != 'approved' or rights.valid_from > now or rights.valid_until < now\n                or not rights.data().get('reviewer_id') or rights.data()['reviewer_id'] == rights.owner):\n            raise PermissionError()\n        manifest = db.get(Record, ('manifest', target))\n        if manifest is None or manifest.state != 'verified': raise PermissionError()\n        return manifest.data()",
+          "explanation": "Release sign decision consumes publication state and reviewer identity but not a separate immutable approving verdict/digest."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 118,
+          "end": 136,
+          "quote": "    def rights_allow(self, db, release, actor):\n        if release.data()['channel'] == 'internal' and 'internal_content' not in actor.scopes:\n            return False\n        rights = needed(db, 'rights', release.data()['rights_record_id'])\n        data = rights.data()\n        now = utc()\n        from .db import utc_bound\n        if rights.state != 'approved' or rights.valid_from > utc_bound(now, '') or rights.valid_until < utc_bound(now, ''):\n            return False\n        return region_permits(data.get('regions', []), actor.region)\n\n    def visible(self, db, release, actor):\n        return release.state == 'published' and self.rights_allow(db, release, actor)\n\n    def held_grant(self, db, release, actor):\n        if release.state not in ('published', 'unlisted') or not self.rights_allow(db, release, actor):\n            return False\n        return bool(db.scalar(select(Record.identity).where(Record.kind == 'download', Record.related_key == release.identity,\n                    Record.owner == actor.identity, Record.state == 'active', Record.expires_at > time.time()).limit(1)))",
+          "explanation": "Read visibility/held-grant decisions trust the current publication state and valid rights."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 260,
+          "end": 279,
+          "quote": "        if op == 'getReleaseManifest':\n            release = needed(db, 'release', path['release_id'])\n            if not (self.visible(db, release, actor) or self.held_grant(db, release, actor)):\n                raise ApiError('NOT_FOUND', 'The requested manifest is not available to this installation', 404)\n            return self.signer.envelope('release', self.manifest(db, release))\n        if op == 'createDownloadSession':\n            release = needed(db, 'release', body['release_id'])\n            if not self.visible(db, release, actor): raise ApiError('RELEASE_BLOCKED', 'Release cannot be downloaded', 403)\n            manifest = self.manifest(db, release)\n            if body['manifest_sha256'] != digest(canonical(manifest)): raise Conflict('Manifest identity differs')\n            context = needed(db, 'capability', body['capability_context_id'])\n            capability = context.data()\n            if context.owner != actor.identity or capability['expires'] < time.time() or body['runtime_registry_sha256'] != capability['runtime_registry_sha256'] or body['app_version_code'] != capability['app_version_code'] or body.get('app_build_id') != capability.get('app_build_id') or release.identity not in capability['release_ids']:\n                raise PermissionError('Capability context is expired or belongs to another request')\n            evaluation = self.compatibility(db, release, capability['capability'], body['app_version_code'], capability.get('app_build_id'),\n                capability.get('runtime_registry_sha256'), capability.get('runtime_bindings'))\n            if evaluation['status'] != 'verified' and not (evaluation['status'] in ('experimental', 'unverified') and 'internal_content' in actor.scopes and body.get('experimental_acknowledged')):\n                raise ApiError('DEVICE_UNVERIFIED', 'Compatibility requires verified evidence or explicit internal experimental consent', 422)\n            obj = next((manifest[k] for k in ('archive', 'file_index', 'chunk_index') if manifest[k]['object_id'] == body['object_id']), None)\n            if not obj: raise PermissionError('Object does not belong to this manifest')",
+          "explanation": "Manifest and new-download admission use those decisions."
+        }
+      ],
+      "spec_basis": [
+        {
+          "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+          "start": 11,
+          "end": 11,
+          "quote": "Production API and workers do not load a signing private key. An authenticated, purpose-restricted signing provider independently resolves approved committed facts, checks the submitted digest and returns a verifiable envelope. Local keys remain a development/test provider. The independent signer has its own service identity and key access; it does not expose key bytes or sign arbitrary caller-supplied payloads. Schema validation during candidate verification is not a request to sign unapproved content. No specific cloud/HSM vendor is required."
+        },
+        {
+          "file": "docs/engineering/06-services-api.md",
+          "start": 87,
+          "end": 93,
+          "quote": "| publisher | 发布、普通下架、经审核解除阻断 | 无权跳过审核；不能自行解除自己创建的阻断而无独立复核 |\n| oncall | 反馈处理、聚合健康、精确版本紧急阻断/下架 | 不自动赋予发布、签名或资料修改权 |\n| admin | 身份和角色配置、受审计恢复 | 角色不取消双人审核条件；禁止自提权 |\n\n后台必须提供列表/筛选/详情、当前 revision、证据引用、审核结论和原因输入；返回等待/进行/通过/失败真实作业状态。编辑器保存失败保留草稿；版本冲突显示重载和差异，不最后写入覆盖他人。危险操作精确显示 game/release/范围和影响，提交后回查权威结果。截图上的成功 toast 不替代已提交审计。\n\n发布事务必须检查：范围材料已批准且当前有效、构建来源完整、对象真实校验通过、App 注册表有匹配 slot、兼容证据满足发布层级、审核人与制作人分离、manifest 已签、目标 scope 不越界。通过后 revision 更新并产生目录/策略 outbox。unblock 由 publisher/admin 提交，仍要求独立 reviewer 审核和新证据；不能因为原阻断人在线就取消保护。"
+        },
+        {
+          "file": "docs/engineering/07-build-release-operations.md",
+          "start": 60,
+          "end": 64,
+          "quote": "| 6 独立审核 | 范围、证据、许可、已知问题、App 模块窗口 | 不允许作者自审通过 |\n| 7 签名与发布 | signer 校验已批准摘要，生成 manifest/策略，短事务发布与 outbox | 作业幂等，任何半成品不出现在公开目录 |\n| 8 在线探测 | 目录/manifest/Range/续签/哈希/启动组合 | 失败精确下架或阻断，保留诊断和存档 |\n\n状态 draft → building → candidate → internal → published 的门槛由 [状态机](contracts/state-machines.json) 固定。无需内测分发的候选也必须走 candidate/internal 的验证门槛，不能直接从 draft publish。ordinary unlisted 停新交付；严重 blocked 按精确范围阻断下一次启动。解除阻断需要新证据与独立复核，不以修改 CDN 路径绕过审计。"
+        }
+      ],
+      "classification": "unverified_control_inconsistency",
+      "validation": {
+        "method": "read-only code and contract tracing",
+        "dynamic_performed": false,
+        "result": "Not a demonstrated bypass. Candidate conclusion awaits separate code/spec refutation.",
+        "contract_refutation": "blockRelease roles are oncall/admin; unblockRelease roles are publisher/admin. Project scope, rights, manifest and official evidence checks remain applicable.",
+        "unexecuted_local_probe": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/nfr06-approval-bypass.py",
+        "probe_status": "Created before read-only steering; never executed; preserved local-only, excluded from validation evidence. Its untested role assumptions are not evidence."
+      },
+      "possible_refutation": [
+        "An applicable authoritative workflow may disallow these state combinations or a real additional approval guard may be found in a caller/contract not yet identified; independent reviewers must check that.",
+        "Contract-role and record-scope checks limit this to authorized operations; this is not anonymous or publisher-only access.",
+        "Signer denies a publication without a different reviewer identity; the high-level concern is the lack of an explicit approving verdict shared with mutable publication state.",
+        "DB compromise is not assumed. The RLS example intentionally trusts business approval facts; its deployment disclaimer is not itself this candidate finding."
+      ],
+      "recommended_defensive_correction": "Persist a distinct approving decision bound to exact release/manifest revision and reviewer identity. Require it consistently on publish, reviewed unblock and signer resolution; invalidate it after changed/rejected facts. Keep existing action roles, project scope and current-rights/evidence checks. Independently review the state model before adding focused authorized regression coverage."
+    }
+  ],
+  "management_route_inventory": [
+    {
+      "method": "GET",
+      "path": "/admin/v1/app-update-candidates",
+      "operation": "listAppUpdateCandidates",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "editor",
+        "qa",
+        "reviewer",
+        "publisher",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/app-update-candidates",
+      "operation": "createAppUpdateCandidate",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "editor",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/app-update-candidates/{candidate_id}/reviews",
+      "operation": "reviewAppUpdateCandidate",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "reviewer",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/app-updates",
+      "operation": "listAppUpdates",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "publisher",
+        "builder",
+        "qa",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/app-updates",
+      "operation": "publishAppUpdate",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "publisher",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/artifact-uploads",
+      "operation": "createArtifactUpload",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "editor",
+        "qa",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/artifact-uploads/{object_id}/abort",
+      "operation": "abortArtifactUpload",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "editor",
+        "qa",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/artifact-uploads/{object_id}/complete",
+      "operation": "completeArtifactUpload",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "editor",
+        "qa",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/artifact-uploads/{object_id}/parts",
+      "operation": "authorizeUploadParts",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "editor",
+        "qa",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/artifacts/{object_id}/access",
+      "operation": "getArtifactAccess",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "editor",
+        "qa",
+        "reviewer",
+        "publisher",
+        "oncall",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/audit",
+      "operation": "listAuditLog",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "reviewer",
+        "oncall",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/builds",
+      "operation": "registerBuild",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/builds/{build_id}",
+      "operation": "getBuildRecord",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "qa",
+        "reviewer",
+        "publisher",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/compatibility-evidence",
+      "operation": "createCompatibilityEvidence",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "qa",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/compatibility-evidence/{evidence_id}",
+      "operation": "getCompatibilityEvidence",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "qa",
+        "reviewer",
+        "publisher",
+        "oncall",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/feedback",
+      "operation": "listFeedbackTickets",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "oncall",
+        "admin"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/admin/v1/feedback/{ticket_id}",
+      "operation": "triageFeedbackTicket",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "oncall",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/feedback/{ticket_id}/diagnostic",
+      "operation": "getDiagnosticAccess",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "oncall",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/games",
+      "operation": "listAdminGames",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "editor",
+        "qa",
+        "reviewer",
+        "publisher",
+        "oncall",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/games",
+      "operation": "createGame",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "editor",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/games/{game_id}",
+      "operation": "getAdminGame",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "editor",
+        "qa",
+        "reviewer",
+        "publisher",
+        "oncall",
+        "admin"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/admin/v1/games/{game_id}",
+      "operation": "updateGame",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "editor",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/health-summary",
+      "operation": "readHealthSummary",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "oncall",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/me",
+      "operation": "getOperatorIdentity",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "editor",
+        "qa",
+        "reviewer",
+        "publisher",
+        "oncall",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/operations/{operation_id}",
+      "operation": "getAdminOperation",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "qa",
+        "reviewer",
+        "publisher",
+        "oncall",
+        "admin"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/admin/v1/principals/{principal_id}/roles",
+      "operation": "setPrincipalRoles",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/releases",
+      "operation": "listAdminReleases",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "qa",
+        "reviewer",
+        "publisher",
+        "oncall",
+        "admin",
+        "editor"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/releases",
+      "operation": "createRelease",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "editor",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/releases/{release_id}",
+      "operation": "getAdminRelease",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "qa",
+        "reviewer",
+        "publisher",
+        "oncall",
+        "admin",
+        "editor"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/releases/{release_id}/block",
+      "operation": "blockRelease",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "oncall",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/releases/{release_id}/publish",
+      "operation": "publishRelease",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "publisher",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/releases/{release_id}/reviews",
+      "operation": "reviewRelease",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "reviewer",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/releases/{release_id}/unblock",
+      "operation": "unblockRelease",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "publisher",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/releases/{release_id}/unlist",
+      "operation": "unlistRelease",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "publisher",
+        "oncall",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/releases/{release_id}/verify",
+      "operation": "verifyReleaseArtifacts",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "builder",
+        "qa",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/rights-records",
+      "operation": "createRightsRecord",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "editor",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/rights-records/{rights_record_id}",
+      "operation": "getRightsRecord",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "editor",
+        "reviewer",
+        "publisher",
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/rights-records/{rights_record_id}/reviews",
+      "operation": "reviewRightsRecord",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "reviewer",
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/roles/{subject_id}",
+      "operation": "getSubjectRoles",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "admin"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/admin/v1/roles/{subject_id}",
+      "operation": "changeSubjectRoles",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/v1/signing-keys",
+      "operation": "getSigningKeyStatus",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/v1/signing-keys/{key_id}/revoke",
+      "operation": "revokeSigningKey",
+      "security": [
+        {
+          "adminBearer": []
+        }
+      ],
+      "allowed_roles": [
+        "admin"
+      ]
+    }
+  ],
+  "route_counts": {
+    "admin": 42,
+    "public": 2,
+    "other_player": 13
+  },
+  "not_checked": [
+    "Real deployment/production TLS and object transport, actual OIDC credentials, OS identity/key ACLs, PostgreSQL role/RLS enforcement, backup/restore and key-rotation drills; explicitly deferred by user/documents, not labeled missing implementation.",
+    "USB/device work, Android instrumentation/Keystore execution, builds, full test suites, browser, virtualization, deployment or network requests.",
+    "Complete native legacy logging, operator proxy/provider logs, arbitrary raw binary content and full Git history.",
+    "Broad penetration testing or speculative unregistered endpoint scans beyond the documented protected artifact/diagnostic paths.",
+    "The locally written synthetic probe was not executed and no result from it is claimed."
+  ],
+  "unverified": [
+    {
+      "id": "NFR06-C01",
+      "reason": "Read-only candidate; no dynamic validation performed. Separate code/spec refutation is required before confirmed finding status."
+    },
+    {
+      "id": "DEPLOYMENT",
+      "reason": "Production credentials/HTTPS/RLS/OS key isolation and actual operations remain explicitly deferred."
+    },
+    {
+      "id": "ARTIFACT",
+      "reason": "Final production APK and complete source/tool artifacts were not rebuilt or exhaustively inspected."
+    }
+  ]
+}

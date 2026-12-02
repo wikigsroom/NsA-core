@@ -1,0 +1,192 @@
+{
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "product_source_revision": "2cd581af9156dd66da65caad1b9d604884c65725",
+  "reviewer_role": "independent_spec",
+  "review_date": "2026-12-02",
+  "method": "Independent reread of the three original requirement JSON/MD records, authoritative product/page/acceptance/engineering/ADR sources, and bounded production-code spotchecks. No other refuter conclusions were read. Revision identities were supplied; no Git command was run.",
+  "summary": {"checked": 8, "retain": 6, "narrow": 2, "reject": 0, "unverified": 0},
+  "findings": [
+    {
+      "id": "OPS-08-F01",
+      "decision": "retain",
+      "confidence": 0.97,
+      "reason": "ADR 0014 permits voluntary, bounded, incomplete samples, but does not exempt deduplication correctness. Recreating an accepted immutable event with a new timestamp can reject otherwise valid participating-client batches. This is an optional reporting subsystem's implementation defect, not a mandatory all-user collection requirement.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 1286, "end": 1286, "reason": "Separate failure/outcome statistics are required."},
+        {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 19, "end": 19, "reason": "Independent opt-in, bounded retention, deduplicated attempts and separate denominators are the current decision."},
+        {"file": "docs/hall/completion-round-2026-12-02.zh-CN.md", "start": 48, "end": 50, "reason": "Permitted withdrawal/full/expiry/access loss and incomplete sample limits do not specify regenerated-ID conflicts as normal loss."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt", "start": 20, "end": 26, "reason": "Withdrawal deletes outbox and seen facts together."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt", "start": 39, "end": 60, "reason": "Event identity omits time; recreation supplies a new occurred_at."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt", "start": 66, "end": 89, "reason": "Task/generation/failures identify attempts; rejected uploads remain queued and retry."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 45, "end": 49, "reason": "Interrupted execution can retry without advancing the attempt's generation/failures."},
+        {"file": "services/catalog/metrics.py", "start": 57, "end": 67, "reason": "Within valid retention/access, immutable event fingerprints reject the changed body."},
+        {"file": "services/catalog/app.py", "start": 721, "end": 748, "reason": "Observation dispatch precedes commit; changed-body ValueError returns 422 without committing the batch."}
+      ],
+      "guards_and_prerequisites": ["Same installation/actor and still-accessible release; original event already accepted and retained.", "Withdrawal clears seen state; re-opt-in then an automatic same-generation/same-failure-count rerun recreates the event.", "The conflicting record remains within retention and among a submitted batch; ordinary unchanged replay is not this trigger."],
+      "accepted_claim": "A reproducible source path can repeatedly reject batches containing the regenerated conflicting observation, reducing valid voluntary reporting until expiry/removal or changed context.",
+      "excluded_claims": ["All users must opt in or all attempts must be measured.", "Game downloads or byte validation fail because observation upload fails.", "The queue is permanently blocked beyond its bounded retention, or Android frequency/production loss was measured."],
+      "remaining_unverified": ["Android toggle/rerun timing and actual affected sample volume. The existing ops08_dedup_probe.json was read only; no probe was rerun."],
+      "rule_verdict_implications": "Supports partial OPS-08.01 for participating-client producer/delivery correctness. ADR 0014 and OPS-08.04 still prohibit all-user or monthly-rate claims. A particular replacement identity/dead-letter strategy is an implementation choice."
+    },
+    {
+      "id": "OPS-08-F02",
+      "decision": "retain",
+      "confidence": 0.98,
+      "reason": "Observing Range anomalies is mandatory even though collection is voluntary. A 206 status is not evidence that the requested Range metadata passed validation; the later rejection is aggregated only as a general transfer failure.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 1287, "end": 1287, "reason": "Explicit Range-anomaly observability requirement."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 133, "end": 146, "reason": "range/succeeded is emitted from status 206 before returning the response."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 204, "end": 221, "reason": "Protocol and chunk validation follow the observation and still reject incorrect input."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt", "start": 38, "end": 44, "reason": "Incorrect Content-Range causes HTTP_RANGE_MISMATCH."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 51, "end": 59, "reason": "Downloading-phase catch emits transfer failure, not a corrected Range failure."},
+        {"file": "services/catalog/metrics.py", "start": 80, "end": 102, "reason": "Counters group category/outcome without reconstructing Range failures from error code."},
+        {"file": "services/admin/app.js", "start": 33, "end": 36, "reason": "The displayed table consumes those counters directly."}
+      ],
+      "guards_and_prerequisites": ["Consenting client with reportable release receives a ranged 206 whose Content-Range is wrong; observation capacity permits recording."],
+      "accepted_claim": "The participating-client Range counter can report success for a protocol response that the transfer correctly rejects, obscuring this Range anomaly in the aggregate.",
+      "excluded_claims": ["Actual byte validation is missing, corrupt content becomes installed, or the independent origin probe accepts this response.", "Range counters are an exact per-request rate or all-user denominator."],
+      "remaining_unverified": ["No malformed-response request, Android execution or production anomaly rate was measured."],
+      "rule_verdict_implications": "Supports partial OPS-08.02 for Range accounting only. Moving the success observation after validation or adding a separate validated-anomaly observation are alternative implementations, not additional frozen requirements."
+    },
+    {
+      "id": "OPS-08-F03",
+      "decision": "retain",
+      "confidence": 0.96,
+      "reason": "The product funnel starts at requested launch, not only after session creation. A known installed release's preflight rejection is a real launch attempt and is itself called launch_failed by the producer. Voluntary-sample caveats do not explain deterministic deletion of its attribution.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 1286, "end": 1286, "reason": "Launch failures must have their own statistics."},
+        {"file": "docs/product/游戏大厅二次开发需求说明书.md", "start": 461, "end": 461, "reason": "Requested launch is a real funnel stage with distinct failures/waits/cancellations."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 358, "end": 371, "reason": "The active install is known before the later runtime-space check can reject."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 168, "end": 175, "reason": "Preflight precedes the persisted release-bearing session."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 209, "end": 210, "reason": "Preflight exception enters failed completion."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 315, "end": 320, "reason": "Without a session the launch_failed observation receives blank game/release."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt", "start": 79, "end": 89, "reason": "launch_failed maps to launch/failed without recovering release attribution."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt", "start": 39, "end": 43, "reason": "Blank release suppresses the observation even with consent."}
+      ],
+      "guards_and_prerequisites": ["An actual user launch request reaches preflight for a known ready active install; a later check such as insufficient working space fails.", "The player has opted in; no existing runtime/session prevents the launch attempt."],
+      "accepted_claim": "This known-release preflight failure lacks a release-bearing launch-failure observation. Local diagnostics still exist.",
+      "excluded_claims": ["Unknown/missing games or untrusted bad identifiers must be assigned a guessed release.", "Every early error has no local log, or all-user launch statistics are required."],
+      "remaining_unverified": ["No low-space device scenario or observed production undercount."],
+      "rule_verdict_implications": "Supports partial OPS-08.01 within the consenting cohort. Separately documented voluntary/offline/capacity limits remain valid; this is a producer-coverage gap."
+    },
+    {
+      "id": "OPS-08-F04",
+      "decision": "retain",
+      "confidence": 0.97,
+      "reason": "ADR 0014 separates server authorization counts from client outcomes; it still calls for controlled release/version grouping. After a trusted owned download resolves an exact release, the error path loses that known dimension. Correct policy denial itself is not an availability defect.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 1288, "end": 1288, "reason": "Exact-version aggregation must not be obscured by site-wide averages."},
+        {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 19, "end": 19, "reason": "Separate sources/denominators and controlled grouping, with no exemption for known server releases."},
+        {"file": "services/catalog/app.py", "start": 286, "end": 292, "reason": "A valid owned session can resolve a trusted release and then be refused by held-grant policy."},
+        {"file": "services/catalog/app.py", "start": 721, "end": 723, "reason": "Metric release is assigned only after successful dispatch."},
+        {"file": "services/catalog/app.py", "start": 738, "end": 750, "reason": "Failure returns bypass that assignment."},
+        {"file": "services/catalog/app.py", "start": 656, "end": 662, "reason": "The request counter defaults missing attribution to empty release."},
+        {"file": "services/catalog/metrics.py", "start": 90, "end": 102, "reason": "Empty-release rows have no exact release and are visible only to all-games/admin scope."}
+      ],
+      "guards_and_prerequisites": ["Authenticated caller, owned unexpired download session, matching object/manifest; refusal occurs only after the trusted release lookup.", "The request is counted by the independent server HTTP counter, regardless of optional client consent."],
+      "accepted_claim": "A known-release renewal refusal is counted globally instead of in that release's group; scoped operators cannot recover its attribution from this summary.",
+      "excluded_claims": ["Malformed/unknown/unauthenticated requests must receive caller-supplied release attribution.", "Server requests require client device/App labels, or denial means the service should have granted access.", "A sustained game outage, false production failure rate, or failed alert delivery was observed."],
+      "remaining_unverified": ["No live authorization request, sustained failure or production rate was measured."],
+      "rule_verdict_implications": "Supports partial OPS-08.03 for attributable server-request grouping. Global alerts and voluntary client transfer failures provide different observations and do not restore this dimension."
+    },
+    {
+      "id": "SAVE-05-F01",
+      "decision": "narrow",
+      "confidence": 0.93,
+      "reason": "The stale-revision mechanism is source-supported, but the mandatory freshness policy is not explicit. SAVE-05.01 requires a recoverable old snapshot before upgrade, and ADR 0008 requires backup/compatibility rechecking before activation, including recovery. Neither defines latest committed revision, a zero-loss interval, or mandatory regeneration after every paused save. The stronger current-preactivation-state reading is reasonable, but not the only literal reading.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 970, "end": 976, "reason": "Requires a recoverable pre-upgrade old snapshot/source version without defining freshness after pause."},
+        {"file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md", "start": 29, "end": 29, "reason": "Pre-activation recheck is mandatory, but required backup freshness is unspecified."},
+        {"file": "docs/product/开发计划与验收矩阵.md", "start": 133, "end": 133, "reason": "AC-S04 requires recoverable pre-upgrade backup; no latest-revision criterion is added."},
+        {"file": "docs/engineering/contracts/local-records.schema.json", "start": 353, "end": 355, "reason": "The adapter declares save_backup_for as an ID, not a save-revision/digest binding; this format does not settle product freshness."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 90, "end": 109, "reason": "Recovery does execute the required check, but backup suppression compares only active release."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 191, "end": 197, "reason": "Backup and VERIFIED precede the pause-sensitive checkpoint."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 220, "end": 226, "reason": "Paused VERIFIED journal is retained and can later finish."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 355, "end": 359, "reason": "Paused task is not the installing/verifying launch blocker."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 245, "end": 255, "reason": "A subsequent old-version save can advance revision while active release stays unchanged."}
+      ],
+      "guards_and_prerequisites": ["Valid A saves are backed up during B installation; pause takes effect after backup but before publication; A is then played and commits newer progress.", "B resumes with the same journal/stamp and active release A; the earlier recoverable ZIP remains available."],
+      "accepted_claim": "The implementation can reuse an earlier A snapshot after A's save revision changes during pause. Whether that violates SAVE-05.01 is an explicit freshness-contract decision; record it as a specification ambiguity with a conditional implementation gap.",
+      "excluded_claims": ["ADR 0008 unambiguously mandates a new ZIP for the latest committed revision after every pause.", "There is no pre-activation backup check, no recoverable old snapshot, or demonstrated player data loss.", "A zero-RPO guarantee or per-retry snapshot regeneration is already frozen."],
+      "remaining_unverified": ["The requirement owner's intended freshness boundary and how it should bind to save revision/digest.", "No actual pause/save/resume or recoverability measurement was executed."],
+      "rule_verdict_implications": "Do not use F01 alone to mark SAVE-05.01 definitively partial. Mandatory pre-upgrade backup and pre-activation recheck exist; latest-state coverage is undecidable from current wording. Revision-aware refresh is an optional improvement until the stronger freshness rule is adopted, and mandatory if that rule is confirmed. This does not certify the entire rule as implemented."
+    },
+    {
+      "id": "SAVE-05-F02",
+      "decision": "narrow",
+      "confidence": 0.96,
+      "reason": "The unavailable target-release/backup selection is source-supported and conflicts with the detailed choice wording, but S26 expressly permits explicit refusal as an alternative. Acceptance and engineering text favor informing the user of recovery choices. The baseline provides no permission to silently discard either side of this tension, so it is not an unequivocal mandatory implementation defect without a reconciled choice/refusal contract.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 977, "end": 978, "reason": "Requires compatibility and visible backup/impact choice, not just preventing silent downgrade."},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 386, "end": 391, "reason": "S26 allows explicit refusal or restoration-point selection."},
+        {"file": "docs/product/开发计划与验收矩阵.md", "start": 133, "end": 133, "reason": "AC-S04 requires users to learn recovery options."},
+        {"file": "docs/engineering/04-transfer-install-save.md", "start": 76, "end": 76, "reason": "Insufficient conditions preserve data and prompt choice; no format conversion is promised."},
+        {"file": "docs/engineering/README.md", "start": 48, "end": 48, "reason": "Conflicting product/page constraints must be reconciled, not selectively bypassed."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt", "start": 76, "end": 86, "reason": "Current-group filtering excludes A/g1 when the current index is g2."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 424, "end": 436, "reason": "No-candidate path refuses without selecting an alternate backup/target."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 299, "end": 305, "reason": "Local backup rows share ZIP files rather than coordinate target restoration."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 135, "end": 138, "reason": "Ordinary import requires the active manifest's compatibility group."}
+      ],
+      "guards_and_prerequisites": ["A/g1 has valid retained resources, current-App health/module support and a valid g1 backup; B/g2 was an authorized compatible upgrade and later wrote a g2 index.", "No running session, active transfer, pending install/save operation or policy block independently rules out recovery."],
+      "accepted_claim": "Current source safely refuses incompatible direct rollback and lacks a coordinated A/g1-plus-backup choice. Under strict SAVE-05.03 this is a partial recovery-choice implementation; under S26's standalone refusal alternative that same refusal may comply. Preserve the contract conflict explicitly.",
+      "excluded_claims": ["S26 unequivocally requires backup selection on every refusal, or silently overrides SAVE-05.03.", "Arbitrary format conversion, automatic incompatible downgrade, or restoration despite missing trusted resources is required.", "Current saves/backups are deleted, silent downgrade occurs, or real data loss/current public g1-to-g2 content was observed."],
+      "remaining_unverified": ["Whether explicit refusal is an approved first-release alternative even when a compatible retained backup exists; specification synchronization is needed.", "No actual incompatible-content recovery scenario was executed."],
+      "rule_verdict_implications": "Keep SAVE-05.03 as a conditional partial/undecidable choice-contract issue, not an unconditional P2 data-safety defect. SAVE-05.02's safe compatibility refusal is credited. Confirming the detailed choice interpretation makes the missing path mandatory; approving refusal requires explicit reconciliation of the detailed rule/acceptance wording."
+    },
+    {
+      "id": "NFR10-D01",
+      "decision": "retain",
+      "confidence": 0.98,
+      "reason": "Stable phase-specific error classification is mandatory independently of optional telemetry. The wrapper consumes a pre-activation publication failure, records a failed task with blank code/phase, and permits success observations. This does not mean the installation became ready or the previous active version was replaced.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 1481, "end": 1481, "reason": "Requires stable error codes and phase statistics with exact identities."},
+        {"file": "docs/engineering/07-build-release-operations.md", "start": 113, "end": 113, "reason": "Actual install failures must remain distinguishable from success."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt", "start": 35, "end": 51, "reason": "Directory sync/rename can fail before activation/completion."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 102, "end": 118, "reason": "Ordinary exception becomes warning plus bare transferFailure and false."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Database.kt", "start": 49, "end": 50, "reason": "Eligible task becomes failed; omitted classification fields default empty."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 197, "end": 207, "reason": "install ignores false; active pointer is changed only inside the unreached activation transaction."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 241, "end": 247, "reason": "No intervening result/state check prevents install/succeeded."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 43, "end": 59, "reason": "perform returning normally permits transfer/succeeded and bypasses typed failure catch."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt", "start": 66, "end": 70, "reason": "Observation helper does not exclude failed task rows."}
+      ],
+      "guards_and_prerequisites": ["Fresh eligible owned run task reaches VERIFIED; a directory publication error occurs before activate/DB_ACTIVATED.", "Contradictory stored success samples additionally need explicit usage consent, nonblank release and available outbox/dedup capacity."],
+      "accepted_claim": "The actual task is failed and old active pointer preserved, while code/phase classification is lost and optional install/transfer success observations can be emitted.",
+      "excluded_claims": ["Unsafe ready state, successful task completion, old-active replacement or save loss from this pre-activation trigger.", "A local filesystem failure must have a nonempty HTTP request ID; all identifying context is lost.", "Post-DB_ACTIVATED cleanup warnings necessarily mean installation failed, or production metric corruption was measured."],
+      "remaining_unverified": ["No injected sync/rename fault, Android execution or measured sample corruption."],
+      "rule_verdict_implications": "Supports partial NFR-10.01 for error classification/outcome propagation; optional success accounting also concerns OPS-08.01 but is the same root defect, not an additional finding. Task failure and old-version preservation are credited safeguards."
+    },
+    {
+      "id": "NFR10-D02",
+      "decision": "retain",
+      "confidence": 0.98,
+      "reason": "Local expiry cleanup must be auditable and engineering text expressly requires a successful-cleanup completion time. Scheduling a worker is not an actual cleanup-result record, particularly for foreground calls or File.delete returning false. The core mandatory gap is result auditing, not a prescribed per-file audit format or stop-launch policy.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 1475, "end": 1482, "reason": "Local bounded retention and records of actual deletion/auditable cleanup are required."},
+        {"file": "docs/engineering/05-data-state.md", "start": 123, "end": 123, "reason": "Explicit successful-cleanup completion-time requirement covers the retention discussion."},
+        {"file": "docs/engineering/decisions/0005-client-guardrails-and-cache.md", "start": 15, "end": 15, "reason": "Android scheduling/maintenance opportunities qualify timing, not the audit requirement."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 399, "end": 407, "reason": "Collector returns Unit, records no outcome and ignores false deletion except in internal byte arithmetic."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt", "start": 20, "end": 28, "reason": "Worker result depends on pending cancellation, not actual file-deletion outcome."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 181, "end": 184, "reason": "Prelaunch trimming has no returned audit/result gate."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 319, "end": 323, "reason": "Return-to-hall diagnostic is recorded before trim and is not its result."},
+        {"file": "services/catalog/maintenance_health.py", "start": 14, "end": 35, "reason": "Service-side retention outcome audit exists but does not observe Android file deletion."}
+      ],
+      "guards_and_prerequisites": ["A local startup/prelaunch/return/maintenance collection selects an old or over-budget session-log file.", "The missing successful-completion record occurs even on normal deletion; residual risk additionally requires actual false deletions."],
+      "accepted_claim": "Actual local cleanup lacks a recorded completion/result; false deletions do not reach callers, so scheduled success cannot prove files were removed. Normal rotation/budget code and independent service audit remain implemented.",
+      "excluded_claims": ["A production device exceeded the budget, retained overdue data, or suffered disk exhaustion.", "Exactly seven days is guaranteed irrespective of Android scheduling or active-runtime protection.", "Per-file counts, a particular retry strategy, blocking every new launch, or physical SQLite/WAL size bounds are explicitly required by this audit clause.", "Service retention has no audit."],
+      "remaining_unverified": ["Actual deletion failures/residual bytes, device rotation and real cleanup timing were not measured."],
+      "rule_verdict_implications": "Supports partial NFR-10.02 for local cleanup audit/outcome visibility. Counts/byte-level reconciliation and retry/admission behavior are implementation choices beyond the minimum completion/result record; hypothetical budget harm is conditional, not measured."
+    }
+  ],
+  "searched": [
+    {"paths": ["docs/product", "docs/engineering"], "patterns": ["升级前|更新前|required backup|旧存档快照|AC-S04", "不兼容回退|回退.*备份|恢复点", "OPS-08|NFR-10|失败分母|清理.*记录"], "result": "Read requirements, PRD funnel/errors, page S26, acceptance matrix, current ADR 0014, ADR 0008, related data/save/operations chapters and applicable precedence. No explicit latest-revision backup rule or waiver resolving choice/refusal was found in this bounded authoritative search."},
+    {"paths": ["android/app/src/main/java/org/nsa/hall/data", "android/app/src/main/java/org/nsa/hall/runtime", "android/app/src/main/java/org/nsa/hall/transfer", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt"], "patterns": ["UsageObservations|recordSessionDiagnostic|launch", "save_backup_for|before-upgrade|rollbackCandidate|backupUnderOperationLock|compatibility_group", "trimSessionLogs|log.*(clean|audit|expire|retention)|cleanup.*(result|completed|time)"], "result": "Spotchecked actual producers, catches, DAO guards, recovery/activation, rollback/import UI and every trimSessionLogs caller. Found no compensating release-bearing preflight producer, coordinated incompatible backup target path, or local trim result recorder."},
+    {"paths": ["services/catalog/app.py", "services/catalog/metrics.py", "services/catalog/operations_health.py", "services/catalog/maintenance_health.py", "services/admin/app.js"], "patterns": ["metric_release|url_renewal|download_authorization|def held_grant", "event_sha256|OperationalCounter|summary"], "result": "Read dedup/access/transaction boundaries, trusted renewal failure, server counter attribution, scoped grouping, table consumer, global alert and existing service cleanup audit."},
+    {"paths": ["docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/OPS-08.json", "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/OPS-08.md", "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/SAVE-05.json", "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/SAVE-05.md", "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/NFR-10.json", "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/NFR-10.md", "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/ops08_dedup_probe.json"], "patterns": ["Exactly the assigned eight candidate records and existing benign probe result"], "result": "Read originals and existing probe result; no other refuter conclusions were opened and no probe was executed."}
+  ],
+  "not_checked": [
+    "No tests, new probes, fault injection, security experiments, network calls, device/USB/app/browser operations, Git operations, builds, deployment, Docker/WSL/VM/emulator or subagents.",
+    "No player save/log content or private credentials were inspected; application/specification files were not edited.",
+    "No whole-codebase/whole-requirement acceptance, actual data loss, production statistics, monthly uptime, physical-storage bound or deployment acceptance is established.",
+    "No unrelated candidates or other refuter conclusions were reviewed. Only B-spec.md and B-spec.json were authored."
+  ]
+}

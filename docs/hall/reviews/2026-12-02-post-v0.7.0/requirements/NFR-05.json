@@ -1,0 +1,494 @@
+{
+  "requirement_id": "NFR-05",
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "document_refs": [
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 1395,
+      "end": 1395,
+      "quote": "每个正式可玩设备组合有帧率、帧时间、游戏速度和温度证据；测量方法与默认门槛见第 17 节。未通过性能门槛不能标成该机型“已验证可玩”。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 1401,
+      "end": 1401,
+      "quote": "30FPS 内容典型段平均≥27FPS、p95帧时间≤50ms、1%low≥20FPS；60FPS 对应54/25ms/40。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 1402,
+      "end": 1402,
+      "quote": "每游戏先冻结可测场景、加载排除区间和测量方法，再采集原始帧时间，不事后挑段。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 1403,
+      "end": 1403,
+      "quote": "同时检查游戏逻辑速度，目标 0.95–1.05 倍；呈现帧率高不代表游戏速度正确。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 1404,
+      "end": 1404,
+      "quote": "记录前后段性能及系统热状态，持续过热/降频或明显操作问题保留实验级别。"
+    },
+    {
+      "file": "docs/product/游戏大厅二次开发需求说明书.md",
+      "start": 331,
+      "end": 331,
+      "quote": "连续操作至少 30 分钟，覆盖启动后的可操作场景、一个典型负载场景和一次场景切换；加载区间提前标记，不临时剔除不利帧。"
+    },
+    {
+      "file": "docs/product/游戏大厅二次开发需求说明书.md",
+      "start": 336,
+      "end": 337,
+      "quote": "游戏逻辑推进速度需正常；有可测时间步的游戏默认要求为预期速度的 0.95–1.05。世界内昼夜时钟不是现实计时的替代品。"
+    },
+    {
+      "file": "docs/product/开发计划与验收矩阵.md",
+      "start": 162,
+      "end": 162,
+      "quote": "至少 30 分钟原始帧时间、操作录像、存读档和缺陷记录"
+    },
+    {
+      "file": "docs/engineering/08-quality-governance.md",
+      "start": 79,
+      "end": 83,
+      "quote": "帧时间从实际呈现时点计算，平均 FPS 用实际帧数/测量时间；p95 使用排序后 `ceil(0.95*n)` 位，1% low=`1000 / 最慢 ceil(0.01*n) 个有效帧间隔的平均毫秒数`。"
+    },
+    {
+      "file": "docs/engineering/08-quality-governance.md",
+      "start": 83,
+      "end": 83,
+      "quote": "报告总时长/帧数、加载区间及排除理由；只允许预先声明的非交互加载段单列，游戏内卡顿不能删除。游戏速度基于可验证游戏时钟/逻辑事件，不能仅用渲染 FPS 推断。"
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "start": 23,
+      "end": 23,
+      "quote": "Performance tooling freezes a hashed scene/measurement plan before capture, imports actual presentation data with declared source, records loading exclusions in advance, computes the normative distribution, and binds logic-speed/thermal evidence and artifact identity."
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "start": 25,
+      "end": 25,
+      "quote": "The CSV importer requires paired explicit provenance and never infers an actual callback from legacy relative timestamps. Approximate import downgrades every sample to the approximate source."
+    },
+    {
+      "file": "docs/hall/completion-operations-2026-12-02.md",
+      "start": 76,
+      "end": 76,
+      "quote": "Retain the frozen hash independently in the QA work item before starting. A local timestamp/hash is a reproducibility aid, not a trusted timestamp attestation."
+    },
+    {
+      "file": "docs/hall/completion-operations-2026-12-02.md",
+      "start": 120,
+      "end": 120,
+      "quote": "The output is immutable: original inputs, byte counts/hashes, cold/hot average FPS, nearest-rank p95, `1000 / mean(slowest ceil(N*1%) frame intervals in ms)`, game-speed ratio, thermal summary and a bilingual readme."
+    },
+    {
+      "file": "docs/hall/completion-operations-2026-12-02.md",
+      "start": 122,
+      "end": 122,
+      "quote": "Frame and logic observations must cover the full frozen window after its declared exclusions; only `max(1 second, 1% of expected duration)` of boundary/sample alignment loss is allowed."
+    },
+    {
+      "file": "docs/hall/completion-operations-2026-12-02.md",
+      "start": 124,
+      "end": 124,
+      "quote": "输出始终为 `pending_human_review`，不会自动登记“已验证”。QA 还要检查源轨迹对进程/图层的归属、场景路线、热状态、真实输入、音画、保存与新进程读档、返回、同包双游戏 G0，并上传已审核附件，再填入正式证据接口。"
+    }
+  ],
+  "rules": [
+    {
+      "id": "NFR-05.01",
+      "verdict": "implemented",
+      "confidence": "high for source controls; achieved device performance unverified",
+      "evidence": [
+        {
+          "file": "devtools/hall_perf.py",
+          "start": 139,
+          "end": 151,
+          "reason": "Eligible consecutive actual-presentation intervals are limited to each frozen window and predeclared loading exclusions. The calculator counts retained intervals, sums their actual time, sorts durations, uses nearest-rank ceil(N*.95), and averages the slowest ceil(N*.01) intervals before taking 1000/mean."
+        },
+        {
+          "file": "devtools/hall_perf.py",
+          "start": 23,
+          "end": 31,
+          "reason": "Expected time subtracts clipped exclusions. require_coverage permits only max(1 second, 1% expected) alignment loss; plan_checked enforces sorted, non-overlapping exclusions."
+        },
+        {
+          "file": "devtools/hall_perf.py",
+          "start": 170,
+          "end": 176,
+          "reason": "Frame rows require one declared source, strictly increasing integer clock, capture bounds and a 0/1 presented flag. Nonpresented observations are counted separately; adjacent presented timestamps still include the elapsed time across a dropped observation."
+        },
+        {
+          "file": "devtools/hall_perf.py",
+          "start": 189,
+          "end": 215,
+          "reason": "Both cold and hot windows use normative 30 FPS 27/50/20 or 60 FPS 54/25/40 thresholds. The complete performance flag also requires logic-speed bounds, thermal status <3 and actual presentation source, but acceptance remains pending_human_review."
+        },
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "start": 1249,
+          "end": 1307,
+          "reason": "A verified evidence record requires the three distribution values, logic ratio, target, frozen plan identity/hash, >=1800 seconds, successful input/save reload and exact APK/registry/driver fields."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 513,
+          "end": 526,
+          "reason": "The formal evidence creation path checks attached artifacts are verified, validates exact identity and rejects any reported threshold or 0.95–1.05 logic-speed violation."
+        },
+        {
+          "file": "services/catalog/compatibility.py",
+          "start": 15,
+          "end": 44,
+          "reason": "Verified evidence is reused only for matching APK hash/version, registry, runtime fingerprint/slot, effective approved driver and five capability fields."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 138,
+          "end": 153,
+          "reason": "A matching formal evidence record is needed to return verified; absent proof returns unverified. The calculator does not write these records."
+        },
+        {
+          "file": "services/tests/test_isolated_signer_and_evidence_tools.py",
+          "start": 79,
+          "end": 106,
+          "reason": "Existing tests exercise a synthetic 30 FPS positive control, wrong logic speed and approximate-source negative controls, pending-human status and artifact hashes. Read only; not rerun."
+        }
+      ],
+      "paths_walked": [
+        "main assemble arguments (hall_perf.py:221–230) -> assemble capture/frame validation (154–176) -> frame_metrics (139–151) -> expected_seconds/require_coverage (23–31) -> per-window/default thresholds (189–201) -> combined performance flag/report pending_human_review (202–217).",
+        "Manual QA attachment and formal-entry decision (completion-operations:124) -> OpenAPI createCompatibilityEvidence/EvidenceRecord (openapi:1742–1798; domain:1249–1307) -> endpoint strict JSON/schema/role dispatch (app.py:668–721) -> verified identity/distribution checks (513–526; compatibility.py:15–22) -> evidence_for (25–44) -> compatibility verified/unverified (app.py:138–153) -> Android evaluation merge (HallRepository.kt:188–193) -> cardSupportState (CompatibilityCache.kt:19–23) -> supportLabel/Compatibility (HallApp.kt:524–539)."
+      ],
+      "searched": [
+        {
+          "pattern": "frame_metrics|expected_seconds|require_coverage|thresholds_passed|performance_thresholds_passed|low1",
+          "paths": [
+            "devtools/hall_perf.py",
+            "services/tests/test_isolated_signer_and_evidence_tools.py"
+          ],
+          "result": "Normative arithmetic and default thresholds present. Existing controls cover stable source files, not read-versus-archive input changes."
+        },
+        {
+          "pattern": "createCompatibilityEvidence|EvidenceRecord|evidence_for|game_speed_ratio",
+          "paths": [
+            "services/catalog",
+            "docs/engineering/contracts/domain.schema.json",
+            "docs/engineering/contracts/openapi.json",
+            "services/tests/test_completion_round.py"
+          ],
+          "result": "Schema, authorized formal-entry path, numerical rejection and exact-identity compatibility matching found; no automatic hall_perf report submission/promotion found."
+        }
+      ],
+      "open_questions": [
+        "This verdict is about calculation and admission code, not a claim that any physical game/device meets the numerical targets. User-deferred exact-APK device runs, representative routes and original evidence remain unverified.",
+        "The late-snapshot finding NFR-05-F01 can detach an otherwise correct distribution from the retained raw bytes; the formula itself is not contradicted.",
+        "Coverage measures elapsed consecutive presented intervals, not proof that an external profiler captured every presentation; actual source/process/layer attribution remains explicit human review."
+      ]
+    },
+    {
+      "id": "NFR-05.02",
+      "verdict": "partial",
+      "confidence": "high",
+      "evidence": [
+        {
+          "file": "devtools/hall_perf.py",
+          "start": 54,
+          "end": 80,
+          "reason": "Scene contract freezes game/release, route, 30–120 minute duration, source/method, cold/hot windows, loading reasons and conditions. Exclusions must be sorted/non-overlapping and leave >=60 measurable seconds. freeze creates a new path and canonical SHA-256."
+        },
+        {
+          "file": "devtools/hall_perf.py",
+          "start": 99,
+          "end": 136,
+          "reason": "NVN importer requires paired raw integer @pres_monotonic_ns/@pres_source observations, bounded monotonic order and explicit provenance. Source 1 is rejected by default; --allow-handover downgrades the complete output. It writes a temporary file, fsyncs and links to a nonoverwriting destination."
+        },
+        {
+          "file": "nxnative/dm/android/gfx_vk_present.c",
+          "start": 27,
+          "end": 55,
+          "reason": "Native source/time pair is read under one lock. Source 2 requires a real display-timing record marking actual=1; hand-over begins with actual=0 and reports source 1."
+        },
+        {
+          "file": "nxnative/dm/android/gfx_vk_present.c",
+          "start": 822,
+          "end": 827,
+          "reason": "The actual timing record comes from VkPastPresentationTimingGOOGLE.actualPresentTime."
+        },
+        {
+          "file": "nxnative/dm/gfx/nvn/hle_nvn.c",
+          "start": 1992,
+          "end": 2004,
+          "reason": "Android diagnostic export writes the integer monotonic nanosecond and explicit source fields for the same delayed presentation ticket; the importer does not infer this provenance from relative milliseconds."
+        },
+        {
+          "file": "devtools/hall_perf.py",
+          "start": 154,
+          "end": 202,
+          "reason": "assemble checks the frozen hash and pre-capture time, exact identities, release/source/condition agreement and capture duration, then reads CSVs into memory and calculates results."
+        },
+        {
+          "file": "devtools/hall_perf.py",
+          "start": 203,
+          "end": 216,
+          "reason": "Only after calculations does assemble reopen each input path to copy it and hash the copied bytes. No snapshot/lock or consumed-input hash equality binds these bytes to the data used by the calculations. NFR-05-F01 reproduces the divergence."
+        },
+        {
+          "file": "services/tests/test_isolated_signer_and_evidence_tools.py",
+          "start": 109,
+          "end": 139,
+          "reason": "Existing tests reject a scene edited without updating its frozen hash, incomplete measurement tails and legacy/hand-over provenance; they do not make the input sources immutable during assembly."
+        },
+        {
+          "file": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/nfr05-input-snapshot-race-verified/result.json",
+          "start": 3,
+          "end": 17,
+          "reason": "Independent synthetic writer changed frames between calculation and archival copy. The original report passes at ~30 FPS while replaying the retained hash-valid frames yields 10 FPS and fails."
+        }
+      ],
+      "paths_walked": [
+        "Scene template/QA procedure -> CLI freeze -> read_json -> plan_checked -> canonical digest/exclusive frozen file -> independently retained QA hash before capture -> native display timing record/map -> dm_android_presented_sample -> NVN integer/source TSV -> import-nvn paired provenance checks/approximate downgrade -> exclusive normalized CSV.",
+        "CLI assemble -> read_json(plan/capture) -> plan hash/freeze-before-capture and exact-identity checks -> frame/logic/thermal CSV readers -> window/exclusion/coverage/threshold calculation -> output.mkdir -> copy current source paths -> hash copied bytes -> report. The last copy/hash does not bind to the earlier read.",
+        "Report stays pending_human_review -> reviewer inspects original profiler trace, process/layer, route and loading semantics -> verified uploaded evidence artifacts -> authorized manual compatibility-evidence entry. No report-generation path itself marks a game verified."
+      ],
+      "searched": [
+        {
+          "pattern": "freeze|plan_checked|canonical|frozen_at|plan_sha256|loading_exclusions",
+          "paths": [
+            "devtools/hall_perf.py",
+            "docs/hall/completion-operations-2026-12-02.md",
+            "docs/hall/examples/performance-scene-plan.json"
+          ],
+          "result": "Predeclared plan and retained QA hash workflow implemented; trusted timestamp attestation is explicitly not claimed."
+        },
+        {
+          "pattern": "pres_monotonic_ns|pres_source|dm_android_presented_sample|actualPresentTime|allow_handover",
+          "paths": [
+            "devtools/hall_perf.py",
+            "nxnative/dm/android/gfx_vk_present.c",
+            "nxnative/dm/gfx/nvn/hle_nvn.c",
+            "services/tests/test_isolated_signer_and_evidence_tools.py"
+          ],
+          "result": "Actual/fallback provenance path and strict integer importer found. Software originals require separately attributed Android frame-timeline input, as documented."
+        },
+        {
+          "pattern": "copyfile|file_digest|snapshot|lock|read_json|csv_rows|assemble",
+          "paths": [
+            "devtools/hall_perf.py",
+            "devtools",
+            "services/tests/test_isolated_signer_and_evidence_tools.py",
+            "tests",
+            ".github"
+          ],
+          "result": "Only assemble's post-calculation copy/hash owns the evidence archive. No automatic caller sealing inputs before assemble found; callers are the CLI/manual procedure and tests. The importer's output is nonoverwriting but assemble also accepts externally produced CSVs/JSON."
+        }
+      ],
+      "open_questions": [
+        "Independent code/spec refutation of NFR-05-F01 is pending the parent review. A documented, enforced guarantee that every input is stable before and throughout assemble would refute its workflow reachability; no such enforcement was found.",
+        "Local hashes/timestamps can be replaced by an authorized operator; this is not reported as a cryptographic timestamp defect because the procedure explicitly requires retaining the frozen hash independently and disclaims attestation.",
+        "The normalized-source string cannot prove trace-to-process attribution on its own. Independent reviewer inspection and retained external profiler traces are explicit prerequisites, not absent recorder code.",
+        "A safe implementation would compute from an already retained snapshot, or detect any change between bytes consumed and bytes archived; this review changes no application code."
+      ]
+    },
+    {
+      "id": "NFR-05.03",
+      "verdict": "implemented",
+      "confidence": "high for independent logic-speed calculation; actual game-clock validity unverified",
+      "evidence": [
+        {
+          "file": "devtools/hall_perf.py",
+          "start": 177,
+          "end": 181,
+          "reason": "Logic speed reads its own wall_ns/game_seconds CSV. Wall time is strictly increasing and bounded on the capture clock; game progression must not decrease. Rendered frames are not the source of the logic clock."
+        },
+        {
+          "file": "devtools/hall_perf.py",
+          "start": 189,
+          "end": 201,
+          "reason": "For each frozen cold/hot window, loading-crossing logic intervals are excluded consistently, real wall duration must be >=60 seconds and meet full expected coverage, and game_speed_ratio is total measured game progression divided by total measured wall seconds. A ratio outside inclusive 0.95–1.05 fails the window."
+        },
+        {
+          "file": "devtools/hall_perf.py",
+          "start": 202,
+          "end": 215,
+          "reason": "Both frame and speed thresholds feed the combined performance flag. Logic CSV is an artifact and reports remain pending human review; the snapshot limitation is the shared NFR-05-F01 finding."
+        },
+        {
+          "file": "docs/hall/completion-operations-2026-12-02.md",
+          "start": 92,
+          "end": 103,
+          "reason": "The required logic CSV uses independent measured game-clock/event progression, explicitly forbids deriving it from rendered frame counts, and uses the same integer monotonic clock."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 518,
+          "end": 522,
+          "reason": "Authorized verified evidence entry independently enforces the same 0.95–1.05 bound."
+        },
+        {
+          "file": "services/tests/test_isolated_signer_and_evidence_tools.py",
+          "start": 97,
+          "end": 106,
+          "reason": "Existing parameterized control uses source=vulkan-display-timing with speed=0.8; expected performance false despite 30 FPS. Read, not rerun."
+        }
+      ],
+      "paths_walked": [
+        "Externally measured game clock/event CSV (operations:97–103) -> CLI assemble -> csv_rows -> finite(game_seconds), monotonic wall/game progression and capture bounds (177–181) -> select each frozen window -> remove loading-crossing intervals -> >=60 seconds and require_coverage -> sum(game_delta)/sum(real_wall_seconds) (191–198) -> inclusive speed gate combined with frame thresholds (199–202) -> pending report + raw logic artifact (205–217).",
+        "Human validates that the chosen observable represents normal expected logic speed -> formal EvidenceRecord requires game_speed_ratio (domain.schema.json:1261–1269) -> authorized endpoint/schema -> service rejects ratio outside 0.95–1.05 (app.py:518–522) -> exact identity evidence_for -> matching verified compatibility only."
+      ],
+      "searched": [
+        {
+          "pattern": "wall_ns|game_seconds|game_speed_ratio|Logic speed|0.95|.95|1.05",
+          "paths": [
+            "devtools/hall_perf.py",
+            "services/catalog/app.py",
+            "docs/engineering/contracts/domain.schema.json",
+            "services/tests/test_isolated_signer_and_evidence_tools.py",
+            "docs/hall/completion-operations-2026-12-02.md"
+          ],
+          "result": "Separate logic observation, full-window denominator, speed gate, raw retention and manual clock-validity review found; no implementation deriving game speed from rendered FPS found."
+        }
+      ],
+      "open_questions": [
+        "No physical game-clock/event dataset was supplied or run. The tool cannot establish that a claimed clock observable is correct; reviewer source and route validation remain required.",
+        "Sparse endpoints can establish an aggregate interval ratio, not every transient logic fluctuation. Neither a specific sampling frequency nor per-tick tolerance is specified, so no additional code defect is inferred.",
+        "NFR-05-F01 also applies if logic.csv changes after parsing: the ratio can become detached from archived logic bytes. It is one common input-snapshot defect, not a separate finding."
+      ]
+    },
+    {
+      "id": "NFR-05.04",
+      "verdict": "implemented",
+      "confidence": "high for source and human-review workflow; physical thermal stability unverified",
+      "evidence": [
+        {
+          "file": "devtools/hall_perf.py",
+          "start": 58,
+          "end": 68,
+          "reason": "A scene plan requires separate non-overlapping cold and hot windows, >=60 usable seconds after exclusions, plus explicit rendering, power, ambient, charging and cooling conditions."
+        },
+        {
+          "file": "devtools/hall_perf.py",
+          "start": 182,
+          "end": 187,
+          "reason": "Thermal rows preserve same-clock wall time, Android status 0..6, bounded finite battery temperature and nonnegative CPU/GPU frequencies. At least initial/final observations are required within 30 seconds of capture boundaries."
+        },
+        {
+          "file": "devtools/hall_perf.py",
+          "start": 189,
+          "end": 215,
+          "reason": "Cold and hot performance/logic metrics are both computed. Any sampled status >=3 prevents the combined tool pass; initial/final/maximum status and original thermal CSV are retained. This is a conservative tool condition, not a claim that one battery temperature proves throttling."
+        },
+        {
+          "file": "docs/hall/completion-operations-2026-12-02.md",
+          "start": 103,
+          "end": 103,
+          "reason": "The workflow additionally calls for intermediate samples identifying sustained heating and manually inspected throttling, documenting unavailable frequency measurements. It does not claim that two boundary samples alone establish thermal safety."
+        },
+        {
+          "file": "docs/hall/completion-operations-2026-12-02.md",
+          "start": 124,
+          "end": 124,
+          "reason": "Human inspection of thermal state, real input, audio/video, save/new-process reload, return and G0 is mandatory before formal evidence registration; report output never automatically verifies the game."
+        },
+        {
+          "file": "services/admin/app.js",
+          "start": 14,
+          "end": 14,
+          "reason": "Evidence editor defaults to result experimental, zero duration, no attachment and false input/save reload. It does not turn tool output into verified evidence."
+        },
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "start": 1147,
+          "end": 1307,
+          "reason": "Formal record carries controlled evidence references and input/save assertions with metric fields. Thermal trajectory and operational issues are reviewed from attachments; the service schema is not an automated thermal classifier."
+        },
+        {
+          "file": "docs/hall/data/requirement-acceptance.json",
+          "start": 2946,
+          "end": 2976,
+          "reason": "All four NFR-05 subrules remain unverified_current_candidate with empty evidence, consistent with deferred phone acceptance."
+        }
+      ],
+      "paths_walked": [
+        "Plan windows/conditions -> freeze -> assemble exact conditions and duration -> thermal csv_rows -> status/temperature/frequency/order/bounds validation -> initial/final observations within 30 seconds -> separate cold/hot frame and logic calculations -> all windows pass AND max sampled status<3 AND actual source -> report initial/final/maximum plus thermal.csv, always pending_human_review.",
+        "Manual QA inspects intermediate thermal/frequency/source data, sustained overheating/throttling, operability, input/audio/save/reload/return/G0 (operations:103,124) -> retain experimental when these fail -> upload reviewed attachment -> manual authorized compatibility-evidence result -> formal schema and numerical/exact-identity gates -> exact matching compatibility status. No automatic tool-to-service thermal acceptance is asserted."
+      ],
+      "searched": [
+        {
+          "pattern": "cold|hot|thermal|battery_celsius|cpu_khz|gpu_khz|maximum_status|status.*3|pending_human_review",
+          "paths": [
+            "devtools/hall_perf.py",
+            "docs/hall/completion-operations-2026-12-02.md",
+            "services/tests/test_isolated_signer_and_evidence_tools.py"
+          ],
+          "result": "Both windows, initial/final raw thermal observations, conservative maximum-status condition, manual intermediate/throttle inspection and pending acceptance found."
+        },
+        {
+          "pattern": "EvidenceRecord|evidence_object_ids|thermal|game_speed_ratio|compatibility-evidence|NFR-05",
+          "paths": [
+            "docs/engineering/contracts/domain.schema.json",
+            "services/catalog",
+            "services/admin/app.js",
+            "docs/hall/data/requirement-acceptance.json"
+          ],
+          "result": "Formal service trusts authorized QA's reviewed attachment/result; it does not parse arbitrary evidence attachments or classify sustained overheating. Current NFR-05 ledger is still unverified; this explicit human acceptance boundary is not reported as missing device code."
+        }
+      ],
+      "open_questions": [
+        "Exact-device battery/system status, sustained throttling, frequency availability, initial/hot performance and real operability require deferred device evidence. No universal battery Celsius threshold is invented.",
+        "Only boundary thermal samples are mechanically required; intermediate sample sufficiency and operability are documented human review responsibilities. The conditional performance flag is not formal thermal acceptance.",
+        "The code's any-sampled-status>=3 rejection is stricter than a sustained-overheat test, and explicitly documented in the operating procedure; no undocumented stronger-than-spec finding is raised.",
+        "NFR-05-F01 also applies to rewritten thermal.csv or capture/plan JSON, but the probe intentionally changes only frames.csv and makes no thermal-device claim."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "NFR-05-F01",
+      "priority": "P2",
+      "title": "Calculate performance from the same input snapshot that is archived",
+      "trigger": "An input file is rewritten after assemble parses/calculates it at hall_perf.py:154–202 and before that path is reopened for copy/hash at 205–210. No in-tool snapshot, stable-file lock or consumed-byte/hash comparison prevents this. A concurrent exporter/operator is the precondition; no untrusted remote attacker is assumed.",
+      "consequence": "The bundle can carry a passing performance summary and valid artifact hashes while the retained raw data reproduces a failing result. Hash verification alone cannot detect the discrepancy because the hashes describe the later copied bytes. This breaks evidence reproducibility and can mislead downstream human QA. It does not automatically mark a game verified; the report remains pending_human_review and independent replay can detect it.",
+      "evidence": [
+        "devtools/hall_perf.py:154–202 reads/validates all inputs and calculates the metrics.",
+        "devtools/hall_perf.py:203–216 subsequently copies the current source paths and hashes only the copied bytes, while building the report from prior in-memory values.",
+        "services/tests/test_isolated_signer_and_evidence_tools.py:98–106 validates artifact hashes with stable sources but never replays the archived bytes or changes a source during assembly.",
+        "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/nfr05-input-snapshot-race.py:54–95 models an independent writer synchronized immediately before the first copy, then reassembles the retained files without the hook.",
+        "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/nfr05-input-snapshot-race-verified/result.json:4–17 records unequal consumed/archived frame hashes, a valid retained manifest hash, original ~30 FPS/pass and retained replay 10 FPS/fail."
+      ],
+      "spec_basis": [
+        "NFR-05.02, docs/product/产品需求细则.md:1402 — freeze measurable scene/method/exclusions before collecting raw frame times; no post-hoc sample selection.",
+        "docs/engineering/08-quality-governance.md:83 — calculate from actual presentation intervals and report durations/frame counts/exclusions.",
+        "ADR0014:23 — normative distributions, logic/thermal evidence and artifact identity must be bound.",
+        "docs/hall/completion-operations-2026-12-02.md:120 — immutable output with original inputs and their byte counts/hashes is the declared reproducibility mechanism."
+      ],
+      "classification": "source_defect_candidate; reproducible evidence snapshot divergence; independent code/spec challenge pending",
+      "validation": "Executed only the isolated synthetic probe with standard-library Python and unchanged devtools/hall_perf.py. A separate thread overwrote a 30 FPS complete synthetic frame CSV with a 10 FPS complete CSV when the probe paused the first archival copy. The original report had performance_thresholds_passed=true at 29.999999999999996 FPS; reassembling exactly the retained bundle inputs had false at 10.0 FPS. The frames.csv artifact hash matched its retained bytes. Both reports said pending_human_review. Probe command: python -B docs/hall/reviews/2026-12-02-post-v0.7.0/probes/nfr05-input-snapshot-race.py docs/hall/reviews/2026-12-02-post-v0.7.0/probes/nfr05-input-snapshot-race-verified. Existing test suite, device and real game were not run. An initial probe-only exact-float assertion was changed to isclose and the definitive run exited 0; the first synthetic directory is retained separately.",
+      "possible_refutation": [
+        "An enforced caller contract could make all five inputs stable snapshots before and throughout assemble; provide that caller/enforcement. Current CLI and operating procedure use ordinary paths and do not establish it.",
+        "Under stable input paths, calculations match the retained evidence; the finding is conditional on a concurrent/replaced input, not a normative-formula error.",
+        "The procedure's private run directory, manual trace review and pending_human_review reduce exposure and impact, but do not compare archived bytes with the consumed bytes.",
+        "The probe pauses copyfile only to schedule the deterministic boundary; it changes no production parsing, calculation or hashing. The final replay uses the normal unhooked assembler on the archived files.",
+        "Independent replay catches the mismatch before formal QA admission. If the required workflow always performs and enforces replay, show that path; no such automatic replay was found."
+      ]
+    }
+  ],
+  "not_checked": [
+    "Other requirements, general renderer/game correctness, production security, full compatibility applicability policy and complete product acceptance.",
+    "No Docker, WSL, VM, emulator, USB/ADB, browser, game/device run, HTTP service deployment, publication, application edit or Git operation.",
+    "Existing performance/evidence/admission tests were read, not rerun; no full suite. Only a benign synthetic input-race probe ran under this review's output/probes directory.",
+    "No original game, profiler trace, logic-clock source, physical thermal/frequency samples, audio/input/save/reload data or real exact-APK performance acceptance was collected.",
+    "No durability/power-loss, OS-enforced read-only storage or network filesystem semantics test. Output no-overwrite behavior is distinguished from physical write protection.",
+    "The parent-supplied source revision and existing scope.json identify this review; no Git inspection was performed. Read hall_perf.py SHA-256: 9c54d90806f6d43185b9064c3a862096354e4aad5fc0e76bdc87bc137bda0e9a."
+  ],
+  "unverified": [
+    "Physical 30/60 FPS target achievement, representative scenes, full >=30-minute actual operation, logic observable correctness, thermal stability and usability remain deferred by the user; these are not reported as missing implementation.",
+    "The v0.7.0 product identity is 2cd581af9156dd66da65caad1b9d604884c65725; source review identity is 138ec6abf22c541649f1af2a0102c1f5a7e4bcd0. The synthetic probe is neither product/device evidence nor grounds for changing any acceptance state.",
+    "NFR-05-F01 is validated by direct source ordering plus synthetic observation, but awaits independent code and specification refutation by the parent review.",
+    "Concurrent input replacement frequency in a real QA workflow is unmeasured. No actual false production promotion, thermal incident, malicious actor, lost game data or numerical-formula defect is asserted."
+  ]
+}

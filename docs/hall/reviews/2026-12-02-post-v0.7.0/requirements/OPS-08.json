@@ -1,0 +1,234 @@
+{
+  "requirement_id": "OPS-08",
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "product_source_revision": "2cd581af9156dd66da65caad1b9d604884c65725",
+  "review_date": "2026-12-02",
+  "scope": "Read-only source review of all four rules; revision identities supplied by the parent. Only an isolated native, in-memory service-function probe ran. Findings are candidates awaiting independent challenge; no acceptance status is promoted.",
+  "document_refs": [
+    {"file":"docs/product/产品需求细则.md","start":1280,"end":1280,"quote":"可查看目录、下载会话、失败原因、内容 CDN 可用性和发布状态；区分玩家取消、网络失败、安装失败和运行失败，避免把它们计为同一种故障。"},
+    {"file":"docs/product/产品需求细则.md","start":1286,"end":1286,"quote":"面板分开统计传输失败、校验失败、安装失败、启动失败、运行崩溃和用户取消。"},
+    {"file":"docs/product/产品需求细则.md","start":1287,"end":1287,"quote":"观察链接续签率、Range 异常、CDN 可用性、任务重试与安装空间失败，定义告警负责人。"},
+    {"file":"docs/product/产品需求细则.md","start":1288,"end":1288,"quote":"聚合按精确版本和支持设备分组，不能把全站均值覆盖某款游戏持续失败。"},
+    {"file":"docs/product/产品需求细则.md","start":1289,"end":1289,"quote":"真实周期不足只显示样本与观察窗口，不提前宣称月可用率达标。"},
+    {"file":"docs/engineering/decisions/0014-health-admission-signing-and-operations.md","start":3,"end":3,"quote":"Phone and actual deployment acceptance remain deferred. Original requirement and acceptance identities are preserved."},
+    {"file":"docs/engineering/decisions/0014-health-admission-signing-and-operations.md","start":19,"end":19,"quote":"Attempts, phases, outcomes, cancellations, retries and waits are deduplicated; voluntary samples and server authorization requests have separate denominators. Aggregates use controlled release/version/device buckets; exact hashes remain restricted detail."},
+    {"file":"docs/hall/completion-round-2026-12-02.zh-CN.md","start":48,"end":50,"quote":"阶段开始和结束可能因离线、退出、队列丢弃而缺失，分组表直接呈现各计数，不伪造全量成功率。服务端 download_authorization / url_renewal 的 HTTP 计数与客户端自愿样本分开；前者也不是所有玩家的安装或游玩成功率。"},
+    {"file":"docs/hall/completion-round-2026-12-02.zh-CN.md","start":52,"end":56,"quote":"目录 p95 与错误率明确为当前 API 进程、300 秒配置窗口、最多 10000 条；后台同时显示实际覆盖时长、进程身份和容量截断。"},
+    {"file":"docs/hall/completion-operations-2026-12-02.md","start":68,"end":72,"quote":"Unconfigured is explicit, not success. Checked-in alert rules persist open/resolved states in the operations dashboard; real oncall identities and external notification routes/drills are deployment work."},
+    {"file":"docs/engineering/07-build-release-operations.md","start":113,"end":113,"quote":"失败分母包含用户真实尝试，用户取消和系统暂停单列，不删除失败记录美化成功率。"}
+  ],
+  "rules": [
+    {
+      "id":"OPS-08.01",
+      "verdict":"partial",
+      "confidence":0.97,
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Preferences.kt","start":13,"end":18,"reason":"usageMetrics and diagnostic consent are separate and default false."},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":343,"end":344,"reason":"Separate explicit opt-in explains bounded records, retention and participant-only scope."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":45,"end":59,"reason":"Transfer starts/results and phase-based hash/install/transfer failures are emitted, with stable error codes and retry waiting."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":98,"end":101,"reason":"Successful cancellation cleanup emits a distinct cancel/cancelled observation."},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt","start":79,"end":89,"reason":"Session phases map separately to launch, runtime and cancellation outcomes."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt","start":39,"end":89,"reason":"Bounded outbox, attempt/phase/outcome identity, persistent dedup facts, batch upload and retry worker; F01 identifies an opt-out/re-opt-in identity conflict."},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","start":166,"end":210,"reason":"Preflight precedes creation of a persisted session and the release-bearing runtime context; F03 covers a known installed version failing this preflight."},
+        {"file":"services/catalog/metrics.py","start":42,"end":103,"reason":"Consented observations are validated, retained, counted and exposed by category/outcome/source; this is now actual aggregation, unlike the old review."},
+        {"file":"services/admin/app.js","start":30,"end":42,"reason":"Health summary is fetched and category/outcome counts are rendered in an explicit table."}
+      ],
+      "paths_walked":[
+        "HallApp.kt:343-344 -> UsageObservations.consent:20-26 -> Preferences.boolean/get:13-15; initialize HallRepository.kt:149 -> resume:28 -> constrained one-time and periodic jobs:29-37.",
+        "TransferWorker.doWork:19-28 / TransferJobService.kt:39-55 -> TransferRunner.run:30-65 -> transfer:66-70 -> record:39-64 -> Room Fact outbox/dedup (Database.kt:73-79). Transfer attempt includes task id, commandGeneration and failures; manual resume increments generation (Database.kt:46), automatic failure increments failures (:49).",
+        "TransferRunner.perform:177-246 -> full hash check:238-240 -> hash success/install start/install success:243-246; catch:51-59 emits phase-specific failure. cancel:98-101 -> Installation.cancel -> cancel/cancelled.",
+        "SessionController.beginLaunch:166-210 -> HallRepository.preflightUnderOperationLock:355-372 -> createSessionUnderOperationLock:335-340 -> runtime_prepared:205; native event receive:237-265 / finish:295-320 -> recordSessionDiagnostic:69-89 -> UsageObservations.record.",
+        "UsageObservationWorker.doWork:85-89 -> flush:72-81 -> Api.request:106-110 / send:135-150 -> POST /v1/observations (extensions-v1.1.json:667-706) -> app.endpoint:668-748 (contract/auth/rate/idempotency/transaction) -> dispatch:179-180 -> metrics.accept:42-84 -> OperationalCounter:65-74 -> readHealthSummary:457-475 -> metrics.summary:87-103 -> admin.load/render/metricTable:24-42."
+      ],
+      "searched":[
+        {"pattern":"UsageObservations|recordSessionDiagnostic|launch_failed|fatal_error|crashed|cancelled","paths":["android/app/src/main/java/org/nsa/hall/data","android/app/src/main/java/org/nsa/hall/runtime","android/app/src/main/java/org/nsa/hall/transfer"],"result":"Followed all observation producers and terminal mapping; no release recovery fallback exists in record() for a preflight failure with blank caller release."},
+        {"pattern":"usage|observation","paths":["android/app/src/test","android/app/src/androidTest"],"result":"No Android outbox/consent integration regression found in these test trees. This is a bounded test search, not a claim about external tests."},
+        {"pattern":"submitUsageObservations|observation|OperationalCounter|delivery_metrics","paths":["services/catalog","services/admin","services/tests/test_completion_round.py","docs/engineering/contracts"],"result":"Actual API, dedup/retention and dashboard consumers found; existing tests cover unchanged replay and changed-body rejection, not re-opt-in regeneration."}
+      ],
+      "open_questions":[
+        "F01 and F03 await independent challenge. Android opt-out/re-opt-in and preflight scenarios were traced but not executed on a device.",
+        "Default opt-out, bounded loss, offline delay and incomplete starts/terminals are intentional documented sample limits, not findings or inferred all-user denominator failures."
+      ]
+    },
+    {
+      "id":"OPS-08.02",
+      "verdict":"partial",
+      "confidence":0.98,
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":117,"end":145,"reason":"Storage waiting, renewal start and Range observations exist; Range success is emitted solely from status 206 before protocol validation (F02)."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":204,"end":221,"reason":"The actual byte transfer subsequently checks 206 Content-Range, ETag, encoding and chunk hash. F02 is accounting, not acceptance of invalid content."},
+        {"file":"services/catalog/app.py","start":656,"end":665,"reason":"Every recognized download/renew operation is separately counted as a server HTTP success/failure, including denied requests; these are not client install outcomes."},
+        {"file":"services/catalog/operations_health.py","start":16,"end":58,"reason":"Actual urllib transport performs bounded origin GET/hash and Range/ETag checks on one configured verified small artifact; explicit unconfigured state."},
+        {"file":"services/catalog/operations_health.py","start":61,"end":96,"reason":"Configured thresholds consume authorization counters, origin failures, heartbeat and retention; open/resolved states are persisted with owner/routing metadata."},
+        {"file":"services/config/alert-rules.json","start":2,"end":10,"reason":"oncall owner role; dashboard notification route; external route is deployment_required. Thresholds: 300s/20 samples/5%, 2 probe failures, 120s heartbeat and 3 retention failures."},
+        {"file":"services/worker/main.py","start":236,"end":268,"reason":"Maintenance thread invokes monitoring every 30 seconds; probe itself uses a 60-second eligibility guard, independently of verification jobs."},
+        {"file":"services/admin/app.js","start":38,"end":42,"reason":"Dashboard exposes full health JSON including alerts and an explicit origin-only probe description."}
+      ],
+      "paths_walked":[
+        "HallRepository.grant:241-243 -> /v1/download-sessions -> dispatch createDownloadSession:265-285; TransferRunner.response:133-145 -> expiredUrl (TransferProtocol.kt:56-61) -> renewal endpoint -> dispatch renewDownloadSession:286-292; boundary:656-665 -> separate server counters -> metrics.summary:87-103 -> dashboard.",
+        "TransferRunner.space:117-123 -> storage/waiting; run catch:51-59 -> retry/waiting; response:145 -> range outcome -> perform:208-221 -> TransferProtocol.range:38-45 / completeAfter416Checked:63-67 -> failure catch. F02 concerns the ordering and missing corrected range event.",
+        "worker.main:263 -> MaintenanceLoop.run:241-252 -> operations_health.maintain:94-96 -> probe:23-58 -> Platform.signed_url (app.py:95-102) -> Objects.presign (storage.py:85-86) in production or sealed local object URL -> transport:16-20 (NoRedirect, 15s timeout, <=65536 bytes) -> GET/hash/206 range/ETag -> durable delivery_probe.",
+        "maintain -> alerts:61-91 -> OperationalCounter server authorization totals + delivery_probe + worker_heartbeat + maintenance_health.summary -> operational_alert state -> app.readHealthSummary:475 -> dashboard JSON. Rules source is services/config/alert-rules.json:2-10.",
+        "retention path: MaintenanceLoop -> maintenance:216-225 -> _maintenance:166-173 -> metrics.reap:106-108; raw observations and counters expire after seven days."
+      ],
+      "searched":[
+        {"pattern":"renewal|range|retry|storage|UsageObservations","paths":["android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","android/app/src/main/java/org/nsa/hall/data/HallRepository.kt"],"result":"All named event producers exist; range response status is recorded before validation and no range/failed correction is emitted for rejected 206 metadata."},
+        {"pattern":"probe|alerts|maintain|heartbeat|owner_role|notification_mode","paths":["services/catalog/operations_health.py","services/worker/main.py","services/config/alert-rules.json","services/admin/app.js"],"result":"Executable probe, worker caller, persistence, thresholds and owner-role/dashboard routing found."},
+        {"pattern":"Range|HTTP_RANGE_MISMATCH|CHUNK_HASH_MISMATCH","paths":["android/app/src/test/java/org/nsa/hall/TransferBoundaryTest.kt","android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt"],"result":"Existing host test explicitly rejects wrong Content-Range under 206. Read only; not rerun."}
+      ],
+      "open_questions":[
+        "F02 awaits independent challenge. Origin probing is not CDN-edge, phone-network, large-object or gameplay acceptance; those explicitly deferred measurements are not source omissions.",
+        "Real oncall identities, external destinations, delivery of notifications, threshold suitability and alert drills remain deployment acceptance. No message was sent.",
+        "Server URL-renewal HTTP counts provide the request denominator; repeated chunks/renewal-start signals use attempt-level client dedup and must not be divided into a per-request renewal rate."
+      ]
+    },
+    {
+      "id":"OPS-08.03",
+      "verdict":"partial",
+      "confidence":0.97,
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt","start":44,"end":53,"reason":"Events carry release/game, app versionCode, exact APK hash and a controlled coarse API/GPU/RAM/page bucket."},
+        {"file":"services/catalog/metrics.py","start":16,"end":22,"reason":"Service validates bounded fixed-vocabulary device buckets rather than accepting arbitrary high-cardinality device labels."},
+        {"file":"services/catalog/metrics.py","start":59,"end":81,"reason":"Release/game/access validation; only registered App versionCode becomes a version bucket, otherwise unregistered; exact APK hash stays in restricted raw observation."},
+        {"file":"services/catalog/metrics.py","start":87,"end":103,"reason":"Counters are grouped by release/version/device/category/outcome/source with admin release scope, 500-row limit and explicit truncation."},
+        {"file":"services/catalog/app.py","start":286,"end":292,"reason":"Renewal has a trusted existing download row and exact release before an authoritative denial can occur."},
+        {"file":"services/catalog/app.py","start":721,"end":723,"reason":"metric_release is assigned only after a successful dispatch; error responses bypass it (F04)."},
+        {"file":"services/catalog/app.py","start":656,"end":662,"reason":"The failed server request is counted with release_id empty rather than the already-known release."},
+        {"file":"services/admin/app.js","start":33,"end":36,"reason":"Dashboard has explicit source/App version/device/release columns, not just a site mean."}
+      ],
+      "paths_walked":[
+        "record:44-53 -> actual DeviceCapabilities.read via HallRepository.capability:240 -> fixed device bucket + release + App identity -> accept:55-81 -> registered-version lookup -> OperationalCounter composite key (db.py:65-74) -> summary:90-103 -> metricTable:33-36.",
+        "readHealthSummary app.py:457-475 -> metrics.summary actor scope -> catalogue_query.admin_scope -> grouped exact release_id and controlled version/device; no requirement for arbitrary APK hashes as metric labels is inferred because ADR 0014:19 explicitly keeps hashes in restricted detail.",
+        "Valid owned renewal -> endpoint execute app.py:685-690 -> dispatch renew:287-291 (load download/release, then reject blocked/expired/revoked grant) -> exception response:738-750 -> boundary counter:656-662 with unset metric_release -> summary global-empty-release branch:90-92 -> grouped rows:93-101. Successful and idempotency-replay paths were also read (app.py:708-723)."
+      ],
+      "searched":[
+        {"pattern":"device_bucket|app_build_id|app_version|unregistered|group_by|admin_scope","paths":["android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt","services/catalog/metrics.py","services/catalog/db.py","services/admin/app.js"],"result":"Controlled grouping and scope enforcement are present; exact hashes are intentionally raw-detail fields."},
+        {"pattern":"metric_release|metric_counter|createDownloadSession|renewDownloadSession","paths":["services/catalog/app.py"],"result":"Only one metric_release assignment exists, after successful dispatch; known-release error paths never populate it. F04 is attributable server error grouping, not absent opt-out clients or anonymous malformed request attribution."}
+      ],
+      "open_questions":[
+        "F04 awaits independent challenge. Server request counters intentionally have no client device/App bucket and must remain distinct from voluntary client outcomes; that design alone is not a finding.",
+        "Fixed coarse device buckets do not certify that a device is supported. Actual support evidence and exact APK compatibility admission belong to their separate requirements."
+      ]
+    },
+    {
+      "id":"OPS-08.04",
+      "verdict":"implemented",
+      "confidence":0.99,
+      "evidence":[
+        {"file":"services/catalog/app.py","start":82,"end":85,"reason":"Catalogue samples are a 10000-entry process-local deque with process start and random instance identity."},
+        {"file":"services/catalog/app.py","start":457,"end":475,"reason":"Health response returns 300s configured window, sample count, actual retained observation span, this-process scope, instance and truncation; no monthly uptime claim."},
+        {"file":"services/catalog/app.py","start":647,"end":655,"reason":"Actual catalogue response statuses and durations are collected; capacity truncation is explicitly retained for the configured window."},
+        {"file":"services/catalog/metrics.py","start":87,"end":103,"reason":"Delivery window is server-received minute; separate client/server sources, all_user_rate_available=false and explicit missing-start/offline/opt-out/drop caveat."},
+        {"file":"services/admin/app.js","start":34,"end":42,"reason":"Dashboard shows denominator note and process/coverage/capacity warning; warns against inferring complete-window availability from restart or low traffic."},
+        {"file":"docs/engineering/contracts/domain.schema.json","start":1566,"end":1650,"reason":"Machine contract requires window, scope, sample rows, source, count, denominator note and all_user_rate_available=false."},
+        {"file":"docs/hall/completion-round-2026-12-02.zh-CN.md","start":48,"end":56,"reason":"Explicitly limits participant data and origin probe scope, and disclaims full five-minute/monthly availability acceptance."}
+      ],
+      "paths_walked":[
+        "create_app -> Platform initialization app.py:82-85 -> request boundary:647-655 -> readHealthSummary:459-472 -> sample_coverage/catalogue_samples/p95/error_rate -> dashboard:38-42.",
+        "client events -> service accept received_at/counter minute:metrics.py:52-84 -> summary bounded window and server_received_minute:87-103 -> dashboard denominator note/table:33-36; no conversion of starts/terminals into an all-user success rate.",
+        "operations_health.probe:32 -> origin-only scope/unconfigured -> health-summary:474 -> explicit dashboard limitation:42; monthly API availability and public CDN acceptance are not derived from these signals."
+      ],
+      "searched":[
+        {"pattern":"sample_coverage|catalogue_samples|actual_coverage|truncated|instance_id|all_user_rate_available|denominator_note|monthly|月","paths":["services/catalog/app.py","services/catalog/metrics.py","services/admin/app.js","docs/hall/completion-round-2026-12-02.zh-CN.md","docs/hall/completion-operations-2026-12-02.md"],"result":"Configured window and actual sample coverage are separate; process scope/truncation and voluntary denominator limits are displayed. No monthly target-achieved claim found in the reviewed paths."}
+      ],
+      "open_questions":[
+        "Implemented here means source behavior, not proof of a real monitored month, production p95, multi-process coverage or an accepted SLO.",
+        "The catalogue error rate counts HTTP >=500 within observed requests; it is not DNS/TLS, external reachability or outage-duration availability. The displayed sample count and coverage prevent promoting it to monthly uptime."
+      ]
+    }
+  ],
+  "findings":[
+    {
+      "id":"OPS-08-F01",
+      "priority":2,
+      "title":"关闭再开启统计后，同次任务重跑可使整批上报持续被拒绝",
+      "trigger":"统计已开启且 transfer/started 已上传；同一安装身份关闭再开启统计，清空 usage-seen。一个未终止任务因网络或空间条件等待后自动重跑，commandGeneration/failures 未变，再次记录 transfer/started。事件 ID 相同，occurred_at 改为当前时间；发行仍可见或有有效授权，事件仍在七天窗口内。",
+      "consequence":"服务器把它判为同 ID 不同内容而拒绝整批。flush 仅成功后删记录，因而冲突事件继续留在前 50 条；同批正常事件也回滚，多轮重试/周期补传无法排除这个记录，直到记录过期、队列被清除或相关上下文改变。影响可选样本完整性，不影响字节传输的校验正确性。",
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt","start":20,"end":26,"reason":"Opt-out deletes both outbox and dedup via usage-%."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt","start":41,"end":60,"reason":"ID omits timestamp, but recreated body uses Instant.now; seen is the only local suppression."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt","start":66,"end":89,"reason":"Attempt uses task id/generation/failures; failed batch is not dequeued; immediate/periodic upload retries retain it."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":45,"end":49,"reason":"Interrupted waiting can rerun the same attempt without transferFailure increment."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt","start":24,"end":28,"reason":"Runner retry returns WorkManager retry; no generation change is made here."},
+        {"file":"services/catalog/metrics.py","start":62,"end":67,"reason":"Actual immutable-event dedup fingerprints the whole event and rejects a changed timestamp."},
+        {"file":"services/catalog/app.py","start":721,"end":748,"reason":"Dispatch exception prevents commit and is returned as REQUEST_INVALID/422."},
+        {"file":"docs/hall/reviews/2026-12-02-post-v0.7.0/probes/ops08_dedup_probe.json","start":8,"end":39,"reason":"Actual accept(): identical replay duplicates=1; changed occurred_at rejected; raw/count totals remain 1 after a fresh event plus poison, while fresh event alone accepts."}
+      ],
+      "spec_basis":["OPS-08.01, docs/product/产品需求细则.md:1286","ADR 0014:19 requires deduplicated attempts/phases/outcomes and bounded outbox; intentional opt-out does not authorize regenerated valid opt-in events poisoning later batches."],
+      "classification":"implementation-defect candidate; source-confirmed mechanism and isolated server-function reproduction",
+      "validation":{"executed":"One native Python probe used actual catalog.metrics.accept and in-memory SQLite; no HTTP/network/Android. First accepted=1; identical replay duplicates=1; same ID/new occurred_at raised ValueError; mixed batch rolled back; fresh event alone accepted=1.","android_limit":"Toggle, scheduling and regenerated payload behavior are source-traced, not device-measured.","probe":"docs/hall/reviews/2026-12-02-post-v0.7.0/probes/ops08_dedup_probe.py"},
+      "possible_refutation":["Demonstrate that every automatic rerun after re-opt-in advances generation/failures, or rotates event identity, before record() can run; current Interrupted and worker retry paths do neither.","An unchanged queued payload replays safely; the finding requires deletion of seen state followed by regeneration, not ordinary network retry.","An expired/inaccessible release is discarded before dedup and avoids this particular rejection; the trigger explicitly keeps access and retention valid."]
+    },
+    {
+      "id":"OPS-08-F02",
+      "priority":2,
+      "title":"Range 统计在验证 Content-Range 前把错误 206 记为成功",
+      "trigger":"已同意统计的任务收到 HTTP 206，但 Content-Range 的起止或总长度与所请求分块不符；发行仍有权上报。",
+      "consequence":"response() 先记 range/succeeded；perform() 随后严格拒绝并记 transfer/failed + HTTP_RANGE_MISMATCH。聚合表不保留错误码维度，也没有 range/failed 更正，故 Range 异常面板留下成功计数；实际资源不会因此被接受。",
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":133,"end":146,"reason":"Only HTTP status decides range success before response is returned."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":204,"end":213,"reason":"Content-Range validation happens later in perform()."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferProtocol.kt","start":38,"end":45,"reason":"Wrong Content-Range under 206 throws HTTP_RANGE_MISMATCH; transfer rejection remains correct."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":51,"end":59,"reason":"Catch emits transfer/failed for downloading, not range/failed."},
+        {"file":"services/catalog/metrics.py","start":80,"end":102,"reason":"Aggregates use category/outcome, not error code; restricted raw event detail does not correct the range category count."},
+        {"file":"android/app/src/test/java/org/nsa/hall/TransferBoundaryTest.kt","start":25,"end":32,"reason":"Existing read-only host test recognizes wrong 206 offsets as a rejected protocol response."}
+      ],
+      "spec_basis":["OPS-08.02, docs/product/产品需求细则.md:1287: 观察 Range 异常。"],
+      "classification":"implementation-defect candidate; outcome-accounting error only",
+      "validation":{"executed":"No Android or HTTP fault injection. Ordered source trace plus existing Range rejection test was read only.","guard":"Do not reinterpret this as disabled byte validation, corrupted installation, or a flaw in the independent origin probe; that probe validates Content-Range before declaring healthy."},
+      "possible_refutation":["Show a production consumer that turns the later HTTP_RANGE_MISMATCH into a range failure in this dashboard; current OperationalCounter and metricTable do not do so.","If range/succeeded were explicitly specified as HTTP status receipt only, a separate validated Range-anomaly aggregate would still be needed to satisfy OPS-08.02; none was found in the reviewed consumer chain."]
+    },
+    {
+      "id":"OPS-08-F03",
+      "priority":2,
+      "title":"已安装版本在启动预检失败时不会进入启动失败统计",
+      "trigger":"玩家已同意统计，对已存在且可识别的 activeRelease 点击启动；完整安装和策略可用，但预检因运行空间低于要求而失败（同样适用于已识别安装的其他预检拒绝）。这里不包含无游戏、无安装或任意坏 ID 的请求。",
+      "consequence":"preflight 在 createSession 前抛错；finish 读不到 session，向 recordSessionDiagnostic 传空 release，UsageObservations.record 直接返回。即使联网且自愿上报仍永远没有该已知版本的 launch/failed，面板只涵盖进入 session 后的失败。",
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":355,"end":372,"reason":"Preflight already resolves game and exact install, then checks runtime resources/policy/capability/space and may fail."},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","start":166,"end":180,"reason":"Preflight runs before createSession and before session is assigned."},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","start":209,"end":210,"reason":"Exception is handled as finish(failed)."},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","start":315,"end":320,"reason":"No saved/current session means blank game/release are passed to launch_failed diagnostic."},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt","start":79,"end":89,"reason":"launch_failed would map to launch/failed but forwards the supplied empty release."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt","start":39,"end":43,"reason":"Blank release unconditionally suppresses the observation, independent of consent/network/queue capacity."}
+      ],
+      "spec_basis":["OPS-08.01, docs/product/产品需求细则.md:1286 requires separate launch failure statistics.","This is deterministic producer omission after an installed release is known, distinct from the documented voluntary/offline/dropped-sample limitations."],
+      "classification":"implementation-defect candidate; known-release launch failure producer gap",
+      "validation":{"executed":"Read-only caller/callee trace; no low-space device scenario was run.","scope":"Unknown/missing content and failures before any installed release can be established are excluded; local session diagnostic persistence exists and is not mistaken for server aggregation."},
+      "possible_refutation":["Show a release-bearing launch attempt recorded before this preflight, or a later uploader deriving the release from the installed game/diagnostic; none exists in the traced paths.","If product explicitly excludes all preflight refusals from launch failures, this would require a documented scope definition; current launch_failed diagnostic mapping itself calls this branch a launch failure."]
+    },
+    {
+      "id":"OPS-08-F04",
+      "priority":2,
+      "title":"已知发行的下载续签失败被放进全局空发行分组",
+      "trigger":"持有本人的有效下载会话，提交契约合法的续签；服务已读出该 download 和精确 release，但随后因严重阻断/权利失效等 held_grant 拒绝返回 403。并非任意无效 ID、未知发行或未经认证请求。",
+      "consequence":"metric_release 只在 dispatch 成功后设置，失败请求被计入 release_id=''。按精确 release 看不到这些失败；非全游戏管理员还会被 summary 的范围条件滤掉空发行行。全局授权告警可能仍触发，但无法按故障游戏版本归属，不满足避免全站汇总遮盖单版本失败的要求。",
+      "evidence":[
+        {"file":"services/catalog/app.py","start":286,"end":292,"reason":"Owned known download/release can be rejected after lookup for held grant policy."},
+        {"file":"services/catalog/app.py","start":721,"end":723,"reason":"Release attribution happens only after dispatch returns successfully."},
+        {"file":"services/catalog/app.py","start":738,"end":750,"reason":"Error branch returns without assigning metric_release."},
+        {"file":"services/catalog/app.py","start":656,"end":662,"reason":"Counter defaults the missing release attribution to empty string."},
+        {"file":"services/catalog/metrics.py","start":90,"end":102,"reason":"Empty release is global/all-games-only and cannot appear in the exact release group."},
+        {"file":"services/catalog/operations_health.py","start":67,"end":76,"reason":"Site-level server alert consumes all authorization/renewal failures; it does not restore per-release attribution."}
+      ],
+      "spec_basis":["OPS-08.03, docs/product/产品需求细则.md:1288: 聚合按精确版本和支持设备分组，不能把全站均值覆盖某款游戏持续失败。","ADR 0014:19 separates voluntary/client and server request denominators, but does not waive known-release grouping."],
+      "classification":"implementation-defect candidate; attributable server failure loses release dimension",
+      "validation":{"executed":"Read-only middleware, dispatch, exception, counter and scoped-summary trace; no live authorization requests or production rate claims.","scope":"Does not demand device/App labels from server request counters or attribute unknown/malformed requests to an untrusted caller-provided release."},
+      "possible_refutation":["Show a failure-side metric_release assignment or scoped error aggregate joining the trusted download record; search found only the post-success assignment.","Global alerting and optional client transfer failures are useful independent evidence, but neither gives this server request an exact release group. Existing successful requests retain grouping and are not claimed missing."]
+    }
+  ],
+  "not_checked":[
+    "No USB/adb, Android device, emulator, Docker, WSL, VM, browser, external messaging, deployment, app/source edits or git operations.",
+    "No full test suites or Android builds. Existing host tests were read, not treated as newly executed evidence.",
+    "No CDN edge/DNS/TLS/mobile path, S3 endpoint, PostgreSQL concurrency, live signer, external notification or backup/restore acceptance.",
+    "ConsentLock/network critical-path latency is owned by the concurrent NFR-01 review and is not duplicated as an OPS-08 finding.",
+    "No attempt to infer all-user success rates from voluntary samples, or to call the absence of opt-out client records a defect."
+  ],
+  "unverified":[
+    "All Android trigger executions and current precise APK runtime behavior remain device-deferred. Source behavior is not measured runtime acceptance.",
+    "Origin probe real deployment transport, external CDN availability, real oncall identities/destinations/drills, multi-process monitoring and empirically appropriate alert thresholds remain deployment-deferred.",
+    "Actual monitored durations, monthly availability/SLO, all-user install/play rates and production sample coverage are unverified and not claimed.",
+    "The isolated probe executes the actual server accept function with an intentionally visible synthetic release and SQLite in memory. It does not execute Android consent toggles, WorkManager, ASGI/HTTP routing or production PostgreSQL.",
+    "Revision identities were supplied for the review; no git query/diff was performed. Current read paths are recorded rather than asserting runtime identity equivalence between the main tree and published product."
+  ]
+}

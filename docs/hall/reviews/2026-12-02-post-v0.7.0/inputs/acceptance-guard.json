@@ -1,0 +1,67 @@
+{
+  "docs/hall/data/delivery-ledger.json": {
+    "sha256": "12d7c74955f48f95c22c328161dd5908f3dd08bb15bacb91bae8cdfc7eae0f85",
+    "top_fields": [
+      "ledger_schema",
+      "date",
+      "source_revision",
+      "app_version_code",
+      "app_version_name",
+      "apk_sha256",
+      "constraints",
+      "items",
+      "optional_p1",
+      "evidence_policy",
+      "host_verification_record",
+      "host_verification_revision",
+      "internal_candidates",
+      "companion_release_record",
+      "targets"
+    ],
+    "items": 75,
+    "statuses": {
+      "pending": 12,
+      "deferred_by_user": 61,
+      "accepted": 2
+    }
+  },
+  "docs/hall/data/requirement-acceptance.json": {
+    "sha256": "729a2e0fe097f63def27dbea333a5faf4382d0ddca3153e6e12e241e2053d7a8",
+    "top_fields": [
+      "schema",
+      "date",
+      "requirements",
+      "note"
+    ],
+    "items": 0,
+    "statuses": {}
+  },
+  "docs/hall/data/requirement-acceptance.public-originals.json": {
+    "sha256": "3ee1826bc9d1987767e3f3a96b60359f85c292d35321cf1bea43ca5bf6de5bee",
+    "top_fields": [
+      "schema",
+      "date",
+      "requirements",
+      "note",
+      "release_profile",
+      "source_revision",
+      "apk_sha256"
+    ],
+    "items": 0,
+    "statuses": {}
+  },
+  "docs/hall/data/requirement-acceptance.internal-botw.json": {
+    "sha256": "17198c0ac01bbb032ee668fca8f4e15787ecffb5622beb02bb21baac22c45355",
+    "top_fields": [
+      "schema",
+      "date",
+      "requirements",
+      "note",
+      "release_profile",
+      "source_revision",
+      "apk_sha256"
+    ],
+    "items": 0,
+    "statuses": {}
+  }
+}

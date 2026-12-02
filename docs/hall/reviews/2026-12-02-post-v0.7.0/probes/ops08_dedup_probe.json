@@ -1,0 +1,40 @@
+{
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "product_source_revision": "2cd581af9156dd66da65caad1b9d604884c65725",
+  "scope": "actual catalog.metrics.accept with in-memory SQLite and an intentionally visible synthetic release",
+  "android_executed": false,
+  "http_executed": false,
+  "network_used": false,
+  "first": {
+    "accepted": 1,
+    "duplicates": 0,
+    "discarded": 0,
+    "received_at": "2026-12-02T07:53:39.542824Z"
+  },
+  "identical_replay": {
+    "accepted": 0,
+    "duplicates": 1,
+    "discarded": 0,
+    "received_at": "2026-12-02T07:53:39.551835Z"
+  },
+  "same_event_id": true,
+  "changed_field": "occurred_at",
+  "changed_body_rejection": {
+    "type": "ValueError",
+    "message": "Observation identity was reused for different input"
+  },
+  "before_poisoned_batch": {
+    "raw_observations": 1,
+    "counter_total": 1
+  },
+  "after_poisoned_batch": {
+    "raw_observations": 1,
+    "counter_total": 1
+  },
+  "fresh_event_without_poison": {
+    "accepted": 1,
+    "duplicates": 0,
+    "discarded": 0,
+    "received_at": "2026-12-02T07:53:39.564791Z"
+  }
+}

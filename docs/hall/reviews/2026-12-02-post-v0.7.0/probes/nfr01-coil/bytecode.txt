@@ -1,0 +1,2921 @@
+Compiled from "AsyncImage.kt"
+public final class coil.compose.AsyncImageKt {
+  public static final void AsyncImage-J-FEaFM(java.lang.Object, java.lang.String, coil.ImageLoader, androidx.compose.ui.Modifier, androidx.compose.ui.graphics.painter.Painter, androidx.compose.ui.graphics.painter.Painter, androidx.compose.ui.graphics.painter.Painter, kotlin.jvm.functions.Function1<? super coil.compose.AsyncImagePainter$State$Loading, kotlin.Unit>, kotlin.jvm.functions.Function1<? super coil.compose.AsyncImagePainter$State$Success, kotlin.Unit>, kotlin.jvm.functions.Function1<? super coil.compose.AsyncImagePainter$State$Error, kotlin.Unit>, androidx.compose.ui.Alignment, androidx.compose.ui.layout.ContentScale, float, androidx.compose.ui.graphics.ColorFilter, int, boolean, coil.compose.EqualityDelegate, androidx.compose.runtime.Composer, int, int, int);
+    Code:
+       0: aload         17
+       2: ldc           #11                 // int -1481548872
+       4: invokeinterface #17,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+       9: iload         20
+      11: bipush        8
+      13: iand
+      14: ifeq          24
+      17: getstatic     #23                 // Field androidx/compose/ui/Modifier.Companion:Landroidx/compose/ui/Modifier$Companion;
+      20: checkcast     #19                 // class androidx/compose/ui/Modifier
+      23: astore_3
+      24: iload         20
+      26: bipush        16
+      28: iand
+      29: ifeq          35
+      32: aconst_null
+      33: astore        4
+      35: iload         20
+      37: bipush        32
+      39: iand
+      40: ifeq          46
+      43: aconst_null
+      44: astore        5
+      46: iload         20
+      48: bipush        64
+      50: iand
+      51: ifeq          58
+      54: aload         5
+      56: astore        6
+      58: iload         20
+      60: sipush        128
+      63: iand
+      64: ifeq          70
+      67: aconst_null
+      68: astore        7
+      70: iload         20
+      72: sipush        256
+      75: iand
+      76: ifeq          82
+      79: aconst_null
+      80: astore        8
+      82: iload         20
+      84: sipush        512
+      87: iand
+      88: ifeq          94
+      91: aconst_null
+      92: astore        9
+      94: iload         20
+      96: sipush        1024
+      99: iand
+     100: ifeq          111
+     103: getstatic     #28                 // Field androidx/compose/ui/Alignment.Companion:Landroidx/compose/ui/Alignment$Companion;
+     106: invokevirtual #34                 // Method androidx/compose/ui/Alignment$Companion.getCenter:()Landroidx/compose/ui/Alignment;
+     109: astore        10
+     111: iload         20
+     113: sipush        2048
+     116: iand
+     117: ifeq          128
+     120: getstatic     #39                 // Field androidx/compose/ui/layout/ContentScale.Companion:Landroidx/compose/ui/layout/ContentScale$Companion;
+     123: invokevirtual #45                 // Method androidx/compose/ui/layout/ContentScale$Companion.getFit:()Landroidx/compose/ui/layout/ContentScale;
+     126: astore        11
+     128: iload         20
+     130: sipush        4096
+     133: iand
+     134: ifeq          140
+     137: fconst_1
+     138: fstore        12
+     140: iload         20
+     142: sipush        8192
+     145: iand
+     146: ifeq          152
+     149: aconst_null
+     150: astore        13
+     152: iload         20
+     154: sipush        16384
+     157: iand
+     158: ifeq          169
+     161: getstatic     #50                 // Field androidx/compose/ui/graphics/drawscope/DrawScope.Companion:Landroidx/compose/ui/graphics/drawscope/DrawScope$Companion;
+     164: invokevirtual #56                 // Method androidx/compose/ui/graphics/drawscope/DrawScope$Companion."getDefaultFilterQuality-f-v9h1I":()I
+     167: istore        14
+     169: iload         20
+     171: ldc           #57                 // int 32768
+     173: iand
+     174: ifeq          180
+     177: iconst_1
+     178: istore        15
+     180: iload         20
+     182: ldc           #58                 // int 65536
+     184: iand
+     185: ifeq          193
+     188: invokestatic  #64                 // Method coil/compose/EqualityDelegateKt.getDefaultModelEqualityDelegate:()Lcoil/compose/EqualityDelegate;
+     191: astore        16
+     193: new           #66                 // class coil/compose/AsyncImageState
+     196: dup
+     197: aload_0
+     198: aload         16
+     200: aload_2
+     201: invokespecial #70                 // Method coil/compose/AsyncImageState."<init>":(Ljava/lang/Object;Lcoil/compose/EqualityDelegate;Lcoil/ImageLoader;)V
+     204: aload_1
+     205: aload_3
+     206: aload         4
+     208: aload         5
+     210: aload         6
+     212: invokestatic  #76                 // Method coil/compose/UtilsKt.transformOf:(Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/ui/graphics/painter/Painter;)Lkotlin/jvm/functions/Function1;
+     215: aload         7
+     217: aload         8
+     219: aload         9
+     221: invokestatic  #80                 // Method coil/compose/UtilsKt.onStateOf:(Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lkotlin/jvm/functions/Function1;
+     224: aload         10
+     226: aload         11
+     228: fload         12
+     230: aload         13
+     232: iload         14
+     234: iload         15
+     236: aload         17
+     238: bipush        112
+     240: iload         18
+     242: iand
+     243: sipush        896
+     246: iload         18
+     248: iconst_3
+     249: ishr
+     250: iand
+     251: ior
+     252: ldc           #81                 // int 458752
+     254: iload         19
+     256: bipush        15
+     258: ishl
+     259: iand
+     260: ior
+     261: ldc           #82                 // int 3670016
+     263: iload         19
+     265: bipush        15
+     267: ishl
+     268: iand
+     269: ior
+     270: ldc           #83                 // int 29360128
+     272: iload         19
+     274: bipush        15
+     276: ishl
+     277: iand
+     278: ior
+     279: ldc           #84                 // int 234881024
+     281: iload         19
+     283: bipush        15
+     285: ishl
+     286: iand
+     287: ior
+     288: ldc           #85                 // int 1879048192
+     290: iload         19
+     292: bipush        15
+     294: ishl
+     295: iand
+     296: ior
+     297: bipush        14
+     299: iload         19
+     301: bipush        15
+     303: ishr
+     304: iand
+     305: invokestatic  #89                 // Method "AsyncImage-76YX9Dk":(Lcoil/compose/AsyncImageState;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Alignment;Landroidx/compose/ui/layout/ContentScale;FLandroidx/compose/ui/graphics/ColorFilter;IZLandroidx/compose/runtime/Composer;II)V
+     308: aload         17
+     310: invokeinterface #93,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     315: return
+
+  public static final void AsyncImage-Q4Kwu38(java.lang.Object, java.lang.String, coil.ImageLoader, androidx.compose.ui.Modifier, androidx.compose.ui.graphics.painter.Painter, androidx.compose.ui.graphics.painter.Painter, androidx.compose.ui.graphics.painter.Painter, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, androidx.compose.ui.Alignment, androidx.compose.ui.layout.ContentScale, float, androidx.compose.ui.graphics.ColorFilter, int, androidx.compose.runtime.Composer, int, int, int);
+    Code:
+       0: aload         15
+       2: ldc           #136                // int -245964807
+       4: invokeinterface #17,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+       9: iload         18
+      11: bipush        8
+      13: iand
+      14: ifeq          24
+      17: getstatic     #23                 // Field androidx/compose/ui/Modifier.Companion:Landroidx/compose/ui/Modifier$Companion;
+      20: checkcast     #19                 // class androidx/compose/ui/Modifier
+      23: astore_3
+      24: iload         18
+      26: bipush        16
+      28: iand
+      29: ifeq          35
+      32: aconst_null
+      33: astore        4
+      35: iload         18
+      37: bipush        32
+      39: iand
+      40: ifeq          46
+      43: aconst_null
+      44: astore        5
+      46: iload         18
+      48: bipush        64
+      50: iand
+      51: ifeq          58
+      54: aload         5
+      56: astore        6
+      58: iload         18
+      60: sipush        128
+      63: iand
+      64: ifeq          70
+      67: aconst_null
+      68: astore        7
+      70: iload         18
+      72: sipush        256
+      75: iand
+      76: ifeq          82
+      79: aconst_null
+      80: astore        8
+      82: iload         18
+      84: sipush        512
+      87: iand
+      88: ifeq          94
+      91: aconst_null
+      92: astore        9
+      94: iload         18
+      96: sipush        1024
+      99: iand
+     100: ifeq          111
+     103: getstatic     #28                 // Field androidx/compose/ui/Alignment.Companion:Landroidx/compose/ui/Alignment$Companion;
+     106: invokevirtual #34                 // Method androidx/compose/ui/Alignment$Companion.getCenter:()Landroidx/compose/ui/Alignment;
+     109: astore        10
+     111: iload         18
+     113: sipush        2048
+     116: iand
+     117: ifeq          128
+     120: getstatic     #39                 // Field androidx/compose/ui/layout/ContentScale.Companion:Landroidx/compose/ui/layout/ContentScale$Companion;
+     123: invokevirtual #45                 // Method androidx/compose/ui/layout/ContentScale$Companion.getFit:()Landroidx/compose/ui/layout/ContentScale;
+     126: astore        11
+     128: iload         18
+     130: sipush        4096
+     133: iand
+     134: ifeq          140
+     137: fconst_1
+     138: fstore        12
+     140: iload         18
+     142: sipush        8192
+     145: iand
+     146: ifeq          152
+     149: aconst_null
+     150: astore        13
+     152: iload         18
+     154: sipush        16384
+     157: iand
+     158: ifeq          169
+     161: getstatic     #50                 // Field androidx/compose/ui/graphics/drawscope/DrawScope.Companion:Landroidx/compose/ui/graphics/drawscope/DrawScope$Companion;
+     164: invokevirtual #56                 // Method androidx/compose/ui/graphics/drawscope/DrawScope$Companion."getDefaultFilterQuality-f-v9h1I":()I
+     167: istore        14
+     169: new           #66                 // class coil/compose/AsyncImageState
+     172: dup
+     173: aload_0
+     174: invokestatic  #64                 // Method coil/compose/EqualityDelegateKt.getDefaultModelEqualityDelegate:()Lcoil/compose/EqualityDelegate;
+     177: aload_2
+     178: invokespecial #70                 // Method coil/compose/AsyncImageState."<init>":(Ljava/lang/Object;Lcoil/compose/EqualityDelegate;Lcoil/ImageLoader;)V
+     181: aload_1
+     182: aload_3
+     183: aload         4
+     185: aload         5
+     187: aload         6
+     189: invokestatic  #76                 // Method coil/compose/UtilsKt.transformOf:(Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/ui/graphics/painter/Painter;)Lkotlin/jvm/functions/Function1;
+     192: aload         7
+     194: aload         8
+     196: aload         9
+     198: invokestatic  #80                 // Method coil/compose/UtilsKt.onStateOf:(Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lkotlin/jvm/functions/Function1;
+     201: aload         10
+     203: aload         11
+     205: fload         12
+     207: aload         13
+     209: iload         14
+     211: iconst_1
+     212: aload         15
+     214: bipush        112
+     216: iload         16
+     218: iand
+     219: sipush        896
+     222: iload         16
+     224: iconst_3
+     225: ishr
+     226: iand
+     227: ior
+     228: ldc           #81                 // int 458752
+     230: iload         17
+     232: bipush        15
+     234: ishl
+     235: iand
+     236: ior
+     237: ldc           #82                 // int 3670016
+     239: iload         17
+     241: bipush        15
+     243: ishl
+     244: iand
+     245: ior
+     246: ldc           #83                 // int 29360128
+     248: iload         17
+     250: bipush        15
+     252: ishl
+     253: iand
+     254: ior
+     255: ldc           #84                 // int 234881024
+     257: iload         17
+     259: bipush        15
+     261: ishl
+     262: iand
+     263: ior
+     264: ldc           #85                 // int 1879048192
+     266: iload         17
+     268: bipush        15
+     270: ishl
+     271: iand
+     272: ior
+     273: bipush        6
+     275: invokestatic  #89                 // Method "AsyncImage-76YX9Dk":(Lcoil/compose/AsyncImageState;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Alignment;Landroidx/compose/ui/layout/ContentScale;FLandroidx/compose/ui/graphics/ColorFilter;IZLandroidx/compose/runtime/Composer;II)V
+     278: aload         15
+     280: invokeinterface #93,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     285: return
+
+  public static final void AsyncImage-QgsmV_s(java.lang.Object, java.lang.String, coil.ImageLoader, androidx.compose.ui.Modifier, kotlin.jvm.functions.Function1<? super coil.compose.AsyncImagePainter$State, ? extends coil.compose.AsyncImagePainter$State>, kotlin.jvm.functions.Function1<? super coil.compose.AsyncImagePainter$State, kotlin.Unit>, androidx.compose.ui.Alignment, androidx.compose.ui.layout.ContentScale, float, androidx.compose.ui.graphics.ColorFilter, int, boolean, coil.compose.EqualityDelegate, androidx.compose.runtime.Composer, int, int, int);
+    Code:
+       0: aload         13
+       2: ldc           #140                // int 2032051394
+       4: invokeinterface #17,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+       9: iload         16
+      11: bipush        8
+      13: iand
+      14: ifeq          24
+      17: getstatic     #23                 // Field androidx/compose/ui/Modifier.Companion:Landroidx/compose/ui/Modifier$Companion;
+      20: checkcast     #19                 // class androidx/compose/ui/Modifier
+      23: astore_3
+      24: iload         16
+      26: bipush        16
+      28: iand
+      29: ifeq          40
+      32: getstatic     #145                // Field coil/compose/AsyncImagePainter.Companion:Lcoil/compose/AsyncImagePainter$Companion;
+      35: invokevirtual #151                // Method coil/compose/AsyncImagePainter$Companion.getDefaultTransform:()Lkotlin/jvm/functions/Function1;
+      38: astore        4
+      40: iload         16
+      42: bipush        32
+      44: iand
+      45: ifeq          51
+      48: aconst_null
+      49: astore        5
+      51: iload         16
+      53: bipush        64
+      55: iand
+      56: ifeq          67
+      59: getstatic     #28                 // Field androidx/compose/ui/Alignment.Companion:Landroidx/compose/ui/Alignment$Companion;
+      62: invokevirtual #34                 // Method androidx/compose/ui/Alignment$Companion.getCenter:()Landroidx/compose/ui/Alignment;
+      65: astore        6
+      67: iload         16
+      69: sipush        128
+      72: iand
+      73: ifeq          84
+      76: getstatic     #39                 // Field androidx/compose/ui/layout/ContentScale.Companion:Landroidx/compose/ui/layout/ContentScale$Companion;
+      79: invokevirtual #45                 // Method androidx/compose/ui/layout/ContentScale$Companion.getFit:()Landroidx/compose/ui/layout/ContentScale;
+      82: astore        7
+      84: iload         16
+      86: sipush        256
+      89: iand
+      90: ifeq          96
+      93: fconst_1
+      94: fstore        8
+      96: iload         16
+      98: sipush        512
+     101: iand
+     102: ifeq          108
+     105: aconst_null
+     106: astore        9
+     108: iload         16
+     110: sipush        1024
+     113: iand
+     114: ifeq          125
+     117: getstatic     #50                 // Field androidx/compose/ui/graphics/drawscope/DrawScope.Companion:Landroidx/compose/ui/graphics/drawscope/DrawScope$Companion;
+     120: invokevirtual #56                 // Method androidx/compose/ui/graphics/drawscope/DrawScope$Companion."getDefaultFilterQuality-f-v9h1I":()I
+     123: istore        10
+     125: iload         16
+     127: sipush        2048
+     130: iand
+     131: ifeq          137
+     134: iconst_1
+     135: istore        11
+     137: iload         16
+     139: sipush        4096
+     142: iand
+     143: ifeq          151
+     146: invokestatic  #64                 // Method coil/compose/EqualityDelegateKt.getDefaultModelEqualityDelegate:()Lcoil/compose/EqualityDelegate;
+     149: astore        12
+     151: new           #66                 // class coil/compose/AsyncImageState
+     154: dup
+     155: aload_0
+     156: aload         12
+     158: aload_2
+     159: invokespecial #70                 // Method coil/compose/AsyncImageState."<init>":(Ljava/lang/Object;Lcoil/compose/EqualityDelegate;Lcoil/ImageLoader;)V
+     162: aload_1
+     163: aload_3
+     164: aload         4
+     166: aload         5
+     168: aload         6
+     170: aload         7
+     172: fload         8
+     174: aload         9
+     176: iload         10
+     178: iload         11
+     180: aload         13
+     182: bipush        112
+     184: iload         14
+     186: iand
+     187: sipush        896
+     190: iload         14
+     192: iconst_3
+     193: ishr
+     194: iand
+     195: ior
+     196: sipush        7168
+     199: iload         14
+     201: iconst_3
+     202: ishr
+     203: iand
+     204: ior
+     205: ldc           #152                // int 57344
+     207: iload         14
+     209: iconst_3
+     210: ishr
+     211: iand
+     212: ior
+     213: ldc           #81                 // int 458752
+     215: iload         14
+     217: iconst_3
+     218: ishr
+     219: iand
+     220: ior
+     221: ldc           #82                 // int 3670016
+     223: iload         14
+     225: iconst_3
+     226: ishr
+     227: iand
+     228: ior
+     229: ldc           #83                 // int 29360128
+     231: iload         14
+     233: iconst_3
+     234: ishr
+     235: iand
+     236: ior
+     237: ldc           #84                 // int 234881024
+     239: iload         14
+     241: iconst_3
+     242: ishr
+     243: iand
+     244: ior
+     245: ldc           #85                 // int 1879048192
+     247: iload         15
+     249: bipush        27
+     251: ishl
+     252: iand
+     253: ior
+     254: bipush        14
+     256: iload         15
+     258: iconst_3
+     259: ishr
+     260: iand
+     261: invokestatic  #89                 // Method "AsyncImage-76YX9Dk":(Lcoil/compose/AsyncImageState;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Alignment;Landroidx/compose/ui/layout/ContentScale;FLandroidx/compose/ui/graphics/ColorFilter;IZLandroidx/compose/runtime/Composer;II)V
+     264: aload         13
+     266: invokeinterface #93,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     271: return
+
+  public static final void AsyncImage-MvsnxeU(java.lang.Object, java.lang.String, coil.ImageLoader, androidx.compose.ui.Modifier, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, androidx.compose.ui.Alignment, androidx.compose.ui.layout.ContentScale, float, androidx.compose.ui.graphics.ColorFilter, int, androidx.compose.runtime.Composer, int, int, int);
+    Code:
+       0: aload         11
+       2: ldc           #157                // int -2030202961
+       4: invokeinterface #17,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+       9: iload         14
+      11: bipush        8
+      13: iand
+      14: ifeq          24
+      17: getstatic     #23                 // Field androidx/compose/ui/Modifier.Companion:Landroidx/compose/ui/Modifier$Companion;
+      20: checkcast     #19                 // class androidx/compose/ui/Modifier
+      23: astore_3
+      24: iload         14
+      26: bipush        16
+      28: iand
+      29: ifeq          40
+      32: getstatic     #145                // Field coil/compose/AsyncImagePainter.Companion:Lcoil/compose/AsyncImagePainter$Companion;
+      35: invokevirtual #151                // Method coil/compose/AsyncImagePainter$Companion.getDefaultTransform:()Lkotlin/jvm/functions/Function1;
+      38: astore        4
+      40: iload         14
+      42: bipush        32
+      44: iand
+      45: ifeq          51
+      48: aconst_null
+      49: astore        5
+      51: iload         14
+      53: bipush        64
+      55: iand
+      56: ifeq          67
+      59: getstatic     #28                 // Field androidx/compose/ui/Alignment.Companion:Landroidx/compose/ui/Alignment$Companion;
+      62: invokevirtual #34                 // Method androidx/compose/ui/Alignment$Companion.getCenter:()Landroidx/compose/ui/Alignment;
+      65: astore        6
+      67: iload         14
+      69: sipush        128
+      72: iand
+      73: ifeq          84
+      76: getstatic     #39                 // Field androidx/compose/ui/layout/ContentScale.Companion:Landroidx/compose/ui/layout/ContentScale$Companion;
+      79: invokevirtual #45                 // Method androidx/compose/ui/layout/ContentScale$Companion.getFit:()Landroidx/compose/ui/layout/ContentScale;
+      82: astore        7
+      84: iload         14
+      86: sipush        256
+      89: iand
+      90: ifeq          96
+      93: fconst_1
+      94: fstore        8
+      96: iload         14
+      98: sipush        512
+     101: iand
+     102: ifeq          108
+     105: aconst_null
+     106: astore        9
+     108: iload         14
+     110: sipush        1024
+     113: iand
+     114: ifeq          125
+     117: getstatic     #50                 // Field androidx/compose/ui/graphics/drawscope/DrawScope.Companion:Landroidx/compose/ui/graphics/drawscope/DrawScope$Companion;
+     120: invokevirtual #56                 // Method androidx/compose/ui/graphics/drawscope/DrawScope$Companion."getDefaultFilterQuality-f-v9h1I":()I
+     123: istore        10
+     125: new           #66                 // class coil/compose/AsyncImageState
+     128: dup
+     129: aload_0
+     130: invokestatic  #64                 // Method coil/compose/EqualityDelegateKt.getDefaultModelEqualityDelegate:()Lcoil/compose/EqualityDelegate;
+     133: aload_2
+     134: invokespecial #70                 // Method coil/compose/AsyncImageState."<init>":(Ljava/lang/Object;Lcoil/compose/EqualityDelegate;Lcoil/ImageLoader;)V
+     137: aload_1
+     138: aload_3
+     139: aload         4
+     141: aload         5
+     143: aload         6
+     145: aload         7
+     147: fload         8
+     149: aload         9
+     151: iload         10
+     153: iconst_1
+     154: aload         11
+     156: bipush        112
+     158: iload         12
+     160: iand
+     161: sipush        896
+     164: iload         12
+     166: iconst_3
+     167: ishr
+     168: iand
+     169: ior
+     170: sipush        7168
+     173: iload         12
+     175: iconst_3
+     176: ishr
+     177: iand
+     178: ior
+     179: ldc           #152                // int 57344
+     181: iload         12
+     183: iconst_3
+     184: ishr
+     185: iand
+     186: ior
+     187: ldc           #81                 // int 458752
+     189: iload         12
+     191: iconst_3
+     192: ishr
+     193: iand
+     194: ior
+     195: ldc           #82                 // int 3670016
+     197: iload         12
+     199: iconst_3
+     200: ishr
+     201: iand
+     202: ior
+     203: ldc           #83                 // int 29360128
+     205: iload         12
+     207: iconst_3
+     208: ishr
+     209: iand
+     210: ior
+     211: ldc           #84                 // int 234881024
+     213: iload         12
+     215: iconst_3
+     216: ishr
+     217: iand
+     218: ior
+     219: ldc           #85                 // int 1879048192
+     221: iload         13
+     223: bipush        27
+     225: ishl
+     226: iand
+     227: ior
+     228: bipush        6
+     230: invokestatic  #89                 // Method "AsyncImage-76YX9Dk":(Lcoil/compose/AsyncImageState;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Alignment;Landroidx/compose/ui/layout/ContentScale;FLandroidx/compose/ui/graphics/ColorFilter;IZLandroidx/compose/runtime/Composer;II)V
+     233: aload         11
+     235: invokeinterface #93,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     240: return
+
+  private static final void AsyncImage-76YX9Dk(coil.compose.AsyncImageState, java.lang.String, androidx.compose.ui.Modifier, kotlin.jvm.functions.Function1<? super coil.compose.AsyncImagePainter$State, ? extends coil.compose.AsyncImagePainter$State>, kotlin.jvm.functions.Function1<? super coil.compose.AsyncImagePainter$State, kotlin.Unit>, androidx.compose.ui.Alignment, androidx.compose.ui.layout.ContentScale, float, androidx.compose.ui.graphics.ColorFilter, int, boolean, androidx.compose.runtime.Composer, int, int);
+    Code:
+       0: aload         11
+       2: ldc           #162                // int -421592773
+       4: invokeinterface #166,  2          // InterfaceMethod androidx/compose/runtime/Composer.startRestartGroup:(I)Landroidx/compose/runtime/Composer;
+       9: astore        11
+      11: iload         12
+      13: istore        14
+      15: iload         13
+      17: istore        15
+      19: iload         12
+      21: bipush        14
+      23: iand
+      24: ifne          48
+      27: iload         14
+      29: aload         11
+      31: aload_0
+      32: invokeinterface #170,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+      37: ifeq          44
+      40: iconst_4
+      41: goto          45
+      44: iconst_2
+      45: ior
+      46: istore        14
+      48: iload         12
+      50: bipush        112
+      52: iand
+      53: ifne          79
+      56: iload         14
+      58: aload         11
+      60: aload_1
+      61: invokeinterface #170,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+      66: ifeq          74
+      69: bipush        32
+      71: goto          76
+      74: bipush        16
+      76: ior
+      77: istore        14
+      79: iload         12
+      81: sipush        896
+      84: iand
+      85: ifne          113
+      88: iload         14
+      90: aload         11
+      92: aload_2
+      93: invokeinterface #170,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+      98: ifeq          107
+     101: sipush        256
+     104: goto          110
+     107: sipush        128
+     110: ior
+     111: istore        14
+     113: iload         12
+     115: sipush        7168
+     118: iand
+     119: ifne          147
+     122: iload         14
+     124: aload         11
+     126: aload_3
+     127: invokeinterface #173,  2          // InterfaceMethod androidx/compose/runtime/Composer.changedInstance:(Ljava/lang/Object;)Z
+     132: ifeq          141
+     135: sipush        2048
+     138: goto          144
+     141: sipush        1024
+     144: ior
+     145: istore        14
+     147: iload         12
+     149: ldc           #152                // int 57344
+     151: iand
+     152: ifne          181
+     155: iload         14
+     157: aload         11
+     159: aload         4
+     161: invokeinterface #173,  2          // InterfaceMethod androidx/compose/runtime/Composer.changedInstance:(Ljava/lang/Object;)Z
+     166: ifeq          175
+     169: sipush        16384
+     172: goto          178
+     175: sipush        8192
+     178: ior
+     179: istore        14
+     181: iload         12
+     183: ldc           #81                 // int 458752
+     185: iand
+     186: ifne          213
+     189: iload         14
+     191: aload         11
+     193: aload         5
+     195: invokeinterface #170,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+     200: ifeq          208
+     203: ldc           #174                // int 131072
+     205: goto          210
+     208: ldc           #58                 // int 65536
+     210: ior
+     211: istore        14
+     213: iload         12
+     215: ldc           #82                 // int 3670016
+     217: iand
+     218: ifne          245
+     221: iload         14
+     223: aload         11
+     225: aload         6
+     227: invokeinterface #170,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+     232: ifeq          240
+     235: ldc           #175                // int 1048576
+     237: goto          242
+     240: ldc           #176                // int 524288
+     242: ior
+     243: istore        14
+     245: iload         12
+     247: ldc           #83                 // int 29360128
+     249: iand
+     250: ifne          277
+     253: iload         14
+     255: aload         11
+     257: fload         7
+     259: invokeinterface #179,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(F)Z
+     264: ifeq          272
+     267: ldc           #180                // int 8388608
+     269: goto          274
+     272: ldc           #181                // int 4194304
+     274: ior
+     275: istore        14
+     277: iload         12
+     279: ldc           #84                 // int 234881024
+     281: iand
+     282: ifne          309
+     285: iload         14
+     287: aload         11
+     289: aload         8
+     291: invokeinterface #170,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+     296: ifeq          304
+     299: ldc           #182                // int 67108864
+     301: goto          306
+     304: ldc           #183                // int 33554432
+     306: ior
+     307: istore        14
+     309: iload         12
+     311: ldc           #85                 // int 1879048192
+     313: iand
+     314: ifne          341
+     317: iload         14
+     319: aload         11
+     321: iload         9
+     323: invokeinterface #186,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(I)Z
+     328: ifeq          336
+     331: ldc           #187                // int 536870912
+     333: goto          338
+     336: ldc           #188                // int 268435456
+     338: ior
+     339: istore        14
+     341: iload         13
+     343: bipush        14
+     345: iand
+     346: ifne          371
+     349: iload         15
+     351: aload         11
+     353: iload         10
+     355: invokeinterface #191,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(Z)Z
+     360: ifeq          367
+     363: iconst_4
+     364: goto          368
+     367: iconst_2
+     368: ior
+     369: istore        15
+     371: iload         14
+     373: ldc           #192                // int 1533916891
+     375: iand
+     376: ldc           #193                // int 306783378
+     378: if_icmpne     400
+     381: iload         15
+     383: bipush        11
+     385: iand
+     386: iconst_2
+     387: if_icmpne     400
+     390: aload         11
+     392: invokeinterface #197,  1          // InterfaceMethod androidx/compose/runtime/Composer.getSkipping:()Z
+     397: ifne          592
+     400: aload_0
+     401: invokevirtual #201                // Method coil/compose/AsyncImageState.getModel:()Ljava/lang/Object;
+     404: aload         6
+     406: aload         11
+     408: bipush        8
+     410: bipush        112
+     412: iload         14
+     414: bipush        15
+     416: ishr
+     417: iand
+     418: ior
+     419: invokestatic  #205                // Method coil/compose/UtilsKt.requestOfWithSizeResolver:(Ljava/lang/Object;Landroidx/compose/ui/layout/ContentScale;Landroidx/compose/runtime/Composer;I)Lcoil/request/ImageRequest;
+     422: astore        16
+     424: aload         16
+     426: aload_0
+     427: invokevirtual #209                // Method coil/compose/AsyncImageState.getImageLoader:()Lcoil/ImageLoader;
+     430: aload_3
+     431: aload         4
+     433: aload         6
+     435: iload         9
+     437: aload_0
+     438: invokevirtual #212                // Method coil/compose/AsyncImageState.getModelEqualityDelegate:()Lcoil/compose/EqualityDelegate;
+     441: aload         11
+     443: bipush        72
+     445: sipush        896
+     448: iload         14
+     450: iconst_3
+     451: ishr
+     452: iand
+     453: ior
+     454: sipush        7168
+     457: iload         14
+     459: iconst_3
+     460: ishr
+     461: iand
+     462: ior
+     463: ldc           #152                // int 57344
+     465: iload         14
+     467: bipush        6
+     469: ishr
+     470: iand
+     471: ior
+     472: ldc           #81                 // int 458752
+     474: iload         14
+     476: bipush        12
+     478: ishr
+     479: iand
+     480: ior
+     481: iconst_0
+     482: invokestatic  #218                // Method coil/compose/AsyncImagePainterKt."rememberAsyncImagePainter-0YpotYA":(Ljava/lang/Object;Lcoil/ImageLoader;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/layout/ContentScale;ILcoil/compose/EqualityDelegate;Landroidx/compose/runtime/Composer;II)Lcoil/compose/AsyncImagePainter;
+     485: astore        17
+     487: aload         16
+     489: invokevirtual #224                // Method coil/request/ImageRequest.getSizeResolver:()Lcoil/size/SizeResolver;
+     492: astore        18
+     494: aload         18
+     496: instanceof    #226                // class coil/compose/ConstraintsSizeResolver
+     499: ifeq          516
+     502: aload_2
+     503: aload         18
+     505: checkcast     #19                 // class androidx/compose/ui/Modifier
+     508: invokeinterface #230,  2          // InterfaceMethod androidx/compose/ui/Modifier.then:(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
+     513: goto          517
+     516: aload_2
+     517: aload         17
+     519: aload_1
+     520: aload         5
+     522: aload         6
+     524: fload         7
+     526: aload         8
+     528: iload         10
+     530: aload         11
+     532: sipush        896
+     535: iload         14
+     537: iconst_3
+     538: ishl
+     539: iand
+     540: sipush        7168
+     543: iload         14
+     545: bipush        6
+     547: ishr
+     548: iand
+     549: ior
+     550: ldc           #152                // int 57344
+     552: iload         14
+     554: bipush        6
+     556: ishr
+     557: iand
+     558: ior
+     559: ldc           #81                 // int 458752
+     561: iload         14
+     563: bipush        6
+     565: ishr
+     566: iand
+     567: ior
+     568: ldc           #82                 // int 3670016
+     570: iload         14
+     572: bipush        6
+     574: ishr
+     575: iand
+     576: ior
+     577: ldc           #83                 // int 29360128
+     579: iload         15
+     581: bipush        21
+     583: ishl
+     584: iand
+     585: ior
+     586: invokestatic  #234                // Method Content:(Landroidx/compose/ui/Modifier;Lcoil/compose/AsyncImagePainter;Ljava/lang/String;Landroidx/compose/ui/Alignment;Landroidx/compose/ui/layout/ContentScale;FLandroidx/compose/ui/graphics/ColorFilter;ZLandroidx/compose/runtime/Composer;I)V
+     589: goto          599
+     592: aload         11
+     594: invokeinterface #237,  1          // InterfaceMethod androidx/compose/runtime/Composer.skipToGroupEnd:()V
+     599: aload         11
+     601: invokeinterface #241,  1          // InterfaceMethod androidx/compose/runtime/Composer.endRestartGroup:()Landroidx/compose/runtime/ScopeUpdateScope;
+     606: dup
+     607: ifnull        645
+     610: aload_0
+     611: aload_1
+     612: aload_2
+     613: aload_3
+     614: aload         4
+     616: aload         5
+     618: aload         6
+     620: fload         7
+     622: aload         8
+     624: iload         9
+     626: iload         10
+     628: iload         12
+     630: iload         13
+     632: invokedynamic #261,  0            // InvokeDynamic #0:invoke:(Lcoil/compose/AsyncImageState;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Alignment;Landroidx/compose/ui/layout/ContentScale;FLandroidx/compose/ui/graphics/ColorFilter;IZII)Lkotlin/jvm/functions/Function2;
+     637: invokeinterface #267,  2          // InterfaceMethod androidx/compose/runtime/ScopeUpdateScope.updateScope:(Lkotlin/jvm/functions/Function2;)V
+     642: goto          646
+     645: pop
+     646: return
+
+  private static final void Content(androidx.compose.ui.Modifier, coil.compose.AsyncImagePainter, java.lang.String, androidx.compose.ui.Alignment, androidx.compose.ui.layout.ContentScale, float, androidx.compose.ui.graphics.ColorFilter, boolean, androidx.compose.runtime.Composer, int);
+    Code:
+       0: aload         8
+       2: ldc_w         #286                // int 777774312
+       5: invokeinterface #166,  2          // InterfaceMethod androidx/compose/runtime/Composer.startRestartGroup:(I)Landroidx/compose/runtime/Composer;
+      10: astore        8
+      12: iload         9
+      14: istore        10
+      16: iload         9
+      18: bipush        14
+      20: iand
+      21: ifne          45
+      24: iload         10
+      26: aload         8
+      28: aload_0
+      29: invokeinterface #170,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+      34: ifeq          41
+      37: iconst_4
+      38: goto          42
+      41: iconst_2
+      42: ior
+      43: istore        10
+      45: iload         9
+      47: bipush        112
+      49: iand
+      50: ifne          76
+      53: iload         10
+      55: aload         8
+      57: aload_1
+      58: invokeinterface #170,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+      63: ifeq          71
+      66: bipush        32
+      68: goto          73
+      71: bipush        16
+      73: ior
+      74: istore        10
+      76: iload         9
+      78: sipush        896
+      81: iand
+      82: ifne          110
+      85: iload         10
+      87: aload         8
+      89: aload_2
+      90: invokeinterface #170,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+      95: ifeq          104
+      98: sipush        256
+     101: goto          107
+     104: sipush        128
+     107: ior
+     108: istore        10
+     110: iload         9
+     112: sipush        7168
+     115: iand
+     116: ifne          144
+     119: iload         10
+     121: aload         8
+     123: aload_3
+     124: invokeinterface #170,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+     129: ifeq          138
+     132: sipush        2048
+     135: goto          141
+     138: sipush        1024
+     141: ior
+     142: istore        10
+     144: iload         9
+     146: ldc           #152                // int 57344
+     148: iand
+     149: ifne          178
+     152: iload         10
+     154: aload         8
+     156: aload         4
+     158: invokeinterface #170,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+     163: ifeq          172
+     166: sipush        16384
+     169: goto          175
+     172: sipush        8192
+     175: ior
+     176: istore        10
+     178: iload         9
+     180: ldc           #81                 // int 458752
+     182: iand
+     183: ifne          210
+     186: iload         10
+     188: aload         8
+     190: fload         5
+     192: invokeinterface #179,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(F)Z
+     197: ifeq          205
+     200: ldc           #174                // int 131072
+     202: goto          207
+     205: ldc           #58                 // int 65536
+     207: ior
+     208: istore        10
+     210: iload         9
+     212: ldc           #82                 // int 3670016
+     214: iand
+     215: ifne          242
+     218: iload         10
+     220: aload         8
+     222: aload         6
+     224: invokeinterface #170,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+     229: ifeq          237
+     232: ldc           #175                // int 1048576
+     234: goto          239
+     237: ldc           #176                // int 524288
+     239: ior
+     240: istore        10
+     242: iload         9
+     244: ldc           #83                 // int 29360128
+     246: iand
+     247: ifne          274
+     250: iload         10
+     252: aload         8
+     254: iload         7
+     256: invokeinterface #191,  2          // InterfaceMethod androidx/compose/runtime/Composer.changed:(Z)Z
+     261: ifeq          269
+     264: ldc           #180                // int 8388608
+     266: goto          271
+     269: ldc           #181                // int 4194304
+     271: ior
+     272: istore        10
+     274: iload         10
+     276: ldc_w         #287                // int 23967451
+     279: iand
+     280: ldc_w         #288                // int 4793490
+     283: if_icmpne     296
+     286: aload         8
+     288: invokeinterface #197,  1          // InterfaceMethod androidx/compose/runtime/Composer.getSkipping:()Z
+     293: ifne          656
+     296: aload_0
+     297: aload_2
+     298: invokestatic  #291                // Method coil/compose/UtilsKt.contentDescription:(Landroidx/compose/ui/Modifier;Ljava/lang/String;)Landroidx/compose/ui/Modifier;
+     301: astore        12
+     303: iconst_0
+     304: istore        13
+     306: iload         7
+     308: ifeq          319
+     311: aload         12
+     313: invokestatic  #295                // Method androidx/compose/ui/draw/ClipKt.clipToBounds:(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
+     316: goto          321
+     319: aload         12
+     321: nop
+     322: new           #297                // class coil/compose/ContentPainterElement
+     325: dup
+     326: aload_1
+     327: checkcast     #299                // class androidx/compose/ui/graphics/painter/Painter
+     330: aload_3
+     331: aload         4
+     333: fload         5
+     335: aload         6
+     337: invokespecial #302                // Method coil/compose/ContentPainterElement."<init>":(Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/ui/Alignment;Landroidx/compose/ui/layout/ContentScale;FLandroidx/compose/ui/graphics/ColorFilter;)V
+     340: checkcast     #19                 // class androidx/compose/ui/Modifier
+     343: invokeinterface #230,  2          // InterfaceMethod androidx/compose/ui/Modifier.then:(Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
+     348: astore        11
+     350: getstatic     #308                // Field coil/compose/AsyncImageKt$Content$2.INSTANCE:Lcoil/compose/AsyncImageKt$Content$2;
+     353: checkcast     #310                // class androidx/compose/ui/layout/MeasurePolicy
+     356: astore        12
+     358: bipush        48
+     360: istore        13
+     362: iconst_0
+     363: istore        14
+     365: aload         8
+     367: ldc_w         #311                // int 544976794
+     370: invokeinterface #17,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+     375: aload         8
+     377: ldc_w         #313                // String CC(Layout)P(1)123@4784L23,126@4935L385:Layout.kt#80mrfh
+     380: invokestatic  #319                // Method androidx/compose/runtime/ComposerKt.sourceInformation:(Landroidx/compose/runtime/Composer;Ljava/lang/String;)V
+     383: aload         8
+     385: iconst_0
+     386: invokestatic  #325                // Method androidx/compose/runtime/ComposablesKt.getCurrentCompositeKeyHash:(Landroidx/compose/runtime/Composer;I)I
+     389: istore        15
+     391: aload         8
+     393: aload         11
+     395: invokestatic  #331                // Method androidx/compose/ui/ComposedModifierKt.materializeModifier:(Landroidx/compose/runtime/Composer;Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
+     398: astore        16
+     400: aload         8
+     402: invokeinterface #335,  1          // InterfaceMethod androidx/compose/runtime/Composer.getCurrentCompositionLocalMap:()Landroidx/compose/runtime/CompositionLocalMap;
+     407: astore        17
+     409: getstatic     #340                // Field androidx/compose/ui/node/ComposeUiNode.Companion:Landroidx/compose/ui/node/ComposeUiNode$Companion;
+     412: invokevirtual #346                // Method androidx/compose/ui/node/ComposeUiNode$Companion.getConstructor:()Lkotlin/jvm/functions/Function0;
+     415: astore        18
+     417: bipush        6
+     419: istore        19
+     421: nop
+     422: iconst_0
+     423: istore        20
+     425: aload         8
+     427: ldc_w         #347                // int 1405779621
+     430: invokeinterface #17,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+     435: aload         8
+     437: ldc_w         #349                // String CC(ReusableComposeNode):Composables.kt#9igjgp
+     440: invokestatic  #319                // Method androidx/compose/runtime/ComposerKt.sourceInformation:(Landroidx/compose/runtime/Composer;Ljava/lang/String;)V
+     443: aload         8
+     445: invokeinterface #353,  1          // InterfaceMethod androidx/compose/runtime/Composer.getApplier:()Landroidx/compose/runtime/Applier;
+     450: instanceof    #355                // class androidx/compose/runtime/Applier
+     453: ifne          459
+     456: invokestatic  #358                // Method androidx/compose/runtime/ComposablesKt.invalidApplier:()V
+     459: aload         8
+     461: invokeinterface #361,  1          // InterfaceMethod androidx/compose/runtime/Composer.startReusableNode:()V
+     466: aload         8
+     468: invokeinterface #364,  1          // InterfaceMethod androidx/compose/runtime/Composer.getInserting:()Z
+     473: ifeq          498
+     476: aload         8
+     478: new           #366                // class coil/compose/AsyncImageKt$Content$$inlined$Layout$1
+     481: dup
+     482: aload         18
+     484: invokespecial #369                // Method coil/compose/AsyncImageKt$Content$$inlined$Layout$1."<init>":(Lkotlin/jvm/functions/Function0;)V
+     487: checkcast     #371                // class kotlin/jvm/functions/Function0
+     490: invokeinterface #374,  2          // InterfaceMethod androidx/compose/runtime/Composer.createNode:(Lkotlin/jvm/functions/Function0;)V
+     495: goto          505
+     498: aload         8
+     500: invokeinterface #377,  1          // InterfaceMethod androidx/compose/runtime/Composer.useNode:()V
+     505: aload         8
+     507: invokestatic  #383                // Method androidx/compose/runtime/Updater."constructor-impl":(Landroidx/compose/runtime/Composer;)Landroidx/compose/runtime/Composer;
+     510: astore        21
+     512: iconst_0
+     513: istore        22
+     515: aload         21
+     517: aload         12
+     519: getstatic     #340                // Field androidx/compose/ui/node/ComposeUiNode.Companion:Landroidx/compose/ui/node/ComposeUiNode$Companion;
+     522: invokevirtual #387                // Method androidx/compose/ui/node/ComposeUiNode$Companion.getSetMeasurePolicy:()Lkotlin/jvm/functions/Function2;
+     525: invokestatic  #391                // Method androidx/compose/runtime/Updater."set-impl":(Landroidx/compose/runtime/Composer;Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)V
+     528: aload         21
+     530: aload         17
+     532: getstatic     #340                // Field androidx/compose/ui/node/ComposeUiNode.Companion:Landroidx/compose/ui/node/ComposeUiNode$Companion;
+     535: invokevirtual #394                // Method androidx/compose/ui/node/ComposeUiNode$Companion.getSetResolvedCompositionLocals:()Lkotlin/jvm/functions/Function2;
+     538: invokestatic  #391                // Method androidx/compose/runtime/Updater."set-impl":(Landroidx/compose/runtime/Composer;Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)V
+     541: aload         21
+     543: aload         16
+     545: getstatic     #340                // Field androidx/compose/ui/node/ComposeUiNode.Companion:Landroidx/compose/ui/node/ComposeUiNode$Companion;
+     548: invokevirtual #397                // Method androidx/compose/ui/node/ComposeUiNode$Companion.getSetModifier:()Lkotlin/jvm/functions/Function2;
+     551: invokestatic  #391                // Method androidx/compose/runtime/Updater."set-impl":(Landroidx/compose/runtime/Composer;Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)V
+     554: getstatic     #340                // Field androidx/compose/ui/node/ComposeUiNode.Companion:Landroidx/compose/ui/node/ComposeUiNode$Companion;
+     557: invokevirtual #400                // Method androidx/compose/ui/node/ComposeUiNode$Companion.getSetCompositeKeyHash:()Lkotlin/jvm/functions/Function2;
+     560: astore        23
+     562: iconst_0
+     563: istore        24
+     565: aload         21
+     567: astore        25
+     569: iconst_0
+     570: istore        26
+     572: aload         25
+     574: invokeinterface #364,  1          // InterfaceMethod androidx/compose/runtime/Composer.getInserting:()Z
+     579: ifne          600
+     582: aload         25
+     584: invokeinterface #403,  1          // InterfaceMethod androidx/compose/runtime/Composer.rememberedValue:()Ljava/lang/Object;
+     589: iload         15
+     591: invokestatic  #409                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     594: invokestatic  #415                // Method kotlin/jvm/internal/Intrinsics.areEqual:(Ljava/lang/Object;Ljava/lang/Object;)Z
+     597: ifne          626
+     600: aload         25
+     602: iload         15
+     604: invokestatic  #409                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     607: invokeinterface #419,  2          // InterfaceMethod androidx/compose/runtime/Composer.updateRememberedValue:(Ljava/lang/Object;)V
+     612: aload         21
+     614: iload         15
+     616: invokestatic  #409                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     619: aload         23
+     621: invokeinterface #423,  3          // InterfaceMethod androidx/compose/runtime/Composer.apply:(Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)V
+     626: nop
+     627: nop
+     628: nop
+     629: nop
+     630: aload         8
+     632: invokeinterface #426,  1          // InterfaceMethod androidx/compose/runtime/Composer.endNode:()V
+     637: aload         8
+     639: invokeinterface #93,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     644: nop
+     645: aload         8
+     647: invokeinterface #93,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     652: nop
+     653: goto          663
+     656: aload         8
+     658: invokeinterface #237,  1          // InterfaceMethod androidx/compose/runtime/Composer.skipToGroupEnd:()V
+     663: aload         8
+     665: invokeinterface #241,  1          // InterfaceMethod androidx/compose/runtime/Composer.endRestartGroup:()Landroidx/compose/runtime/ScopeUpdateScope;
+     670: dup
+     671: ifnull        701
+     674: aload_0
+     675: aload_1
+     676: aload_2
+     677: aload_3
+     678: aload         4
+     680: fload         5
+     682: aload         6
+     684: iload         7
+     686: iload         9
+     688: invokedynamic #434,  0            // InvokeDynamic #1:invoke:(Landroidx/compose/ui/Modifier;Lcoil/compose/AsyncImagePainter;Ljava/lang/String;Landroidx/compose/ui/Alignment;Landroidx/compose/ui/layout/ContentScale;FLandroidx/compose/ui/graphics/ColorFilter;ZI)Lkotlin/jvm/functions/Function2;
+     693: invokeinterface #267,  2          // InterfaceMethod androidx/compose/runtime/ScopeUpdateScope.updateScope:(Lkotlin/jvm/functions/Function2;)V
+     698: goto          702
+     701: pop
+     702: return
+
+  private static final kotlin.Unit AsyncImage_76YX9Dk$lambda$0(coil.compose.AsyncImageState, java.lang.String, androidx.compose.ui.Modifier, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, androidx.compose.ui.Alignment, androidx.compose.ui.layout.ContentScale, float, androidx.compose.ui.graphics.ColorFilter, int, boolean, int, int, androidx.compose.runtime.Composer, int);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: aload_3
+       4: aload         4
+       6: aload         5
+       8: aload         6
+      10: fload         7
+      12: aload         8
+      14: iload         9
+      16: iload         10
+      18: aload         13
+      20: iload         11
+      22: iconst_1
+      23: ior
+      24: invokestatic  #466                // Method androidx/compose/runtime/RecomposeScopeImplKt.updateChangedFlags:(I)I
+      27: iload         12
+      29: invokestatic  #466                // Method androidx/compose/runtime/RecomposeScopeImplKt.updateChangedFlags:(I)I
+      32: invokestatic  #89                 // Method "AsyncImage-76YX9Dk":(Lcoil/compose/AsyncImageState;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Alignment;Landroidx/compose/ui/layout/ContentScale;FLandroidx/compose/ui/graphics/ColorFilter;IZLandroidx/compose/runtime/Composer;II)V
+      35: getstatic     #471                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+      38: areturn
+
+  private static final kotlin.Unit Content$lambda$2(androidx.compose.ui.Modifier, coil.compose.AsyncImagePainter, java.lang.String, androidx.compose.ui.Alignment, androidx.compose.ui.layout.ContentScale, float, androidx.compose.ui.graphics.ColorFilter, boolean, int, androidx.compose.runtime.Composer, int);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: aload_3
+       4: aload         4
+       6: fload         5
+       8: aload         6
+      10: iload         7
+      12: aload         9
+      14: iload         8
+      16: iconst_1
+      17: ior
+      18: invokestatic  #466                // Method androidx/compose/runtime/RecomposeScopeImplKt.updateChangedFlags:(I)I
+      21: invokestatic  #234                // Method Content:(Landroidx/compose/ui/Modifier;Lcoil/compose/AsyncImagePainter;Ljava/lang/String;Landroidx/compose/ui/Alignment;Landroidx/compose/ui/layout/ContentScale;FLandroidx/compose/ui/graphics/ColorFilter;ZLandroidx/compose/runtime/Composer;I)V
+      24: getstatic     #471                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+      27: areturn
+}
+Compiled from "utils.kt"
+public final class coil.compose.UtilsKt {
+  private static final long ZeroConstraints;
+
+  private static final coil.size.SizeResolver OriginalSizeResolver;
+
+  public static final coil.request.ImageRequest requestOf(java.lang.Object, androidx.compose.runtime.Composer, int);
+    Code:
+       0: aload_1
+       1: ldc           #10                 // int 1087186730
+       3: invokeinterface #16,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+       8: aload_0
+       9: instanceof    #18                 // class coil/request/ImageRequest
+      12: ifeq          28
+      15: aload_0
+      16: checkcast     #18                 // class coil/request/ImageRequest
+      19: astore_3
+      20: aload_1
+      21: invokeinterface #22,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+      26: aload_3
+      27: areturn
+      28: invokestatic  #28                 // Method androidx/compose/ui/platform/AndroidCompositionLocals_androidKt.getLocalContext:()Landroidx/compose/runtime/ProvidableCompositionLocal;
+      31: checkcast     #30                 // class androidx/compose/runtime/CompositionLocal
+      34: astore        4
+      36: iconst_0
+      37: istore        5
+      39: iconst_0
+      40: istore        6
+      42: aload_1
+      43: ldc           #31                 // int 2023513938
+      45: ldc           #33                 // String CC:CompositionLocal.kt#9igjgp
+      47: invokestatic  #39                 // Method androidx/compose/runtime/ComposerKt.sourceInformationMarkerStart:(Landroidx/compose/runtime/Composer;ILjava/lang/String;)V
+      50: aload_1
+      51: aload         4
+      53: invokeinterface #43,  2           // InterfaceMethod androidx/compose/runtime/Composer.consume:(Landroidx/compose/runtime/CompositionLocal;)Ljava/lang/Object;
+      58: astore        7
+      60: aload_1
+      61: invokestatic  #47                 // Method androidx/compose/runtime/ComposerKt.sourceInformationMarkerEnd:(Landroidx/compose/runtime/Composer;)V
+      64: aload         7
+      66: checkcast     #49                 // class android/content/Context
+      69: astore_3
+      70: aload_1
+      71: ldc           #50                 // int -1245195153
+      73: invokeinterface #16,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+      78: aload_1
+      79: astore        6
+      81: aload_1
+      82: aload_3
+      83: invokeinterface #54,  2           // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+      88: aload_1
+      89: aload_0
+      90: invokeinterface #54,  2           // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+      95: ior
+      96: istore        7
+      98: iconst_0
+      99: istore        8
+     101: aload         6
+     103: invokeinterface #58,  1           // InterfaceMethod androidx/compose/runtime/Composer.rememberedValue:()Ljava/lang/Object;
+     108: astore        9
+     110: iconst_0
+     111: istore        10
+     113: iload         7
+     115: ifne          129
+     118: aload         9
+     120: getstatic     #62                 // Field androidx/compose/runtime/Composer.Companion:Landroidx/compose/runtime/Composer$Companion;
+     123: invokevirtual #67                 // Method androidx/compose/runtime/Composer$Companion.getEmpty:()Ljava/lang/Object;
+     126: if_acmpne     163
+     129: iconst_0
+     130: istore        11
+     132: new           #69                 // class coil/request/ImageRequest$Builder
+     135: dup
+     136: aload_3
+     137: invokespecial #73                 // Method coil/request/ImageRequest$Builder."<init>":(Landroid/content/Context;)V
+     140: aload_0
+     141: invokevirtual #77                 // Method coil/request/ImageRequest$Builder.data:(Ljava/lang/Object;)Lcoil/request/ImageRequest$Builder;
+     144: invokevirtual #81                 // Method coil/request/ImageRequest$Builder.build:()Lcoil/request/ImageRequest;
+     147: astore        12
+     149: aload         6
+     151: aload         12
+     153: invokeinterface #85,  2           // InterfaceMethod androidx/compose/runtime/Composer.updateRememberedValue:(Ljava/lang/Object;)V
+     158: aload         12
+     160: goto          165
+     163: aload         9
+     165: nop
+     166: nop
+     167: nop
+     168: checkcast     #18                 // class coil/request/ImageRequest
+     171: astore        5
+     173: aload_1
+     174: invokeinterface #22,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     179: aload         5
+     181: astore        4
+     183: aload_1
+     184: invokeinterface #22,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     189: aload         4
+     191: areturn
+
+  public static final coil.request.ImageRequest requestOfWithSizeResolver(java.lang.Object, androidx.compose.ui.layout.ContentScale, androidx.compose.runtime.Composer, int);
+    Code:
+       0: aload_2
+       1: ldc           #108                // int 1677680258
+       3: invokeinterface #16,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+       8: aload_0
+       9: instanceof    #18                 // class coil/request/ImageRequest
+      12: ifeq          43
+      15: aload_0
+      16: checkcast     #18                 // class coil/request/ImageRequest
+      19: invokevirtual #112                // Method coil/request/ImageRequest.getDefined:()Lcoil/request/DefinedRequestOptions;
+      22: invokevirtual #118                // Method coil/request/DefinedRequestOptions.getSizeResolver:()Lcoil/size/SizeResolver;
+      25: ifnull        43
+      28: aload_0
+      29: checkcast     #18                 // class coil/request/ImageRequest
+      32: astore        4
+      34: aload_2
+      35: invokeinterface #22,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+      40: aload         4
+      42: areturn
+      43: aload_2
+      44: ldc           #119                // int 408306591
+      46: invokeinterface #16,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+      51: aload_1
+      52: getstatic     #124                // Field androidx/compose/ui/layout/ContentScale.Companion:Landroidx/compose/ui/layout/ContentScale$Companion;
+      55: invokevirtual #130                // Method androidx/compose/ui/layout/ContentScale$Companion.getNone:()Landroidx/compose/ui/layout/FixedScale;
+      58: invokestatic  #136                // Method kotlin/jvm/internal/Intrinsics.areEqual:(Ljava/lang/Object;Ljava/lang/Object;)Z
+      61: ifeq          70
+      64: getstatic     #140                // Field OriginalSizeResolver:Lcoil/size/SizeResolver;
+      67: goto          158
+      70: aload_2
+      71: ldc           #141                // int 408309406
+      73: invokeinterface #16,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+      78: aload_2
+      79: astore        7
+      81: iconst_0
+      82: istore        8
+      84: nop
+      85: iconst_0
+      86: istore        9
+      88: aload         7
+      90: invokeinterface #58,  1           // InterfaceMethod androidx/compose/runtime/Composer.rememberedValue:()Ljava/lang/Object;
+      95: astore        10
+      97: iconst_0
+      98: istore        11
+     100: aload         10
+     102: getstatic     #62                 // Field androidx/compose/runtime/Composer.Companion:Landroidx/compose/runtime/Composer$Companion;
+     105: invokevirtual #67                 // Method androidx/compose/runtime/Composer$Companion.getEmpty:()Ljava/lang/Object;
+     108: if_acmpne     137
+     111: iconst_0
+     112: istore        12
+     114: new           #143                // class coil/compose/ConstraintsSizeResolver
+     117: dup
+     118: invokespecial #145                // Method coil/compose/ConstraintsSizeResolver."<init>":()V
+     121: astore        12
+     123: aload         7
+     125: aload         12
+     127: invokeinterface #85,  2           // InterfaceMethod androidx/compose/runtime/Composer.updateRememberedValue:(Ljava/lang/Object;)V
+     132: aload         12
+     134: goto          139
+     137: aload         10
+     139: nop
+     140: nop
+     141: nop
+     142: checkcast     #143                // class coil/compose/ConstraintsSizeResolver
+     145: astore        6
+     147: aload_2
+     148: invokeinterface #22,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     153: aload         6
+     155: checkcast     #147                // class coil/size/SizeResolver
+     158: astore        5
+     160: aload_2
+     161: invokeinterface #22,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     166: aload         5
+     168: astore        4
+     170: aload_0
+     171: instanceof    #18                 // class coil/request/ImageRequest
+     174: ifeq          324
+     177: aload_2
+     178: ldc           #148                // int -227230258
+     180: invokeinterface #16,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+     185: aload_0
+     186: checkcast     #18                 // class coil/request/ImageRequest
+     189: astore        6
+     191: aload_2
+     192: ldc           #149                // int 408312509
+     194: invokeinterface #16,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+     199: aload_2
+     200: astore        8
+     202: aload_2
+     203: aload         6
+     205: invokeinterface #54,  2           // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+     210: aload_2
+     211: aload         4
+     213: invokeinterface #54,  2           // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+     218: ior
+     219: istore        9
+     221: iconst_0
+     222: istore        10
+     224: aload         8
+     226: invokeinterface #58,  1           // InterfaceMethod androidx/compose/runtime/Composer.rememberedValue:()Ljava/lang/Object;
+     231: astore        11
+     233: iconst_0
+     234: istore        12
+     236: iload         9
+     238: ifne          252
+     241: aload         11
+     243: getstatic     #62                 // Field androidx/compose/runtime/Composer.Companion:Landroidx/compose/runtime/Composer$Companion;
+     246: invokevirtual #67                 // Method androidx/compose/runtime/Composer$Companion.getEmpty:()Ljava/lang/Object;
+     249: if_acmpne     289
+     252: iconst_0
+     253: istore        13
+     255: aload_0
+     256: checkcast     #18                 // class coil/request/ImageRequest
+     259: aconst_null
+     260: iconst_1
+     261: aconst_null
+     262: invokestatic  #153                // Method coil/request/ImageRequest.newBuilder$default:(Lcoil/request/ImageRequest;Landroid/content/Context;ILjava/lang/Object;)Lcoil/request/ImageRequest$Builder;
+     265: aload         4
+     267: invokevirtual #157                // Method coil/request/ImageRequest$Builder.size:(Lcoil/size/SizeResolver;)Lcoil/request/ImageRequest$Builder;
+     270: invokevirtual #81                 // Method coil/request/ImageRequest$Builder.build:()Lcoil/request/ImageRequest;
+     273: astore        14
+     275: aload         8
+     277: aload         14
+     279: invokeinterface #85,  2           // InterfaceMethod androidx/compose/runtime/Composer.updateRememberedValue:(Ljava/lang/Object;)V
+     284: aload         14
+     286: goto          291
+     289: aload         11
+     291: nop
+     292: nop
+     293: nop
+     294: checkcast     #18                 // class coil/request/ImageRequest
+     297: astore        7
+     299: aload_2
+     300: invokeinterface #22,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     305: aload         7
+     307: astore        5
+     309: aload_2
+     310: invokeinterface #22,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     315: aload_2
+     316: invokeinterface #22,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     321: aload         5
+     323: areturn
+     324: aload_2
+     325: ldc           #158                // int -227066702
+     327: invokeinterface #16,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+     332: invokestatic  #28                 // Method androidx/compose/ui/platform/AndroidCompositionLocals_androidKt.getLocalContext:()Landroidx/compose/runtime/ProvidableCompositionLocal;
+     335: checkcast     #30                 // class androidx/compose/runtime/CompositionLocal
+     338: astore        6
+     340: iconst_0
+     341: istore        7
+     343: iconst_0
+     344: istore        8
+     346: aload_2
+     347: ldc           #31                 // int 2023513938
+     349: ldc           #33                 // String CC:CompositionLocal.kt#9igjgp
+     351: invokestatic  #39                 // Method androidx/compose/runtime/ComposerKt.sourceInformationMarkerStart:(Landroidx/compose/runtime/Composer;ILjava/lang/String;)V
+     354: aload_2
+     355: aload         6
+     357: invokeinterface #43,  2           // InterfaceMethod androidx/compose/runtime/Composer.consume:(Landroidx/compose/runtime/CompositionLocal;)Ljava/lang/Object;
+     362: astore        9
+     364: aload_2
+     365: invokestatic  #47                 // Method androidx/compose/runtime/ComposerKt.sourceInformationMarkerEnd:(Landroidx/compose/runtime/Composer;)V
+     368: aload         9
+     370: checkcast     #49                 // class android/content/Context
+     373: astore        5
+     375: aload_2
+     376: ldc           #159                // int 408319118
+     378: invokeinterface #16,  2           // InterfaceMethod androidx/compose/runtime/Composer.startReplaceableGroup:(I)V
+     383: aload_2
+     384: astore        8
+     386: aload_2
+     387: aload         5
+     389: invokeinterface #54,  2           // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+     394: aload_2
+     395: aload_0
+     396: invokeinterface #54,  2           // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+     401: ior
+     402: aload_2
+     403: aload         4
+     405: invokeinterface #54,  2           // InterfaceMethod androidx/compose/runtime/Composer.changed:(Ljava/lang/Object;)Z
+     410: ior
+     411: istore        9
+     413: iconst_0
+     414: istore        10
+     416: aload         8
+     418: invokeinterface #58,  1           // InterfaceMethod androidx/compose/runtime/Composer.rememberedValue:()Ljava/lang/Object;
+     423: astore        11
+     425: iconst_0
+     426: istore        12
+     428: iload         9
+     430: ifne          444
+     433: aload         11
+     435: getstatic     #62                 // Field androidx/compose/runtime/Composer.Companion:Landroidx/compose/runtime/Composer$Companion;
+     438: invokevirtual #67                 // Method androidx/compose/runtime/Composer$Companion.getEmpty:()Ljava/lang/Object;
+     441: if_acmpne     484
+     444: iconst_0
+     445: istore        13
+     447: new           #69                 // class coil/request/ImageRequest$Builder
+     450: dup
+     451: aload         5
+     453: invokespecial #73                 // Method coil/request/ImageRequest$Builder."<init>":(Landroid/content/Context;)V
+     456: aload_0
+     457: invokevirtual #77                 // Method coil/request/ImageRequest$Builder.data:(Ljava/lang/Object;)Lcoil/request/ImageRequest$Builder;
+     460: aload         4
+     462: invokevirtual #157                // Method coil/request/ImageRequest$Builder.size:(Lcoil/size/SizeResolver;)Lcoil/request/ImageRequest$Builder;
+     465: invokevirtual #81                 // Method coil/request/ImageRequest$Builder.build:()Lcoil/request/ImageRequest;
+     468: astore        14
+     470: aload         8
+     472: aload         14
+     474: invokeinterface #85,  2           // InterfaceMethod androidx/compose/runtime/Composer.updateRememberedValue:(Ljava/lang/Object;)V
+     479: aload         14
+     481: goto          486
+     484: aload         11
+     486: nop
+     487: nop
+     488: nop
+     489: checkcast     #18                 // class coil/request/ImageRequest
+     492: astore        7
+     494: aload_2
+     495: invokeinterface #22,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     500: aload         7
+     502: astore        6
+     504: aload_2
+     505: invokeinterface #22,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     510: aload_2
+     511: invokeinterface #22,  1           // InterfaceMethod androidx/compose/runtime/Composer.endReplaceableGroup:()V
+     516: aload         6
+     518: areturn
+
+  public static final kotlin.jvm.functions.Function1<coil.compose.AsyncImagePainter$State, coil.compose.AsyncImagePainter$State> transformOf(androidx.compose.ui.graphics.painter.Painter, androidx.compose.ui.graphics.painter.Painter, androidx.compose.ui.graphics.painter.Painter);
+    Code:
+       0: aload_0
+       1: ifnonnull     12
+       4: aload_1
+       5: ifnonnull     12
+       8: aload_2
+       9: ifnull        23
+      12: aload_0
+      13: aload_2
+      14: aload_1
+      15: invokedynamic #188,  0            // InvokeDynamic #0:invoke:(Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/ui/graphics/painter/Painter;)Lkotlin/jvm/functions/Function1;
+      20: goto          29
+      23: getstatic     #193                // Field coil/compose/AsyncImagePainter.Companion:Lcoil/compose/AsyncImagePainter$Companion;
+      26: invokevirtual #199                // Method coil/compose/AsyncImagePainter$Companion.getDefaultTransform:()Lkotlin/jvm/functions/Function1;
+      29: areturn
+
+  public static final kotlin.jvm.functions.Function1<coil.compose.AsyncImagePainter$State, kotlin.Unit> onStateOf(kotlin.jvm.functions.Function1<? super coil.compose.AsyncImagePainter$State$Loading, kotlin.Unit>, kotlin.jvm.functions.Function1<? super coil.compose.AsyncImagePainter$State$Success, kotlin.Unit>, kotlin.jvm.functions.Function1<? super coil.compose.AsyncImagePainter$State$Error, kotlin.Unit>);
+    Code:
+       0: aload_0
+       1: ifnonnull     12
+       4: aload_1
+       5: ifnonnull     12
+       8: aload_2
+       9: ifnull        23
+      12: aload_0
+      13: aload_1
+      14: aload_2
+      15: invokedynamic #217,  0            // InvokeDynamic #1:invoke:(Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lkotlin/jvm/functions/Function1;
+      20: goto          24
+      23: aconst_null
+      24: areturn
+
+  public static final androidx.compose.ui.Modifier contentDescription(androidx.compose.ui.Modifier, java.lang.String);
+    Code:
+       0: aload_1
+       1: ifnull        18
+       4: aload_0
+       5: iconst_0
+       6: aload_1
+       7: invokedynamic #233,  0            // InvokeDynamic #2:invoke:(Ljava/lang/String;)Lkotlin/jvm/functions/Function1;
+      12: iconst_1
+      13: aconst_null
+      14: invokestatic  #239                // Method androidx/compose/ui/semantics/SemanticsModifierKt.semantics$default:(Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Landroidx/compose/ui/Modifier;
+      17: areturn
+      18: aload_0
+      19: areturn
+
+  public static final coil.size.Scale toScale(androidx.compose.ui.layout.ContentScale);
+    Code:
+       0: aload_0
+       1: astore_1
+       2: aload_1
+       3: getstatic     #124                // Field androidx/compose/ui/layout/ContentScale.Companion:Landroidx/compose/ui/layout/ContentScale$Companion;
+       6: invokevirtual #248                // Method androidx/compose/ui/layout/ContentScale$Companion.getFit:()Landroidx/compose/ui/layout/ContentScale;
+       9: invokestatic  #136                // Method kotlin/jvm/internal/Intrinsics.areEqual:(Ljava/lang/Object;Ljava/lang/Object;)Z
+      12: ifne          28
+      15: aload_1
+      16: getstatic     #124                // Field androidx/compose/ui/layout/ContentScale.Companion:Landroidx/compose/ui/layout/ContentScale$Companion;
+      19: invokevirtual #251                // Method androidx/compose/ui/layout/ContentScale$Companion.getInside:()Landroidx/compose/ui/layout/ContentScale;
+      22: invokestatic  #136                // Method kotlin/jvm/internal/Intrinsics.areEqual:(Ljava/lang/Object;Ljava/lang/Object;)Z
+      25: ifeq          34
+      28: getstatic     #257                // Field coil/size/Scale.FIT:Lcoil/size/Scale;
+      31: goto          37
+      34: getstatic     #260                // Field coil/size/Scale.FILL:Lcoil/size/Scale;
+      37: areturn
+
+  public static final coil.size.Size toSizeOrNull-BRTryo0(long);
+    Code:
+       0: lload_0
+       1: invokestatic  #269                // Method androidx/compose/ui/unit/Constraints."isZero-impl":(J)Z
+       4: ifeq          9
+       7: aconst_null
+       8: areturn
+       9: lload_0
+      10: invokestatic  #272                // Method androidx/compose/ui/unit/Constraints."getHasBoundedWidth-impl":(J)Z
+      13: ifeq          29
+      16: lload_0
+      17: invokestatic  #276                // Method androidx/compose/ui/unit/Constraints."getMaxWidth-impl":(J)I
+      20: invokestatic  #282                // Method "coil/size/-Dimensions".Dimension:(I)Lcoil/size/Dimension$Pixels;
+      23: checkcast     #284                // class coil/size/Dimension
+      26: goto          35
+      29: getstatic     #290                // Field coil/size/Dimension$Undefined.INSTANCE:Lcoil/size/Dimension$Undefined;
+      32: checkcast     #284                // class coil/size/Dimension
+      35: astore_2
+      36: lload_0
+      37: invokestatic  #293                // Method androidx/compose/ui/unit/Constraints."getHasBoundedHeight-impl":(J)Z
+      40: ifeq          56
+      43: lload_0
+      44: invokestatic  #296                // Method androidx/compose/ui/unit/Constraints."getMaxHeight-impl":(J)I
+      47: invokestatic  #282                // Method "coil/size/-Dimensions".Dimension:(I)Lcoil/size/Dimension$Pixels;
+      50: checkcast     #284                // class coil/size/Dimension
+      53: goto          62
+      56: getstatic     #290                // Field coil/size/Dimension$Undefined.INSTANCE:Lcoil/size/Dimension$Undefined;
+      59: checkcast     #284                // class coil/size/Dimension
+      62: astore_3
+      63: new           #298                // class coil/size/Size
+      66: dup
+      67: aload_2
+      68: aload_3
+      69: invokespecial #301                // Method coil/size/Size."<init>":(Lcoil/size/Dimension;Lcoil/size/Dimension;)V
+      72: areturn
+
+  public static final float constrainWidth-K40F9xA(long, float);
+    Code:
+       0: fload_2
+       1: lload_0
+       2: invokestatic  #311                // Method androidx/compose/ui/unit/Constraints."getMinWidth-impl":(J)I
+       5: i2f
+       6: lload_0
+       7: invokestatic  #276                // Method androidx/compose/ui/unit/Constraints."getMaxWidth-impl":(J)I
+      10: i2f
+      11: invokestatic  #317                // Method kotlin/ranges/RangesKt.coerceIn:(FFF)F
+      14: freturn
+
+  public static final float constrainHeight-K40F9xA(long, float);
+    Code:
+       0: fload_2
+       1: lload_0
+       2: invokestatic  #323                // Method androidx/compose/ui/unit/Constraints."getMinHeight-impl":(J)I
+       5: i2f
+       6: lload_0
+       7: invokestatic  #296                // Method androidx/compose/ui/unit/Constraints."getMaxHeight-impl":(J)I
+      10: i2f
+      11: invokestatic  #317                // Method kotlin/ranges/RangesKt.coerceIn:(FFF)F
+      14: freturn
+
+  public static final float takeOrElse(float, kotlin.jvm.functions.Function0<java.lang.Float>);
+    Code:
+       0: iconst_0
+       1: istore_2
+       2: fload_0
+       3: fstore_3
+       4: fload_3
+       5: invokestatic  #333                // Method java/lang/Float.isInfinite:(F)Z
+       8: ifne          22
+      11: fload_3
+      12: invokestatic  #336                // Method java/lang/Float.isNaN:(F)Z
+      15: ifne          22
+      18: iconst_1
+      19: goto          23
+      22: iconst_0
+      23: ifeq          30
+      26: fload_0
+      27: goto          42
+      30: aload_1
+      31: invokeinterface #340,  1          // InterfaceMethod kotlin/jvm/functions/Function0.invoke:()Ljava/lang/Object;
+      36: checkcast     #342                // class java/lang/Number
+      39: invokevirtual #346                // Method java/lang/Number.floatValue:()F
+      42: freturn
+
+  public static final long toIntSize-uvyYCjk(long);
+    Code:
+       0: lload_0
+       1: invokestatic  #358                // Method androidx/compose/ui/geometry/Size."getWidth-impl":(J)F
+       4: invokestatic  #364                // Method kotlin/math/MathKt.roundToInt:(F)I
+       7: lload_0
+       8: invokestatic  #367                // Method androidx/compose/ui/geometry/Size."getHeight-impl":(J)F
+      11: invokestatic  #364                // Method kotlin/math/MathKt.roundToInt:(F)I
+      14: invokestatic  #373                // Method androidx/compose/ui/unit/IntSizeKt.IntSize:(II)J
+      17: lreturn
+
+  public static final boolean isPositive-uvyYCjk(long);
+    Code:
+       0: lload_0
+       1: invokestatic  #358                // Method androidx/compose/ui/geometry/Size."getWidth-impl":(J)F
+       4: f2d
+       5: ldc2_w        #376                // double 0.5d
+       8: dcmpl
+       9: iflt          28
+      12: lload_0
+      13: invokestatic  #367                // Method androidx/compose/ui/geometry/Size."getHeight-impl":(J)F
+      16: f2d
+      17: ldc2_w        #376                // double 0.5d
+      20: dcmpl
+      21: iflt          28
+      24: iconst_1
+      25: goto          29
+      28: iconst_0
+      29: ireturn
+
+  public static final long getZeroConstraints();
+    Code:
+       0: getstatic     #383                // Field ZeroConstraints:J
+       3: lreturn
+
+  public static final coil.size.SizeResolver getOriginalSizeResolver();
+    Code:
+       0: getstatic     #140                // Field OriginalSizeResolver:Lcoil/size/SizeResolver;
+       3: areturn
+
+  private static final coil.compose.AsyncImagePainter$State transformOf$lambda$4(androidx.compose.ui.graphics.painter.Painter, androidx.compose.ui.graphics.painter.Painter, androidx.compose.ui.graphics.painter.Painter, coil.compose.AsyncImagePainter$State);
+    Code:
+       0: aload_3
+       1: astore        4
+       3: aload         4
+       5: instanceof    #386                // class coil/compose/AsyncImagePainter$State$Loading
+       8: ifeq          36
+      11: aload_0
+      12: ifnull        26
+      15: aload_3
+      16: checkcast     #386                // class coil/compose/AsyncImagePainter$State$Loading
+      19: aload_0
+      20: invokevirtual #390                // Method coil/compose/AsyncImagePainter$State$Loading.copy:(Landroidx/compose/ui/graphics/painter/Painter;)Lcoil/compose/AsyncImagePainter$State$Loading;
+      23: goto          30
+      26: aload_3
+      27: checkcast     #386                // class coil/compose/AsyncImagePainter$State$Loading
+      30: checkcast     #392                // class coil/compose/AsyncImagePainter$State
+      33: goto          114
+      36: aload         4
+      38: instanceof    #394                // class coil/compose/AsyncImagePainter$State$Error
+      41: ifeq          113
+      44: aload_3
+      45: checkcast     #394                // class coil/compose/AsyncImagePainter$State$Error
+      48: invokevirtual #398                // Method coil/compose/AsyncImagePainter$State$Error.getResult:()Lcoil/request/ErrorResult;
+      51: invokevirtual #404                // Method coil/request/ErrorResult.getThrowable:()Ljava/lang/Throwable;
+      54: instanceof    #406                // class coil/request/NullRequestDataException
+      57: ifeq          85
+      60: aload_1
+      61: ifnull        78
+      64: aload_3
+      65: checkcast     #394                // class coil/compose/AsyncImagePainter$State$Error
+      68: aload_1
+      69: aconst_null
+      70: iconst_2
+      71: aconst_null
+      72: invokestatic  #410                // Method coil/compose/AsyncImagePainter$State$Error.copy$default:(Lcoil/compose/AsyncImagePainter$State$Error;Landroidx/compose/ui/graphics/painter/Painter;Lcoil/request/ErrorResult;ILjava/lang/Object;)Lcoil/compose/AsyncImagePainter$State$Error;
+      75: goto          107
+      78: aload_3
+      79: checkcast     #394                // class coil/compose/AsyncImagePainter$State$Error
+      82: goto          107
+      85: aload_2
+      86: ifnull        103
+      89: aload_3
+      90: checkcast     #394                // class coil/compose/AsyncImagePainter$State$Error
+      93: aload_2
+      94: aconst_null
+      95: iconst_2
+      96: aconst_null
+      97: invokestatic  #410                // Method coil/compose/AsyncImagePainter$State$Error.copy$default:(Lcoil/compose/AsyncImagePainter$State$Error;Landroidx/compose/ui/graphics/painter/Painter;Lcoil/request/ErrorResult;ILjava/lang/Object;)Lcoil/compose/AsyncImagePainter$State$Error;
+     100: goto          107
+     103: aload_3
+     104: checkcast     #394                // class coil/compose/AsyncImagePainter$State$Error
+     107: checkcast     #392                // class coil/compose/AsyncImagePainter$State
+     110: goto          114
+     113: aload_3
+     114: areturn
+
+  private static final kotlin.Unit onStateOf$lambda$5(kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, coil.compose.AsyncImagePainter$State);
+    Code:
+       0: aload_3
+       1: astore        4
+       3: aload         4
+       5: instanceof    #386                // class coil/compose/AsyncImagePainter$State$Loading
+       8: ifeq          30
+      11: aload_0
+      12: dup
+      13: ifnull        26
+      16: aload_3
+      17: invokeinterface #417,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+      22: pop
+      23: goto          100
+      26: pop
+      27: goto          100
+      30: aload         4
+      32: instanceof    #419                // class coil/compose/AsyncImagePainter$State$Success
+      35: ifeq          57
+      38: aload_1
+      39: dup
+      40: ifnull        53
+      43: aload_3
+      44: invokeinterface #417,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+      49: pop
+      50: goto          100
+      53: pop
+      54: goto          100
+      57: aload         4
+      59: instanceof    #394                // class coil/compose/AsyncImagePainter$State$Error
+      62: ifeq          84
+      65: aload_2
+      66: dup
+      67: ifnull        80
+      70: aload_3
+      71: invokeinterface #417,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+      76: pop
+      77: goto          100
+      80: pop
+      81: goto          100
+      84: aload         4
+      86: instanceof    #421                // class coil/compose/AsyncImagePainter$State$Empty
+      89: ifne          100
+      92: new           #423                // class kotlin/NoWhenBranchMatchedException
+      95: dup
+      96: invokespecial #424                // Method kotlin/NoWhenBranchMatchedException."<init>":()V
+      99: athrow
+     100: getstatic     #429                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+     103: areturn
+
+  private static final kotlin.Unit contentDescription$lambda$6(java.lang.String, androidx.compose.ui.semantics.SemanticsPropertyReceiver);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: invokestatic  #438                // Method androidx/compose/ui/semantics/SemanticsPropertiesKt.setContentDescription:(Landroidx/compose/ui/semantics/SemanticsPropertyReceiver;Ljava/lang/String;)V
+       5: aload_1
+       6: getstatic     #443                // Field androidx/compose/ui/semantics/Role.Companion:Landroidx/compose/ui/semantics/Role$Companion;
+       9: invokevirtual #449                // Method androidx/compose/ui/semantics/Role$Companion."getImage-o7Vup1c":()I
+      12: invokestatic  #453                // Method androidx/compose/ui/semantics/SemanticsPropertiesKt."setRole-kuIjeqM":(Landroidx/compose/ui/semantics/SemanticsPropertyReceiver;I)V
+      15: getstatic     #429                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+      18: areturn
+
+  static {};
+    Code:
+       0: getstatic     #460                // Field androidx/compose/ui/unit/Constraints.Companion:Landroidx/compose/ui/unit/Constraints$Companion;
+       3: iconst_0
+       4: iconst_0
+       5: invokevirtual #465                // Method androidx/compose/ui/unit/Constraints$Companion."fixed-JhjzzOo":(II)J
+       8: putstatic     #383                // Field ZeroConstraints:J
+      11: getstatic     #469                // Field coil/size/Size.ORIGINAL:Lcoil/size/Size;
+      14: invokestatic  #475                // Method coil/size/SizeResolvers.create:(Lcoil/size/Size;)Lcoil/size/SizeResolver;
+      17: putstatic     #140                // Field OriginalSizeResolver:Lcoil/size/SizeResolver;
+      20: return
+}
+Compiled from "AsyncImagePainter.kt"
+public final class coil.compose.AsyncImagePainter extends androidx.compose.ui.graphics.painter.Painter implements androidx.compose.runtime.RememberObserver {
+  public static final coil.compose.AsyncImagePainter$Companion Companion;
+
+  private kotlinx.coroutines.CoroutineScope rememberScope;
+
+  private final kotlinx.coroutines.flow.MutableStateFlow<androidx.compose.ui.geometry.Size> drawSize;
+
+  private final androidx.compose.runtime.MutableState painter$delegate;
+
+  private final androidx.compose.runtime.MutableFloatState alpha$delegate;
+
+  private final androidx.compose.runtime.MutableState colorFilter$delegate;
+
+  private coil.compose.AsyncImagePainter$State _state;
+
+  private androidx.compose.ui.graphics.painter.Painter _painter;
+
+  private kotlin.jvm.functions.Function1<? super coil.compose.AsyncImagePainter$State, ? extends coil.compose.AsyncImagePainter$State> transform;
+
+  private kotlin.jvm.functions.Function1<? super coil.compose.AsyncImagePainter$State, kotlin.Unit> onState;
+
+  private androidx.compose.ui.layout.ContentScale contentScale;
+
+  private int filterQuality;
+
+  private boolean isPreview;
+
+  private final androidx.compose.runtime.MutableState state$delegate;
+
+  private final androidx.compose.runtime.MutableState request$delegate;
+
+  private final androidx.compose.runtime.MutableState imageLoader$delegate;
+
+  public static final int $stable;
+
+  private static final kotlin.jvm.functions.Function1<coil.compose.AsyncImagePainter$State, coil.compose.AsyncImagePainter$State> DefaultTransform;
+
+  public coil.compose.AsyncImagePainter(coil.request.ImageRequest, coil.ImageLoader);
+    Code:
+       0: aload_0
+       1: invokespecial #12                 // Method androidx/compose/ui/graphics/painter/Painter."<init>":()V
+       4: aload_0
+       5: getstatic     #18                 // Field androidx/compose/ui/geometry/Size.Companion:Landroidx/compose/ui/geometry/Size$Companion;
+       8: invokevirtual #24                 // Method androidx/compose/ui/geometry/Size$Companion."getZero-NH-jbRc":()J
+      11: invokestatic  #28                 // Method androidx/compose/ui/geometry/Size."box-impl":(J)Landroidx/compose/ui/geometry/Size;
+      14: invokestatic  #34                 // Method kotlinx/coroutines/flow/StateFlowKt.MutableStateFlow:(Ljava/lang/Object;)Lkotlinx/coroutines/flow/MutableStateFlow;
+      17: putfield      #38                 // Field drawSize:Lkotlinx/coroutines/flow/MutableStateFlow;
+      20: aload_0
+      21: aconst_null
+      22: aconst_null
+      23: iconst_2
+      24: aconst_null
+      25: invokestatic  #44                 // Method androidx/compose/runtime/SnapshotStateKt.mutableStateOf$default:(Ljava/lang/Object;Landroidx/compose/runtime/SnapshotMutationPolicy;ILjava/lang/Object;)Landroidx/compose/runtime/MutableState;
+      28: putfield      #48                 // Field painter$delegate:Landroidx/compose/runtime/MutableState;
+      31: aload_0
+      32: fconst_1
+      33: invokestatic  #54                 // Method androidx/compose/runtime/PrimitiveSnapshotStateKt.mutableFloatStateOf:(F)Landroidx/compose/runtime/MutableFloatState;
+      36: putfield      #58                 // Field alpha$delegate:Landroidx/compose/runtime/MutableFloatState;
+      39: aload_0
+      40: aconst_null
+      41: aconst_null
+      42: iconst_2
+      43: aconst_null
+      44: invokestatic  #44                 // Method androidx/compose/runtime/SnapshotStateKt.mutableStateOf$default:(Ljava/lang/Object;Landroidx/compose/runtime/SnapshotMutationPolicy;ILjava/lang/Object;)Landroidx/compose/runtime/MutableState;
+      47: putfield      #61                 // Field colorFilter$delegate:Landroidx/compose/runtime/MutableState;
+      50: aload_0
+      51: getstatic     #67                 // Field coil/compose/AsyncImagePainter$State$Empty.INSTANCE:Lcoil/compose/AsyncImagePainter$State$Empty;
+      54: checkcast     #69                 // class coil/compose/AsyncImagePainter$State
+      57: putfield      #73                 // Field _state:Lcoil/compose/AsyncImagePainter$State;
+      60: aload_0
+      61: getstatic     #77                 // Field DefaultTransform:Lkotlin/jvm/functions/Function1;
+      64: putfield      #80                 // Field transform:Lkotlin/jvm/functions/Function1;
+      67: aload_0
+      68: getstatic     #85                 // Field androidx/compose/ui/layout/ContentScale.Companion:Landroidx/compose/ui/layout/ContentScale$Companion;
+      71: invokevirtual #91                 // Method androidx/compose/ui/layout/ContentScale$Companion.getFit:()Landroidx/compose/ui/layout/ContentScale;
+      74: putfield      #95                 // Field contentScale:Landroidx/compose/ui/layout/ContentScale;
+      77: aload_0
+      78: getstatic     #100                // Field androidx/compose/ui/graphics/drawscope/DrawScope.Companion:Landroidx/compose/ui/graphics/drawscope/DrawScope$Companion;
+      81: invokevirtual #106                // Method androidx/compose/ui/graphics/drawscope/DrawScope$Companion."getDefaultFilterQuality-f-v9h1I":()I
+      84: putfield      #110                // Field filterQuality:I
+      87: aload_0
+      88: getstatic     #67                 // Field coil/compose/AsyncImagePainter$State$Empty.INSTANCE:Lcoil/compose/AsyncImagePainter$State$Empty;
+      91: aconst_null
+      92: iconst_2
+      93: aconst_null
+      94: invokestatic  #44                 // Method androidx/compose/runtime/SnapshotStateKt.mutableStateOf$default:(Ljava/lang/Object;Landroidx/compose/runtime/SnapshotMutationPolicy;ILjava/lang/Object;)Landroidx/compose/runtime/MutableState;
+      97: putfield      #113                // Field state$delegate:Landroidx/compose/runtime/MutableState;
+     100: aload_0
+     101: aload_1
+     102: aconst_null
+     103: iconst_2
+     104: aconst_null
+     105: invokestatic  #44                 // Method androidx/compose/runtime/SnapshotStateKt.mutableStateOf$default:(Ljava/lang/Object;Landroidx/compose/runtime/SnapshotMutationPolicy;ILjava/lang/Object;)Landroidx/compose/runtime/MutableState;
+     108: putfield      #116                // Field request$delegate:Landroidx/compose/runtime/MutableState;
+     111: aload_0
+     112: aload_2
+     113: aconst_null
+     114: iconst_2
+     115: aconst_null
+     116: invokestatic  #44                 // Method androidx/compose/runtime/SnapshotStateKt.mutableStateOf$default:(Ljava/lang/Object;Landroidx/compose/runtime/SnapshotMutationPolicy;ILjava/lang/Object;)Landroidx/compose/runtime/MutableState;
+     119: putfield      #119                // Field imageLoader$delegate:Landroidx/compose/runtime/MutableState;
+     122: return
+
+  private final androidx.compose.ui.graphics.painter.Painter getPainter();
+    Code:
+       0: aload_0
+       1: getfield      #48                 // Field painter$delegate:Landroidx/compose/runtime/MutableState;
+       4: checkcast     #129                // class androidx/compose/runtime/State
+       7: astore_1
+       8: aconst_null
+       9: astore_2
+      10: iconst_0
+      11: istore_3
+      12: aload_1
+      13: invokeinterface #133,  1          // InterfaceMethod androidx/compose/runtime/State.getValue:()Ljava/lang/Object;
+      18: checkcast     #4                  // class androidx/compose/ui/graphics/painter/Painter
+      21: areturn
+
+  private final void setPainter(androidx.compose.ui.graphics.painter.Painter);
+    Code:
+       0: aload_0
+       1: getfield      #48                 // Field painter$delegate:Landroidx/compose/runtime/MutableState;
+       4: astore_2
+       5: aconst_null
+       6: astore_3
+       7: iconst_0
+       8: istore        4
+      10: aload_2
+      11: aload_1
+      12: invokeinterface #146,  2          // InterfaceMethod androidx/compose/runtime/MutableState.setValue:(Ljava/lang/Object;)V
+      17: nop
+      18: return
+
+  private final float getAlpha();
+    Code:
+       0: aload_0
+       1: getfield      #58                 // Field alpha$delegate:Landroidx/compose/runtime/MutableFloatState;
+       4: checkcast     #154                // class androidx/compose/runtime/FloatState
+       7: astore_1
+       8: aconst_null
+       9: astore_2
+      10: iconst_0
+      11: istore_3
+      12: aload_1
+      13: invokeinterface #157,  1          // InterfaceMethod androidx/compose/runtime/FloatState.getFloatValue:()F
+      18: freturn
+
+  private final void setAlpha(float);
+    Code:
+       0: aload_0
+       1: getfield      #58                 // Field alpha$delegate:Landroidx/compose/runtime/MutableFloatState;
+       4: astore_2
+       5: aconst_null
+       6: astore_3
+       7: iconst_0
+       8: istore        4
+      10: aload_2
+      11: fload_1
+      12: invokeinterface #165,  2          // InterfaceMethod androidx/compose/runtime/MutableFloatState.setFloatValue:(F)V
+      17: nop
+      18: return
+
+  private final androidx.compose.ui.graphics.ColorFilter getColorFilter();
+    Code:
+       0: aload_0
+       1: getfield      #61                 // Field colorFilter$delegate:Landroidx/compose/runtime/MutableState;
+       4: checkcast     #129                // class androidx/compose/runtime/State
+       7: astore_1
+       8: aconst_null
+       9: astore_2
+      10: iconst_0
+      11: istore_3
+      12: aload_1
+      13: invokeinterface #133,  1          // InterfaceMethod androidx/compose/runtime/State.getValue:()Ljava/lang/Object;
+      18: checkcast     #170                // class androidx/compose/ui/graphics/ColorFilter
+      21: areturn
+
+  private final void setColorFilter(androidx.compose.ui.graphics.ColorFilter);
+    Code:
+       0: aload_0
+       1: getfield      #61                 // Field colorFilter$delegate:Landroidx/compose/runtime/MutableState;
+       4: astore_2
+       5: aconst_null
+       6: astore_3
+       7: iconst_0
+       8: istore        4
+      10: aload_2
+      11: aload_1
+      12: invokeinterface #146,  2          // InterfaceMethod androidx/compose/runtime/MutableState.setValue:(Ljava/lang/Object;)V
+      17: nop
+      18: return
+
+  private final void set_state(coil.compose.AsyncImagePainter$State);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #73                 // Field _state:Lcoil/compose/AsyncImagePainter$State;
+       5: aload_0
+       6: aload_1
+       7: invokespecial #178                // Method setState:(Lcoil/compose/AsyncImagePainter$State;)V
+      10: return
+
+  private final void set_painter(androidx.compose.ui.graphics.painter.Painter);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #183                // Field _painter:Landroidx/compose/ui/graphics/painter/Painter;
+       5: aload_0
+       6: aload_1
+       7: invokespecial #185                // Method setPainter:(Landroidx/compose/ui/graphics/painter/Painter;)V
+      10: return
+
+  public final kotlin.jvm.functions.Function1<coil.compose.AsyncImagePainter$State, coil.compose.AsyncImagePainter$State> getTransform$coil_compose_base_release();
+    Code:
+       0: aload_0
+       1: getfield      #80                 // Field transform:Lkotlin/jvm/functions/Function1;
+       4: areturn
+
+  public final void setTransform$coil_compose_base_release(kotlin.jvm.functions.Function1<? super coil.compose.AsyncImagePainter$State, ? extends coil.compose.AsyncImagePainter$State>);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #80                 // Field transform:Lkotlin/jvm/functions/Function1;
+       5: return
+
+  public final kotlin.jvm.functions.Function1<coil.compose.AsyncImagePainter$State, kotlin.Unit> getOnState$coil_compose_base_release();
+    Code:
+       0: aload_0
+       1: getfield      #197                // Field onState:Lkotlin/jvm/functions/Function1;
+       4: areturn
+
+  public final void setOnState$coil_compose_base_release(kotlin.jvm.functions.Function1<? super coil.compose.AsyncImagePainter$State, kotlin.Unit>);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #197                // Field onState:Lkotlin/jvm/functions/Function1;
+       5: return
+
+  public final androidx.compose.ui.layout.ContentScale getContentScale$coil_compose_base_release();
+    Code:
+       0: aload_0
+       1: getfield      #95                 // Field contentScale:Landroidx/compose/ui/layout/ContentScale;
+       4: areturn
+
+  public final void setContentScale$coil_compose_base_release(androidx.compose.ui.layout.ContentScale);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #95                 // Field contentScale:Landroidx/compose/ui/layout/ContentScale;
+       5: return
+
+  public final int getFilterQuality-f-v9h1I$coil_compose_base_release();
+    Code:
+       0: aload_0
+       1: getfield      #110                // Field filterQuality:I
+       4: ireturn
+
+  public final void setFilterQuality-vDHp3xo$coil_compose_base_release(int);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #110                // Field filterQuality:I
+       5: return
+
+  public final boolean isPreview$coil_compose_base_release();
+    Code:
+       0: aload_0
+       1: getfield      #211                // Field isPreview:Z
+       4: ireturn
+
+  public final void setPreview$coil_compose_base_release(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #211                // Field isPreview:Z
+       5: return
+
+  public final coil.compose.AsyncImagePainter$State getState();
+    Code:
+       0: aload_0
+       1: getfield      #113                // Field state$delegate:Landroidx/compose/runtime/MutableState;
+       4: checkcast     #129                // class androidx/compose/runtime/State
+       7: astore_1
+       8: aconst_null
+       9: astore_2
+      10: iconst_0
+      11: istore_3
+      12: aload_1
+      13: invokeinterface #133,  1          // InterfaceMethod androidx/compose/runtime/State.getValue:()Ljava/lang/Object;
+      18: checkcast     #69                 // class coil/compose/AsyncImagePainter$State
+      21: areturn
+
+  private final void setState(coil.compose.AsyncImagePainter$State);
+    Code:
+       0: aload_0
+       1: getfield      #113                // Field state$delegate:Landroidx/compose/runtime/MutableState;
+       4: astore_2
+       5: aconst_null
+       6: astore_3
+       7: iconst_0
+       8: istore        4
+      10: aload_2
+      11: aload_1
+      12: invokeinterface #146,  2          // InterfaceMethod androidx/compose/runtime/MutableState.setValue:(Ljava/lang/Object;)V
+      17: nop
+      18: return
+
+  public final coil.request.ImageRequest getRequest();
+    Code:
+       0: aload_0
+       1: getfield      #116                // Field request$delegate:Landroidx/compose/runtime/MutableState;
+       4: checkcast     #129                // class androidx/compose/runtime/State
+       7: astore_1
+       8: aconst_null
+       9: astore_2
+      10: iconst_0
+      11: istore_3
+      12: aload_1
+      13: invokeinterface #133,  1          // InterfaceMethod androidx/compose/runtime/State.getValue:()Ljava/lang/Object;
+      18: checkcast     #219                // class coil/request/ImageRequest
+      21: areturn
+
+  public final void setRequest$coil_compose_base_release(coil.request.ImageRequest);
+    Code:
+       0: aload_0
+       1: getfield      #116                // Field request$delegate:Landroidx/compose/runtime/MutableState;
+       4: astore_2
+       5: aconst_null
+       6: astore_3
+       7: iconst_0
+       8: istore        4
+      10: aload_2
+      11: aload_1
+      12: invokeinterface #146,  2          // InterfaceMethod androidx/compose/runtime/MutableState.setValue:(Ljava/lang/Object;)V
+      17: nop
+      18: return
+
+  public final coil.ImageLoader getImageLoader();
+    Code:
+       0: aload_0
+       1: getfield      #119                // Field imageLoader$delegate:Landroidx/compose/runtime/MutableState;
+       4: checkcast     #129                // class androidx/compose/runtime/State
+       7: astore_1
+       8: aconst_null
+       9: astore_2
+      10: iconst_0
+      11: istore_3
+      12: aload_1
+      13: invokeinterface #133,  1          // InterfaceMethod androidx/compose/runtime/State.getValue:()Ljava/lang/Object;
+      18: checkcast     #225                // class coil/ImageLoader
+      21: areturn
+
+  public final void setImageLoader$coil_compose_base_release(coil.ImageLoader);
+    Code:
+       0: aload_0
+       1: getfield      #119                // Field imageLoader$delegate:Landroidx/compose/runtime/MutableState;
+       4: astore_2
+       5: aconst_null
+       6: astore_3
+       7: iconst_0
+       8: istore        4
+      10: aload_2
+      11: aload_1
+      12: invokeinterface #146,  2          // InterfaceMethod androidx/compose/runtime/MutableState.setValue:(Ljava/lang/Object;)V
+      17: nop
+      18: return
+
+  public long getIntrinsicSize-NH-jbRc();
+    Code:
+       0: aload_0
+       1: invokespecial #230                // Method getPainter:()Landroidx/compose/ui/graphics/painter/Painter;
+       4: dup
+       5: ifnull        14
+       8: invokevirtual #232                // Method androidx/compose/ui/graphics/painter/Painter."getIntrinsicSize-NH-jbRc":()J
+      11: goto          21
+      14: pop
+      15: getstatic     #18                 // Field androidx/compose/ui/geometry/Size.Companion:Landroidx/compose/ui/geometry/Size$Companion;
+      18: invokevirtual #235                // Method androidx/compose/ui/geometry/Size$Companion."getUnspecified-NH-jbRc":()J
+      21: lreturn
+
+  protected void onDraw(androidx.compose.ui.graphics.drawscope.DrawScope);
+    Code:
+       0: aload_0
+       1: getfield      #38                 // Field drawSize:Lkotlinx/coroutines/flow/MutableStateFlow;
+       4: aload_1
+       5: invokeinterface #240,  1          // InterfaceMethod androidx/compose/ui/graphics/drawscope/DrawScope."getSize-NH-jbRc":()J
+      10: invokestatic  #28                 // Method androidx/compose/ui/geometry/Size."box-impl":(J)Landroidx/compose/ui/geometry/Size;
+      13: invokeinterface #243,  2          // InterfaceMethod kotlinx/coroutines/flow/MutableStateFlow.setValue:(Ljava/lang/Object;)V
+      18: aload_0
+      19: invokespecial #230                // Method getPainter:()Landroidx/compose/ui/graphics/painter/Painter;
+      22: dup
+      23: ifnull        54
+      26: astore_2
+      27: aload_2
+      28: astore_3
+      29: iconst_0
+      30: istore        4
+      32: aload_3
+      33: aload_1
+      34: aload_1
+      35: invokeinterface #240,  1          // InterfaceMethod androidx/compose/ui/graphics/drawscope/DrawScope."getSize-NH-jbRc":()J
+      40: aload_0
+      41: invokespecial #245                // Method getAlpha:()F
+      44: aload_0
+      45: invokespecial #247                // Method getColorFilter:()Landroidx/compose/ui/graphics/ColorFilter;
+      48: invokevirtual #251                // Method androidx/compose/ui/graphics/painter/Painter."draw-x_KDEd0":(Landroidx/compose/ui/graphics/drawscope/DrawScope;JFLandroidx/compose/ui/graphics/ColorFilter;)V
+      51: goto          56
+      54: pop
+      55: nop
+      56: return
+
+  protected boolean applyAlpha(float);
+    Code:
+       0: aload_0
+       1: fload_1
+       2: invokespecial #259                // Method setAlpha:(F)V
+       5: iconst_1
+       6: ireturn
+
+  protected boolean applyColorFilter(androidx.compose.ui.graphics.ColorFilter);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #264                // Method setColorFilter:(Landroidx/compose/ui/graphics/ColorFilter;)V
+       5: iconst_1
+       6: ireturn
+
+  public void onRemembered();
+    Code:
+       0: ldc_w         #268                // String AsyncImagePainter.onRemembered
+       3: astore_1
+       4: iconst_0
+       5: istore_2
+       6: aload_1
+       7: invokestatic  #274                // Method android/os/Trace.beginSection:(Ljava/lang/String;)V
+      10: nop
+      11: iconst_0
+      12: istore_3
+      13: aload_0
+      14: getfield      #278                // Field rememberScope:Lkotlinx/coroutines/CoroutineScope;
+      17: ifnonnull     180
+      20: aconst_null
+      21: iconst_1
+      22: aconst_null
+      23: invokestatic  #284                // Method kotlinx/coroutines/SupervisorKt.SupervisorJob$default:(Lkotlinx/coroutines/Job;ILjava/lang/Object;)Lkotlinx/coroutines/CompletableJob;
+      26: invokestatic  #290                // Method kotlinx/coroutines/Dispatchers.getMain:()Lkotlinx/coroutines/MainCoroutineDispatcher;
+      29: invokevirtual #295                // Method kotlinx/coroutines/MainCoroutineDispatcher.getImmediate:()Lkotlinx/coroutines/MainCoroutineDispatcher;
+      32: checkcast     #297                // class kotlin/coroutines/CoroutineContext
+      35: invokeinterface #303,  2          // InterfaceMethod kotlinx/coroutines/CompletableJob.plus:(Lkotlin/coroutines/CoroutineContext;)Lkotlin/coroutines/CoroutineContext;
+      40: invokestatic  #309                // Method kotlinx/coroutines/CoroutineScopeKt.CoroutineScope:(Lkotlin/coroutines/CoroutineContext;)Lkotlinx/coroutines/CoroutineScope;
+      43: astore        4
+      45: aload_0
+      46: aload         4
+      48: putfield      #278                // Field rememberScope:Lkotlinx/coroutines/CoroutineScope;
+      51: aload_0
+      52: getfield      #183                // Field _painter:Landroidx/compose/ui/graphics/painter/Painter;
+      55: astore        5
+      57: aload         5
+      59: instanceof    #6                  // class androidx/compose/runtime/RememberObserver
+      62: ifeq          73
+      65: aload         5
+      67: checkcast     #6                  // class androidx/compose/runtime/RememberObserver
+      70: goto          74
+      73: aconst_null
+      74: dup
+      75: ifnull        86
+      78: invokeinterface #311,  1          // InterfaceMethod androidx/compose/runtime/RememberObserver.onRemembered:()V
+      83: goto          87
+      86: pop
+      87: aload_0
+      88: getfield      #211                // Field isPreview:Z
+      91: ifeq          157
+      94: aload_0
+      95: invokevirtual #313                // Method getRequest:()Lcoil/request/ImageRequest;
+      98: aconst_null
+      99: iconst_1
+     100: aconst_null
+     101: invokestatic  #317                // Method coil/request/ImageRequest.newBuilder$default:(Lcoil/request/ImageRequest;Landroid/content/Context;ILjava/lang/Object;)Lcoil/request/ImageRequest$Builder;
+     104: aload_0
+     105: invokevirtual #319                // Method getImageLoader:()Lcoil/ImageLoader;
+     108: invokeinterface #323,  1          // InterfaceMethod coil/ImageLoader.getDefaults:()Lcoil/request/DefaultRequestOptions;
+     113: invokevirtual #329                // Method coil/request/ImageRequest$Builder.defaults:(Lcoil/request/DefaultRequestOptions;)Lcoil/request/ImageRequest$Builder;
+     116: invokevirtual #332                // Method coil/request/ImageRequest$Builder.build:()Lcoil/request/ImageRequest;
+     119: astore        6
+     121: aload_0
+     122: new           #334                // class coil/compose/AsyncImagePainter$State$Loading
+     125: dup
+     126: aload         6
+     128: invokevirtual #338                // Method coil/request/ImageRequest.getPlaceholder:()Landroid/graphics/drawable/Drawable;
+     131: dup
+     132: ifnull        143
+     135: aload_0
+     136: swap
+     137: invokespecial #342                // Method toPainter:(Landroid/graphics/drawable/Drawable;)Landroidx/compose/ui/graphics/painter/Painter;
+     140: goto          145
+     143: pop
+     144: aconst_null
+     145: invokespecial #344                // Method coil/compose/AsyncImagePainter$State$Loading."<init>":(Landroidx/compose/ui/graphics/painter/Painter;)V
+     148: checkcast     #69                 // class coil/compose/AsyncImagePainter$State
+     151: invokespecial #347                // Method updateState:(Lcoil/compose/AsyncImagePainter$State;)V
+     154: goto          180
+     157: aload         4
+     159: aconst_null
+     160: aconst_null
+     161: new           #349                // class coil/compose/AsyncImagePainter$onRemembered$1$1
+     164: dup
+     165: aload_0
+     166: aconst_null
+     167: invokespecial #352                // Method coil/compose/AsyncImagePainter$onRemembered$1$1."<init>":(Lcoil/compose/AsyncImagePainter;Lkotlin/coroutines/Continuation;)V
+     170: checkcast     #354                // class kotlin/jvm/functions/Function2
+     173: iconst_3
+     174: aconst_null
+     175: invokestatic  #360                // Method kotlinx/coroutines/BuildersKt.launch$default:(Lkotlinx/coroutines/CoroutineScope;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineStart;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lkotlinx/coroutines/Job;
+     178: pop
+     179: nop
+     180: getstatic     #365                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+     183: astore        7
+     185: invokestatic  #368                // Method android/os/Trace.endSection:()V
+     188: goto          199
+     191: astore        7
+     193: invokestatic  #368                // Method android/os/Trace.endSection:()V
+     196: aload         7
+     198: athrow
+     199: return
+    Exception table:
+       from    to  target type
+          10   185   191   any
+         191   193   191   any
+
+  public void onForgotten();
+    Code:
+       0: aload_0
+       1: invokespecial #385                // Method clear:()V
+       4: aload_0
+       5: getfield      #183                // Field _painter:Landroidx/compose/ui/graphics/painter/Painter;
+       8: astore_1
+       9: aload_1
+      10: instanceof    #6                  // class androidx/compose/runtime/RememberObserver
+      13: ifeq          23
+      16: aload_1
+      17: checkcast     #6                  // class androidx/compose/runtime/RememberObserver
+      20: goto          24
+      23: aconst_null
+      24: dup
+      25: ifnull        36
+      28: invokeinterface #387,  1          // InterfaceMethod androidx/compose/runtime/RememberObserver.onForgotten:()V
+      33: goto          37
+      36: pop
+      37: return
+
+  public void onAbandoned();
+    Code:
+       0: aload_0
+       1: invokespecial #385                // Method clear:()V
+       4: aload_0
+       5: getfield      #183                // Field _painter:Landroidx/compose/ui/graphics/painter/Painter;
+       8: astore_1
+       9: aload_1
+      10: instanceof    #6                  // class androidx/compose/runtime/RememberObserver
+      13: ifeq          23
+      16: aload_1
+      17: checkcast     #6                  // class androidx/compose/runtime/RememberObserver
+      20: goto          24
+      23: aconst_null
+      24: dup
+      25: ifnull        36
+      28: invokeinterface #390,  1          // InterfaceMethod androidx/compose/runtime/RememberObserver.onAbandoned:()V
+      33: goto          37
+      36: pop
+      37: return
+
+  private final void clear();
+    Code:
+       0: aload_0
+       1: getfield      #278                // Field rememberScope:Lkotlinx/coroutines/CoroutineScope;
+       4: dup
+       5: ifnull        17
+       8: aconst_null
+       9: iconst_1
+      10: aconst_null
+      11: invokestatic  #394                // Method kotlinx/coroutines/CoroutineScopeKt.cancel$default:(Lkotlinx/coroutines/CoroutineScope;Ljava/util/concurrent/CancellationException;ILjava/lang/Object;)V
+      14: goto          18
+      17: pop
+      18: aload_0
+      19: aconst_null
+      20: putfield      #278                // Field rememberScope:Lkotlinx/coroutines/CoroutineScope;
+      23: return
+
+  private final coil.request.ImageRequest updateRequest(coil.request.ImageRequest);
+    Code:
+       0: aload_1
+       1: aconst_null
+       2: iconst_1
+       3: aconst_null
+       4: invokestatic  #317                // Method coil/request/ImageRequest.newBuilder$default:(Lcoil/request/ImageRequest;Landroid/content/Context;ILjava/lang/Object;)Lcoil/request/ImageRequest$Builder;
+       7: astore_2
+       8: nop
+       9: iconst_0
+      10: istore        5
+      12: aload_2
+      13: new           #398                // class coil/compose/AsyncImagePainter$updateRequest$$inlined$target$default$1
+      16: dup
+      17: aload_0
+      18: invokespecial #401                // Method coil/compose/AsyncImagePainter$updateRequest$$inlined$target$default$1."<init>":(Lcoil/compose/AsyncImagePainter;)V
+      21: checkcast     #403                // class coil/target/Target
+      24: invokevirtual #407                // Method coil/request/ImageRequest$Builder.target:(Lcoil/target/Target;)Lcoil/request/ImageRequest$Builder;
+      27: nop
+      28: astore_2
+      29: aload_2
+      30: astore_3
+      31: iconst_0
+      32: istore        4
+      34: aload_1
+      35: invokevirtual #411                // Method coil/request/ImageRequest.getDefined:()Lcoil/request/DefinedRequestOptions;
+      38: invokevirtual #417                // Method coil/request/DefinedRequestOptions.getSizeResolver:()Lcoil/size/SizeResolver;
+      41: ifnonnull     60
+      44: aload_3
+      45: new           #419                // class coil/compose/AsyncImagePainter$updateRequest$2$1
+      48: dup
+      49: aload_0
+      50: invokespecial #420                // Method coil/compose/AsyncImagePainter$updateRequest$2$1."<init>":(Lcoil/compose/AsyncImagePainter;)V
+      53: checkcast     #422                // class coil/size/SizeResolver
+      56: invokevirtual #426                // Method coil/request/ImageRequest$Builder.size:(Lcoil/size/SizeResolver;)Lcoil/request/ImageRequest$Builder;
+      59: pop
+      60: aload_1
+      61: invokevirtual #411                // Method coil/request/ImageRequest.getDefined:()Lcoil/request/DefinedRequestOptions;
+      64: invokevirtual #430                // Method coil/request/DefinedRequestOptions.getScale:()Lcoil/size/Scale;
+      67: ifnonnull     82
+      70: aload_3
+      71: aload_0
+      72: getfield      #95                 // Field contentScale:Landroidx/compose/ui/layout/ContentScale;
+      75: invokestatic  #436                // Method coil/compose/UtilsKt.toScale:(Landroidx/compose/ui/layout/ContentScale;)Lcoil/size/Scale;
+      78: invokevirtual #440                // Method coil/request/ImageRequest$Builder.scale:(Lcoil/size/Scale;)Lcoil/request/ImageRequest$Builder;
+      81: pop
+      82: aload_1
+      83: invokevirtual #411                // Method coil/request/ImageRequest.getDefined:()Lcoil/request/DefinedRequestOptions;
+      86: invokevirtual #444                // Method coil/request/DefinedRequestOptions.getPrecision:()Lcoil/size/Precision;
+      89: getstatic     #450                // Field coil/size/Precision.EXACT:Lcoil/size/Precision;
+      92: if_acmpeq     103
+      95: aload_3
+      96: getstatic     #453                // Field coil/size/Precision.INEXACT:Lcoil/size/Precision;
+      99: invokevirtual #457                // Method coil/request/ImageRequest$Builder.precision:(Lcoil/size/Precision;)Lcoil/request/ImageRequest$Builder;
+     102: pop
+     103: nop
+     104: aload_2
+     105: invokevirtual #332                // Method coil/request/ImageRequest$Builder.build:()Lcoil/request/ImageRequest;
+     108: areturn
+
+  private final void updateState(coil.compose.AsyncImagePainter$State);
+    Code:
+       0: aload_0
+       1: getfield      #73                 // Field _state:Lcoil/compose/AsyncImagePainter$State;
+       4: astore_2
+       5: aload_0
+       6: getfield      #80                 // Field transform:Lkotlin/jvm/functions/Function1;
+       9: aload_1
+      10: invokeinterface #468,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+      15: checkcast     #69                 // class coil/compose/AsyncImagePainter$State
+      18: astore_3
+      19: aload_0
+      20: aload_3
+      21: invokespecial #470                // Method set_state:(Lcoil/compose/AsyncImagePainter$State;)V
+      24: aload_0
+      25: aload_0
+      26: aload_2
+      27: aload_3
+      28: invokespecial #474                // Method maybeNewCrossfadePainter:(Lcoil/compose/AsyncImagePainter$State;Lcoil/compose/AsyncImagePainter$State;)Lcoil/compose/CrossfadePainter;
+      31: dup
+      32: ifnull        41
+      35: checkcast     #4                  // class androidx/compose/ui/graphics/painter/Painter
+      38: goto          46
+      41: pop
+      42: aload_3
+      43: invokevirtual #475                // Method coil/compose/AsyncImagePainter$State.getPainter:()Landroidx/compose/ui/graphics/painter/Painter;
+      46: invokespecial #477                // Method set_painter:(Landroidx/compose/ui/graphics/painter/Painter;)V
+      49: aload_0
+      50: getfield      #278                // Field rememberScope:Lkotlinx/coroutines/CoroutineScope;
+      53: ifnull        139
+      56: aload_2
+      57: invokevirtual #475                // Method coil/compose/AsyncImagePainter$State.getPainter:()Landroidx/compose/ui/graphics/painter/Painter;
+      60: aload_3
+      61: invokevirtual #475                // Method coil/compose/AsyncImagePainter$State.getPainter:()Landroidx/compose/ui/graphics/painter/Painter;
+      64: if_acmpeq     139
+      67: aload_2
+      68: invokevirtual #475                // Method coil/compose/AsyncImagePainter$State.getPainter:()Landroidx/compose/ui/graphics/painter/Painter;
+      71: astore        4
+      73: aload         4
+      75: instanceof    #6                  // class androidx/compose/runtime/RememberObserver
+      78: ifeq          89
+      81: aload         4
+      83: checkcast     #6                  // class androidx/compose/runtime/RememberObserver
+      86: goto          90
+      89: aconst_null
+      90: dup
+      91: ifnull        102
+      94: invokeinterface #387,  1          // InterfaceMethod androidx/compose/runtime/RememberObserver.onForgotten:()V
+      99: goto          103
+     102: pop
+     103: aload_3
+     104: invokevirtual #475                // Method coil/compose/AsyncImagePainter$State.getPainter:()Landroidx/compose/ui/graphics/painter/Painter;
+     107: astore        4
+     109: aload         4
+     111: instanceof    #6                  // class androidx/compose/runtime/RememberObserver
+     114: ifeq          125
+     117: aload         4
+     119: checkcast     #6                  // class androidx/compose/runtime/RememberObserver
+     122: goto          126
+     125: aconst_null
+     126: dup
+     127: ifnull        138
+     130: invokeinterface #311,  1          // InterfaceMethod androidx/compose/runtime/RememberObserver.onRemembered:()V
+     135: goto          139
+     138: pop
+     139: aload_0
+     140: getfield      #197                // Field onState:Lkotlin/jvm/functions/Function1;
+     143: dup
+     144: ifnull        157
+     147: aload_3
+     148: invokeinterface #468,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+     153: pop
+     154: goto          158
+     157: pop
+     158: return
+
+  private final coil.compose.CrossfadePainter maybeNewCrossfadePainter(coil.compose.AsyncImagePainter$State, coil.compose.AsyncImagePainter$State);
+    Code:
+       0: aload_2
+       1: astore        4
+       3: aload         4
+       5: instanceof    #484                // class coil/compose/AsyncImagePainter$State$Success
+       8: ifeq          24
+      11: aload_2
+      12: checkcast     #484                // class coil/compose/AsyncImagePainter$State$Success
+      15: invokevirtual #488                // Method coil/compose/AsyncImagePainter$State$Success.getResult:()Lcoil/request/SuccessResult;
+      18: checkcast     #490                // class coil/request/ImageResult
+      21: goto          47
+      24: aload         4
+      26: instanceof    #492                // class coil/compose/AsyncImagePainter$State$Error
+      29: ifeq          45
+      32: aload_2
+      33: checkcast     #492                // class coil/compose/AsyncImagePainter$State$Error
+      36: invokevirtual #495                // Method coil/compose/AsyncImagePainter$State$Error.getResult:()Lcoil/request/ErrorResult;
+      39: checkcast     #490                // class coil/request/ImageResult
+      42: goto          47
+      45: aconst_null
+      46: areturn
+      47: astore_3
+      48: aload_3
+      49: invokevirtual #496                // Method coil/request/ImageResult.getRequest:()Lcoil/request/ImageRequest;
+      52: invokevirtual #500                // Method coil/request/ImageRequest.getTransitionFactory:()Lcoil/transition/Transition$Factory;
+      55: invokestatic  #506                // Method coil/compose/AsyncImagePainterKt.access$getFakeTransitionTarget$p:()Lcoil/compose/AsyncImagePainterKt$fakeTransitionTarget$1;
+      58: checkcast     #508                // class coil/transition/TransitionTarget
+      61: aload_3
+      62: invokeinterface #514,  3          // InterfaceMethod coil/transition/Transition$Factory.create:(Lcoil/transition/TransitionTarget;Lcoil/request/ImageResult;)Lcoil/transition/Transition;
+      67: astore        4
+      69: aload         4
+      71: instanceof    #516                // class coil/transition/CrossfadeTransition
+      74: ifeq          181
+      77: aload_1
+      78: invokevirtual #475                // Method coil/compose/AsyncImagePainter$State.getPainter:()Landroidx/compose/ui/graphics/painter/Painter;
+      81: astore        5
+      83: aload         5
+      85: astore        6
+      87: iconst_0
+      88: istore        7
+      90: aload_1
+      91: instanceof    #334                // class coil/compose/AsyncImagePainter$State$Loading
+      94: ifeq          102
+      97: aload         5
+      99: goto          103
+     102: aconst_null
+     103: aload_2
+     104: invokevirtual #475                // Method coil/compose/AsyncImagePainter$State.getPainter:()Landroidx/compose/ui/graphics/painter/Painter;
+     107: aload_0
+     108: getfield      #95                 // Field contentScale:Landroidx/compose/ui/layout/ContentScale;
+     111: aload         4
+     113: checkcast     #516                // class coil/transition/CrossfadeTransition
+     116: invokevirtual #519                // Method coil/transition/CrossfadeTransition.getDurationMillis:()I
+     119: aload_3
+     120: instanceof    #521                // class coil/request/SuccessResult
+     123: ifeq          136
+     126: aload_3
+     127: checkcast     #521                // class coil/request/SuccessResult
+     130: invokevirtual #524                // Method coil/request/SuccessResult.isPlaceholderCached:()Z
+     133: ifne          140
+     136: iconst_1
+     137: goto          141
+     140: iconst_0
+     141: aload         4
+     143: checkcast     #516                // class coil/transition/CrossfadeTransition
+     146: invokevirtual #527                // Method coil/transition/CrossfadeTransition.getPreferExactIntrinsicSize:()Z
+     149: istore        8
+     151: istore        9
+     153: istore        10
+     155: astore        11
+     157: astore        12
+     159: astore        13
+     161: new           #482                // class coil/compose/CrossfadePainter
+     164: dup
+     165: aload         13
+     167: aload         12
+     169: aload         11
+     171: iload         10
+     173: iload         9
+     175: iload         8
+     177: invokespecial #530                // Method coil/compose/CrossfadePainter."<init>":(Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/ui/layout/ContentScale;IZZ)V
+     180: areturn
+     181: aconst_null
+     182: areturn
+
+  private final coil.compose.AsyncImagePainter$State toState(coil.request.ImageResult);
+    Code:
+       0: aload_1
+       1: astore_2
+       2: aload_2
+       3: instanceof    #521                // class coil/request/SuccessResult
+       6: ifeq          37
+       9: new           #484                // class coil/compose/AsyncImagePainter$State$Success
+      12: dup
+      13: aload_0
+      14: aload_1
+      15: checkcast     #521                // class coil/request/SuccessResult
+      18: invokevirtual #543                // Method coil/request/SuccessResult.getDrawable:()Landroid/graphics/drawable/Drawable;
+      21: invokespecial #342                // Method toPainter:(Landroid/graphics/drawable/Drawable;)Landroidx/compose/ui/graphics/painter/Painter;
+      24: aload_1
+      25: checkcast     #521                // class coil/request/SuccessResult
+      28: invokespecial #546                // Method coil/compose/AsyncImagePainter$State$Success."<init>":(Landroidx/compose/ui/graphics/painter/Painter;Lcoil/request/SuccessResult;)V
+      31: checkcast     #69                 // class coil/compose/AsyncImagePainter$State
+      34: goto          90
+      37: aload_2
+      38: instanceof    #548                // class coil/request/ErrorResult
+      41: ifeq          82
+      44: new           #492                // class coil/compose/AsyncImagePainter$State$Error
+      47: dup
+      48: aload_1
+      49: checkcast     #548                // class coil/request/ErrorResult
+      52: invokevirtual #549                // Method coil/request/ErrorResult.getDrawable:()Landroid/graphics/drawable/Drawable;
+      55: dup
+      56: ifnull        67
+      59: aload_0
+      60: swap
+      61: invokespecial #342                // Method toPainter:(Landroid/graphics/drawable/Drawable;)Landroidx/compose/ui/graphics/painter/Painter;
+      64: goto          69
+      67: pop
+      68: aconst_null
+      69: aload_1
+      70: checkcast     #548                // class coil/request/ErrorResult
+      73: invokespecial #552                // Method coil/compose/AsyncImagePainter$State$Error."<init>":(Landroidx/compose/ui/graphics/painter/Painter;Lcoil/request/ErrorResult;)V
+      76: checkcast     #69                 // class coil/compose/AsyncImagePainter$State
+      79: goto          90
+      82: new           #554                // class kotlin/NoWhenBranchMatchedException
+      85: dup
+      86: invokespecial #555                // Method kotlin/NoWhenBranchMatchedException."<init>":()V
+      89: athrow
+      90: areturn
+
+  private final androidx.compose.ui.graphics.painter.Painter toPainter(android.graphics.drawable.Drawable);
+    Code:
+       0: aload_1
+       1: instanceof    #558                // class android/graphics/drawable/BitmapDrawable
+       4: ifeq          35
+       7: aload_1
+       8: checkcast     #558                // class android/graphics/drawable/BitmapDrawable
+      11: invokevirtual #562                // Method android/graphics/drawable/BitmapDrawable.getBitmap:()Landroid/graphics/Bitmap;
+      14: invokestatic  #568                // Method androidx/compose/ui/graphics/AndroidImageBitmap_androidKt.asImageBitmap:(Landroid/graphics/Bitmap;)Landroidx/compose/ui/graphics/ImageBitmap;
+      17: lconst_0
+      18: lconst_0
+      19: aload_0
+      20: getfield      #110                // Field filterQuality:I
+      23: bipush        6
+      25: aconst_null
+      26: invokestatic  #574                // Method androidx/compose/ui/graphics/painter/BitmapPainterKt."BitmapPainter-QZhYCtY$default":(Landroidx/compose/ui/graphics/ImageBitmap;JJIILjava/lang/Object;)Landroidx/compose/ui/graphics/painter/BitmapPainter;
+      29: checkcast     #4                  // class androidx/compose/ui/graphics/painter/Painter
+      32: goto          49
+      35: new           #576                // class com/google/accompanist/drawablepainter/DrawablePainter
+      38: dup
+      39: aload_1
+      40: invokevirtual #579                // Method android/graphics/drawable/Drawable.mutate:()Landroid/graphics/drawable/Drawable;
+      43: invokespecial #582                // Method com/google/accompanist/drawablepainter/DrawablePainter."<init>":(Landroid/graphics/drawable/Drawable;)V
+      46: checkcast     #4                  // class androidx/compose/ui/graphics/painter/Painter
+      49: areturn
+
+  private static final coil.compose.AsyncImagePainter$State DefaultTransform$lambda$5(coil.compose.AsyncImagePainter$State);
+    Code:
+       0: aload_0
+       1: areturn
+
+  public static final kotlin.jvm.functions.Function1 access$getDefaultTransform$cp();
+    Code:
+       0: getstatic     #77                 // Field DefaultTransform:Lkotlin/jvm/functions/Function1;
+       3: areturn
+
+  public static final coil.compose.AsyncImagePainter$State access$toState(coil.compose.AsyncImagePainter, coil.request.ImageResult);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #591                // Method toState:(Lcoil/request/ImageResult;)Lcoil/compose/AsyncImagePainter$State;
+       5: areturn
+
+  public static final coil.request.ImageRequest access$updateRequest(coil.compose.AsyncImagePainter, coil.request.ImageRequest);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #597                // Method updateRequest:(Lcoil/request/ImageRequest;)Lcoil/request/ImageRequest;
+       5: areturn
+
+  public static final void access$updateState(coil.compose.AsyncImagePainter, coil.compose.AsyncImagePainter$State);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #347                // Method updateState:(Lcoil/compose/AsyncImagePainter$State;)V
+       5: return
+
+  public static final androidx.compose.ui.graphics.painter.Painter access$toPainter(coil.compose.AsyncImagePainter, android.graphics.drawable.Drawable);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #342                // Method toPainter:(Landroid/graphics/drawable/Drawable;)Landroidx/compose/ui/graphics/painter/Painter;
+       5: areturn
+
+  public static final kotlinx.coroutines.flow.MutableStateFlow access$getDrawSize$p(coil.compose.AsyncImagePainter);
+    Code:
+       0: aload_0
+       1: getfield      #38                 // Field drawSize:Lkotlinx/coroutines/flow/MutableStateFlow;
+       4: areturn
+
+  static {};
+    Code:
+       0: new           #606                // class coil/compose/AsyncImagePainter$Companion
+       3: dup
+       4: aconst_null
+       5: invokespecial #609                // Method coil/compose/AsyncImagePainter$Companion."<init>":(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+       8: putstatic     #612                // Field Companion:Lcoil/compose/AsyncImagePainter$Companion;
+      11: invokedynamic #626,  0            // InvokeDynamic #0:invoke:()Lkotlin/jvm/functions/Function1;
+      16: putstatic     #77                 // Field DefaultTransform:Lkotlin/jvm/functions/Function1;
+      19: return
+}
+Compiled from "ConstraintsSizeResolver.kt"
+public final class coil.compose.ConstraintsSizeResolver implements coil.size.SizeResolver,androidx.compose.ui.layout.LayoutModifier {
+  private final kotlinx.coroutines.flow.MutableStateFlow<androidx.compose.ui.unit.Constraints> currentConstraints;
+
+  public static final int $stable;
+
+  public coil.compose.ConstraintsSizeResolver();
+    Code:
+       0: aload_0
+       1: invokespecial #12                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: invokestatic  #18                 // Method coil/compose/UtilsKt.getZeroConstraints:()J
+       8: invokestatic  #24                 // Method androidx/compose/ui/unit/Constraints."box-impl":(J)Landroidx/compose/ui/unit/Constraints;
+      11: invokestatic  #30                 // Method kotlinx/coroutines/flow/StateFlowKt.MutableStateFlow:(Ljava/lang/Object;)Lkotlinx/coroutines/flow/MutableStateFlow;
+      14: putfield      #34                 // Field currentConstraints:Lkotlinx/coroutines/flow/MutableStateFlow;
+      17: return
+
+  public java.lang.Object size(kotlin.coroutines.Continuation<? super coil.size.Size>);
+    Code:
+       0: aload_0
+       1: getfield      #34                 // Field currentConstraints:Lkotlinx/coroutines/flow/MutableStateFlow;
+       4: checkcast     #43                 // class kotlinx/coroutines/flow/Flow
+       7: astore_2
+       8: nop
+       9: iconst_0
+      10: istore_3
+      11: aload_2
+      12: astore        4
+      14: iconst_0
+      15: istore        5
+      17: iconst_0
+      18: istore        6
+      20: new           #45                 // class coil/compose/ConstraintsSizeResolver$size$$inlined$mapNotNull$1
+      23: dup
+      24: aload         4
+      26: invokespecial #48                 // Method coil/compose/ConstraintsSizeResolver$size$$inlined$mapNotNull$1."<init>":(Lkotlinx/coroutines/flow/Flow;)V
+      29: checkcast     #43                 // class kotlinx/coroutines/flow/Flow
+      32: nop
+      33: nop
+      34: aload_1
+      35: invokestatic  #54                 // Method kotlinx/coroutines/flow/FlowKt.first:(Lkotlinx/coroutines/flow/Flow;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+      38: areturn
+
+  public androidx.compose.ui.layout.MeasureResult measure-3p2s80s(androidx.compose.ui.layout.MeasureScope, androidx.compose.ui.layout.Measurable, long);
+    Code:
+       0: aload_0
+       1: getfield      #34                 // Field currentConstraints:Lkotlinx/coroutines/flow/MutableStateFlow;
+       4: lload_3
+       5: invokestatic  #24                 // Method androidx/compose/ui/unit/Constraints."box-impl":(J)Landroidx/compose/ui/unit/Constraints;
+       8: invokeinterface #71,  2           // InterfaceMethod kotlinx/coroutines/flow/MutableStateFlow.setValue:(Ljava/lang/Object;)V
+      13: aload_2
+      14: lload_3
+      15: invokeinterface #77,  3           // InterfaceMethod androidx/compose/ui/layout/Measurable."measure-BRTryo0":(J)Landroidx/compose/ui/layout/Placeable;
+      20: astore        5
+      22: aload_1
+      23: aload         5
+      25: invokevirtual #83                 // Method androidx/compose/ui/layout/Placeable.getWidth:()I
+      28: aload         5
+      30: invokevirtual #86                 // Method androidx/compose/ui/layout/Placeable.getHeight:()I
+      33: aconst_null
+      34: aload         5
+      36: invokedynamic #106,  0            // InvokeDynamic #0:invoke:(Landroidx/compose/ui/layout/Placeable;)Lkotlin/jvm/functions/Function1;
+      41: iconst_4
+      42: aconst_null
+      43: invokestatic  #112                // InterfaceMethod androidx/compose/ui/layout/MeasureScope.layout$default:(Landroidx/compose/ui/layout/MeasureScope;IILjava/util/Map;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Landroidx/compose/ui/layout/MeasureResult;
+      46: areturn
+
+  public final void setConstraints-BRTryo0(long);
+    Code:
+       0: aload_0
+       1: getfield      #34                 // Field currentConstraints:Lkotlinx/coroutines/flow/MutableStateFlow;
+       4: lload_1
+       5: invokestatic  #24                 // Method androidx/compose/ui/unit/Constraints."box-impl":(J)Landroidx/compose/ui/unit/Constraints;
+       8: invokeinterface #71,  2           // InterfaceMethod kotlinx/coroutines/flow/MutableStateFlow.setValue:(Ljava/lang/Object;)V
+      13: return
+
+  private static final kotlin.Unit measure_3p2s80s$lambda$0(androidx.compose.ui.layout.Placeable, androidx.compose.ui.layout.Placeable$PlacementScope);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: iconst_0
+       3: iconst_0
+       4: fconst_0
+       5: iconst_4
+       6: aconst_null
+       7: invokestatic  #128                // Method androidx/compose/ui/layout/Placeable$PlacementScope.place$default:(Landroidx/compose/ui/layout/Placeable$PlacementScope;Landroidx/compose/ui/layout/Placeable;IIFILjava/lang/Object;)V
+      10: getstatic     #134                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+      13: areturn
+
+  static {};
+    Code:
+       0: return
+}

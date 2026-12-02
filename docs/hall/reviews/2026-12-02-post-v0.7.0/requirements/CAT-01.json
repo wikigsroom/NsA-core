@@ -1,0 +1,141 @@
+{
+  "requirement_id": "CAT-01",
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "document_refs": [
+    {"file": "docs/product/产品需求细则.md", "start": 158, "end": 158, "quote": "服务端维护有发布状态的游戏目录；用户只获得其发行区域、内容范围和测试资格允许看到的条目。原始 profile 目录不能直接等同公开目录。"},
+    {"file": "docs/product/产品需求细则.md", "start": 164, "end": 164, "quote": "目录服务按渠道、区域、资格和发布状态生成可见集合；生产客户端不暴露草稿。"},
+    {"file": "docs/product/产品需求细则.md", "start": 165, "end": 165, "quote": "列表固定快照和游标分页；同一快照内 game_id 唯一，新增发布通过刷新进入。"},
+    {"file": "docs/product/产品需求细则.md", "start": 166, "end": 166, "quote": "卡片最少包含稳定 ID、名称、封面、类型、可见发行、本机支持摘要及主状态。"},
+    {"file": "docs/product/产品需求细则.md", "start": 167, "end": 167, "quote": "封面缺失采用同尺寸占位并保留名称；素材失败不阻塞整页及已安装入口。"},
+    {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 9, "end": 9, "quote": "Empty rights regions mean unrestricted distribution. Nonempty regions accept ISO-style uppercase two-letter codes. Restricted content fails closed for unknown regions. A trusted edge can supply a short-lived HMAC assertion bound to the bearer-credential hash; locale, user input and ordinary region headers are not authority. The assertion secret is separate from token/receipt and signing secrets. All catalogue/detail/manifest/new grant/renewal paths apply the policy. Ordinary unlisting may preserve an owned, unexpired grant; never-public candidates, serious blocking and expired/revoked rights do not inherit that exception."},
+    {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 21, "end": 21, "quote": "Catalogue snapshots may share frozen data only for the same query, visibility scope, trusted region and committed catalogue generation. Cursors remain installation-bound. Changes to relevant facts invalidate fresh-page reuse; existing pages retain their frozen payloads and recheck withdrawal. Explicit count/entry budgets fail visibly, expired snapshots are reclaimable without a one-day grace, and physical database file shrinking is not promised by row deletion."},
+    {"file": "docs/hall/completion-round-2026-12-02.md", "start": 5, "end": 5, "quote": "This source batch targets **Android 0.4.0 / code 4** and **0.7.0 source/desktop companions**, retaining the approved dark portrait Obsidian design. Source implementation and host checks do not accept the product. Phone acceptance, actual deployment and media captured from the new APK remain deferred by the user."},
+    {"file": "docs/hall/completion-operations-2026-12-02.md", "start": 56, "end": 56, "quote": "The API applies rights/region to catalogue, detail, manifest, new downloads and renewals. Development local-object URLs also recheck current authorization. S3 presigned URLs retain their stated short lifetime; an already issued origin URL cannot be recalled instantaneously by a database change. Renewal and new grants fail closed. Cache/proxy configuration must preserve authorization and must not publicly cache these responses."}
+  ],
+  "rules": [
+    {
+      "id": "CAT-01.01",
+      "verdict": "implemented",
+      "confidence": "high",
+      "evidence": [
+        {"file": "services/catalog/app.py", "start": 188, "end": 200, "reason": "Internal installation scope requires an active unexpired one-use invitation; official bootstrap grants no internal scope."},
+        {"file": "services/catalog/auth.py", "start": 51, "end": 60, "reason": "Player scope is read from an active unexpired stored credential, not request channel or device claims."},
+        {"file": "services/catalog/app.py", "start": 683, "end": 690, "reason": "Generated player routes authenticate and resolve trusted region before dispatch or idempotency replay."},
+        {"file": "services/catalog/regions.py", "start": 11, "end": 49, "reason": "Empty rights are unrestricted; nonempty rights fail closed for unknown region. HMAC assertion binds purpose, credential digest and bounded time; unseal also checks expiry."},
+        {"file": "services/catalog/catalogue_query.py", "start": 24, "end": 39, "reason": "Catalogue eligibility filters publication, approved and time-valid rights, internal scope and trusted region before game ranking."},
+        {"file": "services/catalog/app.py", "start": 118, "end": 136, "reason": "Shared visible/held_grant predicates enforce current rights, region and internal scope. Only owned active unexpired grants survive ordinary unlisting; other states fail."},
+        {"file": "services/catalog/app.py", "start": 235, "end": 292, "reason": "Frozen pages recheck visibility; detail/evaluation/new downloads call visible. Manifest permits visible or held_grant. New grants check exact manifest, capability ownership and experiment consent; renew checks task identity and current held_grant."},
+        {"file": "services/catalog/app.py", "start": 709, "end": 718, "reason": "Download create/renew receipt replay rechecks current owner, active task, expiry and held_grant, then signs a new URL with current request region."},
+        {"file": "services/catalog/app.py", "start": 758, "end": 809, "reason": "Development object GET validates URL signature/expiry, verified bytes and an owner-scoped active object grant against current rights/publication. It uses URL-captured region and original grant scopes."},
+        {"file": "services/catalog/storage.py", "start": 85, "end": 86, "reason": "Production provider signs 900-second S3 object URLs; no per-GET catalogue lookup at origin. This bounded revocation limitation is documented, not a new finding."},
+        {"file": "services/signing/main.py", "start": 47, "end": 61, "reason": "Production release signing independently checks published/unlisted, a different release/rights reviewer, current rights time and a verified manifest."},
+        {"file": "services/tests/test_completion_round.py", "start": 38, "end": 76, "reason": "Read existing regression source for never-published manifest denial, owned unlisting, unrelated owner, blocking, authenticated region, forgery/cross-credential denial and existing URL rights-region withdrawal; not run in this review."}
+      ],
+      "paths_walked": [
+        "OpenAPI-generated route -> endpoint.handle -> Auth.actor/request_region -> listCatalogue/materialize -> frozen page -> visible; getGameDetail/evaluateCompatibility -> visible.",
+        "getReleaseManifest -> visible OR held_grant -> rights_allow/owner/expiry -> signing provider; never-published candidate and blocked branches reject.",
+        "createDownloadSession -> visible -> manifest hash -> bound capability context -> current evaluation/internal consent -> exact object -> download_grant; renewDownloadSession -> task owner/expiry/object/hash/state -> held_grant -> new URL.",
+        "Existing create/renew receipt -> current authenticated actor/region -> replayed task owner/state/expiry -> held_grant -> reissued URL; evaluation receipt cannot replace the grant's visibility checks.",
+        "Local GET URL -> unseal -> verified artifact -> owned active object grant -> held_grant using captured region/original scope; production -> S3 presign with 900-second lifetime, no local object route."
+      ],
+      "searched": [
+        "rg regions/region_permits/request_region in services/catalog: consumers found in request boundary, materialization and rights_allow; no locale authority used on these paths.",
+        "rg visible/held_grant/idempotency in services/catalog/app.py: enumerated catalogue, detail, compatibility, manifest, create, renew, receipt replay and local object GET.",
+        "rg manifest/unlisted/blocked/region/renew in services/tests: read test_completion_round.py:38-76 and test_distribution.py:77-103; existing tests are source evidence, not a fresh execution result."
+      ],
+      "open_questions": [
+        "Actual trusted region source, edge stripping of client assertions and authenticated proxy/cache configuration await deployment acceptance (completion-operations-2026-12-02.md:45-56). This is an acknowledged user deferral, not an implementation finding.",
+        "Publication-state integrity for block/unblock is a separate workflow lead sent to the parent/NFR-06 checker (app.py:611-625 versus signing/main.py:50-60); not independently confirmed or duplicated here."
+      ]
+    },
+    {
+      "id": "CAT-01.02",
+      "verdict": "implemented",
+      "confidence": "high",
+      "evidence": [
+        {"file": "services/catalog/catalogue_query.py", "start": 29, "end": 50, "reason": "Eligibility precedes row_number partitioned by game_key; only game_rank 1 is copied with frozen payloads and stable ordinal."},
+        {"file": "services/catalog/catalogue_query.py", "start": 54, "end": 107, "reason": "Reuse keys include query/genre/region/scopes/game scope and committed generation. Creation/budgets serialize on generation; expiry respects future rights boundaries; expired snapshots are reclaimed."},
+        {"file": "services/catalog/db.py", "start": 89, "end": 118, "reason": "Game/release/manifest/rights/evidence create/change advances catalogue generation in the same database transaction."},
+        {"file": "services/catalog/app.py", "start": 208, "end": 239, "reason": "Cursors bind installation and query, validate scope and expiry, read fixed ordinal pages and recheck current withdrawal. Old cursor retains the same snapshot; fresh refresh observes generation changes."},
+        {"file": "services/catalog/crypto.py", "start": 59, "end": 66, "reason": "Cursor HMAC and embedded expiry are checked."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 166, "end": 214, "reason": "Client binds load-more to current query intent, discards superseded responses, deduplicates by game_id and commits its next cursor with the corresponding items."},
+        {"file": "services/tests/test_completion_round.py", "start": 79, "end": 104, "reason": "Existing source tests cover shared same-scope snapshots, generation refresh, budget rejection before insert, expiry reclamation and concurrent reuse."},
+        {"file": "services/tests/test_distribution.py", "start": 136, "end": 158, "reason": "Existing source test covers same frozen results and rejection of query-mismatched or another installation's cursor."},
+        {"file": "services/tests/test_bounded_delivery_round.py", "start": 177, "end": 194, "reason": "Existing source test checks one bounded page query and retained old game payload after metadata mutation."}
+      ],
+      "paths_walked": [
+        "Fresh catalogue -> snapshot_for -> scope/generation reuse or serialized budgeted materialize -> unique game selection -> frozen payload rows.",
+        "Cursor catalogue -> HMAC/expiry -> installation+query binding -> scope key/snapshot expiry -> ordinal page -> live withdrawal filter.",
+        "Relevant fact mutation -> bump_catalogue -> next refresh new generation; existing cursor remains frozen. Rights time transitions bound snapshot expiry.",
+        "Android refresh/load more -> persisted query intent/revision -> page+capability evaluation -> game_id dedup -> atomic cache and cursor commit."
+      ],
+      "searched": [
+        "rg snapshot_for/scope_key/materialize/page_entries/frozen_summary: read definitions and dispatch consumers.",
+        "rg catalogue_generation/bump_catalogue/create/change/projection in db.py: read mutation paths and schema/projection migration.",
+        "rg snapshot/catalogue in test_completion_round.py, test_distribution.py and test_bounded_delivery_round.py: read freeze, owner/query binding, sharing, concurrent creation, generation, budget and collection controls."
+      ],
+      "open_questions": [
+        "No unresolved source-policy question for this rule. Production PostgreSQL execution plans, maintenance and live capacity remain explicitly deferred measurement (completion-round-2026-12-02.md:67)."
+      ]
+    },
+    {
+      "id": "CAT-01.03",
+      "verdict": "implemented",
+      "confidence": "high",
+      "evidence": [
+        {"file": "services/catalog/catalogue_query.py", "start": 115, "end": 121, "reason": "Frozen summaries carry stable game/release IDs, name, genre, optional cover, compatibility and size; absent cover has the next rule's fallback."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 188, "end": 209, "reason": "Actual device/context compatibility evaluations replace initial conservative summaries before rendering/persistence."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 115, "end": 127, "reason": "Execution identity change invalidates cached compatibility for catalogue, detail and local game facts."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 481, "end": 534, "reason": "Featured, compact and row cards each render cover/name, CardSupport genre+support labels and primary installed/repair/view/size state; stable IDs drive associations and actions."},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt", "start": 19, "end": 22, "reason": "An installed predecessor cannot borrow a different catalogue release's verified status."},
+        {"file": "android/app/src/test/java/org/nsa/hall/CompatibilityCacheTest.kt", "start": 9, "end": 32, "reason": "Read existing predecessor, cache invalidation and app/driver/registry identity test source; no fresh JVM run."}
+      ],
+      "paths_walked": [
+        "Service frozen_summary -> Android refresh -> actual compatibilityContext/evaluate -> per-release enrichment -> catalogue and Room game records.",
+        "Discovery/search -> Featured/GameRow; library -> Featured/CompactGame -> Cover + independent name + CardSupport + primary state.",
+        "CardSupport -> cardSupportState(activeRelease) -> downgrade mismatched installed predecessor -> localized genre/support labels."
+      ],
+      "searched": [
+        "rg Featured/CompactGame/GameRow/CardSupport/supportLabel/genreLabel in HallApp.kt: read all three card implementations and their discovery/search/library consumers.",
+        "rg compatibilityContext/compatibilityCacheIdentity/cardSupportState: read actual identity supply, invalidation, presentation guard and CompatibilityCacheTest."
+      ],
+      "open_questions": [
+        "Physical typography, font scaling and layout/readability remain user-deferred acceptance (completion-round-2026-12-02.md:21-23); no missing source label was found. Internal IDs are association facts, not a requirement to show raw identifiers to players."
+      ]
+    },
+    {
+      "id": "CAT-01.04",
+      "verdict": "implemented",
+      "confidence": "high",
+      "evidence": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 458, "end": 478, "reason": "Cover has fixed Box dimensions; HTTPS loading/error use the same bundled fallback, absent/non-HTTPS URL uses local placeholder or the local 2048 cover."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 481, "end": 523, "reason": "All card names and actions are outside the image loader and remain when an image fails."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 212, "end": 231, "reason": "Installed library entries are derived from local activeRelease records; navigation and play/manage actions do not wait for image or catalogue success."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 188, "end": 209, "reason": "Catalogue loading/persistence does not fetch cover bytes; asset loading is independent UI work."},
+        {"file": "android/app/src/main/res/drawable/cover_placeholder.xml", "start": 1, "end": 7, "reason": "Fallback is a bundled drawable with no remote dependency."}
+      ],
+      "paths_walked": [
+        "Each card -> Cover -> network loading/success/error or absent URL/local cover branch -> same-size Box; title/action remains a sibling.",
+        "My games -> Room activeRelease filter -> installed card -> local play/manage/detail navigation independent of image requests."
+      ],
+      "searched": [
+        "rg Cover/AsyncImage/cover_placeholder: read all image branches, all three card callers and the bundled drawable.",
+        "Read library activeRelease projection and catalogue refresh transaction; neither depends on cover download success."
+      ],
+      "open_questions": [
+        "Actual image-failure/weak-network, accessibility and installed-entry behavior on the current APK remain physical-device acceptance, not established by this source-only review."
+      ]
+    }
+  ],
+  "findings": [],
+  "not_checked": [
+    "Other requirements were not individually audited by this checker. A block/unblock publication-workflow lead at app.py:611-625, with signer refutation at signing/main.py:50-60, was sent to the parent/NFR-06 checker; no duplicated CAT finding is asserted.",
+    "No application edits, tests, probes, builds, USB/device actions, browser use, deployment or virtualization were performed; only this report pair was written.",
+    "No production S3/edge/PostgreSQL live acceptance, real region-authority verification, current-APK UI screenshots, G0 or gameplay acceptance."
+  ],
+  "unverified": [
+    "Existing tests were read as executable intent and call-chain evidence, not rerun or independently reported as passing.",
+    "Documented short-lived bearer URL behavior retains original region/scope at object GET; S3 lacks local per-GET withdrawal revalidation. The 900-second boundary and deferred trusted-edge deployment are acknowledged limits, not new bugs.",
+    "All four current machine ledger rules remain unverified_current_candidate (docs/hall/data/requirement-acceptance.json:291-315); implemented here is a source verdict and does not advance acceptance."
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "review_schema": 1,
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "scope": "Offline documentation, structured evidence, local links, source/ledger preservation and benign harness syntax only; not App/device/deployment acceptance",
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "requirements": 13,
+  "rules": 52,
+  "candidate_findings": 23,
+  "independent_challenge_records": 6,
+  "every_candidate_has_code_and_spec_challenge": true,
+  "structured_line_references_checked": 1574,
+  "json_files": 28,
+  "baseline_groups_passed": 8,
+  "markdown_documents": 29,
+  "local_links": 464,
+  "protected_application_files": 426,
+  "acceptance_counts": {
+    "docs/hall/data/delivery-ledger.json": {
+      "items": 75,
+      "statuses": {
+        "pending": 12,
+        "deferred_by_user": 61,
+        "accepted": 2
+      }
+    },
+    "docs/hall/data/requirement-acceptance.json": {
+      "items": 360,
+      "statuses": {
+        "unverified_current_candidate": 360
+      }
+    },
+    "docs/hall/data/requirement-acceptance.public-originals.json": {
+      "items": 360,
+      "statuses": {
+        "unverified_current_candidate": 360
+      }
+    },
+    "docs/hall/data/requirement-acceptance.internal-botw.json": {
+      "items": 360,
+      "statuses": {
+        "unverified_current_candidate": 360
+      }
+    }
+  },
+  "fingerprints": {
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/inputs/acceptance-guard.json": "e66a0ddb4b7e8c3a053314bfa81378a0296e433d8a31f952836a395a548ee463",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/inputs/protected-application-files.json": "085c580d02ad93d2988fa4bd60650a7ed628d665fcb947c5602137e9d91255af",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/inputs/scope.json": "790d4359bee4305faed6f1dfcff90b16de555f4ae6fc64975dfd0eb44fd01a20",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json": "7b4aecde517c7e37341e1ab7038c8747425ba2cfaf3f8e86bf3eef016efa38db",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05_probe.py": "f451f42beb1f89d29060c5fe10322ae6df347a2a349fc17706a3b40bc31686ee",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/nfr01-coil/bytecode.txt": "23956a932bb3f244a47c436be4cb884fe3bfe00f8d1b7906913cce0f075c8cc1",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/nfr05-input-snapshot-race-verified/result.json": "60abd5c9ed553ae13270010b8b87f51908943821ffe67635ca8bfa7db278d412",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/nfr05-input-snapshot-race.py": "85d7068522e68cba7d77409889eb410492fdb7fdfc2233a4bb6074db72924f03",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/ops08_dedup_probe.json": "c5b95ba35fa816e89085520b5918fbd800bbd2bdee78d6bcc6668065c3948add",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/ops08_dedup_probe.py": "f3007bf64f192adfafd0be7fa915a00ddcb763022d2c4f3f972a6f0b87a91557",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/upd03/BuildStub.kt": "cdfbbfbfb08ad629c1e436f297613e5a344144d36988fb90b709494ebd4c1227",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/upd03/DataStubs.kt": "df0709f9562bb81f79fba723b28ad8ccb577756df41115230a9678412d2fd0d2",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/upd03/InstallationStub.kt": "b4370efd1fcbde445cf7cffd5d3d2fa8955b1b142e4bc24b5892a3088a94b201",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/upd03/Probe.kt": "c086bfccfeef89a267158f9388259255647fa0abf802385fbcdd8b99a53d2906",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/upd03/result.json": "75188b8bedad4dc771373b54226fb3a414383996ee59cc3738991c066568b7fa",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/upd03/RoomStub.kt": "a190454130ff0631f461043099ba79e7527c231241d2b28ac6b89da2f9216e23",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/upd03/SecurityStubs.kt": "db3b789703fc4e01de3f94d42376d3328dce60418b8770d2bc315473c75e3d39",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/README.md": "d32309426bb2c84e69448b7a6c410baba44e419e7b6b528b8b9d96366bb2abc2",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/refutations/A-code.json": "f174a4a28ad4509f0ae23f0626fb80f10c82be3aab151e4394ad8e511196f6a7",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/refutations/A-code.md": "dd5ea8cbd78f0a616cc1ac377b00c7a7e3999903169135de1fd327fae5195b50",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/refutations/A-spec.json": "66a2f8d823dc18ec64f09292737b7070675e6a7a388e0c5d6942d2cf76dcfe4a",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/refutations/A-spec.md": "68053c8d7b90546f36b985183ec2ae33c52f0ad3ac4e3bd2ce10436324c0035d",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/refutations/B-code.json": "b6541841640e8b6e9263ca93973145599c61eb08ecc9ceacd9149176506433ea",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/refutations/B-code.md": "e66b31bba10b1d587314bda0d802177abe77beace8db5776fdf5ec5a6b399ab0",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/refutations/B-spec.json": "424fcbce1308758dcb9e7fb646059ece440b3a6829ac175e91dcccadd67bac32",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/refutations/B-spec.md": "cf3510ab8c0b7aa2a27fac577dccedbe2402220b5b661b1c7105c0a2b3558897",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/refutations/C-code.json": "264430d6cf7819f488b095e0879f80a083fc7e60016212ab89a2b0711e85f2d5",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/refutations/C-code.md": "1188112459ceb5dfed0384c493b1745cb97ab3f5ca802d1013904e3048c77f1d",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/refutations/C-spec.json": "fe33c725eeab54952ad37e91481f9f84a087eb81894d4647619510ae039b3491",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/refutations/C-spec.md": "6a43f9442f71ac32d92c7ec2bf57c463fc72c813e912cd0c936b783e0c510f9c",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/APP-06.json": "8ffecf246a459c68d6daceec3e4b13275f13cbef4ccb34593aa9fbe3f76e7242",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/APP-06.md": "b7953d36a438761fc9b115597d15ca558fadad8f6934e813a3a458f9eb608389",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/CAT-01.json": "2cbdff425508073f2e2449784c0b3d4b2f8b3838b4f877ae109a63d0b713ea68",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/CAT-01.md": "6697ad72ff94538c5dcb631216158224fff14ce8856b5f7eba324c2c61fbd420",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/CAT-05.json": "4472bf08a92c80fd3868d2981149679c085ff3c883a2318942b2f8ad74dffc98",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/CAT-05.md": "f4455c348f2cbdd3808cc244783c3b7461b0819597e15cf36960736e8b031c83",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/NFR-01.json": "cd65be8940017a0de675238f0ca6b3c252f8da3b432fad4352cc42518485f3d3",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/NFR-01.md": "71c9840e91ba72e570e25479c498619a2f799f2a81417f0dd74bd49940977bc6",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/NFR-05.json": "c3bb0380e0b5a2058bd5fa918591fbdfd8bc697fb1b436b5932978e72501c2fc",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/NFR-05.md": "2e69ab8200cd642e316bc5747012c7d9ac68d94a95af89a33f4629f316839f7b",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/NFR-06.json": "ea14f9af2420a219bbcb3fba915ea17603873ff38f76bda87fca8d0281000946",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/NFR-06.md": "dbaa3f48926ccf695f5534d435b979d32d538dba0c7695e7839ecfdc0e23f10a",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/NFR-10.json": "b1cf13a7b5b9ab9cccf1bbd66114e5aebb9536f5f988404ca330e1c3328ca220",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/NFR-10.md": "47c9d539328f4c9d8001a4c6aaa275860b176a624e0f6488e95690fe090e48d2",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/OPS-08.json": "b90478911f71c3000816b3f039090f3bf2747f66a524bf9a09edf4332e22418b",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/OPS-08.md": "b663efbc830dd42b96b2aefe23c5957e5c9782c76ed521e3a9fb963b06695c5c",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/OPS-10.json": "10c73f81036e1997f42232aeb9e37f92fa33ca3215499eda90e84ef59024161c",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/OPS-10.md": "edaefbe572e3e69f0e913b1d45863fbbe198295041467ee5cf577b623ec3c277",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/PKG-06.json": "14ec5778314d74f699ae19e62a9b16c2a737f43ef1a471b0ad82c97bbd0d36a0",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/PKG-06.md": "0c5df95764dfb9b5a5263613bf253c54b3bdbfc8e261a0057f023aa0ec5196a8",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/SAVE-05.json": "5cc740dceabb67e4a5f9e953b46777ecfcc8f2693828854d9319d96bfbf43276",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/SAVE-05.md": "44926169bc7d61241f7e55ae275e992e101ef48d9c2cb8c0b259d506ac480e02",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/UPD-03.json": "90ec291ea8dbea32683067bb09669eacad911b9dfbd2766c9f2fb7f729d7025a",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/UPD-03.md": "eeb7542eee67140729152f11b5ed3a1f555dbcb9ca195ce026c108ec1845528a",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/UPD-05.json": "b09aeb37a36b4d1ad197ccc81e8d49a2dd4e5c437165aacc8b218aeaf7cdb573",
+    "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/UPD-05.md": "60a50b2dcf95a70d604ebc7559aa0ade1b74aa2b4c4141cfba124bd0a65e5b0a",
+    "docs/hall/verification/post-release-review-v0.7.0-2026-12-02.json": "ebe4305c485d8ce4638a2422275b0e754d6a3aff70107a8d7aec6e55b9a6ec13",
+    "docs/hall/verification/post-release-review-v0.7.0-2026-12-02-baseline.json": "b98d0312120dbdfabb992276d4ef5f2e44340e5c68553473b788149f2d2052fd",
+    "docs/hall/post-release-review-v0.7.0-2026-12-02.zh-CN.md": "3bcb77c66282ddd631c548ad25bedf7e0af2ea90b3f4766ff1607a36fb6bdaa4",
+    "docs/hall/post-release-review-v0.7.0-2026-12-02.md": "afe9a895ed4ed401ed2285ea9ba028dbf76cd410a272e7323f661f9c8ce50db1",
+    "README.md": "f5e15c3d0ceffe85faec561afce60d7eb71335b679465222c0431e1d64cf6d26",
+    "README.zh-CN.md": "090a4bfdff60c3cef35b0ef184b1efbb8c42cd1c1dcc438ba330612093ec4ebc",
+    "docs/README.md": "4970983a7e285df40ec45bfd8a7fca8be00025e21906cd76d9987e2389fa6c68",
+    "docs/README.zh-CN.md": "56c2ff37c73a4de113841b75a60f42fd153b46527caa2e1b272167d38eeb399b",
+    "docs/hall/README.md": "b6c4e1ecba18439674a04f9d29803722f9d23272b0749bdbbd71b3af50c98985",
+    "docs/hall/README.zh-CN.md": "1687c1f5e74e39dec8375d517bac0c70f5a3a6a9021386f57105c1cf9c838c49",
+    "docs/hall/implementation-status.md": "c42c19951962aad387e5a7dfb8a3af6939ce23c099c7ad4af697ae2f81bc4c23"
+  },
+  "errors": [],
+  "passed": true,
+  "browser_usb_virtualization_or_deployment_used": false,
+  "git_index_evidence_blobs_verified": 67,
+  "git_index_matches_working_evidence": true,
+  "staged_document_files": 68
+}

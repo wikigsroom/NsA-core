@@ -1,0 +1,222 @@
+{
+  "requirement_id": "SAVE-05",
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "document_refs": [
+    {"file":"docs/product/产品需求细则.md","start":970,"end":970,"quote":"内容或 App 更新前保留可恢复的存档版本；回退内容版本前检查存档兼容。新版存档不能被未声明兼容的旧版直接覆盖或静默降级。"},
+    {"file":"docs/product/产品需求细则.md","start":976,"end":976,"quote":"App/内容升级前按兼容规则保留可恢复的旧存档快照及来源版本。"},
+    {"file":"docs/product/产品需求细则.md","start":977,"end":977,"quote":"回退同时要求旧资源、旧模块和兼容保存组，不能只检查旧包还在。"},
+    {"file":"docs/product/产品需求细则.md","start":978,"end":978,"quote":"不兼容的新版存档不静默降级；显示可选备份与影响，由用户明确选择。"},
+    {"file":"docs/product/产品需求细则.md","start":979,"end":979,"quote":"清理旧版前检查是否仍承担回退或唯一备份引用，禁止自动删掉唯一恢复点。"},
+    {"file":"docs/engineering/04-transfer-install-save.md","start":70,"end":70,"quote":"清理引用：active、pending、session、rollback、唯一备份分别检查。"},
+    {"file":"docs/engineering/04-transfer-install-save.md","start":76,"end":76,"quote":"回退同时要求旧内容、内置模块/驱动和兼容存档/备份；条件不足保留数据并提示选择，不能静默降级新版存档。"},
+    {"file":"docs/engineering/decisions/0007-policy-runtime-save-recovery.md","start":27,"end":27,"quote":"Every export, import, local backup and runtime preparation recovers the game's import journal before using that directory."},
+    {"file":"docs/engineering/decisions/0007-policy-runtime-save-recovery.md","start":31,"end":31,"quote":"A changed previously imported snapshot without a received native event is recorded as an observation, not as a fabricated native commit."},
+    {"file":"docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md","start":29,"end":29,"quote":"Save compatibility and required backup are rechecked before activation, including recovery."},
+    {"file":"docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md","start":33,"end":33,"quote":"Unknown or sole old copies are retained."},
+    {"file":"docs/engineering/decisions/0014-health-admission-signing-and-operations.md","start":5,"end":5,"quote":"Rollback rechecks the signed policy, current compiled slot and full resource integrity. Cleanup preserves the active release, current/pending sessions and journals, one compatible healthy rollback version and save/backup references. It cannot remove the sole usable old copy before current health."},
+    {"file":"docs/hall/completion-round-2026-12-02.zh-CN.md","start":36,"end":36,"quote":"回退按安装时间寻找适合当前 App、当前存档组且本地确认过的旧版本。文件、策略或内置运行组件不满足时跳过该候选；无法确认可用旧版本时保留资源。清理是显式操作；备份仍引用的版本不会自动删除。玩家删除整个游戏资源仍默认保留存档。"},
+    {"file":"docs/hall/completion-operations-2026-12-02.md","start":64,"end":64,"quote":"If saves changed after preparation, it makes a fresh backup before installation."},
+    {"file":"docs/product/页面与交互验收规格.md","start":389,"end":389,"quote":"新版失败保留有效旧版和备份；不兼容回退明确拒绝或选择恢复点"}
+  ],
+  "rules": [
+    {
+      "id":"SAVE-05.01",
+      "verdict":"partial",
+      "confidence":"medium: normal activation ordering is explicit; interrupted content backup freshness is a source candidate subject to the latest-preactivation-snapshot interpretation",
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":90,"end":109,"reason":"Existing-save upgrade compatibility gate precedes backup; backup stamp stores only current active release. Recovery reuses the same gate."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":183,"end":207,"reason":"Normal install backs up before VERIFIED and activation. A checkpoint after VERIFIED can interrupt before publication/activation."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":215,"end":226,"reason":"Paused VERIFIED journals stay pending; resumed owned journals may run finish and activate with an existing release-only backup stamp."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt","start":53,"end":108,"reason":"Idle/recovery, committed-file digests, source release/local revision metadata, ZIP synchronization and durable local rename implement recoverable snapshot creation."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt","start":32,"end":43,"reason":"App update recovers save exchanges and compares per-game index hashes before creating snapshots."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt","start":84,"end":110,"reason":"App prepare and final installer handoff both require idle under the operation lock and call the backup helper."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt","start":141,"end":144,"reason":"Actual continue-install flow calls prepare again rather than directly using a stale backup stamp."},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":665,"end":678,"reason":"All production new/continue update callers use prepare before install."},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":57,"end":71,"reason":"One update action holds the action mutex, and game launch is refused while it is locked."},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","start":245,"end":257,"reason":"Accepted native commits increment the local revision and retain native sequence, source release and group."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt","start":174,"end":179,"reason":"Successful imports also increment the local revision and retain original release/group/commit provenance."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":274,"end":286,"reason":"Pause can be persisted with the independent transfer-command mutex during an installation backup."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":355,"end":357,"reason":"Old active version launch blocks installing/verifying states, but not a paused task retaining a VERIFIED journal."}
+      ],
+      "paths_walked":[
+        "TransferRunner.perform:241-245 -> operationLock/requireIdle -> Installation.install:191-197 -> prepareActivation compatibility -> before-upgrade ZIP -> durable save_backup_for -> VERIFIED -> InstallCommit.recover -> resource publish -> Room activate",
+        "Pause during old-save backup -> VERIFIED checkpoint sees changed generation/intent -> paused journal remains -> old active version may play/save -> resume/recover -> finish -> prepareActivation sees same active release and skips changed-save snapshot (SAVE-05-F01)",
+        "UpdatePage new update -> HallViewModel.perform actionLock -> AppUpdater.prepare -> recoverAll -> index-hash change -> snapshot -> ready -> install -> idle/change recheck -> system installer",
+        "UpdatePage continue -> retry -> retainedEnvelope -> prepare constructs new attempt -> backup actual current files -> install. This refutes a stale-index-causes-current-UI-retry-loss claim; duplicate backup capacity remains UPD-05-owned.",
+        "Native save event -> transactional revision/source/group index; import -> validated offline swap and incremented local revision; exported ZIP stores source provenance",
+        "deleteResources(keepSaves=true) -> clears activeRelease while preserving save tree; App helper currently filters these games out (policy clarification, not a separate asserted defect)"
+      ],
+      "searched":[
+        {"pattern":"before-upgrade|save_backup_for|save_revisions|before-app-update","paths":["android/app/src/main","android/app/src/test","android/app/src/androidTest","docs/engineering/contracts"],"result":"Content stamp only in Installation.prepareActivation; App stamp only in AppUpdater; no direct tests for save_backup_for/save_revisions. Contracts describe release-only Android save_backup_for and the App hash map."},
+        {"pattern":"save-index:|save-seq:|revision|observed","paths":["android/app/src/main/java/org/nsa/hall/runtime","android/app/src/main/java/org/nsa/hall/transfer","android/app/src/main/java/org/nsa/hall/data"],"result":"Index writers traced through accepted native events, import publication/recovery and import/observed export reconciliation. Content backup stamp does not consume these revisions."},
+        {"pattern":"AppUpdater|retry(activity)|prepare(envelope)|actionLock","paths":["android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","android/app/src/main/java/org/nsa/hall/MainActivity.kt","android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt"],"result":"Production callers always reprepare and action mutex prevents same-ViewModel launch during prepare/install; no alternate direct-install UI entry found."}
+      ],
+      "open_questions":[
+        "Independent specification challenge must confirm whether .01 requires the latest committed snapshot before final activation; F01 is not evidence of existing-player loss.",
+        "No source gate was found that forbids old active gameplay while the new task is paused with VERIFIED plus save_backup_for; independent code challenge should attempt to refute this reachability.",
+        "App upgrade handling for retained saves after resource uninstall (activeRelease empty) is not explicitly resolved here."
+      ]
+    },
+    {
+      "id":"SAVE-05.02",
+      "verdict":"implemented",
+      "confidence":"high for current indexed-group safety and full old-resource/current-slot checks; no device format-semantic acceptance",
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":424,"end":436,"reason":"Rollback serializes operation, rejects active tasks/pending save, revalidates old install, recovers save swap, backs up current files, then records/switches active release transactionally."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt","start":69,"end":86,"reason":"Candidate must be ready, locally confirmed for current APK/registry/manifest, match current indexed save group and pass full validation; failing candidates are skipped."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":343,"end":352,"reason":"Rechecks signed manifest identity, full resources, current blocking policy, compiled slot and minimum capability."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt","start":18,"end":45,"reason":"Full validation checks ready/index identity, every file length/hash, no extra files and no symbolic links."},
+        {"file":"android/app/src/main/java/org/nsa/hall/security/Trust.kt","start":114,"end":126,"reason":"Old package must match current compiled slot/profile/module-build/shader and approved driver set, with actual library hash verification."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":326,"end":327,"reason":"Idle requires no unfinished durable session and no held runtime kernel lease."}
+      ],
+      "paths_walked":[
+        "Manage rollback -> operationLock -> idle/task/journal/pending-save guards -> rollbackCandidate -> current indexed group equality + local exact APK health -> validateInstalled(full) -> old resource/index and trusted current slot -> backup current save -> transaction switch",
+        "Current group != old group -> candidate skipped -> generic no-candidate failure; no active pointer or save overwrite on this branch",
+        "Missing/corrupt resource, absent module binding, blocked policy or failed minimum capability -> candidate rejection/next candidate; no package-exists-only shortcut",
+        "rollbackCandidate non-monotonic version ordering is cross-referenced to UPD-03; it is not duplicated as a SAVE-05 finding"
+      ],
+      "searched":[
+        {"pattern":"rollback|rollbackCandidate|healthy|validateInstalledUnderOperationLock","paths":["android/app/src/main/java/org/nsa/hall"],"result":"One explicit rollback implementation and ContentHealth candidate selector; its validation callee and slot/resource checks read in full."},
+        {"pattern":"compatibility_group|compatible_previous_releases","paths":["android/app/src/main","docs/engineering/contracts/release-manifest.schema.json"],"result":"Content upgrade accepts same group or explicit previous release; rollback accepts current indexed group; ordinary import accepts current active manifest group. No fallback that silently changes an incompatible indexed group found."}
+      ],
+      "open_questions":[
+        "Actual save-format readability and any lost-native-event/provenance reconciliation remain device/native validation, not established by group metadata equality.",
+        "Backup-assisted incompatible rollback is not covered by this normal compatible-current-save route; see SAVE-05-F02 and .03."
+      ]
+    },
+    {
+      "id":"SAVE-05.03",
+      "verdict":"partial",
+      "confidence":"high for absence of the coordinated target-release/backup choice in the traced UI and repository paths; specification tension explicitly retained",
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt","start":76,"end":86,"reason":"Candidates are filtered using only the current indexed group; available backup groups are not considered."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":424,"end":436,"reason":"No-candidate branch emits a generic error; rollback has no backup parameter or user selection state."},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":299,"end":305,"reason":"Local backups are listed for sharing, with filename/size only; selecting a row does not select a recovery target."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt","start":123,"end":149,"reason":"Ordinary import requires compatibility_group equal to active installed manifest; an old-group ZIP cannot bridge an incompatible active-to-old rollback."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt","start":75,"end":92,"reason":"Import confirmation is bound to game/ZIP and uses current installed-game validation, without a target release field."},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":407,"end":421,"reason":"Same-group ordinary import displays source version/size and replacement/backup effect, with explicit confirmation; this partially implements choice and impact disclosure."},
+        {"file":"docs/product/页面与交互验收规格.md","start":389,"end":389,"reason":"Page-level specification permits explicit refusal or recovery-point choice, a weaker alternative to the precise SAVE-05.03 mandate; not silently treated as a waiver."}
+      ],
+      "paths_walked":[
+        "A/g1 healthy + retained g1 ZIP -> B/g2 declared forward-compatible upgrade -> native B save indexes g2 -> rollbackCandidate filters A/g1 -> generic rejection, no target/backup choices (SAVE-05-F02)",
+        "Local backup row -> ACTION_SEND/share only -> no restore-to-version operation",
+        "Manual selection of A/g1 backup while B/g2 active -> SaveExchange.copyAndInspect -> SaveManager.inspect group mismatch -> failed draft/retry or cancel; it never reaches explicit import confirmation",
+        "Ordinary matching-group import -> source/size/overwrite explanation -> user confirmation -> current backup + verified swap; no automatic game launch or incompatible overwrite"
+      ],
+      "searched":[
+        {"pattern":"rollbackCandidate|rollback|备份|恢复点|可选备份","paths":["android/app/src/main/java/org/nsa/hall/ui","android/app/src/main/java/org/nsa/hall/data","android/app/src/main/java/org/nsa/hall/transfer"],"result":"Only manage rollback button/repository path, local ZIP share rows and current-version SaveExchange import. No compatible-backup enumeration associated with a target old release found."},
+        {"pattern":"compatibility_group|source_release_id|pending-save","paths":["android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt","android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt","android/app/src/main/java/org/nsa/hall/ui/HallApp.kt"],"result":"Current import facts/confirmation retain source metadata but no target release, rollback plan or coordinated incompatible recovery transaction."},
+        {"pattern":"rollbackCandidate|ContentHealth|compatible_previous_releases","paths":["android/app/src/test","android/app/src/androidTest"],"result":"No direct incompatible-backup rollback test; ContentHealth test usage only stages a health candidate without promotion."}
+      ],
+      "open_questions":[
+        "Exact SAVE-05.03 requires displaying backup choices; page S26 permits refusal. Independent specification review must decide implementation completion versus explicit baseline reconciliation.",
+        "No player archive or real group-transition game was accessed; authorized group-change manifests and valid old backups are conditional inputs, not claimed deployed content."
+      ]
+    },
+    {
+      "id":"SAVE-05.04",
+      "verdict":"implemented",
+      "confidence":"high for first-pass source reference protection; actual interrupted collection and physical durability unexecuted",
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt","start":89,"end":124,"reason":"Explicit collection blocks active transfers/known journals/pending save and runtime ownership, validates current health/resources, retains active/one usable rollback/current save origin/every ZIP origin, fails on unreadable backup metadata and removes only unretained installs."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":309,"end":310,"reason":"Current and previous journals prevent collection; unreadable game attribution conservatively counts as pending."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":39,"end":46,"reason":"Previous-only recovery restores a validated owned journal atomically without losing its discoverable copy."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt","start":50,"end":57,"reason":"Delayed cleanup does not reactivate old releases and removes replaced only after target validates, retaining journal on failure."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":257,"end":288,"reason":"Cancellation preserves sole replaced/unknown directories; unreadable journal cancellation only cleans the known task download workspace and retains diagnostic record."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveSwap.kt","start":53,"end":68,"reason":"Import old-copy cleanup requires indexed full new snapshot; otherwise restores old snapshot/index or retains unresolved journal."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt","start":20,"end":25,"reason":"Automatic maintenance performs installation/task/log cleanup, not old-version ContentHealth collection or backup expiry."},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":279,"end":285,"reason":"Old-version collection is an explicit management action distinct from whole-resource deletion."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":374,"end":392,"reason":"Whole-game resource uninstall is a separate explicit operation with task/journal guards and optional preserved saves/backups."}
+      ],
+      "paths_walked":[
+        "Manage collect -> operationLock -> requireIdle durable session plus kernel lease -> active transfer/current or previous install journal/pending save guards -> current exact health/full resource validation -> retained set -> deletion of remaining versions only",
+        "retained set = active + one fully validated compatible healthy rollback + current save source + every local ZIP source; unknown/unreadable ZIP or unconfirmable healthy old copy fails closed",
+        "InstallCommit DB_ACTIVATED/CLEANED -> task/download/staging cleanup -> validate target before replaced deletion -> preserve journal on failed cleanup; no ordinary old version GC from UI completed status",
+        "Cancel invalid/unknown journal -> retain old directories and damaged record; known abandoned replaced copy deleted only with full valid target",
+        "SaveSwap indexed complete new tree -> remove before-import; otherwise restore unique old tree/index or retain ambiguous journal",
+        "Automatic MaintenanceWorker -> installation reconciliation/cancel/log cleanup only; player-confirmed whole uninstall/delete saves is separate from old-version collection"
+      ],
+      "searched":[
+        {"pattern":"ContentHealth.*collect|collect(selected)|hasPending|deleteInstall|deleteRecursively","paths":["android/app/src/main/java/org/nsa/hall"],"result":"One explicit ContentHealth old-version collector; separate resource/save deletion commands and known transfer cleanup. No automatic old-save ZIP expiry path found."},
+        {"pattern":"source_release_id|backups|retained|previous|replaced","paths":["android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt","android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt","android/app/src/main/java/org/nsa/hall/transfer/SaveSwap.kt"],"result":"Read all reference construction, discovery, removal, cancellation and recovery branches; normal old-resource/backup preservation controls implemented."},
+        {"pattern":"unique|old|cleanup|boundary|SaveSwap|ContentHealth","paths":["android/app/src/test/java/org/nsa/hall/RecoveryBoundaryTest.kt","android/app/src/test/java/org/nsa/hall/TransferBoundaryTest.kt","android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt"],"result":"Existing swap/installation boundary tests and health-candidate staging test read; no direct old-version collector reference-matrix test found or run."}
+      ],
+      "open_questions":[
+        "No frozen archive-count/age/byte retention limit was identified for player backups. Safe expiry/deduplication is an optional capacity decision, not a .04 defect or proof of data loss.",
+        "Actual kill, interrupted deletion, sync/power-loss behavior and real device backup usability remain unexecuted."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id":"SAVE-05-F01",
+      "priority":"P2",
+      "title":"内容恢复只按旧 release 记备份，暂停后新增保存修订没有重新快照",
+      "trigger":"A 有有效存档；安装 B 的 before-upgrade 备份过程中暂停任务；备份随后完成并留下 VERIFIED 和 save_backup_for=A，checkpoint 停止。暂停期间继续玩 A 并保存新 revision，再恢复 B。",
+      "consequence":"恢复前置检查仍见 activeRelease=A，因标记相同而跳过快照；可在只持有更早升级前 ZIP 的情况下激活 B。最终切换前的新增已提交进度不受该 ZIP 保护。当前 committed 数据仍在；未证明任何玩家数据已经丢失。",
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":274,"end":286,"reason":"Pause persists independently of operationLock."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Database.kt","start":45,"end":46,"reason":"Pause changes state/intent/generation; resume returns to queued without clearing installation journal or backup stamp."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":90,"end":109,"reason":"Backup suppression key is active release only, including finish/recovery."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":191,"end":197,"reason":"Backup and VERIFIED precede the interruption checkpoint."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":103,"end":105,"reason":"Pause/generation change stops at checkpoint."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":355,"end":357,"reason":"Paused task is not an installing/verifying launch blocker for A."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":223,"end":226,"reason":"Pause retains verified journal; resumed owned journal can finish and activate."},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","start":245,"end":255,"reason":"Later old-version save can advance revision without changing active release."}
+      ],
+      "spec_basis":[
+        {"file":"docs/product/产品需求细则.md","start":976,"end":976,"reason":"Upgrade-before recoverable old-save snapshot interpreted to protect the current committed preactivation snapshot."},
+        {"file":"docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md","start":29,"end":29,"reason":"Required backup is rechecked before activation, including recovery."}
+      ],
+      "classification":"source-defect-candidate; backup freshness/recovery coverage; not proven data loss; pending independent code and specification challenge",
+      "validation":"Read-only caller/callee/control-flow trace. No new probe, test, actual pause, save, kill or device operation executed. Distinct from UPD-05 retry-created duplicate ZIP capacity optimization.",
+      "possible_refutation":[
+        "Find another current source guard that forbids playing A while B is paused at VERIFIED, or a mandatory fresh snapshot before activation outside prepareActivation.",
+        "If the requirement owner explicitly allows any earlier recoverable old snapshot rather than the latest committed preactivation state, narrow this to a documented retention/freshness decision; exact .01 does not name a freshness interval.",
+        "An independent synthetic caller-level test should preserve a valid candidate, pause at the backup/VERIFIED boundary, advance A's save revision, resume, and observe ZIP contents/count before accepting this finding."
+      ]
+    },
+    {
+      "id":"SAVE-05-F02",
+      "priority":"P2",
+      "title":"不兼容回退缺少目标旧版本与匹配备份的选择路径",
+      "trigger":"同一 App 内 A/g1 已本地确认健康且 A/g1 ZIP 已保留；B/g2 声明可从 A 升级，随后原生保存将当前索引记为 g2。玩家需要用仍存在的 A/g1 资源、模块和备份恢复。",
+      "consequence":"A 被当前 g2 候选筛选排除，UI 只报没有适用旧版；本地列表只分享备份，手动导入 g1 又被 active B/g2 的组检查拒绝。玩家无法通过现有流明确选择这一可保留数据的恢复组合。当前档/备份保留，未声称静默降级或已丢档。",
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt","start":76,"end":86,"reason":"Only current-group candidates, no available-backup inspection."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":424,"end":436,"reason":"Generic error on no candidate, no target/backup plan or confirmation parameter."},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":299,"end":305,"reason":"Backup row shares ZIP rather than planning restoration."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt","start":135,"end":138,"reason":"Old-group manual import must equal active manifest group and is rejected in the trigger state."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt","start":75,"end":92,"reason":"Ordinary import has no target-release selection."},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":407,"end":421,"reason":"Explicit choice/impact exists for matching-group imports, which cannot solve this incompatible rollback branch."}
+      ],
+      "spec_basis":[
+        {"file":"docs/product/产品需求细则.md","start":978,"end":978,"reason":"Requires display of optional backups and impacts with explicit user choice, in addition to no silent downgrade."},
+        {"file":"docs/engineering/04-transfer-install-save.md","start":76,"end":76,"reason":"Insufficient conditions preserve data and prompt a choice."},
+        {"file":"docs/product/页面与交互验收规格.md","start":389,"end":389,"reason":"Weaker page alternative permits explicit refusal; retained as specification tension for independent challenge, not hidden."}
+      ],
+      "classification":"source-defect-candidate with explicit specification tension; recovery-option availability; not data deletion or unsafe downgrade",
+      "validation":"All actual rollback/import/local-backup UI callers and lower-level group checks traced. No alternate coordinated target/ZIP recovery path found. No current player data, group-transition game or device test accessed/executed.",
+      "possible_refutation":[
+        "Identify a supported entry point that atomically chooses A plus a verified g1 backup, preserves current g2, explains effects and obtains user confirmation; current share/import flow is not that entry point.",
+        "If explicit refusal is the intentionally approved first-release interpretation, reconcile precise SAVE-05.03 through an explicit baseline change rather than assuming S26's weaker wording overrides it.",
+        "No claim is made that public original games currently ship a g1-to-g2 transition; the trigger is valid authorized future content allowed by the save compatibility contract."
+      ]
+    }
+  ],
+  "not_checked": [
+    "No program/specification/acceptance-ledger edits, Git operations, new subagents, browser, Docker, WSL, VM, emulator, USB or deployment actions.",
+    "No actual player installation/save/archive access, file deletion, App installation or game launch.",
+    "No full suite, targeted executable test or new synthetic probe; only existing tests were read.",
+    "Other requirements beyond directly necessary calls, native per-game format migration semantics, arbitrary external APK/OS update paths and production deployment were not independently assessed."
+  ],
+  "unverified": [
+    "Both source candidates await independent code/specification refutation; none is an observed player incident or proof of data loss.",
+    "F01 requires latest committed preactivation snapshot semantics; exact .01 does not define a retention/freshness interval. Actual pause/revision/resume behavior has not been executed.",
+    "F02 has a document-level tension: exact .03 requires choices while S26 permits refusal or choices. No explicit ADR exemption was identified.",
+    "Actual native commit-event loss/replay, save-format group semantics, kill/power-loss/restart and Android fsync/rename/delete durability remain unexecuted.",
+    "Existing SaveRecoveryTest:39-60, RecoveryBoundaryTest:89-124, TransferBoundaryTest:115-149 and TransferPersistenceTest:47-62 were read as source only, not rerun or promoted to device acceptance.",
+    "App retry rebuilds save_revisions and may duplicate backups; that is UPD-05-owned capacity optimization, not a proven missed-backup/loss finding in the current UI chain. Version-order selection remains UPD-03-owned.",
+    "Source revision is the supplied pinned review identity; no Git command was used to re-derive it. Acceptance status was not changed."
+  ]
+}

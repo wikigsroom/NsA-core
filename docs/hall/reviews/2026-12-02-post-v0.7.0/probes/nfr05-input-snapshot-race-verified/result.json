@@ -1,0 +1,19 @@
+{
+  "source": "synthetic control only; no game, device, emulator, USB, browser or deployment",
+  "method": "An external thread rewrites frames.csv from 30 FPS to 10 FPS after metrics were calculated and before the first archival copy. Only the probe process pauses copyfile; devtools/hall_perf.py is unchanged.",
+  "calculated_input_sha256": "602cf93bdad9591e5e1d56b0ccd165ada836a18a2315deb2e63406dc225912a6",
+  "retained_input_sha256": "0e628baa150b11b7988039ab235c20dc60c577d4145c160d06b7535ba7fbd064",
+  "retained_hash_matches_manifest": true,
+  "report": {
+    "cold_fps": 29.999999999999996,
+    "hot_fps": 29.999999999999996,
+    "passes": true,
+    "acceptance": "pending_human_review"
+  },
+  "replay_retained_inputs": {
+    "cold_fps": 10.0,
+    "hot_fps": 10.0,
+    "passes": false,
+    "acceptance": "pending_human_review"
+  }
+}

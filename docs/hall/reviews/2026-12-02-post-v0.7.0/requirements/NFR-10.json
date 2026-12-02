@@ -1,0 +1,222 @@
+{
+  "requirement_id": "NFR-10",
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "document_refs": [
+    {"file": "docs/product/产品需求细则.md", "start": 1475, "end": 1475, "quote": "有下载、准备、启动、运行和返回大厅各阶段的日志与指标；记录错误码和精确版本组合。设备本地日志默认滚动上限 50 MiB / 7 天，诊断服务默认保留 30 天；数据地区与最终保留由 DEC-09 冻结，实际删除需有记录。"},
+    {"file": "docs/product/产品需求细则.md", "start": 1481, "end": 1481, "quote": "关键日志带 request/task/install/session 与精确版本信息，错误码稳定且可分阶段统计。"},
+    {"file": "docs/product/产品需求细则.md", "start": 1482, "end": 1482, "quote": "默认本地滚动上限 50MiB/7天，上传诊断30天；到期清理可配置并审计，不能永久无限增长。"},
+    {"file": "docs/product/产品需求细则.md", "start": 1483, "end": 1483, "quote": "诊断包默认≤10MiB，剔除敏感路径、签名查询、凭证、存档和原始程序。"},
+    {"file": "docs/product/产品需求细则.md", "start": 1484, "end": 1484, "quote": "日志策略及服务数据地区在部署前按 DEC-09 确定，运营默认值修改经变更记录。"},
+    {"file": "docs/engineering/05-data-state.md", "start": 123, "end": 123, "quote": "清理成功需记录完成时间；数据库行删除不代表对象字节已清除，服务端通过对象删除结果对账。"},
+    {"file": "docs/engineering/08-quality-governance.md", "start": 9, "end": 9, "quote": "工程默认值见 [defaults.json](../product/data/defaults.json)，允许按 ADR/CR 修改但必须同步消费者、测试和说明。品牌、正式渠道、首发内容、正式参考设备、范围、地区和预算见 DEC-01～09；未决事项不阻止无依赖的研发，但不得把它们写成已获批准或已部署。"},
+    {"file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "start": 15, "end": 15, "quote": "Download failures add stable code/phase/request references through a non-destructive Room migration and an optional, whitelisted diagnostic extension. Never upload full runtime context, nonce, credentials, paths or raw exception messages. Retention health is independent of main worker health, has bounded history, safe failure codes and a persisted latest success/failure. Existing successful expired-state records are retained."},
+    {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 3, "end": 3, "quote": "Phone and actual deployment acceptance remain deferred."},
+    {"file": "docs/hall/completion-round-2026-12-02.md", "start": 5, "end": 5, "quote": "Source implementation and host checks do not accept the product. Phone acceptance, actual deployment and media captured from the new APK remain deferred by the user."},
+    {"file": "docs/hall/completion-operations-2026-12-02.md", "start": 5, "end": 5, "quote": "Actual deployment and phone acceptance remain deferred; the commands below have not been executed against production or the user's phone."},
+    {"file": "docs/hall/optimization-round-2026-12-02.md", "start": 81, "end": 81, "quote": "Native logs use a 48 MiB budget (≤8 MiB old + ≤40 MiB active), reserving 2 MiB for structured history."},
+    {"file": "docs/product/游戏大厅二次开发需求说明书.md", "start": 398, "end": 398, "quote": "| DEC-09 | 云服务预算、日志保留、数据地区和服务目标 | 按第 16、19 节建议值测算后定 | 服务部署前 |"}
+  ],
+  "rules": [
+    {
+      "id": "NFR-10.01",
+      "verdict": "partial",
+      "confidence": "high",
+      "evidence": [
+        {"file": "services/catalog/app.py", "start": 636, "end": 646, "reason": "Middleware produces request identity and a safe stable error response."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Api.kt", "start": 130, "end": 150, "reason": "Client preserves response code and bounded safe request_id in ApiException."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 51, "end": 61, "reason": "Normal exception path classifies real phase and persists safe code/phase/request references; prior missing-download-code claim is fixed."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferFailure.kt", "start": 12, "end": 29, "reason": "Actual exception classifier, bounded code allowlist and safe generic copies."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/DiagnosticFields.kt", "start": 8, "end": 27, "reason": "Task/error/version projection is consumed by feedback; excludes context, paths and raw exception text."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 102, "end": 118, "reason": "Internal final-publication catch bypasses typed runner classification and calls DAO with empty defaults; D01."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 166, "end": 210, "reason": "Real launch/check/context calls produce manifest/core/profile/module/library identities."},
+        {"file": "nxnative/dm/android/hall_adapter.c", "start": 82, "end": 99, "reason": "Native producers emit session/generation/seq and monotonic timing; actual save commits are observed."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 233, "end": 265, "reason": "Actual consumer checks identity and order before persisting stage diagnostics."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt", "start": 20, "end": 89, "reason": "Whitelisted persisted histories, bounded phase/timing and known error codes; optional observations downstream."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 315, "end": 323, "reason": "Terminal return/failure recording and log collection are actually called."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionRecovery.kt", "start": 14, "end": 29, "reason": "Stopped-session reconciliation records orphan outcome from retained context under real runtime exclusion."}
+      ],
+      "paths_walked": [
+        "API boundary -> Api.send -> TransferRunner phase/classifier catch -> DAO transferFailure -> diagnosticTransfer -> prepareDiagnostic/upload -> service verifier",
+        "TransferRunner.perform -> Installation.install -> finish -> InstallCommit.recover -> activate/complete; D01 pre-activation fault -> swallowed false -> optional success calls",
+        "SessionController.beginLaunch -> persisted exact runtime context -> bootstrap -> hall native events -> acceptEvent identity/order -> SessionDiagnostics -> finish return and orphan reconciliation -> feedback projection"
+      ],
+      "searched": [
+        {"pattern": "request_id|errorCode|errorPhase|requestId|transferFailure\\(", "paths": ["android/app/src/main/java", "services/catalog"], "result": "Found implemented typed download path and sole production untyped transferFailure caller in Installation.finish; no later result check before success observations."},
+        {"pattern": "recordSessionDiagnostic|runtime-context|error_code|fatal_error", "paths": ["android/app/src/main/java/org/nsa/hall/runtime", "android/app/src/main/cpp", "nxnative/dm/android"], "result": "Read real launch/native/terminal/recovery producers and consumers; prior no-session-stage claim refuted."},
+        {"pattern": "diagnostic|structuredFailures|sessionHistory", "paths": ["android/app/src/test", "android/app/src/androidTest"], "result": "Read classifier/projection/history/migration tests; pure commit barrier tests do not check swallowed wrapper failure and success outcome."}
+      ],
+      "open_questions": [
+        "Independent challenge must verify D01 wrapper/caller result propagation; no dynamic fault injection executed.",
+        "OPS-08 owns separate optional observation event identity, Range miscount, preflight attribution and server grouping; NFR-01 owns transmission lock coupling. Those are not duplicated here."
+      ]
+    },
+    {
+      "id": "NFR-10.02",
+      "verdict": "partial",
+      "confidence": "high",
+      "evidence": [
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 181, "end": 205, "reason": "Before a fresh session, old logs are trimmed to 8 MiB and the actual new native log root is supplied."},
+        {"file": "nxnative/dm/android/front_android.c", "start": 1196, "end": 1206, "reason": "Hall build actually opens the bounded adapter sink; standalone legacy branch is separate."},
+        {"file": "nxnative/dm/android/hall_adapter.c", "start": 31, "end": 78, "reason": "Actual stderr pipe consumer filters and rotates four <=10 MiB session files."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt", "start": 69, "end": 77, "reason": "Per-trace <=16 KiB check plus 7-day/count collection call."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Database.kt", "start": 68, "end": 72, "reason": "100 retained histories plus protected unfinished current session; ten selected for preview."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 145, "end": 148, "reason": "Startup collection and real 12-hour local-maintenance registration."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 399, "end": 407, "reason": "Age/size collection exists, but has no result persistence and ignores failed deletion; D02."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt", "start": 14, "end": 28, "reason": "Actual scheduled caller protects active runtime; result is unrelated to file deletion residuals."},
+        {"file": "services/catalog/config.py", "start": 99, "end": 101, "reason": "30-day defaults with bounded diagnostic/history environment overrides."},
+        {"file": "services/catalog/app.py", "start": 298, "end": 314, "reason": "Pending expiry and verified per-upload TTL; repeat completion does not extend deadline."},
+        {"file": "services/worker/main.py", "start": 173, "end": 225, "reason": "Configuration old/new audit, guarded real object deletion, expired row completion and bounded attempt history; prior no-service-audit claim refuted."},
+        {"file": "services/worker/main.py", "start": 236, "end": 254, "reason": "Independent 30-second retention loop is not blocked by main verification jobs."},
+        {"file": "services/catalog/maintenance_health.py", "start": 14, "end": 51, "reason": "Persisted attempt/success/failure, safe audit, stale status and overdue backlog."},
+        {"file": "services/catalog/app.py", "start": 457, "end": 467, "reason": "Authenticated health endpoint consumes retention summary independently of worker_ready."},
+        {"file": "services/catalog/operations_health.py", "start": 74, "end": 91, "reason": "Consecutive retention failures feed durable alert state."}
+      ],
+      "paths_walked": [
+        "beginLaunch trim old 8 MiB -> native context log_root -> frontend dm_hall_log_open -> bounded pipe/filter -> 4x10 MiB ring; histories <=16 KiB x100 plus protected current fit logical 2 MiB allowance",
+        "startup/return/periodic maintenance -> runtime exclusion -> trimSessionLogs 48 MiB/7d -> file.delete with no audit and no residual result",
+        "Settings.load 30d -> create/complete TTL -> db expiry projection -> independent MaintenanceLoop -> guarded object deletion -> expired row -> record_outcome/history/policy audit -> authenticated health summary and alert consumer"
+      ],
+      "searched": [
+        {"pattern": "dm_hall_log|DM_HALL_LOG_ROOT|log.txt|trimSessionLogs|local-maintenance|session_diagnostics", "paths": ["nxnative/dm/android", "android/app/src/main"], "result": "Read actual sink/callers/DAO; found intended aggregate budget and opportunistic 7-day cleanup, but no local completion/failure audit recorder."},
+        {"pattern": "retention|maintenance|DIAGNOSTIC_RETENTION|MAINTENANCE_HISTORY", "paths": ["services/catalog", "services/worker", "services/production.env.example", "services/tests"], "result": "Found configurable bounded TTLs, independent loop, real delete and successful/failed audit/health; read retention/race/policy tests without executing."}
+      ],
+      "open_questions": [
+        "Independent challenge should identify any actual local result recorder/authoritative exemption before retaining D02.",
+        "No phone measurement of Android maintenance timing or log rotation; no observed private-file deletion failure.",
+        "40+8+2 MiB is a normal-path logical payload budget, not measurement or a physical SQLite/WAL storage bound.",
+        "S3 noncurrent versions/lifecycle and backup residency require actual deployment policy and deletion reconciliation; existing docs already state that boundary."
+      ]
+    },
+    {
+      "id": "NFR-10.03",
+      "verdict": "implemented",
+      "confidence": "high",
+      "evidence": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 612, "end": 662, "reason": "Default-off per-submission choice, full same-attachment preview, <=1 MiB whitelisted JSON, single-entry ZIP, digest recheck and upload cleanup."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt", "start": 19, "end": 31, "reason": "Capability producer sends bounded necessary device fields and hashes driver marker/fingerprint rather than sending raw fingerprint."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/DiagnosticFields.kt", "start": 8, "end": 27, "reason": "Actual transfer projection rebuilds safe IDs/hash/error references; no free directory/raw exception fields."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt", "start": 20, "end": 38, "reason": "Existing local session history is reconstructed from whitelist before inclusion."},
+        {"file": "services/catalog/app.py", "start": 298, "end": 322, "reason": "10 MiB upload declaration cap and actual size/hash/owner/schema completion validation before feedback linkage."},
+        {"file": "services/catalog/storage.py", "start": 47, "end": 57, "reason": "Provider parser read is bounded to maximum+1 and rejects excess."},
+        {"file": "services/catalog/diagnostics.py", "start": 9, "end": 23, "reason": "ZIP has exactly one diagnostic.json <=1 MiB, no encrypted entry; gzip compatibility has same bounded report contract."},
+        {"file": "docs/engineering/contracts/operations-extension.schema.json", "start": 37, "end": 219, "reason": "Report and task fields forbid additional properties, bound arrays and enumerate errors/phases."},
+        {"file": "docs/engineering/contracts/operations-extension.schema.json", "start": 222, "end": 376, "reason": "Session projection schema forbids additional fields and bounds history/identities."},
+        {"file": "services/catalog/app.py", "start": 387, "end": 397, "reason": "Assigned support access requires verified unexpired attachment and ticket scope."},
+        {"file": "nxnative/dm/android/log_privacy.h", "start": 19, "end": 40, "reason": "Additional ordinary native-log protection filters full split records, credentials/URLs/absolute paths and overflow; not a replacement for attachment whitelist."}
+      ],
+      "paths_walked": [
+        "FeedbackForm explicit checkbox -> prepareDiagnostic actual field producers -> <=1 MiB report -> single ZIP -> full preview -> confirmation -> rehash -> declared/actual <=10 MiB service read-back -> strict schema -> verified owner feedback -> scoped support access before expiry",
+        "Native stderr -> full-record privacy filter -> bounded file sink; raw logs are not enumerated by attachment generation"
+      ],
+      "searched": [
+        {"pattern": "prepareDiagnostic|uploadDiagnostic|diagnosticTransfer|diagnosticSession|DiagnosticReport", "paths": ["android/app/src/main", "services/catalog", "docs/engineering/contracts/operations-extension.schema.json"], "result": "Followed generators and actual upload/verifier consumers; no save/program/free-directory attachment path found."},
+        {"pattern": "diagnostic|log_filter", "paths": ["services/tests/test_diagnostic_boundary.py", "services/tests/test_bounded_delivery_round.py", "services/tests/test_native_privacy_playback.py", "android/app/src/test/java/org/nsa/hall/BoundedDeliveryTest.kt"], "result": "Read synthetic negative schema/archive/privacy and preview projection tests; no tests executed in this review."}
+      ],
+      "open_questions": [
+        "Source compliance is not a measured phone preview/upload or cloud object deletion result.",
+        "No malicious production upload, actual player diagnostic or private log was inspected."
+      ]
+    },
+    {
+      "id": "NFR-10.04",
+      "verdict": "undecidable",
+      "confidence": "high",
+      "evidence": [
+        {"file": "docs/product/data/defaults.json", "start": 68, "end": 73, "reason": "Explicit 50 MiB/7-day/30-day defaults, diagnostics off and DEC-09 residency unresolved before deployment."},
+        {"file": "docs/product/游戏大厅二次开发需求说明书.md", "start": 398, "end": 398, "reason": "DEC-09 final freeze is required before service deployment."},
+        {"file": "docs/product/开发计划与验收矩阵.md", "start": 206, "end": 218, "reason": "Unresolved business decisions do not block independent development; responsible roles and minimum change record are stated."},
+        {"file": "docs/engineering/08-quality-governance.md", "start": 9, "end": 15, "reason": "Default/architecture changes require ADR/CR and consumer/test/doc updates; no fabricated approval."},
+        {"file": "services/catalog/config.py", "start": 99, "end": 101, "reason": "Bounded operator runtime retention changes are supported."},
+        {"file": "services/worker/main.py", "start": 173, "end": 183, "reason": "Actual policy change consumer audits previous/new values, retaining existing object deadlines."},
+        {"file": "docs/hall/completion-operations-2026-12-02.md", "start": 26, "end": 32, "reason": "Real region authority and service preflight are required as deployment work; procedure is not evidence of execution."},
+        {"file": "docs/hall/completion-round-2026-12-02.md", "start": 5, "end": 5, "reason": "Phone/deployment acceptance explicitly deferred by user."}
+      ],
+      "paths_walked": [
+        "Product defaults -> DEC-09 responsible roles/deployment deadline -> ADR/CR governance -> bounded service settings -> actual old/new retention-policy audit -> operator region/preflight deployment procedure"
+      ],
+      "searched": [
+        {"pattern": "DEC-09|data_region|DIAGNOSTIC_RETENTION|MAINTENANCE_HISTORY|retention_policy_changed", "paths": ["docs/product", "docs/engineering", "docs/hall/completion-round-2026-12-02.md", "docs/hall/completion-operations-2026-12-02.md", "services/catalog/config.py", "services/worker/main.py", "services/production.env.example"], "result": "Found executable defaults, change records and explicit unresolved/deferred deployment boundary; no checked-in approved production residency/final retention freeze established."}
+      ],
+      "open_questions": [
+        "Which database/object/backup regions, noncurrent-version lifecycle, final approved retention and change record will DEC-09 freeze before deployment? User has deferred that work; this is not a current application bug.",
+        "Content-rights trusted-region assertions do not establish storage residency; source/tool publication is not production deployment acceptance."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "NFR10-D01",
+      "priority": "P2",
+      "title": "Final install-publication failure bypasses typed classification and falls through to optional success observations",
+      "trigger": "Fresh eligible owned run task reaches VERIFIED; candidate directory sync/rename fails before InstallCommit.activate and DB_ACTIVATED. To store success observations, usageMetrics is explicitly enabled, release is nonblank and bounded outbox/dedup capacity permits recording.",
+      "consequence": "finish catches failure, sets task failed using blank code/phase/request defaults, returns false that install ignores, then runner attempts install/succeeded and transfer/succeeded. Phase diagnosis is incomplete and optional success sampling can contradict the actual failed task. For this concrete pre-activation fault the old active pointer remains unchanged and completeTransfer is never reached. No unsafe ready state, save loss or observed production corruption is claimed.",
+      "evidence": [
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt", "start": 35, "end": 51, "reason": "Directory sync/rename precedes activate and task completion; concrete pre-activation exception point."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 102, "end": 118, "reason": "Consumes ordinary exception; warning and bare transferFailure call then false."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 197, "end": 207, "reason": "install ignores finish result; active pointer is written only within activate's transaction."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Database.kt", "start": 49, "end": 50, "reason": "Eligible task becomes failed; omitted code/phase/request arguments overwrite fields with empty defaults."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 241, "end": 247, "reason": "Unconditional install success call follows Unit-returning install with no checkpoint/result check."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 43, "end": 59, "reason": "Transfer success follows perform; typed exception catch is bypassed by consumed exception."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 103, "end": 105, "reason": "Failed-state checkpoint exists but is not called after install before success calls."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt", "start": 39, "end": 70, "reason": "Opt-in/budget guards, but transfer helper does not reject failed rows or recheck install completion."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 355, "end": 370, "reason": "Refutation limit: launch still resolves actual active install and verifies readiness/resources/signature."}
+      ],
+      "spec_basis": [
+        {"file": "docs/product/产品需求细则.md", "start": 1481, "end": 1481, "reason": "Stable classified errors and accurate per-phase observability."},
+        {"file": "docs/engineering/07-build-release-operations.md", "start": 113, "end": 113, "reason": "Monitoring distinguishes validation/install and real failures; failure samples must not be removed to improve success rates."}
+      ],
+      "classification": "code-divergence; source-confirmed control flow; pending independent code/spec challenge; distinct from OPS-08 event-identity and denominator defects",
+      "validation": [
+        "Read callers, finish catch, commit ordering, activation/completion transaction and DAO guards; no dynamic fault injection/test executed.",
+        "Existing TransferBoundaryTest.kt:115–146 tests pure commit recovery barriers; BoundedDeliveryTest.kt:70–80 tests normal typed classifier/projection, not this wrapper fall-through."
+      ],
+      "possible_refutation": [
+        "Show an executed result check/throw or failed-state checkpoint between install return and each success observation.",
+        "Show the specified pre-activation publication failure cannot reach finish from a fresh owned installing task.",
+        "Opt-out/full outbox suppresses stored observations but does not repair blank error references; post-DB_ACTIVATED cleanup failure has a different state and is deliberately outside the concrete trigger.",
+        "The intact recovery journal/warning/old pointer refutes data-loss or unsafe-activation interpretations, not this observability defect."
+      ]
+    },
+    {
+      "id": "NFR10-D02",
+      "priority": "P2",
+      "title": "Local session-log retention has no result audit and silently accepts failed deletions",
+      "trigger": "Any startup, prelaunch, return or scheduled local collection selects an over-age or over-budget log file; successful deletion produces no completion record, and File.delete returning false is not surfaced to callers.",
+      "consequence": "Actual local cleanup cannot be reconciled to a completion time/count/result. A failed deletion is indistinguishable from successful collection to the scheduled worker/prelaunch caller; enough undeleted files may exceed intended aggregate budget while a new 40 MiB session is permitted. No real player-file failure/overdue data was observed, and normal-path rotation/limits remain implemented.",
+      "evidence": [
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 399, "end": 407, "reason": "Unit-returning collector only subtracts bytes on true deletion; no result record or failure path."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt", "start": 20, "end": 28, "reason": "Calls collector; retry/success depends only on pending cancellation, not log deletion residuals."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 181, "end": 205, "reason": "Prelaunch continues after trim, assigning new active-session log root without recorded collection outcome."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 145, "end": 148, "reason": "Startup collection and worker registration are real but do not record object deletion results."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 315, "end": 323, "reason": "Foreground return caller records session phase, not cleanup result; trim follows the phase record."},
+        {"file": "services/catalog/maintenance_health.py", "start": 14, "end": 35, "reason": "Compensating service audit exists for server object cleanup only and cannot observe local Android files."}
+      ],
+      "spec_basis": [
+        {"file": "docs/product/产品需求细则.md", "start": 1482, "end": 1482, "reason": "Expiry collection must be auditable and bounded."},
+        {"file": "docs/engineering/05-data-state.md", "start": 123, "end": 123, "reason": "Explicit successful-cleanup completion-time record required."}
+      ],
+      "classification": "code-divergence; local cleanup audit/failure-result gap; pending independent code/spec challenge; not a repeat of fixed server retention audit",
+      "validation": [
+        "Read all trimSessionLogs callers and searched Android production code for log deletion/result/audit records; no tests/probes executed.",
+        "Service cleanup audit/config/health and existing regressions were read and credited. Android scheduler delay/active-session protection is documented, not classified as a defect."
+      ],
+      "possible_refutation": [
+        "Identify a local actual-deletion completion recorder with time/result or authoritative exemption applying to device logs.",
+        "WorkManager run timestamps alone do not reconcile deleted files or expose false deletion; foreground callers also bypass scheduled-worker metadata.",
+        "Successful native rotation, independent server audit and ordinary private-file delete success do not establish local collection audit or handling of false deletion."
+      ]
+    }
+  ],
+  "not_checked": [
+    "No application edits, tests, synthetic probes, builds, Git operations, external service calls, phone/USB, browser/app interaction, Docker/WSL/VM/emulator or private player data inspection.",
+    "OPS-08 optional metrics event identity/Range miscount/preflight attribution/server grouping and NFR-01 metrics network-lock coupling are owned by other dedicated reviewers; no duplicate findings here.",
+    "No whole-codebase audit, whole-requirement acceptance or historical device-result reclassification. Existing tests were read only."
+  ],
+  "unverified": [
+    "Both findings are source/control-flow conclusions pending independent code/specification refutation; no new dynamic measurement was taken.",
+    "Phone long-session ring rotation, actual 7-day cleanup timing, disk failure/residual handling and real preview/upload remain deferred/unmeasured.",
+    "Service current/noncurrent S3 byte deletion, physical database/WAL storage, real alert routing and cloud backup residency remain deployment verification, not established by local source checks.",
+    "DEC-09 final approved region/retention/provider lifecycle/change record remains deferred by user; undecidable production gate is not an application defect.",
+    "Normal-path 40+8+2 MiB is logical payload arithmetic with the existing single-runtime/protected-history constraints, not proof of physical database disk bounds. No actual player log or save was used."
+  ]
+}

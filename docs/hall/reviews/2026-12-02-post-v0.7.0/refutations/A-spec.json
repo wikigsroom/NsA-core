@@ -1,0 +1,150 @@
+{
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "reviewer_role": "independent_spec",
+  "scope": "Independent normative challenge of the four supplied first-pass candidates, with read-only enforcement spotchecks. No other refutations read. No application changes, Git commands, tests, probes, requests, browser, USB, deployment or virtualization.",
+  "authority": [
+    "Applicable 游戏移植/AGENTS.md, nx2android/AGENTS.md and CLAUDE.md; task-specific read-only restrictions override standing implementation/release instructions.",
+    "docs/engineering/README.md:3,46-51: ADR0014 and the completion-round/operations documents are current implementation constraints; product/page behavior, machine contracts and engineering requirements must be reconciled.",
+    "ADR0014:3,5,11,17 and completion-round:5,36,38,58-69 supersede historical missing-mechanism claims, preserve original identities and defer actual device/deployment acceptance."
+  ],
+  "findings": [
+    {
+      "id": "NFR06-C01",
+      "decision": "narrow",
+      "confidence": "high for the mandatory control gap; no dynamic or production consequence claimed",
+      "classification": "mandatory independent-review/fresh-evidence enforcement gap on restoration; particular immutable-receipt design is optional",
+      "severity": "P1",
+      "reason": "The current specification explicitly requires an independently reviewed unblock with new evidence. ADR0014's approved-committed-facts requirement does not remove that rule. The restoration branch checks blocked state and current rights/manifest/official evidence, but does not require a new independent approval or distinguish existing from new evidence; reviewRelease itself accepts only verified/rejected state. The release signer consumes publication state and a distinct reviewer identity, which is also written for a rejection, rather than independently establishing the approving decision needed for restoration. A revision CAS, audit entry and authenticated publisher are real controls but do not supply that missing decision. Narrow the finding to this approval invariant; the spec does not prescribe a separate immutable credential or a particular database schema.",
+      "evidence": [
+        {"file":"docs/engineering/06-services-api.md","start":87,"end":93,"reason":"Publisher/admin privileges do not cancel independent review; unblock explicitly requires independent reviewer review and new evidence."},
+        {"file":"docs/engineering/07-build-release-operations.md","start":60,"end":64,"reason":"Signer checks approved digest; restoration of serious blocking requires new evidence and independent review."},
+        {"file":"docs/engineering/decisions/0014-health-admission-signing-and-operations.md","start":11,"end":11,"reason":"Current signer boundary resolves approved committed facts; key isolation alone is not the entire approval invariant."},
+        {"file":"services/catalog/app.py","start":589,"end":625,"reason":"Approve/reject both write reviewer_id; review excludes blocked state; normal publish requires approved while unblock requires blocked and reuses existing evidence_ids."},
+        {"file":"services/signing/main.py","start":47,"end":69,"reason":"Release checks published/unlisted, distinct reviewer, reviewed valid rights and verified manifest. The App-update branch separately checks approved candidate state and exact metadata digest; that stronger branch does not guard release restoration."},
+        {"file":"docs/engineering/contracts/openapi.json","start":2066,"end":2068,"reason":"Actual block operation roles are oncall/admin; ROLE_ACTIONS alone must not be used to allege publisher-only reachability."},
+        {"file":"docs/engineering/contracts/openapi.json","start":2133,"end":2135,"reason":"Restoration requires publisher/admin at the registered contract boundary."},
+        {"file":"services/catalog/app.py","start":679,"end":690,"reason":"Registered management operations validate contracts and independently authenticate/check contract roles."},
+        {"file":"services/catalog/record_access.py","start":20,"end":39,"reason":"Per-record/project access remains enforced through ownership, assigned games, game ownership, all-games or admin scope."},
+        {"file":"services/catalog/db.py","start":98,"end":108,"reason":"Common mutation provides revision CAS and catalogue invalidation, not an additional approval/state-transition validator."},
+        {"file":"services/admin/app.js","start":44,"end":49,"reason":"Operations UI exposes separate review and unblock actions without an additional reviewed-restoration decision."},
+        {"file":"docs/hall/completion-round-2026-12-02.zh-CN.md","start":61,"end":65,"reason":"Actual OS/TLS/PostgreSQL roles remain deployment work, and business approval facts must still be protected; this is not a claim that the deployment example was applied."}
+      ],
+      "guards_and_prerequisites": [
+        "Authenticated management identity and the operation's role plus record/project access are prerequisites. Blocking is oncall/admin; restoration is publisher/admin. A publisher-only identity cannot perform the complete blocking/restoration role set through the registered HTTP routes.",
+        "Expected revision, schema-valid reason, idempotency key, transaction/write fence and audit remain required. Current approved/nonexpired rights, a resolved manifest and official-channel verified evidence checks remain.",
+        "Production release signing additionally needs the purpose-restricted service credential, published/unlisted release, reviewer identity different from owner, independently reviewed current rights, verified manifest, matching submitted digest and an unrevoked signing key.",
+        "Player distribution retains installation authentication, visibility/channel/region/rights rules and exact capability/object admission. No actual signature, delivery or download was requested or observed."
+      ],
+      "accepted_claim": "The source does not enforce the required fresh independent approval/evidence condition for restoring blocked release publication, and the signer's release approval resolution does not repair that state-model gap. This is a privileged control inconsistency, not merely a suggestion for harder key storage.",
+      "excluded_claims": [
+        "Anonymous or publisher-only access, arbitrary signing, key extraction, certificate-verification failure, DB compromise, completed download/installation, or observed production harm.",
+        "Missing independent signer, missing TLS/RLS deployment code, mandatory vendor/HSM, or a requirement to implement exactly the proposed immutable-approval receipt design.",
+        "An executable bypass sequence or a result from the local-only unexecuted NFR06 script. That file was neither read nor run."
+      ],
+      "remaining_unverified": ["Dynamic integration and actual production state/impact were not examined; source gap is established by the inspected guards without executing a circumvention probe.","Real OIDC/TLS/OS key permissions/PostgreSQL isolation and recovery remain deferred deployment acceptance."],
+      "rule_verdict_implications": "The engineering approved-publication/restoration obligation is partial in this bounded source path, not undecidable solely because dynamic proof was not performed. Keep NFR-06.01's HTTPS/configuration, separate management authentication, signature and integrity source conclusions distinct: those mechanisms are not refuted by this approval-workflow finding. If its ledger groups approved-fact resolution into .01, label only that subclaim partial; do not call cryptographic verification absent or production acceptance passed. NFR-06.02-.04 are not refuted. P1 reflects the gated release-control consequence, not external exploitability."
+    },
+    {
+      "id": "F-UPD-03-01",
+      "decision": "narrow",
+      "confidence": "high for direction and single-entry source behavior",
+      "classification": "mandatory selected rollback-direction defect; no general archive-navigation entitlement inferred",
+      "severity": "P2",
+      "reason": "UPD-03.02 alone does not promise arbitrary-depth history traversal or retention of every version. However the current engineering precedence makes the completion document's older-version/predecessor selection authoritative, and both languages agree. The selector excludes only active, sorts every remaining installation by installation time and returns the first eligible record. After a rollback its candidate may therefore be a later installation. The public action offers no target choice and still calls it an old version. Retain that direction/recovery-choice defect; narrow claims about every historical version being mandatory or ordinary old-version continuation being absent.",
+      "evidence": [
+        {"file":"docs/engineering/README.md","start":3,"end":3,"reason":"Completion-round implementation constraints have current precedence."},
+        {"file":"docs/product/产品需求细则.md","start":1069,"end":1078,"reason":"Protects valid old-version continuation and recovery references; does not require keeping all historical versions."},
+        {"file":"docs/engineering/decisions/0014-health-admission-signing-and-operations.md","start":5,"end":5,"reason":"Local health and strict eligibility are required, and one compatible healthy rollback is protected; formal QA acceptance is separate."},
+        {"file":"docs/hall/completion-round-2026-12-02.zh-CN.md","start":36,"end":36,"reason":"Explicitly selects old versions by installation time under current App/save conditions."},
+        {"file":"docs/hall/completion-round-2026-12-02.md","start":36,"end":36,"reason":"Matching English wording is older versions and a usable compatible predecessor, not any nonactive installation."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt","start":69,"end":86,"reason":"Health is bound to manifest/APK/registry; selector has no earlier-than-active bound or target/history cursor."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":424,"end":436,"reason":"Single-argument rollback revalidates the candidate, backs up saves and switches active; no later direction filter."},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":279,"end":285,"reason":"Player has one old-version rollback button with fixed old-version success wording."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt","start":94,"end":113,"reason":"Explicit collection reuses the same candidate while independently protecting active/save/backup references."}
+      ],
+      "guards_and_prerequisites": [
+        "At least two eligible nonactive/active histories must coexist; the three-version example requires A(t1), B(t2), C(t3) still installed and healthy under the same current APK/registry, compatible with the current save group and valid under policy/full-resource/module/capability checks.",
+        "Idle state, no active transfer/pending install/save, full candidate validation and save backup are still required. Ineligible candidates are skipped and cancellation propagates.",
+        "With all three eligible and active C, source selection is B; with active B it becomes C rather than A. This conclusion is static; this reviewer did not read or rerun the author's host probe."
+      ],
+      "accepted_claim": "The selected old-version rollback operation can point forward after a prior rollback, leaving the still-installed earlier candidate unselectable through this operation. The shared collection selector inherits the direction problem.",
+      "excluded_claims": ["Mandatory selection of every historic version, unlimited history retention, all old versions being unlaunchable, forced completion of failed downloads, unsafe-save conversion, data loss or permanent corruption.","A demonstrated deletion of the sole usable old copy or absence of current local-health/cleanup mechanisms."],
+      "remaining_unverified": ["Actual Android three-version play/rollback and device interruption behavior were not exercised; no existing probes/tests were rerun.","Consequences of collection in particular real save/backup histories were not demonstrated; referenced sources are independently retained."],
+      "rule_verdict_implications": "UPD-03.02 is partial for the currently selected directional rollback behavior, while ordinary continue-current behavior remains present. Do not use this candidate to reject UPD-03.01/.04 or to claim .03 silently deletes unique recovery data. Correct the shared predecessor definition once; do not duplicate the finding as a separate GC data-loss issue."
+    },
+    {
+      "id": "UPD05-F01",
+      "decision": "narrow",
+      "confidence": "high for uncaught composition-time rejection; medium for exact runtime re-entry/manifestation",
+      "classification": "mandatory update-page failure/recovery handling gap, not a trust-verification failure",
+      "severity": "P2",
+      "reason": "ADR0014 correctly requires current known-revocation checks, and the updater performs them. S22 separately requires a recoverable failed state. UpdatePage verifies its remembered envelope while composing, outside the action exception handler. If that envelope's key becomes known revoked and this retained page content is actually recomposed, the verifier necessarily throws instead of rendering failed/recheck. An authorized occurrence requires a replacement active root and an APK-trusted unrevoked policy key; the checked-in single-key development configuration does not itself establish those prerequisites. Narrow to this conditional UI exception path rather than a confirmed current-device crash or permanent loss of the old App.",
+      "evidence": [
+        {"file":"docs/engineering/decisions/0014-health-admission-signing-and-operations.md","start":17,"end":17,"reason":"Pending envelopes are retained and prepare/retry/install must recheck revocation; no installed-release exception applies."},
+        {"file":"docs/product/页面与交互验收规格.md","start":330,"end":334,"reason":"S22 uses trusted metadata and actual system results, supports failed state and old-App recovery."},
+        {"file":"docs/design/obsidian-portrait/03-screen-specs.md","start":779,"end":787,"reason":"Failed state must show the specific stage failure with retry/return and retained data; no false success."},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":665,"end":678,"reason":"Envelope is retained in remember; attempt/result are observed; preview verifies directly in composable content."},
+        {"file":"android/app/src/main/java/org/nsa/hall/security/Trust.kt","start":69,"end":82,"reason":"A known revoked key causes require to throw; this correctly denies authorization."},
+        {"file":"services/catalog/app.py","start":398,"end":409,"reason":"Revocation requires the keys management action and forbids revoking the currently active service key; replacement trust must already be active."},
+        {"file":"android/app/src/main/assets/trusted-keys.json","start":1,"end":1,"reason":"Checked-in main development trust contains only local-release-v1 for release/policy/app_update; this does not prove an authorized second policy key is available in an installed APK."},
+        {"file":"android/app/src/debug/assets/trusted-keys.json","start":1,"end":1,"reason":"Debug default is likewise a single shared key; cannot silently assume a working cross-root revocation scenario here."},
+        {"file":"devtools/hall_distribution.py","start":40,"end":52,"reason":"Actual production trust is independently reviewed packaging input, can cover separate purposes, and must exclude development keys; exact deployed input was not inspected."},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":52,"end":57,"reason":"Policy refresh can continue independently; perform catches action-body exceptions only."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":304,"end":324,"reason":"Accepted current-endpoint policy durably merges revocations and updates volatile trust state without clearing remembered UI preview."},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":107,"end":115,"reason":"Direct composition has no custom boundary; actual system return can change the observed result."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt","start":50,"end":107,"reason":"Prepare/install use the real verifier and can update observed attempt state; safeguards themselves are present."}
+      ],
+      "guards_and_prerequisites": [
+        "Preview must first have accepted an authentic currently valid app_update envelope from K_old. Before its revocation, a replacement service root must be activated, and the already installed APK must independently trust an unrevoked key K_policy for the policy purpose. An authorized keys-management identity then records K_old revocation; normal API rejects revoking the current service key. The later policy must be current-endpoint, authentic, correctly scoped/monotonic and accepted while the same preview remains.",
+        "Checked-in main/debug assets contain only one shared local key, so they do not demonstrate that complete normal-operation prerequisite. A reviewed production/multi-root trust configuration or replacement-App trust rollout is necessary; no such deployed configuration was inspected. This concerns content/policy trust roots, not future APK signing-certificate rotation, which ADR0014 excludes from the first release.",
+        "A subsequent actual execution of the ScrollPage preview content is necessary. Volatile revocation alone is not Compose-observed state; no immediate automatic redraw/crash is assumed. Attempt/result changes provide independent observed state, but exact strong-skipping/scheduling and device manifestation were not executed.",
+        "Prepare/retry/install still reject the revoked envelope, and OS installation remains user-confirmed."
+      ],
+      "accepted_claim": "A retained preview can fail through an uncaught verifier rejection when the page content is re-entered after known revocation, instead of presenting the required failed/recheck recovery state.",
+      "excluded_claims": ["Invalid/revoked APK installation, successful trust bypass, missing retained-envelope lifecycle, immediate crash on policy assignment, reproducible device crash, old-App uninstall, permanent unavailability or data corruption.","An atomic revocation guarantee during the system installer's whole confirmation lifetime or future certificate-rotation requirement."],
+      "remaining_unverified": ["A real installed APK with the required replacement/unrevoked policy trust, service-key rotation, accepted revocation and retained same-page preview was not established.","Exact Compose re-entry/strong-skipping, exception presentation and device recovery were not exercised.","No runtime occurrence or affected-device count is established."],
+      "rule_verdict_implications": "Keep UPD-05.01's trust enforcement and .02's validation/system handoff source verdicts. The .03/S22 exception-handling source gap is conditional on the explicit authorized multi-root/rotation prerequisites, not a demonstrated failure of the checked-in single-key default or an accepted APK. A verifier rejection is evidence of working trust control, not cryptographic failure."
+    },
+    {
+      "id": "UPD05-F02",
+      "decision": "narrow",
+      "confidence": "high for persistent unscoped history; medium for user interpretation",
+      "classification": "UI history/result identity ambiguity; stronger current-attempt false-success claim not established",
+      "severity": "P3",
+      "reason": "The stored success is based on an actual historical installed version/certificate. The next attempt does not inherit an installed stage, and the page independently labels the new version as pending. Those facts refute the strong claim that the system has adjudicated the new attempt successful. However the historical text has no target/version/date/last-result label and remains displayed beside the new pending attempt. That is a real source-level presentation ambiguity, rather than evidence of false PackageManager state. The normative requirement is truthful current-stage presentation; it does not forbid a clearly identified historical success or prescribe clearing history at every prepare.",
+      "evidence": [
+        {"file":"docs/product/产品需求细则.md","start":1107,"end":1110,"reason":".03 forbids falsely claiming completion; actual installation checks and current-App preservation are separate obligations."},
+        {"file":"docs/product/页面与交互验收规格.md","start":330,"end":334,"reason":"S22 must use actual system result/version and not infer success from a click."},
+        {"file":"docs/design/obsidian-portrait/03-screen-specs.md","start":783,"end":787,"reason":"The displayed failed/current stage must be truthful and object facts consistent; historical-result identity should be explicit."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt","start":124,"end":139,"reason":"Only actual installed version and approved certificate produce installed; message is text-only, stage is never inherited by a new attempt."},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":109,"end":116,"reason":"Persists the actual last return message as one text-only fact, without target identity."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt","start":58,"end":59,"reason":"New prepare writes downloading attempt, without resetting or identifying the historical result."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt","start":118,"end":120,"reason":"Intent failure records current not_installed, not a new successful system result."},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":669,"end":678,"reason":"Current version, unqualified return Notice and specifically named pending version appear separately; no history label or identity match conditions the old Notice."}
+      ],
+      "guards_and_prerequisites": [
+        "A prior update must really have succeeded and persisted its returned success; a later higher target must be prepared without a subsequent non-null reconcile result replacing that text.",
+        "Current attempt remains downloading/ready/not_installed as applicable. On a normal installer return without installation, reconcile returns not_installed and overwrites the old text; do not claim every OS cancellation keeps old success forever.",
+        "The visible pending heading limits the plausible harm to ambiguity/confusion; no current target's installed fact is falsified."
+      ],
+      "accepted_claim": "A last-system-result success persists across a new pending/failed preparation without a historical target label. Identify it as history or associate current result with its attempt/target to remove the ambiguity.",
+      "excluded_claims": ["Current failed attempt is marked installed, system refusal/installer opening is treated as success, old success was fabricated, data loss or OS validation bypass.","Mandatory destruction of historical results, or an unqualified P2 false-installation conclusion based solely on this stored text."],
+      "remaining_unverified": ["Exact visual sequence and user confusion were not reproduced on a phone; no usability study or observed operational harm exists."],
+      "rule_verdict_implications": "Do not use F02 alone to overturn .03's actual-version/certificate reconciliation or label the whole requirement contradicted. Carry as P3 result-presentation ambiguity; a clearly labeled last result would be compliant. F01 independently supports the bounded partial S22 recovery conclusion."
+    }
+  ],
+  "searched": [
+    {"paths":["docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/NFR-06.json","docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/NFR-06.md","docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/UPD-03.json","docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/UPD-03.md","docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/UPD-05.json","docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/UPD-05.md"],"purpose":"Original candidates, stated rule verdicts, scope/evidence and possible refutations; not treated as authoritative proof."},
+    {"paths":["docs/product","docs/engineering/decisions","docs/hall/completion-round-2026-12-02.md","docs/hall/completion-round-2026-12-02.zh-CN.md","docs/hall/completion-operations-2026-12-02.md","docs/design/obsidian-portrait/03-screen-specs.md"],"patterns":["UPD-03","UPD-05","NFR-06","older / predecessor / 旧版本 / 回退","unblock / 解除阻断 / 独立复核","actual result / 系统安装 / failed"],"result":"Latest precedence and both-language intended direction checked; no current exception found removing reviewed-unblock or S22 failed-state obligations."},
+    {"paths":["services/catalog/app.py","services/catalog/auth.py","services/catalog/record_access.py","services/catalog/db.py","services/catalog/contracts.py","services/signing/main.py","services/signing/postgresql-boundary.sql","services/worker/main.py","services/admin/app.js","docs/engineering/contracts/openapi.json","docs/engineering/contracts/domain.schema.json","docs/engineering/contracts/state-machines.json"],"patterns":["reviewRelease / reviewer_id / approved","blockRelease / unblockRelease","require_contract_roles / require_record_access","change / AdminAction / state transition"],"result":"Role/scope/schema/CAS/audit controls read; no additional reviewed-restoration condition found in wrappers, DB mutation or operations UI. State-machine diagram permits restoration but its mandatory guards do not remove independent-review requirements."},
+    {"paths":["android/app/src/main"],"patterns":["rollbackCandidate / rollback(","app-update-result / app-update-attempt","revokedKeys / updatePolicies","UpdatePage / setContent / exceptionHandler / CoroutineExceptionHandler"],"result":"One production rollback selector/player action; result has one production writer and one subscriber with no reset/target binding; direct preview verify has no corresponding local exception boundary. Policy and updater controls were read, not executed."}
+  ],
+  "not_checked": [
+    "No other independent refutations read; no new findings outside the four candidates authored. No subagents spawned.",
+    "The local-only unexecuted NFR06 script was neither opened nor executed; no authorization-circumvention probe was created, run or requested. No actual service/network requests.",
+    "No tests/probes/builds were rerun, including the first-pass UPD03 host probe; its reported outcome was not used as independent dynamic evidence.",
+    "Actual phone Compose/OS installation, source permission refusal/cancel, saves, real rollback/GC/interruption, Keystore and version migrations remain deferred; no USB/emulator/Docker/WSL/VM/browser used.",
+    "No real production deployment, OIDC credentials, TLS/object transport, PostgreSQL RLS/roles, key ACL, signing/restore drill or production impact checked.",
+    "No application source/contract edits or Git commands. Only these two requested output reports were written. Source revision is the supplied review identity; no acceptance ledger or historical artifact identity is promoted."
+  ]
+}

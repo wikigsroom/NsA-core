@@ -14,7 +14,7 @@ See the [OPT-14–31 implementation and migration matrix](docs/hall/completion-r
 
 Phone acceptance and actual deployment remain deferred by the user. Both public games need their own G0 in the same exact APK; BotW retains a separate experimental target. The [75-item ledger](docs/hall/delivery-ledger.md) and 90 requirements / 360 rules do not become accepted through source or host checks. Media below belongs to the historical 2026-11-07 APK and cannot accept this candidate.
 
-The [latest system review](docs/hall/post-release-review-2026-12-02.md) examines nine requirements / 36 rules and records 18 follow-up items, OPT-14–31, with independent challenges. It does not accept this candidate. The [original review](docs/hall/optimization-review-2026-12-02.md), [previous execution record](docs/hall/verification/development-2026-12-01.json) and historical media identities remain intact. New screenshots/GIF/video require actual new-candidate testing.
+The [post-v0.7.0 system review](docs/hall/post-release-review-v0.7.0-2026-12-02.md) follows 13 requirements / 52 rules, with independent challenges and follow-ups continuing at OPT-32. The remaining 77 requirements / 308 rules have not received the same-depth review at that snapshot. Source review does not accept the candidate. The [previous review](docs/hall/post-release-review-2026-12-02.md), [original review](docs/hall/optimization-review-2026-12-02.md), [previous execution record](docs/hall/verification/development-2026-12-01.json) and historical media retain their identities. New screenshots/GIF/video require actual new-candidate testing.
 
 ## Actual gameplay on a physical phone
 

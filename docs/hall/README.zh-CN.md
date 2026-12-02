@@ -2,19 +2,13 @@
 
 [v0.7.0 source/companion release / 源码与配套工具正式版](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0) · [Public read-back / 公开回验](verification/release-v0.7.0.json): four assets verified, both archives match 493 tagged documentation/media files; Android phone/deployment acceptance remains deferred.
 
+[当前源码 0.4.0 / code 4：本地可用回退、精确适配、独立签名、离线许可与运维统计](completion-round-2026-12-02.zh-CN.md)；[具体操作与采集步骤](completion-operations-2026-12-02.md)。[前一批 0.3.0 记录](optimization-round-2026-12-02.zh-CN.md)保留原范围。用户已暂缓新包真机验收和实际部署；既有素材保留历史包身份。
 
-[当前源码 0.4.0 / code 4：本地可用回退、精确适配、独立签名、离线许可与运维统计](completion-round-2026-12-02.zh-CN.md)；[具体操作与采集步骤](completion-operations-2026-12-02.md)。旧批次记录保留原身份。
-
-
-[前一批源码 0.3.0 / code 3：2048 + Fifteen、流式校验、恢复与独立发行目标](optimization-round-2026-12-02.zh-CN.md).
-
-当前实现变化见[补全开发批次](completion-round-2026-12-02.zh-CN.md)与[操作／采集手册](completion-operations-2026-12-02.md)，前一批记录保留原范围。用户已暂缓新包真机验收和实际部署；既有素材保留历史包身份。
-
-[最新系统复查](post-release-review-2026-12-02.zh-CN.md)包含 9 项需求／36 条规则的调用链和独立反证，列出健康回退、兼容准入、授权、签名、体验和运维的 18 项后续工作。
+[v0.7.0 后续系统复查](post-release-review-v0.7.0-2026-12-02.zh-CN.md)包含 13 项需求／52 条规则的调用链、独立反证与从 OPT-32 续接的后续工作；其余 77 项／308 条未完成同等深度复查。[上一轮报告](post-release-review-2026-12-02.zh-CN.md)保留原源码范围。
 
 [English](README.md) · [项目说明](../../README.zh-CN.md) · [文档总索引](../README.zh-CN.md) · [实机素材](../media/README.md)
 
-目标是在同一 Android App 完成**安装 → 找游戏 → 下载 → 准备 → 游玩 → 保存 → 返回**。本手册描述已有实现；运营方需要先准备支持的内容和匹配 App。[v0.6.1 发行入口](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.1)，提供源码与 Windows/macOS 桌面制作工具，正式附件由统一 CI 构建与回读验证。不附本机双游戏 APK 或已部署的公共游戏目录。
+目标是在同一 Android App 完成**安装 → 找游戏 → 下载 → 准备 → 游玩 → 保存 → 返回**。本手册描述已有实现；运营方需要先准备支持的内容和匹配 App。[v0.7.0 发行入口](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0)，提供源码与 Windows/macOS 桌面制作工具，正式附件由统一 CI 构建与回读验证。不附本机双游戏 APK 或已部署的公共游戏目录。
 
 ## 方向与导航
 

@@ -1,0 +1,735 @@
+{
+  "requirement_id": "OPS-10",
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "document_refs": [
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 1312,
+      "end": 1323,
+      "quote": "发布、下架、权限修改和紧急阻断留审计记录；签名密钥与私有内容输入不进入 Git。原项目许可与第三方组件许可资料随发行维护。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 1318,
+      "end": 1318,
+      "quote": "OPS-10.01 | 发布、审批、下架、阻断、角色调整和签名操作记录 actor、目标、理由、修订和 request_id。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 1319,
+      "end": 1319,
+      "quote": "OPS-10.02 | 签名私钥留在受控签名环境，发布 API 只能提交已审核摘要，不能取得私钥。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 1320,
+      "end": 1320,
+      "quote": "OPS-10.03 | APK/内容/工具组件维护来源与许可资料，发行生成第三方清单和必要源码提供方式。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 1321,
+      "end": 1321,
+      "quote": "OPS-10.04 | 源码和文档进入 NsA-core；游戏本体、密钥、工具链和大证据产物按忽略规则保留。"
+    },
+    {
+      "file": "docs/engineering/05-data-state.md",
+      "start": 79,
+      "end": 79,
+      "quote": "actor/对象/前后 revision/原因/request_id；普通角色不能更改历史"
+    },
+    {
+      "file": "docs/engineering/06-services-api.md",
+      "start": 91,
+      "end": 95,
+      "quote": "危险操作精确显示 game/release/范围和影响，提交后回查权威结果。截图上的成功 toast 不替代已提交审计。"
+    },
+    {
+      "file": "docs/engineering/06-services-api.md",
+      "start": 146,
+      "end": 151,
+      "quote": "`GET /admin/v1/audit`"
+    },
+    {
+      "file": "docs/engineering/07-build-release-operations.md",
+      "start": 19,
+      "end": 29,
+      "quote": "Git 保存源码、工具、Schema、锁文件、脱敏测试记录和许可清单；对象服务保存发布大产物及私有范围材料。"
+    },
+    {
+      "file": "docs/engineering/07-build-release-operations.md",
+      "start": 47,
+      "end": 47,
+      "quote": "发布根公钥及 purpose scope 由 APK 可信配置固定，私钥不下发客户端。"
+    },
+    {
+      "file": "docs/engineering/07-build-release-operations.md",
+      "start": 60,
+      "end": 61,
+      "quote": "范围、证据、许可、已知问题、App 模块窗口"
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "start": 11,
+      "end": 11,
+      "quote": "Production API and workers do not load a signing private key."
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "start": 15,
+      "end": 15,
+      "quote": "Offline component notices are generated from approved actual runtime dependency/source inventories and bundled as explicitly verified assets."
+    },
+    {
+      "file": "docs/hall/completion-round-2026-12-02.md",
+      "start": 15,
+      "end": 20,
+      "quote": "Audit HTTP responses include canonical created_at and retain occurred_at as an alias"
+    },
+    {
+      "file": "docs/hall/completion-round-2026-12-02.md",
+      "start": 40,
+      "end": 40,
+      "quote": "This inventory does not authorize public distribution of the modified binary or any game content."
+    },
+    {
+      "file": "docs/hall/completion-operations-2026-12-02.md",
+      "start": 11,
+      "end": 24,
+      "quote": "The key must already exist at an absolute path; production never generates it."
+    },
+    {
+      "file": "docs/hall/completion-operations-2026-12-02.md",
+      "start": 128,
+      "end": 134,
+      "quote": "Updating the dependency lock requires reviewing new license/NOTICE text and provenance; unknown components fail the notice build."
+    },
+    {
+      "file": "docs/product/页面与交互验收规格.md",
+      "start": 344,
+      "end": 347,
+      "quote": "发行材料以实际依赖清单生成；不得原型空许可冒充已完整"
+    },
+    {
+      "file": "docs/hall/verification/release-v0.7.0.json",
+      "start": 4,
+      "end": 5,
+      "quote": "\"source_revision\": \"2cd581af9156dd66da65caad1b9d604884c65725\""
+    },
+    {
+      "file": "docs/hall/data/requirement-acceptance.public-originals.json",
+      "start": 2776,
+      "end": 2801,
+      "quote": "\"status\": \"unverified_current_candidate\""
+    }
+  ],
+  "rules": [
+    {
+      "id": "OPS-10.01",
+      "verdict": "partial",
+      "confidence": 0.98,
+      "evidence": [
+        {
+          "file": "services/catalog/app.py",
+          "start": 637,
+          "end": 646,
+          "reason": "HTTP middleware generates request_id and returns it in response headers."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 679,
+          "end": 690,
+          "reason": "Request DTO validation and authenticated management role checks precede dispatch."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 702,
+          "end": 733,
+          "reason": "Authenticated idempotency handling, mutation dispatch and audit/state writes share the DB commit; ordinary result receipts have a 24-hour replay window."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 104,
+          "end": 113,
+          "reason": "Audit stores actor/action/target/request_id/time plus only reason and request-body expected_revision; result revision is returned separately."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 589,
+          "end": 600,
+          "reason": "Rights/release approval uses a separate reviewer, reason and expected_revision; it reaches the common audit at lines 628-629."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 611,
+          "end": 629,
+          "reason": "Publish/unlist/block/unblock each reaches change(expected_revision) then the common audit."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 410,
+          "end": 425,
+          "reason": "Both role-change aliases and initial role creation preserve actor/target/reason and input expected_revision."
+        },
+        {
+          "file": "devtools/hall_ops.py",
+          "start": 94,
+          "end": 100,
+          "reason": "The one-time host bootstrap separately audits host-bootstrap, subject, supplied reason, random request_id and concrete resulting revision."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 363,
+          "end": 375,
+          "reason": "App-update review audits its CAS revision and supplied reason."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 443,
+          "end": 445,
+          "reason": "App-update publication creates revision-1 update and advances the candidate but the common audit receives no concrete revision."
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 96,
+          "end": 99,
+          "reason": "Every production sign audit contains service actor, target, fixed signing reason, digest/key_id and request_id, but expected_revision is always null."
+        },
+        {
+          "file": "services/catalog/remote_signer.py",
+          "start": 59,
+          "end": 64,
+          "reason": "Signer RPCs generate their own sign-/policy- request IDs; they do not propagate the originating HTTP request ID."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 476,
+          "end": 484,
+          "reason": "Restricted audit readback preserves payload fields and emits equal canonical created_at/legacy occurred_at from stored event time."
+        },
+        {
+          "file": "services/catalog/record_access.py",
+          "start": 42,
+          "end": 45,
+          "reason": "Audit readback limits rows by actor/admin/project scope."
+        },
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "start": 1394,
+          "end": 1420,
+          "reason": "AuditPage now requires reason/created_at/request_id but does not require any revision field."
+        },
+        {
+          "file": "services/tests/test_completion_round.py",
+          "start": 147,
+          "end": 148,
+          "reason": "Existing OPT-22 regression validates the response schema and equal timestamps; it does not assert revision completeness."
+        }
+      ],
+      "paths_walked": [
+        "Management UI reason/revision input (services/admin/app.js:45-53) -> OpenAPI route registration (app.py:753-756) -> DTO validation/auth/role check -> Platform.admin -> DB change -> common audit -> idempotency receipt -> shared commit -> GET /admin/v1/audit -> scoped DTO readback.",
+        "POST rights/release reviews -> reviewer/CAS -> common audit; POST release publish/unlist/block/unblock -> CAS state mutation -> common audit; PUT principal roles and PATCH subject roles -> role assignment/CAS -> common audit.",
+        "Host provisionInitialAdmin -> one-time write fence -> create/change role -> explicit Audit with revision; separate from normal authenticated role mutation.",
+        "App-update candidate review -> CAS/audit; App-update publication -> create app_update + change candidate -> audit(body) -> result revision/commit.",
+        "GET manifest/App update or policies -> RemoteSigner -> purpose-scoped signer auth -> committed fact/digest checks -> envelope -> signer Audit in same signer transaction -> cryptographic envelope readback."
+      ],
+      "searched": [
+        {
+          "pattern": "audit|Audit|created_at|occurred_at|expected_revision",
+          "paths": [
+            "services/catalog",
+            "services/signing",
+            "services/worker",
+            "services/admin/app.js",
+            "devtools/hall_ops.py",
+            "docs/engineering/contracts/domain.schema.json",
+            "services/tests"
+          ],
+          "result": "All required operation classes have audit insert paths. OPT-22 is implemented. Concrete revision omissions persist for production signing/App-update publication."
+        },
+        {
+          "pattern": "revision|request_id|Audit",
+          "paths": [
+            "services/catalog/receipts.py",
+            "services/catalog/db.py",
+            "docs/engineering/contracts/operations-extension.schema.json"
+          ],
+          "result": "Record creation starts at 1, change increments expected+1; response receipts carry result but are a separate encrypted replay mechanism. AppUpdatePublishRequest has only reason/metadata; no alternate durable revision audit enrichment was found."
+        }
+      ],
+      "open_questions": [
+        "Independent code/spec challenge should confirm the narrow revision-completeness finding OPS10-F01; payload digest identifies signed bytes, but engineering 05 explicitly also requires pre/post DB revisions.",
+        "Signer RPC audit has its own service request ID and generic automation reason. The requirement does not explicitly require reusing a human publication request ID, so lack of direct cross-service correlation is recorded as a limitation rather than a separate confirmed finding.",
+        "Production DB append-only permissions and retention of audit rows were not verified."
+      ]
+    },
+    {
+      "id": "OPS-10.02",
+      "verdict": "implemented",
+      "confidence": 0.94,
+      "evidence": [
+        {
+          "file": "services/catalog/config.py",
+          "start": 79,
+          "end": 89,
+          "reason": "Production requires independent HTTPS signer endpoint/token/public pin and explicitly rejects NSA_SIGNING_KEY."
+        },
+        {
+          "file": "services/catalog/crypto.py",
+          "start": 49,
+          "end": 53,
+          "reason": "Production instantiates RemoteSigner; local private-key Signer is the non-production provider."
+        },
+        {
+          "file": "services/catalog/remote_signer.py",
+          "start": 18,
+          "end": 32,
+          "reason": "Client stores endpoint/token/public Ed25519 key and verifies configured key_id and SHA-256 pin."
+        },
+        {
+          "file": "services/catalog/remote_signer.py",
+          "start": 35,
+          "end": 61,
+          "reason": "RPC submits purpose/target/digest/request ID, refuses redirects, bounds response and verifies signature, exact expected payload and identity."
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 35,
+          "end": 43,
+          "reason": "Separate signer configuration requires an absolute private-key path, explicit key identity, PostgreSQL identity and hashed purpose-scoped clients."
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 47,
+          "end": 69,
+          "reason": "Signer resolves release/rights/manifest or approved App-update candidate facts itself, rather than signing a caller-supplied payload."
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 119,
+          "end": 130,
+          "reason": "Exact request fields, purpose authorization, write fence, revoked-key check and independently recomputed digest precede signing/audit in one signer transaction."
+        },
+        {
+          "file": "services/catalog/policy.py",
+          "start": 36,
+          "end": 61,
+          "reason": "Production policy resolution runs in the signer; its sequence and cached semantic envelope are persisted there."
+        },
+        {
+          "file": "services/worker/main.py",
+          "start": 99,
+          "end": 102,
+          "reason": "Worker schema-validates an unapproved candidate without requesting a signature."
+        },
+        {
+          "file": "devtools/hall_backup.py",
+          "start": 129,
+          "end": 139,
+          "reason": "Production backup records signer public identity and excludes private signing key; local backup may include local development key."
+        },
+        {
+          "file": "services/signing/postgresql-boundary.sql",
+          "start": 1,
+          "end": 8,
+          "reason": "DB boundary is explicitly a DBA-reviewed deployment example; signer needs a separate non-owner/non-superuser identity."
+        },
+        {
+          "file": "services/tests/test_isolated_signer_and_evidence_tools.py",
+          "start": 25,
+          "end": 58,
+          "reason": "Existing mocked HTTP provider test checks no client key object, committed fact/digest denial, unauthenticated denial and pin mismatch. Read only, not executed."
+        }
+      ],
+      "paths_walked": [
+        "Settings.load production -> no NSA_SIGNING_KEY + HTTPS endpoint/pin/token -> signing_provider -> RemoteSigner public identity pin -> approved target/digest request -> purpose-restricted signer -> resolve committed facts -> envelope/audit -> client verifies exact bytes/signature.",
+        "getReleaseManifest/getAppUpdate -> RemoteSigner.envelope; getReleasePolicies -> RemoteSigner.policy_snapshot -> signer policy_snapshot -> signer-owned sequence/cache -> signed policy returned.",
+        "Worker verify -> validate manifest only; production backup -> signer identity pin only; local provider/legacy key backup remain explicitly non-production."
+      ],
+      "searched": [
+        {
+          "pattern": "Signer|signing_provider|signing_key|NSA_SIGNING_KEY|NSA_SIGNER_",
+          "paths": [
+            "services/catalog",
+            "services/worker",
+            "services/signing",
+            "devtools/hall_backup.py",
+            "devtools/hall_signer.py",
+            "services/signer.env.example"
+          ],
+          "result": "Production API/worker use remote provider; only isolated signer loads its supplied private key. Development local key generation is not a production key path."
+        },
+        {
+          "pattern": "approved_payload|payload_sha256|token_hashes|policy_snapshot|write_fence",
+          "paths": [
+            "services/signing/main.py",
+            "services/catalog/remote_signer.py",
+            "services/catalog/policy.py"
+          ],
+          "result": "Purpose/target/digest and committed facts are checked server-side. Actual deployed identities/ACLs are not established by these controls."
+        }
+      ],
+      "open_questions": [
+        "Actual signer OS ACL, separate service identities, HTTPS proxy/network restrictions, PostgreSQL role ownership/BYPASSRLS/RLS and escrow/restore require deployment evidence, which the user deferred.",
+        "Approval/restored-publication fact consistency belongs to the parent NFR-06 review. This verdict concerns private-key isolation and the reviewed-target RPC design only; it does not independently clear that cross-scope concern.",
+        "The SQL example is not auto-applied. Source configuration cannot prove that production API/worker identities cannot read the signer key file."
+      ]
+    },
+    {
+      "id": "OPS-10.03",
+      "verdict": "partial",
+      "confidence": 0.84,
+      "evidence": [
+        {
+          "file": "devtools/hall_notices.py",
+          "start": 15,
+          "end": 22,
+          "reason": "Notices start from exact releaseRuntimeClasspath coordinates in the committed Gradle lock."
+        },
+        {
+          "file": "devtools/hall_notices.py",
+          "start": 30,
+          "end": 55,
+          "reason": "Reviewed text path/hash checks, unknown Maven/native rejection, external binary pin, provenance and full-text index generation are implemented."
+        },
+        {
+          "file": "android/notices/catalog.json",
+          "start": 1151,
+          "end": 1206,
+          "reason": "Native inventory covers selected originals/runtime inputs and pins private external Turnip binary/release/archive; its notice explicitly retains separate distribution review."
+        },
+        {
+          "file": "devtools/hall_native.py",
+          "start": 73,
+          "end": 80,
+          "reason": "Native collection removes unselected libraries and generates notices from selected library SHA-256 values."
+        },
+        {
+          "file": "android/app/build.gradle.kts",
+          "start": 45,
+          "end": 50,
+          "reason": "Release assets/native inputs are isolated from debug/candidate generated trees."
+        },
+        {
+          "file": "devtools/hall_distribution.py",
+          "start": 53,
+          "end": 84,
+          "reason": "Public inputs require both reviewed original slots/source+license inventory, exact selected library hashes and complete generated notice bytes with no extra staged files."
+        },
+        {
+          "file": "devtools/hall_verify_apk.py",
+          "start": 33,
+          "end": 52,
+          "reason": "Actual APK native and asset sets/digests are checked against reviewed inputs, including generated notices."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 353,
+          "end": 358,
+          "reason": "About exposes offline notices and upstream attribution."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/OfflineNotices.kt",
+          "start": 24,
+          "end": 40,
+          "reason": "Offline component list/text reads bundled assets and verifies text SHA-256; no networking is used in this view."
+        },
+        {
+          "file": "services/catalog/public_games.py",
+          "start": 19,
+          "end": 21,
+          "reason": "Public original source inventory includes C/header/LICENSE paths, hashes and MIT designation."
+        },
+        {
+          "file": "packaging/build_bundle.py",
+          "start": 46,
+          "end": 65,
+          "reason": "Desktop bundle copies tracked native source/licenses, original-game licenses and docs; it generates installed dependency inventory/SBOM."
+        },
+        {
+          "file": "packaging/dependencies/record.py",
+          "start": 18,
+          "end": 36,
+          "reason": "Desktop inventory verifies installed name/version against lock and emits PURLs/source revision/lock digest; generator does not maintain per-package license text or source-offer fields."
+        },
+        {
+          "file": "packaging/nx2android.spec",
+          "start": 14,
+          "end": 25,
+          "reason": "PyInstaller collects third-party packages/data/native binaries; resulting license payloads cannot be inferred solely from the dependency list."
+        },
+        {
+          "file": "content_tools/package.py",
+          "start": 85,
+          "end": 87,
+          "reason": "Content package SBOM generator always has an empty components array and records manifest as a property."
+        },
+        {
+          "file": "content_tools/publish.py",
+          "start": 119,
+          "end": 124,
+          "reason": "Uploaded content SBOM also has an empty components array; build links its digest plus archive/index objects."
+        },
+        {
+          "file": "packaging/release_assets.py",
+          "start": 75,
+          "end": 95,
+          "reason": "Desktop release validation binds inventory/SBOM names/versions, lock and source, but does not assess license texts or source-provision obligations."
+        },
+        {
+          "file": "services/tests/test_isolated_signer_and_evidence_tools.py",
+          "start": 61,
+          "end": 76,
+          "reason": "Existing notice regression covers 141 Maven coordinates/full-text hashes, unknown native/coordinate and text mismatch. It is positive counterevidence to old OPT-23 absence."
+        }
+      ],
+      "paths_walked": [
+        "Gradle release runtime lock -> reviewed android/notices/catalog.json -> hall_notices.bundle(selected native hashes) -> hall_native assets -> isolated public-input validation -> Gradle release assets -> final APK inventory verification -> About -> offline component list -> digest-checked full text.",
+        "Public content sources -> source_inventory C/header/LICENSE hashes -> public original slot allowlist -> immutable staged distribution provenance; private external driver pin retains its separate distribution review boundary.",
+        "Desktop platform hashed dependency lock -> CI installed versions -> PyInstaller package/data collection + tracked nxnative source/licenses/docs -> inventory/SBOM -> release_assets lock/source/name/version validation -> final ZIP checksum/readback.",
+        "Content package files -> manifest/file/chunk identities -> SBOM with components=[] -> upload rebuilt SBOM -> build input_inventory_digest/artifact linkage -> rights material reviewed separately."
+      ],
+      "searched": [
+        {
+          "pattern": "license|licence|LICENSE|notice|source_offer|corresponding.source|SBOM|components",
+          "paths": [
+            "packaging",
+            "content_tools",
+            "devtools/hall_notices.py",
+            "devtools/hall_distribution.py",
+            "android/notices",
+            "docs/development.md",
+            "docs/development.zh-CN.md",
+            "README.md",
+            "README.zh-CN.md",
+            ".github"
+          ],
+          "result": "APK full-text generation/provenance is present. Desktop generated SBOM has identity metadata but no per-component license/source-offer fields; content SBOM arrays remain empty. Native source licenses are copied; complete final frozen dependency license payloads were not inspected."
+        },
+        {
+          "pattern": "notices|verify_asset_inventory|verify_native_inventory|dependencyLocking",
+          "paths": [
+            "android/app/build.gradle.kts",
+            "devtools/hall_native.py",
+            "devtools/hall_verify_apk.py",
+            "services/tests/test_isolated_signer_and_evidence_tools.py"
+          ],
+          "result": "Unknown dependencies already fail, notice text hashes and actual APK asset/native equality are enforced; no finding repeats the old missing offline notices."
+        }
+      ],
+      "open_questions": [
+        "This partial verdict denotes incomplete evidence for the whole APK/content/tool licensing obligation, not a proven violation by a published binary. Android source controls are materially implemented.",
+        "For final desktop bundles, inspect the actual PyInstaller-collected runtime component/license texts and identify any necessary matching-source/relink/source-offer mechanism. Package-version equality alone does not answer that question.",
+        "Content SBOM generation is structurally empty. Whether this loses an actual third-party component requires reviewing the exact content inputs and approved rights/license materials; no private game input was read here.",
+        "For private Turnip, the release/archive/binary pins and upstream Mesa text catalogue establish identity, not complete modified-binary source/license distribution clearance. Public allowlist currently excludes it."
+      ]
+    },
+    {
+      "id": "OPS-10.04",
+      "verdict": "implemented",
+      "confidence": 0.93,
+      "evidence": [
+        {
+          "file": "AGENTS.md",
+          "start": 5,
+          "end": 13,
+          "reason": "Standing repository instructions name NsA-core/main and require source/docs/test updates while preserving ignored private inputs."
+        },
+        {
+          "file": ".git/config",
+          "start": 8,
+          "end": 16,
+          "reason": "Read-only remote configuration shows origin = git@github.com:wikigsroom/NsA-core.git and separate upstream."
+        },
+        {
+          "file": ".gitignore",
+          "start": 1,
+          "end": 30,
+          "reason": "Toolchains/build/work directories, APKs/shaders, key formats/prod.keys/title.keys, game dumps, virtual environments and dist are ignored."
+        },
+        {
+          "file": ".gitignore",
+          "start": 32,
+          "end": 53,
+          "reason": "Generated native/registry/trust/provisioning assets, services/local, hall output/evidence and .env are ignored."
+        },
+        {
+          "file": "packaging/build_bundle.py",
+          "start": 46,
+          "end": 62,
+          "reason": "Desktop copying is from tracked source/docs inventories, not local working/private directories."
+        },
+        {
+          "file": "packaging/release_assets.py",
+          "start": 57,
+          "end": 68,
+          "reason": "Final tool ZIP inspection rejects private roots/dumps/venvs, game images, APKs, keystores, known secrets/provisioning and private BotW library."
+        },
+        {
+          "file": "devtools/hall_distribution.py",
+          "start": 53,
+          "end": 84,
+          "reason": "Separate Android public stage admits exact original runtimes, reviewed notices and trust/registry only, rejecting extra files."
+        },
+        {
+          "file": ".github/workflows/android-production.yml",
+          "start": 25,
+          "end": 29,
+          "reason": "Protected Android signing/material staging uses private .gamedump paths and secret references."
+        },
+        {
+          "file": ".github/workflows/release.yml",
+          "start": 78,
+          "end": 94,
+          "reason": "Source/tool publishing targets NsA-core explicitly and requires both ZIP checks and actual uploaded-byte readback before publication."
+        },
+        {
+          "file": "docs/hall/verification/release-v0.7.0.json",
+          "start": 4,
+          "end": 5,
+          "reason": "Existing release readback record names NsA-core/tag and its own source identity 2cd581af..., which is distinct from this review source."
+        },
+        {
+          "file": "docs/hall/verification/release-v0.7.0.json",
+          "start": 36,
+          "end": 55,
+          "reason": "Historical readback records both archive exclusions, 493 exact tagged doc/media paths each and source/tool-only scope; not a fresh binary audit in this review."
+        },
+        {
+          "file": "tests/test_release_assets.py",
+          "start": 36,
+          "end": 42,
+          "reason": "Existing fixture test rejects private game/credential paths, tool cache and private module; read only."
+        }
+      ],
+      "paths_walked": [
+        "Repository rules + origin configuration -> .gitignore private roots/keys/builds/evidence -> tracked source/docs-only bundle copying -> final ZIP exclusion validation -> unified NsA-core draft upload -> uploaded-byte verification -> publish.",
+        "Android debug/candidate private inputs -> separately prepared public-originals distribution under ignored .gamedump -> exact file/library/notice allowlist -> protected Android production/publish gates, independent of companion tool release.",
+        "Historical v0.7.0 readback record -> own tag/source 2cd581af... + actual Windows/macOS hashes + exact tracked doc/media records; no relabeling as proof of source 138ec6... binaries."
+      ],
+      "searched": [
+        {
+          "pattern": "tools|gamedump|key|apk|local|output|notices",
+          "paths": [
+            ".gitignore",
+            "AGENTS.md",
+            "CLAUDE.md"
+          ],
+          "result": "Required private roots and generated material are ignored; source/notices/catalogue/texts remain maintainable in source."
+        },
+        {
+          "pattern": "tracked|private|prod.keys|signing-key|NsA-core|verify-download",
+          "paths": [
+            "packaging/build_bundle.py",
+            "packaging/release_assets.py",
+            ".github/workflows/release.yml",
+            "docs/hall/verification/release-v0.7.0.json"
+          ],
+          "result": "Explicit destination and controlled source/tool distribution checks are present; historical readback remains bound to its own source identity."
+        }
+      ],
+      "open_questions": [
+        "Ignore rules do not prove no historical/force-added private file. No Git index/history scan, remote query or secret-content scan was run under the assigned read-only/no-Git-operations scope.",
+        "Actual current released ZIP/APK contents were not redownloaded or unpacked. Existing immutable readback records were read as historical evidence, not independently revalidated.",
+        "Generated/private arbitrary signer-key paths must be kept under the documented private deployment roots; this review did not inspect live credential files."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "OPS10-F01",
+      "priority": "P2",
+      "title": "Signing and App-update publication audits omit concrete revisions",
+      "trigger": "An authorized App-update publication or production release/App-update/policy signing completes successfully.",
+      "consequence": "The durable audit event preserves actor/target/reason/request_id and, for signing, exact digest/key_id, but cannot directly report the relevant committed object/candidate/policy revision. Most ordinary mutations save only the input expected_revision; these two paths save null. Subsequent aggregate changes and expiry of separate 24-hour response receipts leave the event without the pre/post revision association required by the data baseline.",
+      "evidence": [
+        {
+          "file": "services/catalog/app.py",
+          "start": 104,
+          "end": 107,
+          "reason": "Common audit copies only data.get(expected_revision); it does not use the changed row."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 443,
+          "end": 445,
+          "reason": "App update is created and candidate advanced, then audited with reason/metadata-only request."
+        },
+        {
+          "file": "docs/engineering/contracts/operations-extension.schema.json",
+          "start": 5,
+          "end": 21,
+          "reason": "The publication request cannot supply expected_revision: additionalProperties=false and only reason/metadata fields."
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 96,
+          "end": 99,
+          "reason": "Signer audit hard-codes expected_revision:null and no separate source/observed revision."
+        },
+        {
+          "file": "services/catalog/db.py",
+          "start": 89,
+          "end": 102,
+          "reason": "Concrete creation revision 1 and incremented mutation revision exist at persistence time."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 481,
+          "end": 483,
+          "reason": "Audit DTO returns existing payload; readback adds no revision."
+        },
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "start": 1411,
+          "end": 1420,
+          "reason": "Current response schema requires time/actor/target/reason/request_id but has no revision requirement."
+        }
+      ],
+      "spec_basis": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 1318,
+          "end": 1318,
+          "quote": "发布、审批、下架、阻断、角色调整和签名操作记录 actor、目标、理由、修订和 request_id。"
+        },
+        {
+          "file": "docs/engineering/05-data-state.md",
+          "start": 79,
+          "end": 79,
+          "quote": "actor/对象/前后 revision/原因/request_id；普通角色不能更改历史"
+        }
+      ],
+      "classification": "Source-level audit completeness divergence; no claim of unauthorized signing or private-key disclosure.",
+      "validation": {
+        "method": "Read-only path tracing and existing-test inspection. No tests, signing requests, authorization probes or DB mutation were executed.",
+        "inspected_tests": [
+          "services/tests/test_completion_round.py:135-148 exercises App-update publication and validates audit time/schema, but not revision fields.",
+          "services/tests/test_isolated_signer_and_evidence_tools.py:25-58 validates isolated provider behavior but does not assert audit revisions.",
+          "services/tests/test_native_operations.py:66-75 plus devtools/hall_ops.py:94-100 confirms bootstrap is a counterexample that does record a concrete revision."
+        ],
+        "independent_challenge": "Pending parent-managed independent code and specification challenge."
+      },
+      "possible_refutation": [
+        "Treat payload_sha256 and immutable target IDs as sufficient signing identity. They do identify bytes, but are separate from the explicitly named before/after revision fields in engineering 05.",
+        "Recover resulting revision from admin_result/idempotency receipt. That is a separate encrypted replay record with a 24-hour usable window, not the durable audit event; signing has no corresponding revision-bearing receipt.",
+        "A schema-conformant AuditPage permits the event. This is true: schema omission explains the current regression test passing and is part of the code/spec gap rather than evidence that the product requirement was withdrawn.",
+        "A later accepted decision explicitly exempts immutable creation/signing from revision audit, or a durable supplementary revision journal joined to every such event, would refute or narrow the finding; none was found in the reviewed paths."
+      ]
+    }
+  ],
+  "not_checked": [
+    "No Docker, WSL, VM, emulator, USB/device action, browser, external request, source/app edit, Git command, new subagent, full test suite or security experiment was used.",
+    "Actual production signer filesystem ACLs/service accounts, PostgreSQL role ownership/RLS/BYPASSRLS/grants, network/TLS deployment and escrow/restore execution.",
+    "Approval/restored-publication fact consistency or authorization-circumvention experiments; owned by NFR-06 lead and excluded from this review.",
+    "Fresh release download/ZIP or APK extraction, whole frozen dependency license audit, private game/content bytes and current production DB rows.",
+    "Git index/history/remote proof, force-added secrets and actual deployment/device acceptance."
+  ],
+  "unverified": [
+    "OPS10-F01 is statically supported but has not yet received the required independent code/spec challenge.",
+    "OPS-10.03 final desktop/content license inventory and any necessary source-provision mechanism are unresolved; empty generated content components and identity-only desktop SBOM are limits, not proof of legal noncompliance.",
+    "Production separation/DB permissions are source instructions and example SQL, not proven deployed boundaries.",
+    "Historical APK candidate source 52703bf9... and v0.7.0 companion source 2cd581af... differ from review source 138ec6...; their recorded checks do not establish actual binaries for this revision.",
+    "The public-originals per-rule ledger retains all four OPS-10 rules as unverified_current_candidate; this review does not promote acceptance."
+  ]
+}

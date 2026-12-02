@@ -14,7 +14,7 @@
 
 真机验收和实际部署按你的安排暂缓。两款公开游戏必须在同一精确 APK 完成自身 G0，BotW 另保留实验目标；[75 项账本](docs/hall/delivery-ledger.md)和 90 项需求／360 条规则不会因写入代码或电脑测试自动通过。下方实拍来自 2026-11-07 旧包，不能作为本候选验收。
 
-[最新系统复查](docs/hall/post-release-review-2026-12-02.zh-CN.md)逐条检查 9 项需求／36 条规则，列出 OPT-14～31 共 18 项后续工作及独立反证；没有将当前候选标为验收通过。[原始复查](docs/hall/optimization-review-2026-12-02.zh-CN.md)、[上一批执行记录](docs/hall/verification/development-2026-12-01.json)及旧媒体身份保留。新候选的实拍截图、GIF 与录屏需等实际测试后再制作。
+[v0.7.0 后续系统复查](docs/hall/post-release-review-v0.7.0-2026-12-02.zh-CN.md)追查 13 项需求／52 条规则，提供独立反证及从 OPT-32 续接的后续清单；其余 77 项／308 条未在该快照完成同等深度复查。源码核对不改变验收状态。[上一轮复查](docs/hall/post-release-review-2026-12-02.zh-CN.md)、[原始复查](docs/hall/optimization-review-2026-12-02.zh-CN.md)、[上一批执行记录](docs/hall/verification/development-2026-12-01.json)及旧媒体保留原身份。新候选的实拍截图、GIF 与录屏需等实际测试后再制作。
 
 ## 实机游戏画面
 

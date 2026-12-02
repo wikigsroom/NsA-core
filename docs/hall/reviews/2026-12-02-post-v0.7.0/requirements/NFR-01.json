@@ -1,0 +1,178 @@
+{
+  "requirement_id": "NFR-01",
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "document_refs": [
+    {"file":"docs/product/产品需求细则.md","start":1337,"end":1337,"quote":"参考机缓存冷启动到可交互 p95≤3s；目录首屏正常网络 p95≤2s，分别记录网络和服务耗时。"},
+    {"file":"docs/product/产品需求细则.md","start":1338,"end":1338,"quote":"性能测试注明样本数、冷热状态、网络与设备；缺少参考机和足够样本时不宣称达标。"},
+    {"file":"docs/product/产品需求细则.md","start":1339,"end":1339,"quote":"UI 主线程不得执行包校验、解包、长网络或同步 Vulkan 探测。"},
+    {"file":"docs/product/产品需求细则.md","start":1340,"end":1340,"quote":"分页、惰性图片和尺寸匹配解码，进入游戏前释放无用大图和动画。"},
+    {"file":"docs/product/开发计划与验收矩阵.md","start":160,"end":160,"quote":"参考机至少采集 30 次独立缓存冷启动和目录首屏，报告 p95 与环境；目标分别为 3 秒/2 秒。"},
+    {"file":"docs/engineering/08-quality-governance.md","start":74,"end":75,"quote":"进程未运行、已有有效本地缓存；点桌面至首个可交互大厅，不等待慢 GPU 探测；至少 20 次，p95≤3 秒"},
+    {"file":"docs/engineering/decisions/0014-health-admission-signing-and-operations.md","start":21,"end":21,"quote":"Catalogue snapshots may share frozen data only for the same query, visibility scope, trusted region and committed catalogue generation. Cursors remain installation-bound."},
+    {"file":"docs/hall/completion-round-2026-12-02.md","start":5,"end":5,"quote":"Source implementation and host checks do not accept the product. Phone acceptance, actual deployment and media captured from the new APK remain deferred by the user."},
+    {"file":"docs/hall/completion-round-2026-12-02.md","start":52,"end":52,"quote":"Catalogue latency/error samples are explicitly per API process, configured for 300 seconds and capped at 10000."},
+    {"file":"docs/hall/completion-round-2026-12-02.md","start":67,"end":67,"quote":"Defaults are 10000 games / 16 MiB estimated payload per snapshot; 200000 rows / 128 MiB and 4096 snapshots globally."}
+  ],
+  "rules": [
+    {
+      "id":"NFR-01.01",
+      "verdict":"undecidable",
+      "confidence":"high",
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":43,"end":57,"observation":"Initialization is launched through perform, whose action runs on Dispatchers.IO. A restored cache avoids a compulsory catalogue refresh; policies refresh separately."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":97,"end":164,"observation":"Before ready=true, cold initialization performs capability/native Vulkan probing, APK/driver identity hashing, cache restore, local reconciliation and optional UsageObservations.resume. Cached content is hidden by the UI until ready."},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":189,"end":209,"observation":"ready=false shows recovery instead of cached hall content. Once ready, the catalogue is rendered lazily and supports load-more."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":187,"end":212,"observation":"First-page visibility follows the 24-item catalogue GET, a separate compatibility evaluation, Room persistence and StateFlow publication."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Api.kt","start":130,"end":143,"observation":"The latest catalogue request stores elapsed_ms through reading its response body and an optional server_ms header. It does not time credentials, compatibility evaluation, persistence or actual interactive content visibility."},
+        {"file":"services/catalog/app.py","start":208,"end":239,"observation":"Fresh pages use snapshot_for; cursor pages are installation/query/scope/expiry checked, limited to 1..50 entries and recheck current release visibility."},
+        {"file":"services/catalog/catalogue_query.py","start":24,"end":112,"observation":"SQL materializes all eligible matches only for a missing query/scope/region/generation snapshot. Same-generation reuse, serialized creation, per-snapshot/global entry and estimated payload budgets, 4096 snapshot cap, 900-second/rights-boundary expiry and bounded expired collection are implemented. Only requested page entries enter Python."},
+        {"file":"services/catalog/db.py","start":89,"end":118,"observation":"create/change advance catalogue generation for game/release/manifest/rights/evidence facts."},
+        {"file":"services/worker/main.py","start":197,"end":206,"observation":"Maintenance also removes expired snapshot rows/entries without the historical one-day grace, using revision/payload guarded deletion."},
+        {"file":"services/catalog/app.py","start":637,"end":655,"observation":"Middleware records catalogue server elapsed time and sends Server-Timing; the health summary at 459..472 exposes nearest-rank p95, sample count, actual coverage, per-process identity and truncation."},
+        {"file":"services/tests/test_completion_round.py","start":79,"end":104,"observation":"Existing tests cover reuse across installations, generation freshness, payload rejection before insertion, expiry collection and concurrent creation. Read, not rerun in this audit."}
+      ],
+      "paths_walked":[
+        "MainActivity.onCreate -> HallViewModel.initialize -> perform(IO) -> HallRepository.initialize -> capability -> DeviceCapabilities.graphics/nativeProbe -> trust identities -> cached catalogue -> UsageObservations.resume -> reconciliation -> ready -> HallApp catalogue.",
+        "HallViewModel.refresh -> HallRepository.refresh(IO) -> Api.request -> credentials -> send(IO) -> catalogue GET -> compatibility/evaluate -> Room commit -> catalog StateFlow -> LazyColumn.",
+        "FastAPI boundary -> listCatalogue -> snapshot_for -> scope_key/generation/reuse -> serialized budget check -> SQL materialize -> page_entries -> current visible -> sealed installation-bound cursor; expiry reclaimed on creation or worker maintenance.",
+        "FastAPI Server-Timing -> Api.catalogueTiming -> optional diagnosticReport; server process observations -> health summary p95/count/coverage. Neither endpoint is an end-to-end first-content measurement."
+      ],
+      "searched":[
+        {"pattern":"catalogueTiming|server_ms|elapsed_ms|network_ms|cold.start|startup|reportFullyDrawn|FullyDrawn|p95","scope":"android/app/src/{main,androidTest,test}, devtools","result":"Latest catalogue timing and optional diagnostic export found; session/game-frame timing is a different measurement. No hall cold-start or visible-first-page p95 collection path found."},
+        {"pattern":"snapshot|generation|budget|Server-Timing|catalogue","scope":"services/catalog/{catalogue_query,db,app,config}.py; services/worker/main.py; services/tests/test_completion_round.py","result":"Current sharing, count/byte budgets, freshness and expiry enforcement found; old missing-budget/snapshot claims are not carried forward."}
+      ],
+      "open_questions":[
+        "Reference-device >=30 independent cache cold-start and first-content samples, network conditions, cold/hot states and end-to-end p95 remain deferred; no 3s/2s breach or pass is established.",
+        "elapsed_ms/server_ms are useful separate observations, but their residual is only an approximation of transport/client overhead; the sample does not cover the complete first-visible-content path.",
+        "Cold readiness awaits the initial GPU probe and whole APK/driver identity hashing. Measure these segments; do not describe a background dispatcher as proof of fast startup.",
+        "PostgreSQL execution plans, complete HTTP load, expiry backlog and physical database allocation are unmeasured. Existing SQL sharing/budgets are source controls, not production latency acceptance."
+      ]
+    },
+    {
+      "id":"NFR-01.02",
+      "verdict":"implemented",
+      "confidence":"high for current claim boundaries; device measurement deferred",
+      "evidence":[
+        {"file":"docs/hall/completion-round-2026-12-02.md","start":5,"end":5,"observation":"Explicitly distinguishes source/host checks from product acceptance and defers phone/deployment/media."},
+        {"file":"docs/hall/completion-round-2026-12-02.md","start":52,"end":52,"observation":"Server latency samples are explicitly process-local, bounded and insufficient for full-window/monthly claims."},
+        {"file":"docs/hall/completion-round-2026-12-02.md","start":67,"end":81,"observation":"Snapshot scale remains deployment acceptance; Android instrumentation compiled but was not executed; acceptance states are not promoted."},
+        {"file":"docs/hall/requirement-coverage.md","start":99,"end":99,"observation":"Explicitly states no p95 cold-start/catalogue latency acceptance."},
+        {"file":"docs/hall/data/requirement-acceptance.json","start":2806,"end":2837,"observation":"All NFR-01 rules remain unverified_current_candidate with empty evidence, as do the two scope-specific ledgers."}
+      ],
+      "paths_walked":[
+        "Normative AC-N01 and engineering measurement table -> current completion implementation/verification boundaries -> requirement coverage -> three current requirement ledgers.",
+        "Catalogue request observations -> bounded per-process server health distribution with sample count/coverage; no promotion to reference-phone or all-user acceptance."
+      ],
+      "searched":[
+        {"pattern":"p95|NFR-01|AC-N01|defer|performance|sample_coverage","scope":"current completion docs, requirement coverage/ledgers, services/catalog/app.py","result":"Current records retain deferred/unverified status and describe process-local sample limitations. No current 3s/2s phone acceptance claim found in these reviewed records."}
+      ],
+      "open_questions":[
+        "AC-N01 requires >=30 independent samples while the older engineering table says >=20. Use >=30 for acceptance and reconcile the document count before capture.",
+        "No actual new phone performance report was available to audit for sample/environment completeness. This verdict covers honest current claims, not measured product acceptance."
+      ]
+    },
+    {
+      "id":"NFR-01.03",
+      "verdict":"partial",
+      "confidence":"high execution evidence; medium scope of bundled-runtime hashing",
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Api.kt","start":130,"end":167,"observation":"HTTP send/open/upload dispatch blocking calls to IO; awaiting them on a main coroutine is not main-thread network execution."},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":97,"end":116,"observation":"First capability/nativeProbe runs under initialize's IO context before the ready gate. The device composable's later capability read uses the same lazy graphics result."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":30,"end":35,"observation":"Transfer runner dispatches to IO; archive verification at 237..240 and Installation.install at 241..246 remain there."},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":153,"end":186,"observation":"ZIP extraction/file hashing runs on the runner's IO call path; manual repair and App-update preparation are also called through HallViewModel.perform(IO)."},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","start":166,"end":208,"observation":"Preflight, runtime-slot verification and context preparation run on IO before activity handoff."},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt","start":46,"end":66,"observation":"GameActivity.onCreate directly rehashes the bundled runtime .so before super.onCreate without a worker context."},
+        {"file":"android/app/src/main/java/org/nsa/hall/security/Trust.kt","start":13,"end":13,"observation":"sha256(File) synchronously opens and reads the entire file in a loop."},
+        {"file":"android/app/src/main/AndroidManifest.xml","start":16,"end":21,"observation":"GameActivity and service run in :game. That gives a separate process, not a worker thread for Activity.onCreate."}
+      ],
+      "paths_walked":[
+        "UI refresh/commands -> repository IO/perform(IO) -> API send(IO), TransferRunner.run(IO) -> archive hash -> Installation ZIP/file validation.",
+        "initialize(IO) -> DeviceCapabilities.read -> lazy graphics -> JNI nativeProbe -> vkCreateInstance/vkEnumeratePhysicalDevices; ready gates the later device page.",
+        "SessionController.beginLaunch(IO preflight/context) -> PREPARED -> startPreparedActivity -> GameActivity.onCreate(:game main) -> sha256(File) synchronous complete runtime-binary read."
+      ],
+      "searched":[
+        {"pattern":"capability\\(|DeviceCapabilities.read|nativeProbe|trust.slot|sha256\\(|withContext|Dispatchers","scope":"MainActivity, HallRepository, UI, SessionController, GameActivity, GameProcessService, TransferRunner, Installation, AppUpdater","result":"Bulk downloaded-package validation/extraction and initial Vulkan probe have IO callers. The final bundled-runtime hash remains directly in Activity.onCreate."}
+      ],
+      "open_questions":[
+        "Confirm whether the normative term 包校验 is intended to exclude integrity verification of the APK-bundled runtime binary. No such exception was found; the source execution fact is certain, the scope interpretation is explicit.",
+        "No hash duration, stalled frame, ANR or main-process cold-start failure is measured. The runtime hash is on the game process UI thread, not the hall main-process thread."
+      ]
+    },
+    {
+      "id":"NFR-01.04",
+      "verdict":"partial",
+      "confidence":"high for pagination/sizing; medium-high for pre-handoff release gap",
+      "evidence":[
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":175,"end":209,"observation":"Uses next_cursor and 24-item requests; later results append only on the matching binding/revision."},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":196,"end":231,"observation":"LazyColumn/items lazily compose catalogue/library rows. The page branch depends on ready/route/tab, not launching or active-game state."},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":458,"end":486,"observation":"Cover bounds height and width and uses AsyncImage with ContentScale.Crop. Featured uses a 156dp cover."},
+        {"file":"android/app/build.gradle.kts","start":95,"end":95,"observation":"Pins coil-compose 2.7.0."},
+        {"file":"docs/hall/reviews/2026-12-02-post-v0.7.0/probes/nfr01-coil/bytecode.txt","start":1339,"end":1408,"observation":"Read-only local AAR inspection confirms default Crop requests use ConstraintsSizeResolver. AsyncImage installs that resolver as a layout modifier at bytecode lines 826..840; explicit size() is not required here."},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":383,"end":390,"observation":"Launching adds a dialog over the existing hall composition; it does not remove cover painters."},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":89,"end":118,"observation":"MainActivity retains its setContent; only onResume is overridden for handoff. No pre-game image disposal/eviction hook exists here."},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","start":213,"end":218,"observation":"Handoff starts GameActivity, then clears launching; no hall image-release operation precedes it."}
+      ],
+      "paths_walked":[
+        "load-more -> refresh(more=true) -> bounded server page -> matching StateFlow append -> LazyColumn row -> Cover constraints -> Coil AsyncImage -> ConstraintsSizeResolver.",
+        "Library Featured loaded cover -> startGame -> HallViewModel.launch -> SessionController.beginLaunch -> startPreparedActivity -> startActivity(GameActivity); the old HallApp branch and painters are retained in MainActivity."
+      ],
+      "searched":[
+        {"pattern":"ImageLoader|imageLoader|memoryCache|dispose|onTrimMemory|onStop|onPause|SizeResolver|crossfade|coil|launching","scope":"android/app source/build configuration","result":"Pinned Coil and constrained AsyncImage found. No hall pre-game painter removal, explicit image disposal or unused-cache eviction found. Runtime playback lifecycle methods are unrelated. Lifecycle-aware recomposer exists, so this audit does not claim stopped hall animations continue running."}
+      ],
+      "open_questions":[
+        "Measure retained bitmap allocation while starting a game with remote covers and test return restoration. No memory-pressure/OOM consequence is demonstrated.",
+        "Local dependency probe used cached coil-compose-base-2.7.0.aar SHA-256 2885960db57beb8a7d521810386f48b98b2c21c0350bfd9d9e80d812d25b2eb1; extracted classes SHA-256 b5576bcfbbb1408c8b15a317aaa7ba1b2c9edfc6e7e208660cbb69ff2631e8bd. No original-size-decode defect is claimed."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id":"NFR-01-F01",
+      "priority":"P2",
+      "title":"Runtime activity synchronously rehashes its bundled native library on its UI thread",
+      "trigger":"A valid launch reaches GameActivity.onCreate after background preflight.",
+      "consequence":"The game activity cannot finish UI creation until a complete native-library read/hash finishes. Separate :game process isolation does not move this work off its UI thread; no measured stall or ANR is claimed.",
+      "evidence":["android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt:46-66", "android/app/src/main/java/org/nsa/hall/security/Trust.kt:13", "android/app/src/main/AndroidManifest.xml:16-21", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:169-208"],
+      "spec_basis":["NFR-01.03 (docs/product/产品需求细则.md:1339): UI 主线程不得执行包校验、解包、长网络或同步 Vulkan 探测。"],
+      "classification":"source_defect_candidate; bundled-runtime integrity scope explicit",
+      "validation":"Direct caller/callee/thread trace. Background preflight does not remove the final synchronous onCreate check. No application change or device execution; awaiting IO is not used as evidence of main-thread network work.",
+      "possible_refutation":["If 包校验 is formally restricted to downloaded archive validation, classify this as a performance optimization rather than this rule's defect; no documented exception was found.", "A measured small library/hash time could lower impact, but cannot change the execution thread."]
+    },
+    {
+      "id":"NFR-01-F02",
+      "priority":"P2",
+      "title":"Game handoff retains the hall cover composition instead of releasing unused images first",
+      "trigger":"Enter an installed game from a hall/library page whose remote cover is already loaded.",
+      "consequence":"Existing hall cover painters remain referenced while the separate game process starts allocating resources. There is no explicit pre-game release boundary. The retained byte count and any OOM are unmeasured.",
+      "evidence":["android/app/src/main/java/org/nsa/hall/ui/HallApp.kt:196-231,383-390,458-486", "android/app/src/main/java/org/nsa/hall/MainActivity.kt:89-118", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:213-218"],
+      "spec_basis":["NFR-01.04 (docs/product/产品需求细则.md:1340): 进入游戏前释放无用大图和动画。"],
+      "classification":"source_defect_candidate; missing pre-entry image-release boundary",
+      "validation":"Traced a library Featured cover through startActivity. Launching only adds a dialog, and no image branch is removed on handoff. Searched all app source for disposal/eviction hooks. Coil sizing is present; lifecycle-aware recomposition prevents inferring continuously running stopped animations.",
+      "possible_refutation":["Provide a dependency/application lifecycle path that drops the displayed painter references before GameActivity starts; no such path was found in the reviewed source.", "Android may later evict caches or kill the hall process, but that is not an explicit pre-entry release and was not observed here."]
+    },
+    {
+      "id":"NFR-01-OPT01",
+      "priority":"P2",
+      "title":"Optional observation uploads serialize readiness and runtime/transfer coordination behind network completion",
+      "trigger":"Usage metrics are explicitly enabled, the outbox is nonempty, and a UsageObservationWorker flush overlaps initialization, runtime event processing/finish or transfer installation/cancellation in the same process.",
+      "consequence":"The companion consentLock spans authenticated HTTP. resume/record wait for it; some callers hold operationLock, and runtime events are consumed serially. A slow observation request can prolong the recovery screen, delay service binding/launch cleanup, defer event/heartbeat handling, and hold up another launch awaiting operationLock. This is coroutine suspension/critical-path coupling, not a demonstrated UI-thread network call, deadlock or measured p95 violation.",
+      "evidence":["android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt:19-28,39-64,72-89", "android/app/src/main/java/org/nsa/hall/data/Api.kt:55,79-110,130-136", "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt:114-161", "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt:69-89", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt:48-56,169-208,233-263,295-327", "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt:98-102,237-246"],
+      "spec_basis":["NFR-01.01 latency targets; engineering/08-quality-governance.md:74 interactive cached start.", "ADR0014:19 observations are independently optional and initially off. This is not treated as an unconditional numerical-target defect."],
+      "classification":"performance_optimization; proven source dependency, numerical consequence unverified",
+      "validation":"Wait graph: worker flush -> consentLock -> Api.request(IO); initialize holds operationLock -> resume -> consentLock -> ready; runtime_prepared -> record -> consentLock -> connect; acceptEvent/finish hold operationLock -> record -> consentLock; transfer cancel/install hold operationLock -> transfer/record -> consentLock. New beginLaunch waits operationLock. No reverse operationLock acquisition in flush was found, so no deadlock is asserted. Exception swallowing does not skip lock waiting.",
+      "possible_refutation":["Opt-out (the default), empty outbox or no overlap removes this trigger.", "Worker timing may make the overlap infrequent; an overlap fixture/device trace is needed to establish its practical frequency and target impact.", "Network runs in Dispatchers.IO and consent serialization may be intentional for withdrawal; any improvement must preserve the explicit-consent boundary."]
+    }
+  ],
+  "not_checked":[
+    "Other requirements, native rendering/ABI correctness, general security and full product acceptance.",
+    "No USB, browser, virtualization, Git writes, application changes or deployment; existing tests were read, not rerun.",
+    "No complete HTTP/database production load test; no package/GPU/device timing, heap/bitmap capture, ANR or memory-pressure experiment. The only isolated probe inspected the already-cached Coil AAR with javap under this review output directory."
+  ],
+  "unverified":[
+    "Reference-device cold-start <=3s and first-visible-content <=2s p95, >=30 independent runs and full sample/environment records remain deferred.",
+    "NFR-01-F01's bundled-runtime inclusion in 包校验 needs independent specification refutation; actual UI-thread hashing is source-established.",
+    "NFR-01-F02's retained allocation and practical game-memory impact were not measured; independent refutation remains the parent review's responsibility.",
+    "Optional-upload overlap frequency/duration, runtime event backlog and practical launch wait were not executed in a probe; only the complete static wait graph is established.",
+    "No acceptance ledger was modified; source verdicts and candidates do not promote any rule to device acceptance."
+  ]
+}

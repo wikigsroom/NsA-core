@@ -2,12 +2,9 @@
 
 当前实现：[OPT-14～31 补全开发批次](hall/completion-round-2026-12-02.zh-CN.md)、[中英运维／采集手册](hall/completion-operations-2026-12-02.md)、[0.7.0 版本说明](releases/v0.7.0.md)。真机与部署验收继续按用户安排暂缓。
 
+历史实施与执行：[OPT-01～13 批次](hall/optimization-round-2026-12-02.zh-CN.md)、[12-01 执行记录](hall/development-round-2026-12-01.zh-CN.md)保留原身份。实际验收状态见[交付账本](hall/delivery-ledger.md)。
 
-[当前批次：双原创游戏、流式交付与恢复优化，包含完整迁移、预算和待验收边界](hall/optimization-round-2026-12-02.zh-CN.md).
-
-当前实现：[2026-12-02 完整优化批次](hall/optimization-round-2026-12-02.zh-CN.md)、[交付账本](hall/delivery-ledger.md)。[12-01 执行记录](hall/development-round-2026-12-01.zh-CN.md)保留原身份。真机验收和实际部署按用户明确指示暂缓。
-
-最新复查：[v0.6.1 后续系统复查](hall/post-release-review-2026-12-02.zh-CN.md)，覆盖 9 项／36 条，列出 OPT-14～31 及独立反证。[原始优化复查](hall/optimization-review-2026-12-02.zh-CN.md)保留其旧源码范围；当前候选仍待验收。
+最新复查：[v0.7.0 后续系统复查](hall/post-release-review-v0.7.0-2026-12-02.zh-CN.md)，覆盖 13 项／52 条，后续工作从 OPT-32 续接，附独立反证。其余 77 项／308 条未在该快照完成同等深度复查。[上一轮复查](hall/post-release-review-2026-12-02.zh-CN.md)与[原始优化复查](hall/optimization-review-2026-12-02.zh-CN.md)保留旧范围；当前候选仍待验收。
 
 [English](README.md) · [项目首页](../README.zh-CN.md) · [版本说明](releases/v0.7.0.md)
 

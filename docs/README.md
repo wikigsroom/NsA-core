@@ -2,12 +2,9 @@
 
 Current implementation: [OPT-14–31 completion batch](hall/completion-round-2026-12-02.md), [bilingual operations/capture guide](hall/completion-operations-2026-12-02.md), [0.7.0 notes](releases/v0.7.0.md). Device/deployment acceptance remains deferred.
 
+Historical implementation and execution: the [OPT-01–13 batch](hall/optimization-round-2026-12-02.md) and [12-01 execution record](hall/development-round-2026-12-01.md) retain their identities. Actual acceptance status is in the [delivery ledger](hall/delivery-ledger.md).
 
-[Current batch: two original games, bounded delivery/recovery, migrations, budgets and acceptance boundaries](hall/optimization-round-2026-12-02.md).
-
-Current implementation: [2026-12-02 complete optimization batch](hall/optimization-round-2026-12-02.md), [delivery ledger](hall/delivery-ledger.md). The [12-01 execution record](hall/development-round-2026-12-01.md) retains its own identity. Device acceptance and actual deployment are explicitly deferred by the user.
-
-Latest review: [system review after v0.6.1](hall/post-release-review-2026-12-02.md), covering nine requirements / 36 rules and OPT-14–31 with independent challenges. The [original optimization review](hall/optimization-review-2026-12-02.md) retains its older source scope; the current candidate remains unaccepted.
+Latest review: [system review after v0.7.0](hall/post-release-review-v0.7.0-2026-12-02.md), covering 13 requirements / 52 rules, independent challenges and follow-ups continuing at OPT-32. The remaining 77 requirements / 308 rules have not received the same-depth review at that snapshot. The [previous review](hall/post-release-review-2026-12-02.md) and [original optimization review](hall/optimization-review-2026-12-02.md) retain their older scopes; the current candidate remains unaccepted.
 
 [简体中文](README.zh-CN.md) · [Project home](../README.md) · [Release notes](releases/v0.7.0.md)
 

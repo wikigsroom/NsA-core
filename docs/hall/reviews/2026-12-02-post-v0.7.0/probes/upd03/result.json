@@ -1,0 +1,20 @@
+{
+  "unreferenced_A_collected": true,
+  "collection_trace": [
+    "validate:C:true",
+    "validate:B:true",
+    "put:A:repair_required:false",
+    "delete:A"
+  ],
+  "cancellation_propagated": true,
+  "initial_active": "C",
+  "second_rollback_candidate": "C",
+  "scope": "Compiles unchanged production ContentHealth.kt; Room, Android context, DAO and external validation are isolated stubs. Not a device test, durability test, policy/signature validation or save-compatibility certification.",
+  "monotonic_older_requirement_holds": false,
+  "all_save_and_rollback_references_retained": true,
+  "older_A_still_installed": true,
+  "monotonic_older_expected": "A",
+  "first_rollback_candidate": "B",
+  "invalid_B_skipped_to": "A",
+  "active_C_and_rollback_B_retained": true
+}

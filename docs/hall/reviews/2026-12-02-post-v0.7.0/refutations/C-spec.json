@@ -1,0 +1,267 @@
+{
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "reviewer_role": "independent_spec",
+  "scope": "Independent normative challenge of 11 first-pass candidates and two documentary questions. Revision is parent-supplied; no Git command was run. Only original requirement records, their evidence, and relevant source/specification were read; no other refutation or consolidated report was read.",
+  "findings": [
+    {
+      "id": "CAT-05-F01",
+      "decision": "retain",
+      "confidence": "high",
+      "reason": "The five-state requirement is explicit. A schema/UI vocabulary alone does not implement a state: evidence_for returns only verified rows, and the evaluator otherwise returns unverified. The experimental filter admitting unverified content is useful counterevidence to total loss of experimental access, but does not distinguish recorded experimental evidence from no evidence.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 228, "end": 228, "reason": "Mandatory distinct compatibility states."},
+        {"file": "services/catalog/compatibility.py", "start": 34, "end": 44, "reason": "Exact matching row is returned only for result=verified."},
+        {"file": "services/catalog/app.py", "start": 138, "end": 153, "reason": "No experimental-producing evaluator branch."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 124, "end": 130, "reason": "Experimental filter includes unverified, limiting the consequence."}
+      ],
+      "guards_and_prerequisites": ["Requires recorded experimental evidence for the relevant combination.", "Explicit internal scope/consent and download admission remain separate guards (services/catalog/app.py:265-284)."],
+      "accepted_claim": "Recorded experimental evidence cannot produce the required distinct experimental compatibility state.",
+      "excluded_claims": ["Experimental users cannot access any test content.", "Content authorization is bypassed or a game is falsely verified."],
+      "remaining_unverified": ["Actual Android rendering and physical gameplay; original synthetic controls were not rerun."],
+      "rule_verdict_implications": "CAT-05.01 remains partial at source level; P2 state/explanation defect, with no increase in severity."
+    },
+    {
+      "id": "CAT-05-F02",
+      "decision": "narrow",
+      "confidence": "high",
+      "reason": "Omission of RAM/Vulkan/features from evidence/cache equality is established, but the specifications do not require every measured field to match byte-for-byte. Declared minima intentionally accept ranges and feature supersets. ADR0014's explicit reviewed applicability rule is about reuse across distinct APKs; it cannot silently become an every-field equality rule for one APK. The retained issue is an undeclared applicability/cache scope, conditional on an omitted field being relevant to the evidence being reused.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 229, "end": 231, "reason": "Binds capability conditions and requires reassessment after relevant changes; does not prescribe equality for every field."},
+        {"file": "docs/engineering/decisions/0003-windows-build-and-device-capabilities.md", "start": 19, "end": 23, "reason": "Checks all declared release requirements and distinguishes minima from gameplay proof."},
+        {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 7, "end": 7, "reason": "Exact APK/execution binding is already required and implemented; cross-APK applicability rule has bounded scope."},
+        {"file": "services/catalog/compatibility.py", "start": 8, "end": 8, "reason": "Five equality fields omit the three identified measurements."},
+        {"file": "services/catalog/capability.py", "start": 5, "end": 22, "reason": "Declared RAM/Vulkan/features minima are enforced separately."},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt", "start": 7, "end": 10, "reason": "Cache uses the reduced equality set."}
+      ],
+      "guards_and_prerequisites": ["Exact release/APK/versionCode/registry/runtime/driver identity and the five selected capability fields must still match (compatibility.py:25-43).", "Changed capability must continue satisfying declared minima; the omitted condition must actually affect the tested applicability scope."],
+      "accepted_claim": "The implementation has no explicit applicability policy for these omitted measurements; relevant changes could retain an old evidence/cache result.",
+      "excluded_claims": ["Any change in RAM, Vulkan version or feature list necessarily invalidates otherwise applicable evidence.", "Exact APK binding is still missing.", "Physical incompatibility or authorization bypass was demonstrated."],
+      "remaining_unverified": ["A concrete changed condition outside a reviewed applicable evidence range; physical reachability with unchanged driver/OS identity."],
+      "rule_verdict_implications": "Do not use field omission alone to mark CAT-05.02/.04 contradicted. Record a conditional applicability/cache policy gap; a universal every-field-exact requirement is unsupported. P2 only if relevant scope loss is established."
+    },
+    {
+      "id": "CAT-05-F03",
+      "decision": "narrow",
+      "confidence": "high",
+      "reason": "The local override obligation applies to the user-visible compatibility/action result. List merging has no local overlay; detail handles only slot membership. However, the explicit ADR requirement to reject a missing compiled slot before creating a resource task is satisfied by enqueue's full trust.slot check and server grant recheck. Full local launch validation also exists. Therefore this is delayed explanation/reclassification, not a missing execution barrier.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 230, "end": 230, "reason": "Requires conservative local hard-capability override."},
+        {"file": "docs/engineering/decisions/0005-client-guardrails-and-cache.md", "start": 5, "end": 5, "reason": "Requires update action before task creation; later task guard is material counterevidence."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 187, "end": 204, "reason": "List copies service evaluation into displayed/persisted summaries."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 219, "end": 224, "reason": "Detail locally checks only slot-ID membership."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 245, "end": 258, "reason": "Signed manifest, full slot check and grant precede durable task."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 365, "end": 370, "reason": "Policy, slot and measured minima guard actual launch."}
+      ],
+      "guards_and_prerequisites": ["A locally incompatible slot/profile/module/shader combination must reach the browsing path.", "Honest verified evidence bound to the exact APK/registry makes an optimistic profile mismatch less likely; unverified/missing-slot paths remain relevant."],
+      "accepted_claim": "Browsing can delay local incompatibility classification or the correct update action until enqueue/preflight.",
+      "excluded_claims": ["An incompatible runtime can launch because local checks are absent.", "A missing compiled slot creates a durable resource task.", "The entire service minimum checker is missing."],
+      "remaining_unverified": ["Exact-APK device/UI result and the practical frequency of a conflicting service/display combination."],
+      "rule_verdict_implications": "CAT-05.03 remains partial only for displayed result/action reconciliation. P2 bounded UX/state defect; preserve the implemented enqueue/launch guards in the verdict."
+    },
+    {
+      "id": "CAT-05-F04",
+      "decision": "narrow",
+      "confidence": "high",
+      "reason": "Keeping offline metadata and historical compatibility evidence is not itself prohibited. A generic 403/404 need not invalidate gameplay evidence, and ordinary unlisting deliberately preserves some owned grants. The stronger case is a serious block already accepted locally: updatePolicies does not reconcile displayed compatibility, and cached detail fallback retains its old label/action. Launch still checks the known block.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 231, "end": 231, "reason": "Requires reassessment/explanation when evidence conditions cease applying."},
+        {"file": "docs/engineering/06-services-api.md", "start": 61, "end": 63, "reason": "Separates recommendation from authorization and ordinary unlisting from serious blocking."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 232, "end": 233, "reason": "All ordinary detail exceptions can return cached detail unchanged except cached=true."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 304, "end": 324, "reason": "Accepted policy is persisted without a compatibility-label reconciliation."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 258, "end": 267, "reason": "Cached compatibility and installed continue action are rendered."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 329, "end": 332, "reason": "Known serious block independently prevents launch."}
+      ],
+      "guards_and_prerequisites": ["Cached verified metadata and an accepted known serious block for the same release, with no execution-identity invalidation.", "Server visibility/grant checks and local launch policy remain effective."],
+      "accepted_claim": "A known blocked release can retain a current-looking cached support label/continue action instead of explaining the block at read time.",
+      "excluded_claims": ["Every HTTP refusal requires deleting historical compatibility evidence.", "Offline metadata retention or ordinary-unlisting continuation is a defect.", "Authorization or the block's launch guard can be bypassed."],
+      "remaining_unverified": ["Android UI/cache scenario was not executed; no physical launch-through-block result is claimed."],
+      "rule_verdict_implications": "Keep P2 only for known-block presentation/cache reconciliation. Do not generalize CAT-05.04 to all refusals or conflate historical compatibility with entitlement."
+    },
+    {
+      "id": "CAT-05-F05",
+      "decision": "retain",
+      "confidence": "high",
+      "reason": "This is a direct player read-action requirement, not merely an admin evidence-storage requirement. evidence_id and evaluated_at do not provide tested range/date, and an empty known_limitations array cannot explain recorded limitations. The admin-only endpoint is an appropriate privilege boundary but cannot satisfy player detail's openEvidence requirement.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 231, "end": 231, "reason": "Detail must expose limitations and recent validation range."},
+        {"file": "docs/engineering/06-services-api.md", "start": 61, "end": 61, "reason": "Verified label requires readable scope, evidence ID, date and limitations."},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 65, "end": 65, "reason": "Player detail explicitly has openEvidence command."},
+        {"file": "services/catalog/app.py", "start": 147, "end": 152, "reason": "Verified output has only evidence ID; no validation range/date and limitations forced empty."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 539, "end": 539, "reason": "Compatibility chip has empty action and no evidence-range rendering."},
+        {"file": "services/catalog/app.py", "start": 381, "end": 386, "reason": "Evidence read requires operational privilege and record access."}
+      ],
+      "guards_and_prerequisites": ["Player opens a release with matched verified evidence.", "A redacted player summary could satisfy the requirement; private raw QA objects need not become public."],
+      "accepted_claim": "The player cannot inspect the range/date/limitations behind the verified label through the implemented detail flow.",
+      "excluded_claims": ["The admin evidence endpoint should be opened to installation tokens.", "Stored QA evidence is absent or its gameplay conclusions are false."],
+      "remaining_unverified": ["Actual player UI was not run; this is a static absent action/data conclusion."],
+      "rule_verdict_implications": "CAT-05.04 remains partial for player explanation; P2 mandatory read-action gap."
+    },
+    {
+      "id": "NFR-01-F01",
+      "decision": "narrow",
+      "confidence": "medium",
+      "reason": "The synchronous full-file hash in GameActivity.onCreate is certain, and :game isolation does not turn it into worker-thread work. Its classification under the exact term 包校验 is less certain: PKG describes downloaded manifest/object/file verification, while this checks a bundled runtime component immediately before native loading. No reviewed definition explicitly resolves that boundary. Retain the source fact and potential optimization; do not turn the ambiguous scope into a proven numerical performance failure.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 1339, "end": 1339, "reason": "UI-thread package-validation prohibition; no explicit bundled-library scope definition."},
+        {"file": "docs/product/产品需求细则.md", "start": 580, "end": 580, "reason": "PKG's concrete verification description concerns release manifest, objects, chunks and extracted files."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt", "start": 46, "end": 66, "reason": "Valid activity creation synchronously checks bundled library bytes before native activity creation."},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "start": 13, "end": 13, "reason": "File hashing is a complete synchronous read loop."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 169, "end": 177, "reason": "Earlier preflight already runs on IO, but does not remove the final synchronous check."}
+      ],
+      "guards_and_prerequisites": ["Valid authenticated launch reaches GameActivity; the check is an integrity guard and must remain enforced.", "Impact depends on actual native-library size, storage/cache state and measured activity creation time."],
+      "accepted_claim": "There is synchronous bundled-runtime integrity work on the game activity UI thread; moving or preparing it safely is a bounded performance opportunity.",
+      "excluded_claims": ["Measured stall, ANR, p95 violation or hall cold-start failure.", "Background preflight is absent.", "Deleting the final integrity check is an acceptable fix."],
+      "remaining_unverified": ["Whether the mandatory package-validation term includes this bundled component; library/hash timing on the exact APK/device."],
+      "rule_verdict_implications": "NFR-01.03 violation is conditional on that scope interpretation; otherwise classify as optimization. NFR-01.01 remains unverified, with no numerical failure inferred."
+    },
+    {
+      "id": "NFR-01-F02",
+      "decision": "narrow",
+      "confidence": "high",
+      "reason": "An explicit pre-entry cover removal is not visible, but the rule requires releasing unused large images/animations, not unconditionally disposing every small size-constrained cover. Featured requests a 156dp cover in a constrained box. Retained decoded bytes, dependency lifecycle behavior and memory pressure were not measured. Composition retention alone therefore does not establish the rule's large/unused trigger or a resource failure.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 1340, "end": 1340, "reason": "Release obligation is specifically for unused large images/animations."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 458, "end": 463, "reason": "Cover supplies a constrained display box to AsyncImage."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 481, "end": 486, "reason": "Featured cover is requested at 156dp height, not demonstrably an unconstrained large decode."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 383, "end": 388, "reason": "Launch overlays a dialog without an explicit cover-removal branch."},
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 95, "end": 101, "reason": "Lifecycle-aware recomposer is counterevidence to assuming stopped animations keep running."}
+      ],
+      "guards_and_prerequisites": ["A remote cover has actually loaded and remains referenced during handoff.", "A mandatory violation additionally needs evidence that the retained object is an unused large allocation/animation covered by the rule."],
+      "accepted_claim": "Explicit cover reclamation before handoff is an optional optimization to evaluate if retained memory is material.",
+      "excluded_claims": ["Every retained cover violates NFR-01.04.", "OOM, continuously running stopped animations, large original-size decoding or measured game-memory regression."],
+      "remaining_unverified": ["Actual retained decoded bytes, lifecycle/dependency release timing and whether any retained image qualifies as unused and large."],
+      "rule_verdict_implications": "Do not mark NFR-01.04 partial solely from missing explicit disposal. Keep a conditional optimization/measurement item; no established mandatory source defect."
+    },
+    {
+      "id": "NFR-01-OPT01",
+      "decision": "retain",
+      "confidence": "high",
+      "reason": "The proposed optional classification survives refutation. consentLock spans authenticated HTTP; resume/record acquire the same lock, and initialization/runtime preparation await them. This proves critical-path coupling only when enabled uploads overlap those paths. The request executes on IO, mutex acquisition suspends a coroutine, and no reverse lock dependency or target measurement was established.",
+      "evidence": [
+        {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 19, "end": 19, "reason": "Reporting is independently optional and initially off."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt", "start": 72, "end": 81, "reason": "Flush holds consentLock over an authenticated HTTP request."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt", "start": 19, "end": 41, "reason": "Resume and record acquire the same lock; consent withdrawal is part of its purpose."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 149, "end": 161, "reason": "Initialization awaits resume before marking ready."},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 205, "end": 208, "reason": "Runtime-prepared diagnostic is awaited before connect."},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Api.kt", "start": 130, "end": 136, "reason": "Actual network execution is on Dispatchers.IO."}
+      ],
+      "guards_and_prerequisites": ["Explicit metrics opt-in, nonempty eligible outbox, and overlapping flush/readiness or runtime work in the process.", "Disabled/empty/no-overlap cases remove the trigger; changes must preserve withdrawal-of-consent correctness."],
+      "accepted_claim": "Optional observation upload can delay readiness or runtime coordination through a shared lock.",
+      "excluded_claims": ["Proven main-thread networking, deadlock, all-user latency regression, p95 failure or a default-on privacy violation."],
+      "remaining_unverified": ["Occurrence rate, upload overlap duration and target latency impact."],
+      "rule_verdict_implications": "Retain as optional performance optimization, not a mandatory NFR-01.01/.03 violation. Numerical targets stay unverified."
+    },
+    {
+      "id": "NFR-05-F01",
+      "decision": "retain",
+      "confidence": "high",
+      "reason": "A frozen plan does not freeze the five ordinary input paths during assemble. Calculations consume earlier reads; archival copy/hash reopens those paths later. The immutability and artifact-identity promises require the report's results to describe its retained inputs. A concurrent exporter/operator is a real precondition, so this is a conditional reproducibility defect, not a formula defect or automatic admission bypass. The existing benign probe imports the actual module and schedules only the copy boundary; it was inspected, not rerun.",
+      "evidence": [
+        {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 23, "end": 23, "reason": "Requires frozen measurement plan, actual observations and bound artifact identity; report is not acceptance."},
+        {"file": "docs/hall/completion-operations-2026-12-02.md", "start": 120, "end": 124, "reason": "Declares immutable original-input evidence bundle and independent human admission."},
+        {"file": "devtools/hall_perf.py", "start": 154, "end": 176, "reason": "Reads plan/capture/frame input into values used for calculations."},
+        {"file": "devtools/hall_perf.py", "start": 202, "end": 217, "reason": "Subsequently copies ordinary paths, hashes copied bytes and builds report from earlier values; acceptance remains pending."},
+        {"file": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/nfr05-input-snapshot-race.py", "start": 17, "end": 21, "reason": "Original probe loads the actual devtools/hall_perf.py module."},
+        {"file": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/nfr05-input-snapshot-race.py", "start": 65, "end": 94, "reason": "Only schedules copy boundary and then replays retained inputs through ordinary assembler."}
+      ],
+      "guards_and_prerequisites": ["An input path changes after consumption and before its archival copy; stable input paths avoid the mismatch.", "The tool always emits pending_human_review; manual trace/input review and formal evidence admission remain separate."],
+      "accepted_claim": "Metrics and valid artifact hashes can refer to different versions of a concurrently replaced input, breaking bundle reproducibility.",
+      "excluded_claims": ["Wrong normative FPS formulas or plan exclusions.", "Observed production corruption, malicious actor, physical performance failure, false formal verified promotion or completed acceptance."],
+      "remaining_unverified": ["Real occurrence frequency; no new experiment or independent probe execution was performed in this pass."],
+      "rule_verdict_implications": "Retain conditional P2 tooling/artifact-identity gap. NFR-05.02 partial is bounded to reproducibility, not failure of plan freezing itself; physical NFR-05 acceptance stays unverified."
+    },
+    {
+      "id": "APP-06-F01",
+      "decision": "retain",
+      "confidence": "high",
+      "reason": "A placeholder-only search field is a direct mismatch with frozen C05, even if a screen reader can announce its current text and the submit icon. The three actual callers do not add a stable field label. The strongest basis is the explicit component contract preserved by ADR0014, rather than inferring a failed whole accessibility flow from APP-06's broad wording.",
+      "evidence": [
+        {"file": "docs/design/obsidian-portrait/05-components-copy.md", "start": 13, "end": 13, "reason": "C05 explicitly requires an accessible label beyond a placeholder."},
+        {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 15, "end": 15, "reason": "Frozen design remains authoritative."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 455, "end": 455, "reason": "Field has only placeholder; search name labels a separate submit action."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 201, "end": 201, "reason": "Discover uses shared field without added label."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 218, "end": 218, "reason": "Library uses shared field without added label."},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 242, "end": 244, "reason": "Search-page title is not an associated editable-field label."},
+        {"file": "docs/design/obsidian-portrait/06-accessibility.md", "start": 33, "end": 33, "reason": "Actual TalkBack behavior explicitly requires separate physical-device verification."}
+      ],
+      "guards_and_prerequisites": ["Input is nonempty or restored; placeholder ceases to supply a visible purpose label.", "Current query and submit action remain available; component failure is narrower than whole-flow accessibility."],
+      "accepted_claim": "Shared search control lacks the persistent field-purpose label explicitly required by C05.",
+      "excluded_claims": ["Search cannot be performed.", "TalkBack was tested and failed, or all basic flows are inaccessible."],
+      "remaining_unverified": ["Exact-APK semantics tree, actual TalkBack announcement and device/font layout behavior."],
+      "rule_verdict_implications": "Retain P2 component/accessibility contract gap supporting partial APP-06.03; do not claim measured TalkBack failure or full APP-06 failure."
+    },
+    {
+      "id": "OPS10-F01",
+      "decision": "narrow",
+      "confidence": "high",
+      "reason": "Publication creates App-update revision 1 and advances its candidate, but its audit contains no concrete revision; creating/changing a policy snapshot similarly mutates revisioned records. Those are strong cases under the before/after requirement. Conversely, release/App-update signing reads approved immutable payload bytes and does not mutate that target: its digest/key/target are meaningful identity, and a fictitious before/after transition must not be invented. Whether a read-only signing event must additionally carry observed aggregate revision is an event-specific documentary policy question.",
+      "evidence": [
+        {"file": "docs/product/产品需求细则.md", "start": 1318, "end": 1318, "reason": "Requires revision-bearing audit for publication and signing."},
+        {"file": "docs/engineering/05-data-state.md", "start": 79, "end": 79, "reason": "Audit data baseline names before/after revisions."},
+        {"file": "services/catalog/app.py", "start": 104, "end": 107, "reason": "Common audit records only input expected_revision."},
+        {"file": "services/catalog/app.py", "start": 443, "end": 446, "reason": "Publication creates update and changes candidate, then audits a request without revision."},
+        {"file": "services/signing/main.py", "start": 96, "end": 99, "reason": "Signer audit has exact payload digest/key but null expected revision."},
+        {"file": "services/signing/main.py", "start": 122, "end": 130, "reason": "Ordinary signing reads approved bytes and audits without mutating signed target."},
+        {"file": "services/catalog/policy.py", "start": 50, "end": 62, "reason": "Unchanged policy returns old envelope; only new/changed policy advances sequence and creates/changes snapshot."}
+      ],
+      "guards_and_prerequisites": ["Authorized successful App-update publication, or policy signing that actually creates/changes a snapshot.", "Read-only/repeated signing still records actor, target, reason, request ID and exact byte digest/key. Authorization and key isolation remain enforced."],
+      "accepted_claim": "Mutation-producing publication/new-policy audit omits the concrete revision association required by the data baseline.",
+      "excluded_claims": ["Every signing event creates a before/after target transition.", "Immutable payload digest provides no audit value.", "Unauthorized signing, private-key exposure or signing of arbitrary unapproved bytes."],
+      "remaining_unverified": ["Accepted policy for observed revisions versus not-applicable revisions on nonmutating signing events; actual production signer deployment was not checked."],
+      "rule_verdict_implications": "Retain P2 audit-completeness gap for mutation-producing paths. Treat extra observed-revision requirements on read-only signing as clarification, not a proven mutation/audit-security failure."
+    }
+  ],
+  "document_questions": [
+    {
+      "id": "DOC-READY-MAPPING",
+      "decision": "retain_document_question",
+      "confidence": "high",
+      "reason": "Private .ready.json writes three fields while normative ReadyMarker requires eleven. The explicit private-adapter decision and schema branch concern installation journals, not READY. An explicit mapping/approved scope exception was not found in those relevant documents. This is documentary contract alignment; the complete installation manifest/index and activation consumers prevent inferring unsafe activation from field count alone.",
+      "evidence": [
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 188, "end": 188, "reason": "Private marker writes release_id, manifest_sha256 and file_count."},
+        {"file": "docs/engineering/contracts/local-records.schema.json", "start": 44, "end": 57, "reason": "ReadyMarker requires eleven fields with no additional properties."},
+        {"file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md", "start": 23, "end": 25, "reason": "Explicit adapter mapping is for Android installation journals."},
+        {"file": "docs/engineering/contracts/README.md", "start": 12, "end": 12, "reason": "Contract extension likewise names journal adapter only."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt", "start": 18, "end": 45, "reason": "Consumer binds marker to manifest/index and checks indexed files, with optional full hashing."},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 199, "end": 207, "reason": "Activation rechecks installation and commits ready/active pointer together."}
+      ],
+      "resolution": "Document a versioned private READY adapter and field provenance, or explicitly adopt the normative ReadyMarker format. Do not declare PKG-06 unsafe solely from schema/field difference.",
+      "excluded_claims": ["A half-installed or unauthenticated package can activate.", "Actual corruption/power-loss/device failure was observed."],
+      "rule_verdict_implications": "Documentation/mapping question, separately tracked from the 11 findings; no PKG-06 product failure established here."
+    },
+    {
+      "id": "DOC-COLD-START-SAMPLES",
+      "decision": "retain_document_question",
+      "confidence": "high",
+      "reason": "Engineering table says at least 20 samples for cached startup and first catalogue; AC-N01 says at least 30 independent samples. These minima are uneven but jointly satisfiable: at least 30 satisfies both. A 20-sample run alone cannot satisfy AC-N01. Neither document is a measurement result, and no actual current run is judged here.",
+      "evidence": [
+        {"file": "docs/engineering/08-quality-governance.md", "start": 74, "end": 75, "reason": "Engineering minima are 20 for both latency measures."},
+        {"file": "docs/product/开发计划与验收矩阵.md", "start": 160, "end": 160, "reason": "AC-N01 explicitly requires 30 independent startup/catalogue samples."},
+        {"file": "docs/product/产品需求细则.md", "start": 1337, "end": 1338, "reason": "Targets and sample/environment disclosure are mandatory; absent reference/samples does not permit pass claims."}
+      ],
+      "resolution": "Use at least 30 independent samples per AC-N01 and align the engineering text. No approval or measurement is needed to resolve this minimum conservatively.",
+      "excluded_claims": ["The two documents cannot both be satisfied.", "A measured p95 failure or current acceptance pass has been established."],
+      "rule_verdict_implications": "Documentation consistency item, not an NFR-01 source defect; device performance acceptance remains deferred/unverified."
+    }
+  ],
+  "searched": [
+    {"paths": ["AGENTS.md", "CLAUDE.md", "../AGENTS.md", "nxnative/AGENTS.md", "docs/product/README.md", "docs/engineering/README.md"], "patterns": ["review/development constraints and baseline precedence"], "result": "Read relevant guidance; no app edits, Git, browser, virtualization or device action."},
+    {"paths": ["docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/CAT-05.json", "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/NFR-01.json", "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/NFR-05.json", "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/APP-06.json", "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/OPS-10.json", "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/PKG-06.md"], "patterns": ["findings, original per-requirement Markdown, normative references and documentary questions"], "result": "All 11 original candidate IDs considered; no other refutation or consolidated report accessed."},
+    {"paths": ["services/catalog/compatibility.py", "services/catalog/capability.py", "services/catalog/app.py", "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt", "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt"], "patterns": ["CAPABILITY_KEYS|experimental|evidence_for|meetsMinimum|trust.slot|compiled_slot_missing|compatibilityCacheIdentity"], "result": "Exact APK/execution binding and later enqueue/launch guards found; browsing overlays and relevant capability applicability distinguished."},
+    {"paths": ["android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "services/catalog/app.py", "docs/engineering/06-services-api.md"], "patterns": ["openEvidence|evidence_id|known_limitations|blocked|cached"], "result": "No player evidence-range action; known-block display reconciliation absent, but launch/grants remain guarded."},
+    {"paths": ["android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "docs/product/产品需求细则.md"], "patterns": ["sha256|包校验|主线程|dispose|evict|ImageLoader|AsyncImage|launching|Cover"], "result": "UI-thread bundled hash and retained composition identified; broad timing/large-image claims not established."},
+    {"paths": ["android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt", "android/app/src/main/java/org/nsa/hall/data/Api.kt", "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt", "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt"], "patterns": ["consentLock|flush|resume|record|Dispatchers.IO|operationLock"], "result": "Optional shared-lock/network wait established; no main-thread network or demonstrated deadlock/latency breach."},
+    {"paths": ["devtools/hall_perf.py", "docs/hall/completion-operations-2026-12-02.md", "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/nfr05-input-snapshot-race.py", "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/nfr05-input-snapshot-race-verified/result.json"], "patterns": ["assemble|read_json|csv_rows|copyfile|file_digest|pending_human_review"], "result": "Actual module has read/copy temporal gap; original benign synthetic probe inspected only, not executed."},
+    {"paths": ["android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "docs/design/obsidian-portrait/05-components-copy.md", "docs/design/obsidian-portrait/06-accessibility.md"], "patterns": ["SearchField|OutlinedTextField|semantics|label|contentDescription|CompositionLocalProvider|C05"], "result": "Placeholder-only shared field and explicit stronger component obligation found; no device/TalkBack claim."},
+    {"paths": ["services/catalog/app.py", "services/catalog/db.py", "services/signing/main.py", "services/catalog/policy.py", "docs/engineering/05-data-state.md", "docs/engineering/contracts/operations-extension.schema.json"], "patterns": ["audit|expected_revision|publishAppUpdate|payload_sha256|policy_snapshot|revision"], "result": "Separated revision-changing publication/new policy from nonmutating immutable-payload signing; digest is meaningful counterevidence to loss of byte identity."},
+    {"paths": ["docs/engineering/contracts/local-records.schema.json", "docs/engineering/contracts/README.md", "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md", "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt", "docs/engineering/08-quality-governance.md", "docs/product/开发计划与验收矩阵.md"], "patterns": ["ReadyMarker|ready.json|adapter|journal_schema|AC-N01|20|30"], "result": "Two bounded documentary questions retained separately; consumer guards and jointly satisfiable sample minimum recorded."}
+  ],
+  "not_checked": [
+    "No application, contract, design or acceptance-ledger edits; only these C-spec review artifacts were written.",
+    "No Git operation, tests, new probes, builds, network requests, signing request, service/database mutation, browser, USB/device, deployment, Docker, WSL, VM or emulator.",
+    "Original first-pass synthetic artifacts were read as historical evidence, not rerun or promoted to independent current execution.",
+    "No consolidated report or other reviewers' refutations read; no scope beyond 11 candidates and two documentary questions.",
+    "Exact-APK TalkBack, performance timing, cover memory, physical capability variants, gameplay/input/audio/save/reload/G0 and production deployment remain deferred/unverified.",
+    "No broad security, license, Git-history, production-readiness or whole-requirement acceptance conclusion follows from this pass."
+  ]
+}

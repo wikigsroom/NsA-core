@@ -1,0 +1,34 @@
+{
+  "review_source": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "release_tag": "v0.7.0",
+  "release_source": "2cd581af9156dd66da65caad1b9d604884c65725",
+  "intended_deep_requirements": [
+    "UPD-03",
+    "UPD-05",
+    "CAT-05",
+    "CAT-01",
+    "NFR-06",
+    "OPS-08",
+    "NFR-01",
+    "NFR-05",
+    "PKG-06",
+    "APP-06",
+    "OPS-10",
+    "SAVE-05",
+    "NFR-10"
+  ],
+  "intended_rules": 52,
+  "not_checked_deep": 77,
+  "device": "deferred_by_user",
+  "deployment": "deferred_by_user",
+  "specification_sha256": {
+    "docs/product/产品需求细则.md": "5536e7695c8fc7e79a8e284b29a166a425c2abde40d5aab99586c0494ede7d04",
+    "docs/product/页面与交互验收规格.md": "8b970e5dff56a84a69153cb5d7e6c3a02c3ef3e87f14029d6ceda601de6c9f3e",
+    "docs/engineering/decisions/0014-health-admission-signing-and-operations.md": "6f712cfef8386286cb5d53a10e69da0c8ee1806f978ca8e007b50da60f074b4c",
+    "docs/hall/completion-round-2026-12-02.zh-CN.md": "64c8979206853fc8d5b2732862f0a11acf90c2d901db42ee3d1715c90654a364"
+  },
+  "notes": [
+    "Source review only; published v0.7.0 and native candidates remain unchanged.",
+    "Per-requirement agents and independent code/spec challenges per the installed compliance instructions. Original slash-command runner is not installed in this Codex environment; agent orchestration and JSON record validation use available tools."
+  ]
+}

@@ -1,0 +1,437 @@
+{
+  "requirement_id": "UPD-03",
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "document_refs": [
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 1067,
+      "end": 1078,
+      "quote": "### UPD-03 · P0\n\n新版准备失败仍可使用未撤回的旧版；安装和首启健康检查结束前保留已承诺的恢复条件，不因空间紧张偷偷删除唯一可运行版本。\n\n责任：Android / 发布服务。页面：[S26](../design/obsidian-portrait/03-screen-specs.md#s26)、[S31](../design/obsidian-portrait/03-screen-specs.md#s31)。\n\n| 规则 | 必须满足的行为 |\n| --- | --- |\n| UPD-03.01 | 新包下载、校验、准备或首次运行失败时保留旧有效版及恢复引用。 |\n| UPD-03.02 | 旧版未阻断且当前模块/存档兼容时允许继续，不强迫完成失败更新才能用。 |\n| UPD-03.03 | 释放空间需用户明确选择且说明失去何种回退条件，不能静默删唯一可用版。 |\n| UPD-03.04 | 健康结果绑定本次版本，不把旧版已可玩记录当作新版已验证。 |"
+    },
+    {
+      "file": "docs/engineering/README.md",
+      "start": 3,
+      "end": 3,
+      "quote": "2026-12-02 补全批次优先约束：[ADR 0014](decisions/0014-health-admission-signing-and-operations.md)、[OPT-14～31 实施说明](../hall/completion-round-2026-12-02.zh-CN.md)、[操作手册](../hall/completion-operations-2026-12-02.md)。当前 Android 0.4.0 / code 4、Room 4、投影 schema 3、接口扩展 1.3.0；旧轮次文字保留其历史范围，不提升验收状态。"
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "start": 5,
+      "end": 5,
+      "quote": "Content health is local recovery evidence, distinct from formal playable/performance admission. A normal exited session must have real first-frame, native save and compatible committed-save evidence; the player must explicitly confirm reaching an operable scene without a blocking error. The confirmation binds session, manifest, exact APK, registry and save group. A first frame alone never promotes health. Rollback rechecks the signed policy, current compiled slot and full resource integrity. Cleanup preserves the active release, current/pending sessions and journals, one compatible healthy rollback version and save/backup references. It cannot remove the sole usable old copy before current health."
+    },
+    {
+      "file": "docs/hall/completion-round-2026-12-02.zh-CN.md",
+      "start": 34,
+      "end": 36,
+      "quote": "“管理游戏 → 确认当前版本在本机可用”需要刚完成的正常会话及其原生存档。第一次点击前应实际到达可操作场景、操作并保存、正常退出，确认没有阻断问题。确认只建立本机恢复依据，不代替正式 30 分钟测试、输入/音画、读档和性能验收。\n\n回退按安装时间寻找适合当前 App、当前存档组且本地确认过的旧版本。文件、策略或内置运行组件不满足时跳过该候选；无法确认可用旧版本时保留资源。清理是显式操作；备份仍引用的版本不会自动删除。玩家删除整个游戏资源仍默认保留存档。"
+    },
+    {
+      "file": "docs/hall/completion-round-2026-12-02.md",
+      "start": 36,
+      "end": 36,
+      "quote": "Rollback searches locally confirmed compatible older versions under the current APK/registry, rechecks every file and policy, then backs up current saves before switching the active pointer. Collection is explicit and protects the active version, one usable compatible predecessor, pending journals/transfers/saves and every retained save/backup reference. When old-version conditions cannot be established, resources stay available for recovery. Deleting game resources still retains saves by default."
+    },
+    {
+      "file": "docs/engineering/04-transfer-install-save.md",
+      "start": 74,
+      "end": 76,
+      "quote": "下载完整新版到新release目录，运行钉住旧版。激活前取得同游戏修改锁，活动会话未结束则等待。新版本健康至少有进入真实可操作场景、无阻断运行错误和存档兼容记录；首帧只表示呈现，不自动释放回退资源。\n\n回退同时要求旧内容、内置模块/驱动和兼容存档/备份；条件不足保留数据并提示选择，不能静默降级新版存档。首版完整包更新/修复，不宣称二进制差分。普通下架不删安装；阻断按可信策略限制下一次启动。"
+    }
+  ],
+  "rules": [
+    {
+      "id": "UPD-03.01",
+      "verdict": "implemented",
+      "confidence": "high",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 245,
+          "end": 262,
+          "reason": "新 manifest/空间/授权确认后创建独立 TransferRecord，不改旧 activeRelease。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 122,
+          "end": 150,
+          "reason": "不同 release 使用独立 target/staging；重试保存 previous journal 与 previous_active_release_id，不删除其他 release。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 153,
+          "end": 207,
+          "reason": "逐文件展开/摘要/READY/目录同步后才激活；有存档时先核对组或声明的兼容来源并备份；activate 只 upsert 新安装并切指针。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt",
+          "start": 27,
+          "end": 57,
+          "reason": "未验证草稿不激活；发布与恢复前校验候选；DB_ACTIVATED 不重新激活旧日志版本；清理同 release replaced 前要求有效 target，其他 release 不在删除范围。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 209,
+          "end": 276,
+          "reason": "冷启动发现 .previous 与 .json、逐条验证所有权，失败保留警告；取消保留唯一 replaced 副本，历史日志先退役。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+          "start": 90,
+          "end": 123,
+          "reason": "显式 GC 要求当前版健康、无运行/传输/安装/存档操作并全量校验，保留 active、一个有效候选及 save/backup 引用；健康前不能触发清理。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 145,
+          "end": 162,
+          "reason": "初始化先按租约对账会话，空闲才恢复安装和存档，再执行存储对账；当前批次未用 UI 完成代替健康。"
+        }
+      ],
+      "paths_walked": [
+        "HallApp 下载确认 → HallRepository.enqueue → 独立 TransferRecord → TransferRunner.perform → 校验完整 archive → operationLock/requireIdle → Installation.install → prepareActivation → SaveManager.backupUnderOperationLock → InstallCommit.recover → activate。",
+        "下载/校验/展开失败 → TransferRunner.run catch → reclaimFailed 仅处理 CREATED/EXTRACTED staging → transferFailure；旧 active 与独立 release 根不修改。",
+        "首次运行失败 → SessionController.finish(failed/crashed/cancelled) 不调用健康晋级；ContentHealth.collect 由 healthy(current) 拒绝。",
+        "冷启动 → reconcileStoppedSessionsUnderOperationLock → Installation.recover(.previous/.json) → validateJournal → finish/abandon/reclaimDraft → StorageReconciliation.reconcile。",
+        "同 release repair 的 old-replaced/candidate-published/database-committed/DB_ACTIVATED/CLEANED 边界：日志保留，valid(target/staging/replaced) 选择完整副本；DB_ACTIVATED 仅清临时，不重切 active。",
+        "GC 中断：先将非 retained 安装标为 repair_required/healthy=false，再删除目录及行；此过程中 retained 的 active/候选/save/backup 根不进入删除循环。后续显式 collect 可以再次处理残留行；未声称真实 fsync/断电测试已通过。"
+      ],
+      "searched": [
+        {
+          "pattern": "releaseRoot\\(|versions/|deleteInstall|deleteResources|collect\\(|healthy\\s*=|content-health",
+          "paths": [
+            "android/app/src/main"
+          ],
+          "result": "生产 release 删除仅见显式 ContentHealth.collect 与 HallRepository.deleteResources；安装清理仅处理本任务 staging/replaced/download。未发现低空间自动删正常历史 release 的路径。"
+        },
+        {
+          "pattern": "previous|recover|abandon|reclaimDraft|save_backup_for|previous_active_release_id",
+          "paths": [
+            "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+            "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt"
+          ],
+          "result": "逐阶段恢复、重试历史、取消和备份路径均已读；不是按函数名称推断恢复。"
+        }
+      ],
+      "open_questions": []
+    },
+    {
+      "id": "UPD-03.02",
+      "verdict": "partial",
+      "confidence": "high",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 263,
+          "end": 268,
+          "reason": "当前有效版继续游戏与下载更新独立；失败更新不会仅在 UI 上强制替换继续入口。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 329,
+          "end": 372,
+          "reason": "启动使用本地 active 安装；只阻断 verifying/installing，失败/暂停下载不强迫完成。签名、已知 blocked 策略、编译 slot、能力与 READY 校验保留；允许 offline 的内容可在刷新策略失败时继续。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+          "start": 69,
+          "end": 86,
+          "reason": "回退按当前 APK/registry 本地健康、存档组和完整安装有效性过滤，无效候选跳过且 CancellationException 重新抛出；但遍历所有非 active 安装，没有排除比 active 更晚安装的版本。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 424,
+          "end": 436,
+          "reason": "回退要求空闲/无 pending，选候选后再完整校验、恢复存档、备份，最后事务记录 from/to 并切 active；没有更旧版本选择参数。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 279,
+          "end": 285,
+          "reason": "唯一回退操作调用 rollback(selected)，没有指定 A/B/C 的版本选择器。"
+        }
+      ],
+      "paths_walked": [
+        "游戏库/详情继续游戏 → startGame → HallModel.launch/SessionController.beginLaunch → preflightUnderOperationLock → 当前 active 安装；失败下载 state=failed 不命中 verifying/installing 限制。",
+        "回退按钮 → HallRepository.rollback → ContentHealth.rollbackCandidate → healthy → validateInstalledUnderOperationLock → StorageReconciliation.installationProblem(full=true)/签名/策略/Trust.slot/能力 → 下一个候选或返回；返回后再校验、先备份、事务切指针。",
+        "三代版本 A(t1), B(t2), C(t3) 均健康且同组：active C 首次选 B；切到 B 后第二次选 C，A 仍有有效安装却无法由此入口到达。该序列由编译未修改 ContentHealth.kt 的隔离主机探针复核。",
+        "当前存档组取 save-index，否则取 active manifest；不同组、旧 APK/registry 健康证据、损坏文件或 blocked 策略的候选不直接切换。"
+      ],
+      "searched": [
+        {
+          "pattern": "rollbackCandidate|rollback\\(|sortedByDescending|installed|activeRelease",
+          "paths": [
+            "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+            "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+            "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+            "android/app/src/main/java/org/nsa/hall/data/Database.kt"
+          ],
+          "result": "只有一个生产候选选择器和一个单参数回退入口；DAO 按 installed DESC 列出全部安装，没有 older-than-active 条件、游标或可选 release 参数。"
+        },
+        {
+          "pattern": "compatib|save-index|requireLaunchPolicy|installedPayload",
+          "paths": [
+            "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+            "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+            "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+            "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+            "android/app/src/main/java/org/nsa/hall/security/PolicyState.kt"
+          ],
+          "result": "已读正常继续、安装兼容、回退组筛选与策略刷新/累积阻断；不能将谨慎跳过不兼容组合误报为缺陷。"
+        }
+      ],
+      "open_questions": [
+        "更早版本的人工选择是否属于另一个尚未实现入口？本源码全目录搜索未发现；若存在外部入口且正式支持，应由独立复核提供。"
+      ]
+    },
+    {
+      "id": "UPD-03.03",
+      "verdict": "implemented",
+      "confidence": "high",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 279,
+          "end": 292,
+          "reason": "旧资源 GC 由玩家点击“清理不再引用的旧版本”才调用；存储页只提供管理入口和可重建临时清理。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 403,
+          "end": 403,
+          "reason": "删除整个游戏另有明确“资源会被移除，之后可重新下载”的确认；默认保留存档与本地备份，取消保留有不可撤销警示。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+          "start": 90,
+          "end": 113,
+          "reason": "无空闲、待恢复安装、待传输/存档或当前未健康时停止 GC；全量验证当前并保留 candidate、save-index 来源、每个本地 backup.json 来源。无法确认旧候选或备份不可读时停止。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+          "start": 115,
+          "end": 123,
+          "reason": "只删除不在 retained 的安装，先写 repair_required 记录，实际删除失败不会报释放成功。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 374,
+          "end": 392,
+          "reason": "整个游戏删除仅走独立显式接口，并要求该游戏空闲/无 pending；存档与备份只有 keepSaves=false 才删。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 117,
+          "end": 123,
+          "reason": "空间不足写等待 storage；没有通过删旧 release 换取空间。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt",
+          "start": 14,
+          "end": 28,
+          "reason": "后台维护只恢复/取消安装、清日志，不调用旧版本 GC。"
+        }
+      ],
+      "paths_walked": [
+        "管理页显式 GC → requireIdle(含 RuntimeLease) → 拒绝 activeTransfer/Installation.hasPending/pending-save → healthy(current)/full validation → retained active + candidate + save-index + backup.json → 仅非引用记录进入删除。",
+        "backupUnderOperationLock → createExportUnderOperationLock → 索引 source_release_id 写入 backup.json → 原子 rename 到玩家备份目录；collect 读取该目录每一 .nsa-save.zip 的 backup.json。不可读记录在删除循环之前使整次清理失败。",
+        "存档导入 → pending-save 阻断 GC → SaveManager.importVerified/SaveSwap.publish/recover 保留原档或完整已索引新档；初始化恢复后 GC 读取最终 save-index，不能直接把 before-import 当成无引用临时清掉。",
+        "删除整个游戏 → 独立确认 modal → deleteResources(keepSaves 默认 true)；这属于玩家明确放弃已安装资源，不是低空间静默回收。",
+        "中断于 GC 标记/删除/删行之间：只有非引用根受影响，保留根未进入循环；真实文件系统断电持久性未执行。"
+      ],
+      "searched": [
+        {
+          "pattern": "ContentHealth\\(|collect\\(|deleteResources|deleteRecursively|removeOwnedTree",
+          "paths": [
+            "android/app/src/main"
+          ],
+          "result": "ContentHealth.collect 只有管理页显式入口；MaintenanceWorker 没有后台历史 release 收集。所有历史资源删除入口已检查。"
+        },
+        {
+          "pattern": "source_release_id|before-rollback|before-upgrade|backup.json|pending-save|import-journal",
+          "paths": [
+            "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+            "android/app/src/main/java/org/nsa/hall/transfer/SaveSwap.kt",
+            "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+            "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+            "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt"
+          ],
+          "result": "已读备份创建/归属、导入事务和本地收集引用；实际备份来源来自 backup.json，不从文件名猜测。"
+        }
+      ],
+      "open_questions": [
+        "F-UPD-03-01 的方向错误会让 GC 把较新非 active 安装当作回退候选。本条所要求的显式操作和不静默删除唯一可用版仍有保护；该候选是否满足“older predecessor”另在同一 finding 内复核，未据此声称必然数据丢失。"
+      ]
+    },
+    {
+      "id": "UPD-03.04",
+      "verdict": "implemented",
+      "confidence": "high",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 19,
+          "end": 22,
+          "reason": "安装主键为 gameId/releaseId，healthy 默认 false，SessionRecord 记录精确 release。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 239,
+          "end": 265,
+          "reason": "本会话事件按 id/generation/seq 校验；native save-index 写当前运行 release、session、原生提交序列与该 manifest 的存档组。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 315,
+          "end": 322,
+          "reason": "只有正常 ended 会话在记录 return_to_hall 后 stage 健康候选；失败、崩溃、取消不经过此调用。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+          "start": 21,
+          "end": 66,
+          "reason": "候选绑定 release、manifest SHA、当前 APK SHA/versionCode/registry、session、save revision；须 first_frame/interactive/save/exit/return 并匹配 native save-index。玩家确认时要求仍 active 同 release、相同身份、full 安装校验和同存档组/同 revision，非空存档文件摘要；事务只晋级此安装及此 release fact。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+          "start": 69,
+          "end": 74,
+          "reason": "健康读取必须是 ready+healthy 且精确 release fact 对应同 manifest/APK/registry；旧版本布尔值或历史事实不能单独满足。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "start": 85,
+          "end": 89,
+          "reason": "appBuildId 哈希实际已安装 sourceDir APK，registryHash 哈希 assets 原始注册表，不用源码版本名代替。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 199,
+          "end": 207,
+          "reason": "新 release 使用默认 healthy=false；只在同 release/同 manifest 已有安装时保留原记录，不复制其他 release 健康。"
+        }
+      ],
+      "paths_walked": [
+        "SessionController.acceptEvent(native save_committed) → save-index 当前 session/release/group → finish(ended) → recordSessionDiagnostic(return_to_hall) → stageUnderOperationLock；所有早退条件已读。",
+        "玩家确认 modal → ContentHealth.confirm → requireIdle/同 active/同 session/同 manifest+APK+registry/全量文件/同 save revision+group/非空存档 → Room transaction 写该 release 健康，删候选。",
+        "rollbackCandidate/collect → healthy(record) → 精确安装主键与 fact + 当前 APK/registry；升级后新 release 不继承旧版可玩记录。",
+        "Installation.activate(existing same release) 仅允许相同 manifest SHA；新 release 构造 InstallRecord 默认不健康。"
+      ],
+      "searched": [
+        {
+          "pattern": "healthy\\s*=\\s*true|content-health-candidate|content-health:",
+          "paths": [
+            "android/app/src/main"
+          ],
+          "result": "唯一生产健康晋级位于 ContentHealth.confirm；stage 只候选，安装、修复、存储对账不会把新版本直接晋级。"
+        },
+        {
+          "pattern": "saveSeq|save-index|stageUnderOperationLock|recordSessionDiagnostic",
+          "paths": [
+            "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+            "android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt",
+            "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+            "android/app/src/main/java/org/nsa/hall/data/Database.kt"
+          ],
+          "result": "已沿持久 native save-index、session trace 和确认读链核对，未把首帧或 UI 退出单独当作健康。"
+        },
+        {
+          "pattern": "aNormalSavedSessionOnlyCreatesAHealthCandidateUntilPlayerConfirmation",
+          "paths": [
+            "android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt"
+          ],
+          "result": "47–62 行是已有候选/未晋级仪器测试；本次只审读，未声称执行。"
+        }
+      ],
+      "open_questions": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-UPD-03-01",
+      "priority": "P2",
+      "title": "连续回退会重新选中较新版，使更旧的有效恢复版本不可达",
+      "trigger": "本地安装 A(t1)、B(t2)、C(t3)，在同一当前 APK/registry 下都有健康事实，存档组相同且内容/模块/策略有效。当前 C 首次回退到 B 后，再点“回退到本地可用的旧版本”。",
+      "consequence": "第二次选择 C 而不是仍有效的 A，随后可在 B/C 间循环。玩家想继续回到更早的 A 时，当前单按钮流程做不到；提示却仍声称切换了旧版本。这里不声称 C 必然损坏、不声称发生存档丢失。相同选择器也用于清理的回退候选，应在修正时统一方向。",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+          "start": 76,
+          "end": 86,
+          "reason": "仅排除 active 并按 installed 降序取第一个有效安装；没有 record.installed < active.installed 或等价版本方向过滤。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 58,
+          "end": 59,
+          "reason": "installs(game) 返回全部版本，按 installed DESC；DAO 不提前限制为 active 的前驱。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 424,
+          "end": 436,
+          "reason": "rollback 直接采用该候选切换，没有 release 参数或历史遍历游标。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 283,
+          "end": 284,
+          "reason": "唯一回退按钮没有版本选择器，成功提示固定说已切换旧版本。"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+          "start": 98,
+          "end": 103,
+          "reason": "清理复用同一选择器，未建立独立的 older-predecessor 定义。"
+        }
+      ],
+      "spec_basis": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 1076,
+          "end": 1076,
+          "quote": "| UPD-03.02 | 旧版未阻断且当前模块/存档兼容时允许继续，不强迫完成失败更新才能用。 |"
+        },
+        {
+          "file": "docs/hall/completion-round-2026-12-02.zh-CN.md",
+          "start": 36,
+          "end": 36,
+          "quote": "回退按安装时间寻找适合当前 App、当前存档组且本地确认过的旧版本。文件、策略或内置运行组件不满足时跳过该候选；无法确认可用旧版本时保留资源。清理是显式操作；备份仍引用的版本不会自动删除。玩家删除整个游戏资源仍默认保留存档。"
+        },
+        {
+          "file": "docs/hall/completion-round-2026-12-02.md",
+          "start": 36,
+          "end": 36,
+          "quote": "Rollback searches locally confirmed compatible older versions under the current APK/registry, rechecks every file and policy, then backs up current saves before switching the active pointer. Collection is explicit and protects the active version, one usable compatible predecessor, pending journals/transfers/saves and every retained save/backup reference. When old-version conditions cannot be established, resources stay available for recovery. Deleting game resources still retains saves by default."
+        }
+      ],
+      "classification": "source_defect",
+      "validation": {
+        "kind": "isolated_host_probe_of_unchanged_production_source",
+        "source_file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt",
+        "artifacts": [
+          "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/upd03/Probe.kt",
+          "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/upd03/result.json"
+        ],
+        "observed": "C → candidate B；active 改为 B → candidate C，A 仍安装。无效 B 可跳过到 A；取消正常传播。常规 collect 保留当前/回退/save 来源。",
+        "limits": "使用实际未修改 ContentHealth.kt 编译，Android Context/Room/DAO/外部验证为隔离 stub，仅证明选择逻辑及所列引用控制，不证明真实签名、策略、文件完整性、SQLite 事务或断电恢复；独立 code/spec refutation 待父审查。"
+      },
+      "possible_refutation": [
+        "如果正式语义允许回退到任意非 active 版本，应先解释两份 completion 文档明确的 older versions / 旧版本 / predecessor，并同步修订规范；不能用方法名替代该语义。",
+        "若存在正式玩家可达的按 release 选择 A 的另一个入口，本 finding 的“不可达”后果需收窄；当前 main 源码搜索仅发现单参数 rollback 和一个按钮。",
+        "C 仍是健康兼容内容，可安全切换这一点限制严重度；缺陷是回退方向和恢复选择，不是已证明的数据损坏。"
+      ]
+    }
+  ],
+  "not_checked": [
+    "其他 12 项一级需求不属于本 agent 负责范围；未扩展为 UPD-04/应用 APK 更新专项审查。",
+    "未操作 USB/真机、浏览器、Docker/WSL/VM；未启动服务、未修改产品源码、未提交或推送。",
+    "本地 save/backup 引用的恢复链已审读，但未执行手机上的双版本实际游玩、重读档、实际策略/模块/驱动更换与 fsync/断电故障注入。",
+    "独立反证由父审查后续安排，本 agent 未再调度其他 agent。"
+  ],
+  "unverified": [
+    "F-UPD-03-01 已通过本 agent 的源码追踪和隔离 actual-source 主机探针，尚无独立 code/spec challenge；应按第一轮候选 finding 处理。",
+    "ADR0014/completion 文档明确的真机与部署验收延后保持原状；不能把缺少设备证据改写为缺少源码。",
+    "主机探针的 Android/Room/验证依赖均为 stub，其通过不能提升产品可玩性或断电可靠性验收。"
+  ]
+}

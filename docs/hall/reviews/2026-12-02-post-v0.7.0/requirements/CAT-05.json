@@ -1,0 +1,759 @@
+{
+  "requirement_id": "CAT-05",
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "document_refs": [
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 222,
+      "end": 231,
+      "quote": "本机状态至少区分“已验证可玩、实验运行、未验证、不支持、需要更新 App”；必须绑定内容版本、运行模块、驱动与设备条件，而非只按手机品牌判断。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 228,
+      "end": 228,
+      "quote": "兼容结果最少区分 verified、experimental、unverified、unsupported、app_update_required。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 229,
+      "end": 229,
+      "quote": "结果绑定 release、App 构建、模块、驱动、GPU/系统及能力条件，不能只按手机品牌判定。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 230,
+      "end": 230,
+      "quote": "未命中规则默认 unverified；服务结果仍由本地硬能力检查覆盖，二者冲突保守处理。"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "start": 231,
+      "end": 231,
+      "quote": "证据失效或设备条件改变后重新判定；详情可查看限制及最近验证范围。"
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "start": 7,
+      "end": 7,
+      "quote": "Formal compatibility evidence binds the exact APK hash (`app_build_id`), versionCode, runtime registry and the release's execution slot/driver. Legacy evidence stays historical and does not automatically acquire these fields. An unrelated registry change alone is not evidence of a regression; reuse across distinct APKs requires an explicit reviewed applicability record rather than a permissive wildcard. Android supplies actual installed APK identity; capability strings remain declarations, not content authorization."
+    },
+    {
+      "file": "docs/hall/completion-round-2026-12-02.zh-CN.md",
+      "start": 12,
+      "end": 12,
+      "quote": "正式证据对应精确 APK SHA-256、versionCode、注册表、slot、runtime 指纹和实际使用驱动；不完整/旧证据不自动变成当前已验证"
+    },
+    {
+      "file": "docs/hall/completion-round-2026-12-02.zh-CN.md",
+      "start": 44,
+      "end": 44,
+      "quote": "适配缓存另外绑定实际 APK、注册表、设备驱动能力和执行绑定。身份变化时，缓存目录／详情／游戏库的旧结论降为待验证；已安装旧发行不能借用最新目录发行的已验证标签。离线存量资源的启动仍按已有签名和策略检查，不据此伪造新的正式证据。"
+    },
+    {
+      "file": "docs/engineering/06-services-api.md",
+      "start": 61,
+      "end": 61,
+      "quote": "App 版本、注册表摘要与设备能力均是声明信息，用于推荐，不是授权依据。download-session 创建时重新核验发行范围、模块映射、精确清单与策略；篡改一个 GPU 字段不能获得内容权限或修改签名包。verified 标签必须有可读测试范围、证据 ID、日期和已知限制。"
+    },
+    {
+      "file": "docs/product/页面与交互验收规格.md",
+      "start": 65,
+      "end": 65,
+      "quote": "executeResolvedPrimary；openManage；openEvidence"
+    },
+    {
+      "file": "docs/engineering/decisions/0005-client-guardrails-and-cache.md",
+      "start": 5,
+      "end": 5,
+      "quote": "The catalogue's default filter shows evidence for the current device. Every fetched page is evaluated against the actual capability and APK registry; an explicit experimental filter exposes invited test content. Search revisions discard superseded responses. A missing compiled slot leads to an App update action before a resource task is created. Authorization is checked again before the durable task is written."
+    }
+  ],
+  "rules": [
+    {
+      "id": "CAT-05.01",
+      "verdict": "partial",
+      "confidence": "high",
+      "evidence": [
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "start": 47,
+          "end": 55,
+          "reason": "The contract defines all five required statuses."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 138,
+          "end": 153,
+          "reason": "Actual evaluation emits only four of them."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 530,
+          "end": 539,
+          "reason": "UI can render all five but cannot receive experimental from current evaluator."
+        },
+        {
+          "file": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json",
+          "start": 6,
+          "end": 27,
+          "reason": "Normal HTTP controls distinguish no evidence/experimental/verified creation, but experimental is collapsed."
+        }
+      ],
+      "paths_walked": [
+        "POST createCompatibilityEvidence -> contract validation -> permission/reference/artifact checks -> create recorded row -> compatibility.evidence_for -> Platform.compatibility -> evaluateCompatibility.",
+        "GET catalogue -> frozen_summary (unverified) -> Android refresh -> evaluateCompatibility -> raw label/filter.",
+        "GET detail -> Platform.summary -> Android detail evaluation -> Compatibility renderer; grant accepts unverified only with internal scope plus explicit experimental consent."
+      ],
+      "searched": [
+        {
+          "pattern": "experimental|result.*verified|evidence_for",
+          "paths": [
+            "services/catalog",
+            "services/tests",
+            "android/app/src/main"
+          ],
+          "result": "Only evidence_for result==verified returns a row; no service branch assigns experimental. Schema/UI and download admission mention it."
+        }
+      ],
+      "open_questions": [
+        "Whether experimental evidence should require the exact same identity completeness as verified is a separate contract decision; the probe supplies the complete identity already."
+      ]
+    },
+    {
+      "id": "CAT-05.02",
+      "verdict": "partial",
+      "confidence": "medium",
+      "evidence": [
+        {
+          "file": "services/catalog/compatibility.py",
+          "start": 11,
+          "end": 43,
+          "reason": "Full manifest runtime fingerprint plus exact release/APK/code/registry/slot/driver and five capability fields are enforced."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "start": 87,
+          "end": 108,
+          "reason": "APK bytes and registry bytes are hashed; custom execution driver bytes are read and checked; ambiguous driver selection is omitted conservatively."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt",
+          "start": 19,
+          "end": 22,
+          "reason": "Installed predecessor cannot borrow the latest release label."
+        },
+        {
+          "file": "android/app/src/test/java/org/nsa/hall/CompatibilityCacheTest.kt",
+          "start": 12,
+          "end": 30,
+          "reason": "Read tests for old installed release, cache downgrade, key-order and APK/registry/driver changes."
+        },
+        {
+          "file": "services/catalog/compatibility.py",
+          "start": 8,
+          "end": 8,
+          "reason": "The exact-match field list omits ram_bytes, vulkan_api, and features."
+        },
+        {
+          "file": "services/catalog/compatibility.py",
+          "start": 34,
+          "end": 43,
+          "reason": "Evidence is reused when the five selected fields match."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt",
+          "start": 7,
+          "end": 10,
+          "reason": "The persistent cache fingerprint uses the same reduced capability set."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "start": 19,
+          "end": 29,
+          "reason": "All three omitted fields are actually measured and sent."
+        },
+        {
+          "file": "services/catalog/capability.py",
+          "start": 5,
+          "end": 22,
+          "reason": "The separate manifest minimum enforces declared RAM/Vulkan/features; it does not assert the tested evidence scope."
+        },
+        {
+          "file": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json",
+          "start": 69,
+          "end": 104,
+          "reason": "8 to 4 GiB RAM, Vulkan 1.3 to 1.1, and removing shaderInt64 each retain verified; changed API below minimum is unsupported."
+        }
+      ],
+      "paths_walked": [
+        "Evidence create -> validate_verified_identity -> runtime_fingerprint stamped by service -> related_rows scoped to release -> exact combination match.",
+        "DeviceCapabilities.read -> native system-driver probe -> Trust.appBuildId/registryHash/executionBindings -> compatibilityContext -> service evidence match.",
+        "hall_native collector -> compiled identity verification -> driver bytes and registry -> final APK verifier; Android trust.slot -> bootstrap get_info -> profile/module/core/shader comparisons.",
+        "Installed GameRecord -> Featured/CompactGame -> cardSupportState(activeRelease) -> conservative unverified for predecessor.",
+        "Fixed custom runtime -> compiled runtime_env -> DM_HALL_BINDING -> custom initialization failure aborts before system fallback."
+      ],
+      "searched": [
+        {
+          "pattern": "CAPABILITY_KEYS|compatibilityCacheIdentity|ram_bytes|vulkan_api|features",
+          "paths": [
+            "services/catalog/compatibility.py",
+            "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt",
+            "services/catalog/capability.py",
+            "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt"
+          ],
+          "result": "Three fields are measured/transmitted and supported by minimum checks, but absent from both matching and cache keys."
+        },
+        {
+          "pattern": "runtime_fingerprint|app_build_id|runtime_bindings|driver_digest",
+          "paths": [
+            "services/catalog",
+            "android/app/src/main",
+            "services/tests/test_completion_round.py"
+          ],
+          "result": "Exact execution binding implementation found; read current HTTP regression test lines107-127. No wildcard reuse of older APK evidence found."
+        }
+      ],
+      "open_questions": [
+        "Which non-key capability changes may reuse a tested scope needs an explicit applicability policy. The probe establishes the current behavior only; it does not prove physical devices with these changed declarations are equivalent or fail."
+      ]
+    },
+    {
+      "id": "CAT-05.03",
+      "verdict": "partial",
+      "confidence": "high",
+      "evidence": [
+        {
+          "file": "services/catalog/app.py",
+          "start": 140,
+          "end": 148,
+          "reason": "Minimum and app-code service checks precede evidence; missing evidence defaults unverified."
+        },
+        {
+          "file": "services/catalog/capability.py",
+          "start": 5,
+          "end": 22,
+          "reason": "All supported minimum-capability fields fail closed when absent or lower."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 222,
+          "end": 223,
+          "reason": "Missing slot ID gets a local detail override."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 187,
+          "end": 204,
+          "reason": "Each catalogue page merges evaluator compatibility directly, with no local slot/profile/minimum overlay."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 216,
+          "end": 224,
+          "reason": "Detail only checks runtime_slot_id presence after copying service compatibility."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "start": 114,
+          "end": 126,
+          "reason": "The full local profile/module/shader/driver/library checks exist in trust.slot but are not invoked by refresh/detail."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 245,
+          "end": 258,
+          "reason": "trust.slot is first invoked when the user confirms enqueue; a grant is checked before persisting the task."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 343,
+          "end": 369,
+          "reason": "Measured minimum-capability checks run at installed validation/preflight, not at list/detail display."
+        },
+        {
+          "file": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json",
+          "start": 53,
+          "end": 59,
+          "reason": "Missing runtime binding causes service unverified rather than app_update_required."
+        }
+      ],
+      "paths_walked": [
+        "evaluateCompatibility -> Platform.compatibility -> meets_minimum -> evidence_for; no evidence, malformed exact identity, absent/ambiguous bindings return unverified.",
+        "refresh -> merge evaluated compatibility -> visibleCatalogue; no full local hard check on this path.",
+        "detail -> service evaluate -> only slot-ID membership override; full trust.slot and meetsMinimum reached later via enqueue/preflight.",
+        "grant -> capability context owner/expiry/release/APK/code/registry checks -> current rights/visibility -> compatibility -> explicit internal consent; claims are not sole authorization."
+      ],
+      "searched": [
+        {
+          "pattern": "meetsMinimum\\(|trust\\.slot\\(|compiled_slot_missing",
+          "paths": [
+            "android/app/src/main/java/org/nsa/hall"
+          ],
+          "result": "Minimum checks found only in installed validation/preflight; complete slot check at enqueue/runtime/cache-root; detail only checks slot ID; no list local reclassification."
+        },
+        {
+          "pattern": "capability_context|visible\\(|experimental_acknowledged",
+          "paths": [
+            "services/catalog/app.py"
+          ],
+          "result": "Read context ownership/expiry/exact identity and rights rechecks at download creation lines265-284. Public/internal negative controls remain closed."
+        }
+      ],
+      "open_questions": [
+        "No physical unsupported-device UI run was authorized; the local display gap is established statically and is bounded by existing later enqueue/launch guards."
+      ]
+    },
+    {
+      "id": "CAT-05.04",
+      "verdict": "partial",
+      "confidence": "high",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 114,
+          "end": 128,
+          "reason": "Startup execution identity changes invalidate summaries, detail, base catalogue and saved query snapshots."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt",
+          "start": 13,
+          "end": 16,
+          "reason": "Downgrade removes old evidence and changes status to unverified."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 43,
+          "end": 55,
+          "reason": "With existing cache, initialization refreshes policies instead of fetching a fresh catalogue."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 114,
+          "end": 128,
+          "reason": "Compatibility cache downgrade depends only on changed execution identity."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 232,
+          "end": 233,
+          "reason": "All detail exceptions, including authoritative HTTP refusal, return the old cached detail without changing compatibility."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 304,
+          "end": 324,
+          "reason": "Accepted blocked policy is persisted without reconciling catalogue/game compatibility labels."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 124,
+          "end": 131,
+          "reason": "The default playable filter uses raw compatibility.status, with no known-policy override."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 258,
+          "end": 264,
+          "reason": "Detail displays the cached support chip together with a continue-game action."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 329,
+          "end": 332,
+          "reason": "A known block independently prevents launch, bounding the consequence."
+        },
+        {
+          "file": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json",
+          "start": 129,
+          "end": 132,
+          "reason": "The live service hides blocked detail with 404 and returns no evaluations; public actors also cannot evaluate internal releases."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 147,
+          "end": 152,
+          "reason": "A verified response exposes evidence_id but no test range/date, and known_limitations is always empty."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 240,
+          "end": 248,
+          "reason": "ReleaseDetail has no redacted evidence summary."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 381,
+          "end": 386,
+          "reason": "The evidence endpoint requires operational read privilege."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 251,
+          "end": 269,
+          "reason": "The complete player detail renders no evidence-range action or evidence summary."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 539,
+          "end": 539,
+          "reason": "Compatibility's chip onClick is empty and it renders only status plus known_limitations."
+        },
+        {
+          "file": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json",
+          "start": 112,
+          "end": 127,
+          "reason": "The player receives 403 from evidence GET and ReleaseDetail keys contain no evidence scope/date."
+        }
+      ],
+      "paths_walked": [
+        "initialize -> capability/execution cache key -> transactionally downgrade all saved representations -> restored catalogue/library.",
+        "cached startup -> updatePolicies only -> policy facts persisted -> list reads raw support status; detail HTTP404/403 -> catchall returns old cached verified detail.",
+        "detail -> Compatibility -> known_limitations strings only; empty onClick; no player evidence read call.",
+        "player evidence GET -> admin role boundary -> 403; no public equivalent in route table."
+      ],
+      "searched": [
+        {
+          "pattern": "evidence_id|evaluated_at|openEvidence|getCompatibilityEvidence|scene_plan|验证范围",
+          "paths": [
+            "android/app/src/main",
+            "services/catalog",
+            "docs/engineering/contracts/openapi.json",
+            "docs/engineering/contracts/extensions-v1.1.json"
+          ],
+          "result": "No player evidence fetch or scope/date renderer found. Only admin evidence GET and server-generated evaluation timestamps."
+        },
+        {
+          "pattern": "compatibility-cache-identity|invalidateCachedCompatibility|updatePolicies|cached",
+          "paths": [
+            "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+            "android/app/src/main/java/org/nsa/hall/MainActivity.kt"
+          ],
+          "result": "Identity downgrade exists; authoritative detail refusals use the same cached fallback as network errors; accepted policies do not reconcile displayed compatibility."
+        }
+      ],
+      "open_questions": [
+        "New exact failed evidence is currently skipped in favor of older verified evidence (probe lines105-110). No explicit supersession/revocation rule was found, so this is recorded as an open governance decision rather than a mandatory defect.",
+        "Evidence has no explicit expiry field/age policy in the inspected contract. No arbitrary TTL requirement or claim of expired physical evidence was invented."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "CAT-05-F01",
+      "priority": "P2",
+      "title": "Exact experimental evidence never produces experimental compatibility",
+      "trigger": "QA records result=experimental for the same release/APK/registry/slot/driver/capability combination and the player evaluates that release.",
+      "consequence": "The response is indistinguishable from a combination with no run evidence (unverified/current_combination_not_verified). The required experimental state is present in schema/UI vocabulary but unreachable from the service evaluator.",
+      "evidence": [
+        {
+          "file": "services/catalog/compatibility.py",
+          "start": 25,
+          "end": 44,
+          "reason": "Matching rows only return when result == verified; experimental and failed rows are ignored."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 138,
+          "end": 153,
+          "reason": "All status-producing branches are app_update_required, unsupported, verified, or unverified."
+        },
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "start": 1172,
+          "end": 1178,
+          "reason": "The evidence submission contract explicitly accepts experimental."
+        },
+        {
+          "file": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json",
+          "start": 6,
+          "end": 27,
+          "reason": "The no-evidence and exact-experimental controls both return unverified, while exact verified evidence returns verified."
+        }
+      ],
+      "spec_basis": [
+        "CAT-05.01",
+        "docs/product/产品需求细则.md:228"
+      ],
+      "classification": "mandatory_code_gap",
+      "validation": {
+        "kind": "synthetic_host_http_and_static_call_chain",
+        "result": "Reproduced through normal evidence-upload, evidence-create, and evaluate endpoints; all test objects are synthetic.",
+        "artifact": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json"
+      },
+      "possible_refutation": [
+        "An explicit approved replacement for CAT-05.01 that collapses experimental into unverified would change the requirement. No such replacement was found; the completion docs still claim distinct experimental states.",
+        "The UI has an experimental label and filter, but these consume the evaluator output and do not create an experimental result."
+      ]
+    },
+    {
+      "id": "CAT-05-F02",
+      "priority": "P2",
+      "title": "Evidence matching and cache identity discard three recorded capability fields",
+      "trigger": "Keep release/APK/versionCode/registry/slot/driver and the five CAPABILITY_KEYS equal, but change ram_bytes, vulkan_api, or features while still meeting the release's declared minimum.",
+      "consequence": "The service reuses the old verified evidence_id, and the Android cache identity also remains equal for those capability-only changes. The demonstrated gap is condition attribution, not proof of physical failure or content authorization bypass.",
+      "evidence": [
+        {
+          "file": "services/catalog/compatibility.py",
+          "start": 8,
+          "end": 8,
+          "reason": "The exact-match field list omits ram_bytes, vulkan_api, and features."
+        },
+        {
+          "file": "services/catalog/compatibility.py",
+          "start": 34,
+          "end": 43,
+          "reason": "Evidence is reused when the five selected fields match."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt",
+          "start": 7,
+          "end": 10,
+          "reason": "The persistent cache fingerprint uses the same reduced capability set."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "start": 19,
+          "end": 29,
+          "reason": "All three omitted fields are actually measured and sent."
+        },
+        {
+          "file": "services/catalog/capability.py",
+          "start": 5,
+          "end": 22,
+          "reason": "The separate manifest minimum enforces declared RAM/Vulkan/features; it does not assert the tested evidence scope."
+        },
+        {
+          "file": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json",
+          "start": 69,
+          "end": 104,
+          "reason": "8 to 4 GiB RAM, Vulkan 1.3 to 1.1, and removing shaderInt64 each retain verified; changed API below minimum is unsupported."
+        }
+      ],
+      "spec_basis": [
+        "CAT-05.02",
+        "CAT-05.04",
+        "docs/product/产品需求细则.md:229",
+        "docs/product/产品需求细则.md:231"
+      ],
+      "classification": "capability_scope_gap",
+      "validation": {
+        "kind": "synthetic_host_http_plus_static_cache_analysis",
+        "result": "Reproduced with a fixture whose minimum only requires API31/arm64-v8a. Thus none of the three changed fields violated this manifest. Existing minimum-capability tests were read, not rerun. No physical device equivalence or regression was inferred.",
+        "artifact": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json"
+      },
+      "possible_refutation": [
+        "On real Android, Vulkan/features often correlate with the driver marker plus Build.FINGERPRINT; that narrows real-world reachability but does not add the omitted fields to the declared evidence or cache scope.",
+        "If reviewed applicability explicitly treats these condition changes as equivalent, the service needs that record. The reviewed documents do not state that blanket equivalence.",
+        "A manifest that declares the changed field as a minimum may already return unsupported; the finding is limited to combinations still satisfying the minimum."
+      ]
+    },
+    {
+      "id": "CAT-05-F03",
+      "priority": "P2",
+      "title": "List and detail do not apply the complete local hard-capability override",
+      "trigger": "The current APK lacks a release's compiled slot, or has the same slot ID with an incompatible profile/module/shader set; a service response is unverified or optimistic.",
+      "consequence": "Catalogue cards keep the service result, and detail only recognizes a missing slot ID. A known incompatible profile can therefore remain a download/support state until trust.slot throws at enqueue/preflight. A missing slot is shown as unverified in catalogue rather than immediately requiring an App update.",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 187,
+          "end": 204,
+          "reason": "Each catalogue page merges evaluator compatibility directly, with no local slot/profile/minimum overlay."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 216,
+          "end": 224,
+          "reason": "Detail only checks runtime_slot_id presence after copying service compatibility."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "start": 114,
+          "end": 126,
+          "reason": "The full local profile/module/shader/driver/library checks exist in trust.slot but are not invoked by refresh/detail."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 245,
+          "end": 258,
+          "reason": "trust.slot is first invoked when the user confirms enqueue; a grant is checked before persisting the task."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 343,
+          "end": 369,
+          "reason": "Measured minimum-capability checks run at installed validation/preflight, not at list/detail display."
+        },
+        {
+          "file": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json",
+          "start": 53,
+          "end": 59,
+          "reason": "Missing runtime binding causes service unverified rather than app_update_required."
+        }
+      ],
+      "spec_basis": [
+        "CAT-05.03",
+        "docs/product/产品需求细则.md:230",
+        "docs/engineering/decisions/0005-client-guardrails-and-cache.md:5"
+      ],
+      "classification": "mandatory_local_enforcement_gap",
+      "validation": {
+        "kind": "static_caller_callee_trace_with_http_negative_control",
+        "result": "Read refresh/detail callers, full trust.slot callee and both enqueue/preflight protections. No resource transfer or physical unsupported-device experiment was run. The claim is about display/reclassification and delayed rejection; later guards prevent an incompatible launch."
+      },
+      "possible_refutation": [
+        "An always-correct service may return unsupported for a declared minimum. CAT-05.03 separately requires local hard capability to override a conflict, so trusting that response does not implement the local boundary.",
+        "Exact APK/registry evidence makes an honest current verified/profile mismatch unlikely; the missing-slot and unverified-profile paths still have no complete local reclassification.",
+        "A future detail contract carrying full runtime/minimum facts and an actual local resolver would refute this observation; current detail only exposes runtime_slot_id."
+      ]
+    },
+    {
+      "id": "CAT-05-F04",
+      "priority": "P2",
+      "title": "An authoritative block or refusal can retain the cached verified label",
+      "trigger": "Cache a verified catalogue/detail for an installed game, then block the release or remove its access. On restart with unchanged execution identity, policy refresh learns the block; opening detail receives 404/403.",
+      "consequence": "The cached list/library can continue showing verified and the cached detail returns as a normal detail with cached=true and its previous verified status. Known policy blocks still stop launch and server grants still fail: this is stale support/recommendation, not an authorization bypass.",
+      "evidence": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 43,
+          "end": 55,
+          "reason": "With existing cache, initialization refreshes policies instead of fetching a fresh catalogue."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 114,
+          "end": 128,
+          "reason": "Compatibility cache downgrade depends only on changed execution identity."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 232,
+          "end": 233,
+          "reason": "All detail exceptions, including authoritative HTTP refusal, return the old cached detail without changing compatibility."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 304,
+          "end": 324,
+          "reason": "Accepted blocked policy is persisted without reconciling catalogue/game compatibility labels."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 124,
+          "end": 131,
+          "reason": "The default playable filter uses raw compatibility.status, with no known-policy override."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 258,
+          "end": 264,
+          "reason": "Detail displays the cached support chip together with a continue-game action."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 329,
+          "end": 332,
+          "reason": "A known block independently prevents launch, bounding the consequence."
+        },
+        {
+          "file": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json",
+          "start": 129,
+          "end": 132,
+          "reason": "The live service hides blocked detail with 404 and returns no evaluations; public actors also cannot evaluate internal releases."
+        }
+      ],
+      "spec_basis": [
+        "CAT-05.03",
+        "CAT-05.04",
+        "docs/product/产品需求细则.md:230",
+        "docs/product/产品需求细则.md:231",
+        "docs/engineering/decisions/0005-client-guardrails-and-cache.md:5"
+      ],
+      "classification": "cache_reconciliation_gap",
+      "validation": {
+        "kind": "static_android_trace_and_synthetic_service_block_control",
+        "result": "Confirmed server 404/empty-evaluation behavior through normal block API. Traced Android cache catch and label consumers; Android UI was not executed. No broader offline-availability or entitlement-bypass claim.",
+        "artifact": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json"
+      },
+      "possible_refutation": [
+        "Retaining cached descriptive metadata for offline browsing is intentional and permitted. This finding concerns retaining a current verified recommendation after an authoritative denial or a locally known serious block.",
+        "The cached-data warning informs users about freshness, and launch/grant protections work; these reduce severity but do not reclassify the verified label.",
+        "Ordinary unlisting with an owned unexpired grant differs from a serious block; the finding uses the latter and does not reject that documented exception."
+      ]
+    },
+    {
+      "id": "CAT-05-F05",
+      "priority": "P2",
+      "title": "Players cannot inspect the evidence range or date behind verified",
+      "trigger": "A player opens a release detail whose exact combination evaluated verified.",
+      "consequence": "The player sees a label and an empty limitations list but no evidence date, tested scene/duration/input/save range or working evidence action. The only evidence read endpoint is an admin endpoint and correctly rejects the installation token.",
+      "evidence": [
+        {
+          "file": "services/catalog/app.py",
+          "start": 147,
+          "end": 152,
+          "reason": "A verified response exposes evidence_id but no test range/date, and known_limitations is always empty."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 240,
+          "end": 248,
+          "reason": "ReleaseDetail has no redacted evidence summary."
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 381,
+          "end": 386,
+          "reason": "The evidence endpoint requires operational read privilege."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 251,
+          "end": 269,
+          "reason": "The complete player detail renders no evidence-range action or evidence summary."
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 539,
+          "end": 539,
+          "reason": "Compatibility's chip onClick is empty and it renders only status plus known_limitations."
+        },
+        {
+          "file": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json",
+          "start": 112,
+          "end": 127,
+          "reason": "The player receives 403 from evidence GET and ReleaseDetail keys contain no evidence scope/date."
+        }
+      ],
+      "spec_basis": [
+        "CAT-05.04",
+        "docs/product/产品需求细则.md:231",
+        "docs/engineering/06-services-api.md:61",
+        "docs/product/页面与交互验收规格.md:65"
+      ],
+      "classification": "mandatory_player_explanation_gap",
+      "validation": {
+        "kind": "synthetic_host_http_and_static_ui_trace",
+        "result": "Verified endpoint authorization with the installation token and read all detail/Compatibility rendering. This does not propose exposing private raw QA artifacts to players; a redacted summary/action could satisfy the requirement.",
+        "artifact": "docs/hall/reviews/2026-12-02-post-v0.7.0/probes/cat05-probe-result.json"
+      },
+      "possible_refutation": [
+        "A game description can manually contain limitations, but it is not tied by code to the matched evidence_id or latest test scope.",
+        "The admin evidence page exists for operators. It is not reachable as a player and does not satisfy the player detail contract."
+      ]
+    }
+  ],
+  "not_checked": [
+    "No USB/physical Android, virtualization, browser, deployments, source edits, commits or pushes.",
+    "No whole-suite rerun, native rebuild, new APK inspection, or performance/G0 acceptance. Existing relevant tests were read; one isolated synthetic HTTP probe was executed.",
+    "Other requirements, complete operational-role audit, rendering correctness, actual driver initialization/failure injection, memory-variant hardware behavior and input-device matrix are outside this checker."
+  ],
+  "unverified": [
+    "All Android UI/cache observations are static call-chain results, not a device/UI execution.",
+    "Synthetic evidence/APK hashes in the probe are fixtures; they certify no game playability or release eligibility.",
+    "Capability-field applicability and failed-evidence supersession need policy clarification; no physical or authorization exploit is claimed.",
+    "Independent code/spec refutation is delegated to the parent review workflow; this record is the initial dedicated checker result."
+  ]
+}

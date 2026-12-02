@@ -1,0 +1,134 @@
+{
+  "kind": "synthetic_host_http",
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "work": "output\\hall\\post-v0.7.0-review\\probes\\cat05-synthetic-fe6696f92c13",
+  "results": {
+    "no_evidence": {
+      "status": "unverified",
+      "reason_code": "current_combination_not_verified",
+      "evaluated_at": "2026-12-02T07:32:44.217518Z",
+      "known_limitations": [
+        "Actual gameplay and save/reload are not verified for this device."
+      ]
+    },
+    "exact_experimental_evidence": {
+      "status": "unverified",
+      "reason_code": "current_combination_not_verified",
+      "evaluated_at": "2026-12-02T07:32:44.278770Z",
+      "known_limitations": [
+        "Actual gameplay and save/reload are not verified for this device."
+      ]
+    },
+    "exact_verified_evidence": {
+      "status": "verified",
+      "reason_code": "device_evidence",
+      "evaluated_at": "2026-12-02T07:32:44.318455Z",
+      "known_limitations": [],
+      "evidence_id": "cat05-verified"
+    },
+    "different_apk": {
+      "status": "unverified",
+      "reason_code": "current_combination_not_verified",
+      "evaluated_at": "2026-12-02T07:32:44.334073Z",
+      "known_limitations": [
+        "Actual gameplay and save/reload are not verified for this device."
+      ]
+    },
+    "different_registry": {
+      "status": "unverified",
+      "reason_code": "current_combination_not_verified",
+      "evaluated_at": "2026-12-02T07:32:44.350490Z",
+      "known_limitations": [
+        "Actual gameplay and save/reload are not verified for this device."
+      ]
+    },
+    "different_version_code": {
+      "status": "unverified",
+      "reason_code": "current_combination_not_verified",
+      "evaluated_at": "2026-12-02T07:32:44.367390Z",
+      "known_limitations": [
+        "Actual gameplay and save/reload are not verified for this device."
+      ]
+    },
+    "missing_execution_binding": {
+      "status": "unverified",
+      "reason_code": "current_combination_not_verified",
+      "evaluated_at": "2026-12-02T07:32:44.380658Z",
+      "known_limitations": [
+        "Actual gameplay and save/reload are not verified for this device."
+      ]
+    },
+    "different_driver": {
+      "status": "unverified",
+      "reason_code": "current_combination_not_verified",
+      "evaluated_at": "2026-12-02T07:32:44.395300Z",
+      "known_limitations": [
+        "Actual gameplay and save/reload are not verified for this device."
+      ]
+    },
+    "different_ram": {
+      "status": "verified",
+      "reason_code": "device_evidence",
+      "evaluated_at": "2026-12-02T07:32:44.411579Z",
+      "known_limitations": [],
+      "evidence_id": "cat05-verified"
+    },
+    "different_vulkan": {
+      "status": "verified",
+      "reason_code": "device_evidence",
+      "evaluated_at": "2026-12-02T07:32:44.428233Z",
+      "known_limitations": [],
+      "evidence_id": "cat05-verified"
+    },
+    "different_features": {
+      "status": "verified",
+      "reason_code": "device_evidence",
+      "evaluated_at": "2026-12-02T07:32:44.446843Z",
+      "known_limitations": [],
+      "evidence_id": "cat05-verified"
+    },
+    "different_os": {
+      "status": "unverified",
+      "reason_code": "current_combination_not_verified",
+      "evaluated_at": "2026-12-02T07:32:44.472398Z",
+      "known_limitations": [
+        "Actual gameplay and save/reload are not verified for this device."
+      ]
+    },
+    "below_minimum_api": {
+      "status": "unsupported",
+      "reason_code": "minimum_capability",
+      "evaluated_at": "2026-12-02T07:32:44.487770Z",
+      "required_app_version_code": 1,
+      "known_limitations": []
+    },
+    "after_later_exact_failed_evidence": {
+      "status": "verified",
+      "reason_code": "device_evidence",
+      "evaluated_at": "2026-12-02T07:32:44.550455Z",
+      "known_limitations": [],
+      "evidence_id": "cat05-verified"
+    },
+    "player_evidence_get_status": 403,
+    "player_detail_keys": [
+      "chunk_index_bytes",
+      "description",
+      "download_bytes",
+      "file_index_bytes",
+      "game",
+      "game_version",
+      "input_modes",
+      "languages",
+      "manifest_sha256",
+      "offline_permitted",
+      "release_state",
+      "runtime_slot_id",
+      "unpacked_bytes",
+      "working_bytes"
+    ],
+    "public_internal_catalogue": [],
+    "public_internal_evaluations": [],
+    "blocked_detail_status": 404,
+    "blocked_evaluations": []
+  }
+}

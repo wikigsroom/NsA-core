@@ -5,9 +5,9 @@
 
 [Current source 0.4.0 / code 4: health/rollback, exact compatibility, isolated signing, offline notices and operations](completion-round-2026-12-02.md). [Concrete operator/capture commands](completion-operations-2026-12-02.md). [Previous 0.3.0 batch](optimization-round-2026-12-02.md) retains its historical scope.
 
-Current behavior and operating commands: [completion batch](completion-round-2026-12-02.md) and [operations/capture guide](completion-operations-2026-12-02.md). The [previous batch](optimization-round-2026-12-02.md) retains its historical scope. The user deferred new-device acceptance and actual deployment; existing media identifies its historical APK.
+The user deferred new-device acceptance and actual deployment; existing media identifies its historical APK.
 
-The [latest system review](post-release-review-2026-12-02.md) follows nine requirements / 36 rules with independent challenges and 18 follow-up items across health/rollback, compatibility, authorization, signing, experience and operations.
+The [post-v0.7.0 system review](post-release-review-v0.7.0-2026-12-02.md) follows 13 requirements / 52 rules with independent challenges and follow-ups continuing at OPT-32. The remaining 77 requirements / 308 rules have not received the same-depth review. The [previous report](post-release-review-2026-12-02.md) retains its source scope.
 
 [简体中文](README.zh-CN.md) · [Project README](../../README.md) · [All documentation](../README.md) · [Actual media](../media/README.md)
 

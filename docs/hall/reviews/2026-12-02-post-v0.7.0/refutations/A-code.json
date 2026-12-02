@@ -1,0 +1,167 @@
+{
+  "source_revision": "138ec6abf22c541649f1af2a0102c1f5a7e4bcd0",
+  "reviewer_role": "independent_code",
+  "scope": "仅独立反证四项候选；现场源码、调用者、被调函数、合同和既有测试/桩结果只读。未运行测试或探针，未作管理请求。源码身份采用任务指定 revision；未调用 Git 或把历史构建身份提升为当前验证。",
+  "findings": [
+    {
+      "id": "NFR06-C01",
+      "decision": "retain",
+      "confidence": "high",
+      "reason": "保留为有管理权限前提的确定源码控制不一致。最强反证是 HTTP 入口的角色限制、对象范围、revision CAS，以及 signer 的独立审核人/权利/清单/摘要检查；这些真实存在，不能报告成 publisher 单角色或匿名权限问题。但 block 没有前态限制，unblock 只检查 blocked；reject 同样保留 reviewer_id，change 不执行 release 状态机，signer 只读取当前 published/unlisted 与审核人身份而不读取批准结论。独立审核人与明确批准不是等价谓词。此结论不需要执行绕过请求；本轮没有动态签名或分发证据。",
+      "evidence": [
+        {"file":"services/catalog/app.py","start":589,"end":600,"reason":"作者不可自审且 release 必须 verified/rejected；approve/reject 均写相同 reviewer_id/review_reason，批准区别仅在可变 state。"},
+        {"file":"services/catalog/app.py","start":611,"end":625,"reason":"publish 检查 approved，unblock 检查 blocked；block 无前态检查。恢复保留现有数据，复查有效权利、manifest、official evidence，未核对新独立批准或新证据。"},
+        {"file":"docs/engineering/contracts/openapi.json","start":2066,"end":2069,"reason":"HTTP block 的 allowed roles 是 oncall/admin，推翻从 ROLE_ACTIONS 中 publisher 含 block 就推导 publisher 单独可执行的说法。"},
+        {"file":"docs/engineering/contracts/openapi.json","start":2133,"end":2136,"reason":"HTTP unblock 的 allowed roles 是 publisher/admin。"},
+        {"file":"services/catalog/app.py","start":679,"end":690,"reason":"先验证请求合同、取得独立管理身份，再执行 require_contract_roles；不是可匿名直达的调度函数。"},
+        {"file":"services/catalog/auth.py","start":71,"end":85,"reason":"生产管理身份验证 OIDC，并做 action 检查；admin 的 action 特权不消除已明确实现的作者分离检查。"},
+        {"file":"services/catalog/record_access.py","start":20,"end":39,"reason":"发行所属项目、所有者/指定游戏范围或 admin 权限仍是操作前提。"},
+        {"file":"services/catalog/db.py","start":98,"end":108,"reason":"change 只做 expected revision 比较并写传入 state，没有 release 前态/批准凭证校验；源码未加载状态机为运行时守卫。"},
+        {"file":"services/worker/main.py","start":149,"end":155,"reason":"真实 worker 在审核前提交 verified manifest 和 verified release；拒绝审核分支不删除该 manifest。"},
+        {"file":"services/signing/main.py","start":47,"end":61,"reason":"release 签名决策检查 published/unlisted、不同 reviewer、有效且独立批准的 rights、verified manifest；没有明确 release 批准 verdict 或其摘要绑定。"},
+        {"file":"services/signing/main.py","start":115,"end":129,"reason":"独立用途凭据、撤销检查、已提交事实解析和精确 digest 仍然阻止任意 payload 签名；同一已验证 manifest 的 digest 不是批准结论。"},
+        {"file":"services/catalog/app.py","start":260,"end":279,"reason":"manifest/新下载依赖当前发布可见性；下载另有 capability、对象、兼容与 internal consent 守卫，不能推导任意下载。"},
+        {"file":"services/catalog/catalogue_query.py","start":24,"end":39,"reason":"真实目录 SQL 以 published、有效 approved rights、渠道和地区筛选，没有另读 release 批准决定。"}
+      ],
+      "guards_and_prerequisites": [
+        "已认证且有对象访问范围的管理工作流：block 由 oncall/admin；restore 由 publisher/admin。不得省略这两类权限与范围条件，admin 也须通过现有身份验证。",
+        "不同于作者的 reviewer 已产生记录；独立 rights 审核有效，manifest 确实 verified；official 还必须有 result=verified 的 evidence。没有这些事实不能推出 signer 会接受。",
+        "所有变更仍要求当前 expected_revision、合格请求体/理由、幂等键、审计及正常事务提交。signer 另需用途受限服务凭据、可用且未撤销的 key、精确 payload 摘要和合法 schema。",
+        "正常从 approved 直接 publish 的路径确有批准守卫；问题定位于阻断/恢复的状态不变量与签名解析的一致性，不能笼统否定所有签名隔离。"
+      ],
+      "accepted_claim": "所交付源码未保证有权限的 block/restore 状态变更仍保留明确独立批准这一不变量；signer 不能用 reviewer_id 排除该身份仅对应拒绝审核的情况。也未在正常解除既有阻断时强制新独立审核/新证据。属于静态确定的控制缺口。",
+      "excluded_claims": [
+        "publisher 单角色可以通过正式 HTTP block 接口，或匿名安装/任意用户可发布",
+        "绕过对象/项目范围、无有效权利或无 verified manifest 也能签名",
+        "私钥泄露、任意调用者 payload 签名、数据库被攻陷",
+        "已经签出该状态的信封、已经下载、实际生产影响或已执行绕过探针"
+      ],
+      "remaining_unverified": [
+        "实际部署的 OIDC/数据库权限、额外外置状态约束与操作规程；所交付 RLS 示例不是已部署证据。",
+        "没有执行任何状态变更或签名请求；不能把本结论标为动态复现。"
+      ]
+    },
+    {
+      "id": "F-UPD-03-01",
+      "decision": "retain",
+      "confidence": "high",
+      "reason": "未找到使候选严格早于 active 的比较、历史游标或另一正式玩家版本选择入口。排序只找最新的非 active 合格安装，实际切换不改变 installed 或清除健康事实，因此在 A<B<C 的安装顺序且三者持续合格时，C 的候选是 B，B 的候选是 C。保留回退方向/选择可达性缺陷，限定为这一条件状态；不能说旧版永远不可达或必然破坏存档。既有桩结果与此相符，但不是实际 rollback 的端到端验证。",
+      "evidence": [
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt","start":69,"end":86,"reason":"healthy 绑定 ready、本机确认、manifest、APK、registry；候选仅排除 active 并按 installed 倒序，检查存档组和完整验证，未限制为 active 的时间前驱。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Database.kt","start":58,"end":63,"reason":"DAO 返回此游戏全部安装版本，无前驱条件。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":424,"end":436,"reason":"唯一 rollback 入口取该候选、再次验证、恢复并备份当前存档，再事务切换 active；不修改安装时间/健康或维护遍历游标。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":200,"end":207,"reason":"原有安装记录重用 copy，默认 installed 不因重新激活而改变；rollback 本身只切换游戏指针。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":279,"end":285,"reason":"正式玩家入口只有自动选择的单按钮，并固定提示已切换旧版本；无 release 选择参数。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":343,"end":352,"reason":"完整资源、保留信封、当前策略、运行 slot 和能力守卫是实际反证：失败候选会被跳过，不能把循环说成必然选择坏包。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt","start":98,"end":121,"reason":"清理复用同一候选，但另保护 active、save-index 和备份来源；本项未证明唯一有效副本或存档被删除。"},
+        {"file":"docs/hall/reviews/2026-12-02-post-v0.7.0/probes/upd03/Probe.kt","start":14,"end":36,"reason":"已有探针直接调用 rollbackCandidate，手工改变 stub active map；没有调用生产 HallRepository.rollback。C→B→C 与无效 B 被跳过到 A 均是候选逻辑范围。"},
+        {"file":"docs/hall/reviews/2026-12-02-post-v0.7.0/probes/upd03/DataStubs.kt","start":16,"end":49,"reason":"DAO 是内存 map，requireIdle 无操作，外部验证仅按 invalid 集拒绝；签名/Room/真实存档不在该桩验证中。"},
+        {"file":"docs/hall/reviews/2026-12-02-post-v0.7.0/probes/upd03/result.json","start":9,"end":19,"reason":"既有结果报告 second=C、A 仍安装、invalid B→A；只读此记录，未重跑或提升为真机/耐久性证据。"}
+      ],
+      "guards_and_prerequisites": [
+        "至少 A/B/C 三个不同安装时间的记录在同一 APK/registry 下曾完成本机健康确认，state=ready，manifest/组符合当前 save-index 或 active 组。",
+        "C 和 B 切换后仍未阻断，完整资源、可信 manifest、内置 slot、设备条件持续有效；若 C 失效会被跳过，A 可以重新成为候选。",
+        "操作须 idle、无 active transfer/安装日志/待存档操作；恢复、验证或 before-rollback 备份失败会阻止指针变更，不能跳过这些步骤。",
+        "installed 是本地安装时间，不应把发现扩大为已实现的语义版本比较失败。"
+      ],
+      "accepted_claim": "在全部候选保持合格时，连续使用自动回退按钮可在最近的两个安装之间循环，不能继续选到更早仍合格的 A；按钮所称旧版本并未由选择器保证。",
+      "excluded_claims": [
+        "C 一定损坏、回退一定失败、所有情形都无法选择 A",
+        "实际存档丢失、存档格式被静默降级、唯一恢复副本被自动删除",
+        "已有 Kotlin 桩证明真实签名、策略、SQLite 事务、SaveManager、断电恢复或端到端 UI"
+      ],
+      "remaining_unverified": [
+        "未运行新测试，未独立重编译既有探针；其编译身份声明未被提升为当前运行证据。",
+        "同一实际设备上三版健康确认、完整两次 rollback 和真实存读档结果。"
+      ]
+    },
+    {
+      "id": "UPD05-F01",
+      "decision": "narrow",
+      "confidence": "medium",
+      "reason": "保留条件性的 composition 验签异常/恢复缺口，不接受 revokedKeys 一变就自动崩溃的推论。volatile 字段不是 Compose State，单独变更不会使预览失效；强跳过也可跳过仅由父页面变化带来的重组。不过 ScrollPage content 实际读取 attempt/returnResult State，系统返回对账会改变这些值，直接使读取它们的 content scope 失效；同一存活 composition 的 update 仍可非空，故能重新执行未捕获 verify。另发现当前 debug 仅一个信任 key，服务拒绝撤销自己的 active key：正常轮换情景必须另有已被 APK 信任的替换签名者及有效策略，不能宣称此情形已在现有部署成立。",
+      "evidence": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":665,"end":678,"reason":"update 仅 remember 保留；attempt/result 通过生命周期感知 State 收集并在 ScrollPage content 中读取；预览 verify 在 composition 执行，未置于 model.perform 中。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/security/Trust.kt","start":69,"end":82,"reason":"app_update 无 installed release 例外；已撤销 key 通过 require 抛 IllegalArgumentException，保护授权但调用者须处理显示失败。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/security/Trust.kt","start":85,"end":113,"reason":"revokedKeys 是普通 volatile Set，verify 每次读取；它本身不提供 Compose invalidation。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":52,"end":57,"reason":"启动策略刷新有独立 viewModelScope 任务；perform catch 只包 action，不包后续 composition。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":304,"end":324,"reason":"先验签与接受单调策略，再持久合并撤销并设置当前 endpoint 的 revokedKeys；未清除 UpdatePage 的 remember preview。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt","start":124,"end":139,"reason":"系统返回且仍是旧 APK 时，permission_requested/installer_opened 可变为 permission_denied/ready/not_installed 并写 attempt；这提供预览后的实际可达 State 变化。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":95,"end":116,"reason":"窗口生命周期 recomposer 与 setContent 无产品级异常恢复边界；onResume 对账并写 returnResult。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":427,"end":447,"reason":"ScrollPage、Column、Group 直接调用 composition 内容；没有接住预览异常并显示 failed 的包装。"},
+        {"file":"android/build.gradle.kts","start":1,"end":6,"reason":"Compose/Kotlin 2.2.21；评估了强跳过反证，不以普通父重组作为必然调用 UpdatePage 的证据。"},
+        {"file":"android/app/src/debug/assets/trusted-keys.json","start":1,"end":1,"reason":"当前 debug 仅 local-release-v1 一个 key；不能假装已经有可撤销旧 key 与可信新 policy key 的现场配置。"},
+        {"file":"services/catalog/app.py","start":398,"end":405,"reason":"服务拒绝撤销当前 active key；当前单 key 正常管理流程不足以触发候选的轮换前提。"},
+        {"file":"android/app/build.gradle.kts","start":45,"end":50,"reason":"release 信任资产来自外部 releaseInputs，不能用 debug 单 key 推断正式 APK 永远不能有替换 key，也不能反向假定实际有。"},
+        {"file":"android/app/src/test/java/org/nsa/hall/PendingEnvelopeTest.kt","start":22,"end":28,"reason":"现有测试只覆盖 verifier 对 revoked update 的拒绝，没有 composition/生命周期异常恢复覆盖；本轮未运行。"}
+      ],
+      "guards_and_prerequisites": [
+        "S22 先在 key 未撤销时取得合法 envelope 并保留预览；Activity/composition 后续仍存活，未因进程死亡、重建或离开页面丢弃 remember。",
+        "后台独立策略任务随后收到同 endpoint 的合法、单调、可信签名策略，确实撤销该 envelope key。正常轮换需要 APK 已信任替换 policy signer；未知根/无效策略不会更新撤销。",
+        "其后确实有本 content 读取的 State 变化。例如更新已合法 handoff 至来源权限页/安装器，策略在外部页面期间完成；用户取消/拒绝并回到保留的 Activity，reconcile 改写 attempt/result。",
+        "强跳过可抑制无关父重组，不能取消本 content 对 attempt/result 的 State 读取依赖；本结论依赖该实际失效路径，不依赖 volatile 自行通知。",
+        "prepare/retry/install 的验签仍失败关闭；如果撤销在 handoff 前已知，调用动作可由 perform 正常捕获拒绝。"
+      ],
+      "accepted_claim": "在有效撤销被接受且保留预览的 content 因观察状态变化而再次执行时，composition 中的 verify 能向现有页面错误处理范围外抛出异常；未提供正常 failed/recheck 呈现。保留为有明确前提的源码异常路径，不标记已复现设备崩溃。",
+      "excluded_claims": [
+        "每次 revokedKeys 变化都会重绘或崩溃，任意父重组必然越过强跳过",
+        "当前 debug 单 key/正常服务管理流程已经满足撤销更新 key 的情形",
+        "已撤销 APK 仍可安装、安装授权绕过、旧 APK 被卸载、永久不可启动或存档损坏",
+        "PendingEnvelopeTest 证明 Compose 异常，或已有真机崩溃复现"
+      ],
+      "remaining_unverified": [
+        "实际发布 APK 的信任 key 集合、已部署轮换/撤销事实与策略时序。",
+        "当前工件的 Compose 生成代码、具体系统生命周期保留/失效时机和异常表现未运行验证；同一 Activity 存活是必要条件。",
+        "没有复现设备崩溃；仅按源码状态依赖与调用异常边界保留条件结论。"
+      ]
+    },
+    {
+      "id": "UPD05-F02",
+      "decision": "narrow",
+      "confidence": "high",
+      "reason": "跨尝试遗留文字为确定源码事实，但旧文字来自 A 的真实 PackageManager 安装结果，不能等同于 B 被虚构标成 installed。新 prepare 只替换 attempt，不清 result；B 若停留 downloading/ready 或在 Intent 启动异常后处于 not_installed，reconcile 的非 handoff 分支即使再 onResume 也可直接返回 null，旧成功文字继续显示。当前版本与 B 的待安装块给出了反向上下文，故只保留无版本/时间/尝试限定的历史结果呈现问题；建议按 P3 呈现缺陷处理，除非另有用户影响证据支持 P2。",
+      "evidence": [
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt","start":124,"end":139,"reason":"成功依据实际安装 code/cert；结果只返回裸文本。stage=installed 后返回 null；未安装且非 permission_requested/installer_opened 也返回 null，不会统一刷新或清除历史结果。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":109,"end":116,"reason":"唯一生产 writer 将非空对账文字持久写 app-update-result；没有 target/attempt/version/timestamp 字段，null 也不删除旧值。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt","start":50,"end":65,"reason":"新尝试先复核可信元数据，写 downloading attempt 后才检查空间并下载；没有清理/替换 app-update-result。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt","start":104,"end":120,"reason":"系统 Intent 异常只写 not_installed attempt 并抛错，上层提示不改旧持久结果。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":667,"end":678,"reason":"Notice 无条件展示旧结果，另展示当前版本与 B 待安装块；没有历史标签或匹配 target 的条件。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Database.kt","start":73,"end":79,"reason":"Fact 是按 key 独立持久化和观察；写 attempt 不会替换 result。生产通配删除调用只针对 usage-%，未找到更新结果清理。"},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":57,"end":57,"reason":"准备/手交异常仅由 action catch 显示操作提示；该提示不等于替换 app-update-result。"}
+      ],
+      "guards_and_prerequisites": [
+        "先有 A 的真实成功对账并持久结果，再准备更高且可信的 B；不是凭按钮点击生成第一次成功。",
+        "B 已通过 prepare 的初始验签/目标检查，或仅检查出 B 时旧文字仍在；不满足签名/包名/证书/code 的 APK 不会由此获得安装权限。",
+        "B 在下载、空间/备份失败、ready 或 Intent 异常阶段没有产生可替换旧 result 的非空 reconcile 消息；新系统 handoff 返回若正常写入 B 结果，可覆盖旧值。",
+        "底层 attempt stage 和系统安装事实仍正确；问题是裸文字缺少历史/当前范围。"
+      ],
+      "accepted_claim": "后续 B 尚未安装或准备失败时，S22 可持续显示来自 A 的无身份成功 Notice；应将结果绑定尝试/目标或明确标为历史。",
+      "excluded_claims": [
+        "B 的 attempt 被改成 installed，或 PackageManager 的实际结果被伪造",
+        "安装/签名/递增版本校验绕过、静默安装、旧版或存档丢失",
+        "该文字对 A 的历史事实本身为假，或已证明所有用户会把它理解为 B 成功",
+        "已有真机 UI 顺序或影响严重性验证"
+      ],
+      "remaining_unverified": [
+        "真机上的具体可见时长、弹窗/生命周期顺序和用户对旧结果的理解；未运行 UI 验证。",
+        "P2 的影响尚未独立证明；本次仅保留 P3 级结果范围/历史标示问题。"
+      ]
+    }
+  ],
+  "searched": [
+    "读取祖先/仓库 AGENTS.md、CLAUDE.md、产品与工程入口和四项候选；未读取其他反证者结论。未涉及 nxnative 实现。",
+    "NFR-06：读取完整 review/publish/block/unblock 分支、HTTP 合同装载/鉴权/事务路径、auth/record_access、change、worker verified manifest、independent approved_payload/remote signer、目录 SQL 与 manifest/download admission；搜索服务端 state-machines/trigger 使用。",
+    "UPD-03：遍历 Android main/test/androidTest 的 rollbackCandidate、rollback、activeRelease/gameRelease、InstallRecord 写入，追健康确认、完整验证、SaveManager 和唯一管理按钮；读取 Probe.kt、DataStubs/RoomStub/InstallationStub/SecurityStubs/BuildStub 与既有 result。",
+    "UPD-05：遍历 AppUpdater prepare/install/retry/reconcile 的生产调用者和所有 app-update-attempt/result/lease 读写，额外查 deleteFacts、clearAllTables 和事实表删除；读整个 updater、UpdatePage、HallApp 容器/提示、MainActivity 与 HallApplication。",
+    "预览异常：追 startup/refresh 独立策略任务、acceptPolicy、持久撤销、Trust verifier、生命周期状态收集与 content 状态读取、Compose 版本/强跳过配置、单 key 资产、active-key 撤销守卫及 release 外部信任输入。",
+    "已有 PendingEnvelopeTest、服务 update/isolated-signer/role-scope 测试只读；它们不覆盖本轮四条完整路径，未重跑，未据此宣布当前测试通过。"
+  ],
+  "not_checked": [
+    "无产品源文件编辑、Git 操作、新测试/探针/构建/安装/部署；只新增这两份反证报告。",
+    "无浏览器、网络请求、USB、Docker、WSL、VM、模拟器或本地虚拟化。",
+    "旧 NFR-06 审批探针未读、未运行、未复制或发表；既不是结论证据也不是待执行步骤。",
+    "无任何管理/签名控制绕过请求，无实际角色、OIDC、私钥或生产数据库访问。",
+    "未验证实际 APK/Compose 工件身份、证书轮换、系统安装取消/拒绝/杀进程、真实存档和耐断电；保留用户暂缓的设备/部署验收边界。",
+    "未扩展到其他候选、其他需求或整个安全体系；没有读取其他反证报告。"
+  ]
+}
