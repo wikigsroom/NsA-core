@@ -56,3 +56,8 @@ The existing 75-item and three requirement ledgers retain their records. New sou
 ## Consolidated host execution
 
 The [exact execution record](verification/completion-v0.8.0-2026-12-02.json) records 173 service tests, 50 JVM tests, 148 core tests with five POSIX cases reserved for native Linux CI, eight documentation/contract groups and zero lint errors / 23 warnings. Android instrumentation compiled only. Initial failures and corrections are retained, including Windows snapshot metadata/lock handling and an optional native-file key. Native APK compilation/identity and public companion publication are recorded separately as they complete. All four acceptance-ledger hashes remain unchanged.
+
+
+Both private candidate APKs were freshly built and fully verified at source `4dc837cc`: originals 70,657,066 bytes (`943cd404…07cf722`); with experimental BotW 78,223,341 bytes (`a4b9d96d…d685642`). Both are `org.nsa.hall.candidate`, 0.5.0-candidate / code 5. All 145 BotW sources recompiled, zero cached/failed. Native/API/registry/resource/certificate identities remain separate from the forthcoming source/tool release commit. No phone execution or APK upload occurred.
+
+两份私有候选已完成真实编译和完整身份核验，分别约 67.4 MiB、74.6 MiB；准确 SHA 与路径见执行记录。源码／桌面工具版本在后续独立提交递增至 0.8.0，不冒充原生编译提交。真机、部署与新媒体继续按用户安排暂缓。

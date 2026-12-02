@@ -66,3 +66,8 @@
 ## 集中电脑检查
 
 [准确执行记录](verification/completion-v0.8.0-2026-12-02.json)保留 173 项服务测试、50 项 JVM、148 项核心工具检查（5 项 POSIX 用例交原生 Linux CI）、8 组文档／契约，以及 lint 0 错误／23 警告。仪器测试只编译，未在手机执行。初次失败与修正全部保留，包含 Windows 快照元数据／锁文件和可空原生文件标识；原生候选构建与公开配套工具发行完成后另记真实身份。四份验收账本摘要均未变化。
+
+
+Both private candidate APKs were freshly built and fully verified at source `4dc837cc`: originals 70,657,066 bytes (`943cd404…07cf722`); with experimental BotW 78,223,341 bytes (`a4b9d96d…d685642`). Both are `org.nsa.hall.candidate`, 0.5.0-candidate / code 5. All 145 BotW sources recompiled, zero cached/failed. Native/API/registry/resource/certificate identities remain separate from the forthcoming source/tool release commit. No phone execution or APK upload occurred.
+
+两份私有候选已完成真实编译和完整身份核验，分别约 67.4 MiB、74.6 MiB；准确 SHA 与路径见执行记录。源码／桌面工具版本在后续独立提交递增至 0.8.0，不冒充原生编译提交。真机、部署与新媒体继续按用户安排暂缓。

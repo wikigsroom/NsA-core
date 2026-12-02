@@ -90,7 +90,82 @@
     ]
   },
   "candidates": {
-    "status": "pending_build"
+    "status": "built_and_verified",
+    "scope": "Private native Windows host artifacts only; neither phone execution nor public APK publication.",
+    "source_tools_version_during_android_native_build": "0.7.0; source/companion version 0.8.0 is a later independent release commit",
+    "items": [
+      {
+        "target": "originals",
+        "source_revision": "4dc837cc5cdf3644d05a9feb4e2e963b85c083f7",
+        "application_id": "org.nsa.hall.candidate",
+        "version_name": "0.5.0-candidate",
+        "version_code": 5,
+        "apk_bytes": 70657066,
+        "apk_sha256": "943cd404a17d23b47ab97bd60d6b16dd6e3e9639a721650530bf9134907cf722",
+        "signing_certificate_sha256": "f9f28c419ae8393a062f2e9b72b60f0abec84c46511c161f96f398f61f1f69de",
+        "runtime_registry_sha256": "71d53977ccd92c7414a1399b660f1abf3ecfd44cee2a2240b83a87680ad12d0d",
+        "runtime_slots": [
+          {
+            "runtime_slot_id": "nsa-2048-v1",
+            "library_sha256": "df04f9afd9ab3c6e804b00847769816b6c5e30a12920ab53bcf78a226aa3ae5c",
+            "compiled_source_revision": "4dc837cc5cdf3644d05a9feb4e2e963b85c083f7"
+          },
+          {
+            "runtime_slot_id": "nsa-fifteen-v1",
+            "library_sha256": "f241275972e107981320ccd9c70a74ffd3aad30a69350271d166a97d6fe97f5b",
+            "compiled_source_revision": "4dc837cc5cdf3644d05a9feb4e2e963b85c083f7"
+          }
+        ],
+        "offline_notice_index_sha256": "d8628b9b021cc9a4048000a9e938596b309f8551885ce686964f55492fe07384",
+        "local_apk_path": ".gamedump/Hall/candidates/completion-v080-2026-12-02/4dc837cc5cdf3644d05a9feb4e2e963b85c083f7/originals/app-candidate.apk",
+        "local_verification_path": ".gamedump/Hall/candidates/completion-v080-2026-12-02/4dc837cc5cdf3644d05a9feb4e2e963b85c083f7/originals/verification.json",
+        "verification": "Passed package/version/certificate, compiled ELF/SONAME, exact native dependency and complete asset inventory.",
+        "phone_execution": "deferred_by_user",
+        "publicly_uploaded": false
+      },
+      {
+        "target": "with-botw",
+        "source_revision": "4dc837cc5cdf3644d05a9feb4e2e963b85c083f7",
+        "application_id": "org.nsa.hall.candidate",
+        "version_name": "0.5.0-candidate",
+        "version_code": 5,
+        "apk_bytes": 78223341,
+        "apk_sha256": "a4b9d96db8364f827f0e3861f2eafd506cb4434e28182e2d60eb35ad8d685642",
+        "signing_certificate_sha256": "f9f28c419ae8393a062f2e9b72b60f0abec84c46511c161f96f398f61f1f69de",
+        "runtime_registry_sha256": "72bdd520f93296992a8398f88a71a5ebc876d1214281be54b916523685cefd0b",
+        "runtime_slots": [
+          {
+            "runtime_slot_id": "nsa-2048-v1",
+            "library_sha256": "df04f9afd9ab3c6e804b00847769816b6c5e30a12920ab53bcf78a226aa3ae5c",
+            "compiled_source_revision": "4dc837cc5cdf3644d05a9feb4e2e963b85c083f7"
+          },
+          {
+            "runtime_slot_id": "nsa-fifteen-v1",
+            "library_sha256": "f241275972e107981320ccd9c70a74ffd3aad30a69350271d166a97d6fe97f5b",
+            "compiled_source_revision": "4dc837cc5cdf3644d05a9feb4e2e963b85c083f7"
+          },
+          {
+            "runtime_slot_id": "botw-190-arm64-v1",
+            "library_sha256": "6a60bd51e81c143005aa84e32894e00f77b8ebc845af2cd293793e8d635bf811",
+            "compiled_source_revision": "4dc837cc5cdf3644d05a9feb4e2e963b85c083f7"
+          }
+        ],
+        "offline_notice_index_sha256": "5d9160b592081fb1c519301c7e7895e7745a120f0eb1d753b2148a01fb1850c1",
+        "local_apk_path": ".gamedump/Hall/candidates/completion-v080-2026-12-02/4dc837cc5cdf3644d05a9feb4e2e963b85c083f7/with-botw/app-candidate.apk",
+        "local_verification_path": ".gamedump/Hall/candidates/completion-v080-2026-12-02/4dc837cc5cdf3644d05a9feb4e2e963b85c083f7/with-botw/verification.json",
+        "verification": "Passed package/version/certificate, compiled ELF/SONAME, exact native dependency and complete asset inventory.",
+        "phone_execution": "deferred_by_user",
+        "publicly_uploaded": false
+      }
+    ],
+    "native_botw": {
+      "sources_checked": 145,
+      "compiled": 145,
+      "cached": 0,
+      "failed": 0,
+      "source_revision": "4dc837cc5cdf3644d05a9feb4e2e963b85c083f7",
+      "log_sha256": "23bdc37f5edf7780ad2d2c3f1818fd6792c8565ba77226deff2c1f7b1a7e9af4"
+    }
   },
   "publication": {
     "status": "pending_unified_workflow"
@@ -181,5 +256,39 @@
     },
     "unchanged": true,
     "state_promotion": false
-  }
+  },
+  "implementation_commit": "4dc837cc5cdf3644d05a9feb4e2e963b85c083f7",
+  "remote_android_ci": [
+    {
+      "id": 46863509865,
+      "name": "Android hall build",
+      "head_sha": "4dc837cc5cdf3644d05a9feb4e2e963b85c083f7",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46863509865"
+    }
+  ],
+  "retained_local_directories": [
+    {
+      "path": ".gamedump/Hall/build/4dc837cc5cdf3644d05a9feb4e2e963b85c083f7",
+      "reason": "Actual original and BotW compiled identities/dependency stamps; retained for reproduction."
+    },
+    {
+      "path": ".gamedump/Hall/candidates/completion-v080-2026-12-02/4dc837cc5cdf3644d05a9feb4e2e963b85c083f7",
+      "reason": "Both exact private APKs/input snapshots and verification reports for later user-authorized phone checks."
+    },
+    {
+      "path": "output/hall/completion-v080-2026-12-02",
+      "reason": "Initial/final host logs, fixtures and receipts; no acceptance-state promotion."
+    },
+    {
+      "path": "android/app/build",
+      "reason": "Generated app/test APKs, JVM/lint reports and reusable intermediates."
+    },
+    {
+      "path": "tools/hall",
+      "reason": "Existing native toolchains/caches and workspace-local temporary files; avoid downloading toolchains again."
+    }
+  ],
+  "candidate_recorded_at_utc": "2026-12-02T10:43:58.938575+00:00"
 }
