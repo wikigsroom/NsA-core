@@ -1,5 +1,8 @@
 # NsA 玩家与操作手册
 
+[v0.7.0 source/companion release / 源码与配套工具正式版](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0) · [Public read-back / 公开回验](verification/release-v0.7.0.json): four assets verified, both archives match 493 tagged documentation/media files; Android phone/deployment acceptance remains deferred.
+
+
 [当前源码 0.4.0 / code 4：本地可用回退、精确适配、独立签名、离线许可与运维统计](completion-round-2026-12-02.zh-CN.md)；[具体操作与采集步骤](completion-operations-2026-12-02.md)。旧批次记录保留原身份。
 
 

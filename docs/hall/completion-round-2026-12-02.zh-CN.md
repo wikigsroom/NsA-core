@@ -79,3 +79,6 @@ App 更新页可以继续未完成的准备/安装，并显示系统返回状态
 候选与原生构建已完成并[单独记录](verification/completion-2026-12-02-candidates.json)：两原创包约 67.2 MiB，SHA-256 `d6ee59ff…b591f11`；另含 BotW 的实验包约 74.4 MiB，SHA-256 `faf8ce5f…d5505c`；均为 code 4、源码 `52703bf9`。BotW 145 个源文件全部编译；两份 APK 的实际编译身份、原生依赖、完整资源、包名、版本和证书检查通过。远端 Windows／macOS／POSIX 配套工作流与 Android 工作流均已成功，准确源码与链接见该记录。临时公开输入范围正控制、额外文件拒绝控制及恢复后正控制也通过；生成的公开测试信任不是部署信任。
 
 本批不运行 USB、不启动虚拟机/WSL/Docker、不部署公网，不把 Android 仪器测试“编译”写成“已在手机通过”。75 项交付账本继续为 2 accepted / 12 pending / 61 deferred_by_user；三个当前需求账本的 360 条规则保留原证据状态。恢复验收时，使用最终同一精确 APK 分别完成 2048、Fifteen 与 BotW 对应的实际项目，不能共用不匹配的历史 APK 证据。
+
+
+正式源码／配套工具发行与独立公开回验已完成：[v0.7.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0)、[机器回验记录](verification/release-v0.7.0.json)。All four public assets passed hashes, VERSION, dependencies/SBOM and 493 tagged docs/media per archive. Public release source is `2cd581af`; Android candidate source remains `52703bf9`. Existing device/deployment deferrals are unchanged.

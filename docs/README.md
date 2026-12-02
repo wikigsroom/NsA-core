@@ -9,7 +9,7 @@ Current implementation: [2026-12-02 complete optimization batch](hall/optimizati
 
 Latest review: [system review after v0.6.1](hall/post-release-review-2026-12-02.md), covering nine requirements / 36 rules and OPT-14–31 with independent challenges. The [original optimization review](hall/optimization-review-2026-12-02.md) retains its older source scope; the current candidate remains unaccepted.
 
-[简体中文](README.zh-CN.md) · [Project home](../README.md) · [Release notes](releases/v0.5.2.md)
+[简体中文](README.zh-CN.md) · [Project home](../README.md) · [Release notes](releases/v0.7.0.md)
 
 This documentation describes the unified Android game hall and its native content-production pipeline. Player behavior, development setup, deployment, design and actual verification have separate entry points.
 

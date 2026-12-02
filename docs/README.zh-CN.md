@@ -9,7 +9,7 @@
 
 最新复查：[v0.6.1 后续系统复查](hall/post-release-review-2026-12-02.zh-CN.md)，覆盖 9 项／36 条，列出 OPT-14～31 及独立反证。[原始优化复查](hall/optimization-review-2026-12-02.zh-CN.md)保留其旧源码范围；当前候选仍待验收。
 
-[English](README.md) · [项目首页](../README.zh-CN.md) · [版本说明](releases/v0.5.2.md)
+[English](README.md) · [项目首页](../README.zh-CN.md) · [版本说明](releases/v0.7.0.md)
 
 本体系围绕统一 Android 游戏大厅和原生内容制作流程，分别提供玩家操作、开发、部署、设计及实际验证入口。
 

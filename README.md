@@ -1,6 +1,6 @@
 # NsA Core
 
-[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.6.1 release notes](docs/releases/v0.6.1.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
+[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.7.0 release notes](docs/releases/v0.7.0.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
 
 **One Android app: discover a supported game, download its resources, and play locally.** NsA adds a portrait game hall, content delivery, installation, saves and operations services to the native nx2android/nxnative runtime.
 
@@ -10,7 +10,7 @@ The interface follows the finalized **Obsidian** design: dark surfaces, restrain
 
 Current source targets **Android 0.4.0 / code 4** and **0.7.0 source/desktop companions**, with original MIT **2048 + Fifteen** in the public reference build. The current batch adds locally confirmed healthy-version rollback, exact APK/runtime/driver compatibility, trusted-region admission, an isolated production signer, independently reviewed App updates, offline licenses, update cache ownership, opt-in operations metrics, bounded shared catalogue snapshots and reproducible performance-evidence tooling.
 
-See the [OPT-14–31 implementation and migration matrix](docs/hall/completion-round-2026-12-02.md), [bilingual operating and capture guide](docs/hall/completion-operations-2026-12-02.md), [0.7.0 version notes](docs/releases/v0.7.0.md) and [previous OPT-01–13 batch](docs/hall/optimization-round-2026-12-02.md). The existing public v0.6.1 remains a separately identified historical release until the next unified workflow completes.
+See the [OPT-14–31 implementation and migration matrix](docs/hall/completion-round-2026-12-02.md), [bilingual operating and capture guide](docs/hall/completion-operations-2026-12-02.md), [0.7.0 version notes](docs/releases/v0.7.0.md) and [previous OPT-01–13 batch](docs/hall/optimization-round-2026-12-02.md). The [v0.7.0 unified workflow and independent public read-back](docs/hall/verification/release-v0.7.0.json) completed; prior v0.6.1 identities remain historical.
 
 Phone acceptance and actual deployment remain deferred by the user. Both public games need their own G0 in the same exact APK; BotW retains a separate experimental target. The [75-item ledger](docs/hall/delivery-ledger.md) and 90 requirements / 360 rules do not become accepted through source or host checks. Media below belongs to the historical 2026-11-07 APK and cannot accept this candidate.
 
@@ -37,13 +37,13 @@ These are real USB captures from a Motorola edge plus, Android 12, Snapdragon 86
 
 ## Distribution preparation and deliverables
 
-**[v0.6.1](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.1) identifies this batch's source and Windows/macOS x64 companion authoring tools.** The unified workflow uses platform locks, generates actual dependency inventories/SBOMs, checks both ZIPs and tagged documentation/media, then verifies uploaded bytes before publication. Consult the release page for actual assets/checksums. Android candidates and phone/deployment gates remain separate.
+**[v0.7.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0) identifies this batch's source and Windows/macOS x64 companion authoring tools.** The unified workflow uses platform locks, generates actual dependency inventories/SBOMs, checks both ZIPs and tagged documentation/media, then verifies uploaded bytes before publication. Consult the release page for actual assets/checksums. Android candidates and phone/deployment gates remain separate.
 
-[Independent public read-back passed](docs/hall/verification/release-v0.6.1.json): all four assets match their hashes/version, both archives match all 444 tagged documentation/media files, and dependency inventories/SBOMs pass.
+[Independent public read-back passed](docs/hall/verification/release-v0.7.0.json): all four assets match their hashes/version, both archives match all 493 tagged documentation/media files, and dependency inventories/SBOMs pass.
 
-[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/nx2android-v0.6.1-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/nx2android-v0.6.1-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/SHA256SUMS.txt) · [Manifest](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/release-manifest.json)
+[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.7.0/nx2android-v0.7.0-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.7.0/nx2android-v0.7.0-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.7.0/SHA256SUMS.txt) · [Manifest](https://github.com/wikigsroom/NsA-core/releases/download/v0.7.0/release-manifest.json)
 
-The prior v0.5.2 [independent public read-back](docs/hall/verification/release-v0.5.2.json) retains its original identity. This batch is tracked in the [optimization execution record](docs/hall/verification/optimization-2026-12-02/implementation.json).
+The previous v0.6.1 [independent public read-back](docs/hall/verification/release-v0.6.1.json) retains its original identity. Current [host checks](docs/hall/verification/completion-2026-12-02-host.json) and [native/candidate verification](docs/hall/verification/completion-2026-12-02-candidates.json) retain their exact scopes. The v0.7.0 tagged companions include documentation as it stood at tagging; this main-branch receipt records the subsequent public publication/read-back result.
 
 | Deliverable | Purpose | Prerequisites |
 |---|---|---|

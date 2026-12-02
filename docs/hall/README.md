@@ -1,5 +1,8 @@
 # NsA player and operating guide
 
+[v0.7.0 source/companion release / 源码与配套工具正式版](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0) · [Public read-back / 公开回验](verification/release-v0.7.0.json): four assets verified, both archives match 493 tagged documentation/media files; Android phone/deployment acceptance remains deferred.
+
+
 [Current source 0.4.0 / code 4: health/rollback, exact compatibility, isolated signing, offline notices and operations](completion-round-2026-12-02.md). [Concrete operator/capture commands](completion-operations-2026-12-02.md). [Previous 0.3.0 batch](optimization-round-2026-12-02.md) retains its historical scope.
 
 Current behavior and operating commands: [completion batch](completion-round-2026-12-02.md) and [operations/capture guide](completion-operations-2026-12-02.md). The [previous batch](optimization-round-2026-12-02.md) retains its historical scope. The user deferred new-device acceptance and actual deployment; existing media identifies its historical APK.
@@ -8,7 +11,7 @@ The [latest system review](post-release-review-2026-12-02.md) follows nine requi
 
 [简体中文](README.zh-CN.md) · [Project README](../../README.md) · [All documentation](../README.md) · [Actual media](../media/README.md)
 
-NsA's intended flow is **install → find → download → prepare → play → save → return** in one Android app. This guide describes implemented behavior. A catalogue operator prepares supported content and a matching app beforehand. [v0.6.1](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.1) covers source and Windows/macOS companion authoring tools; formal assets pass the unified CI build and read-back process before publication. The local two-game APK and a hosted public catalogue are not included.
+NsA's intended flow is **install → find → download → prepare → play → save → return** in one Android app. This guide describes implemented behavior. A catalogue operator prepares supported content and a matching app beforehand. [v0.7.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0) covers source and Windows/macOS companion authoring tools; formal assets pass the unified CI build and read-back process before publication. The local two-game APK and a hosted public catalogue are not included.
 
 ## Orientation and navigation
 

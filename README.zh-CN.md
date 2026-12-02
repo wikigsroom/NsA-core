@@ -1,6 +1,6 @@
 # NsA Core
 
-[English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.6.1 版本说明](docs/releases/v0.6.1.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
+[English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.7.0 版本说明](docs/releases/v0.7.0.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
 
 **一个 Android App：找到支持的游戏，下载资源，然后直接在本机游玩。** NsA 基于 nx2android/nxnative 原生运行能力，补齐竖屏大厅、内容交付、安装、存档与运营后台。
 
@@ -10,7 +10,7 @@
 
 当前源码面向 **Android 0.4.0 / code 4**、**0.7.0 源码／桌面配套工具**；公开参考包继续包含原创 MIT **2048 + Fifteen 滑块拼图**。本批新增本地可用版本确认与安全回退、精确 APK／运行组件／驱动适配、可信地区准入、独立生产签名进程、App 更新双人审核、离线许可、更新缓存归属、主动选择的运维统计、受预算约束的共享目录快照和可复验性能证据工具。
 
-完整方案见 [OPT-14～31 实施与迁移对照](docs/hall/completion-round-2026-12-02.zh-CN.md)、[中英操作与采集手册](docs/hall/completion-operations-2026-12-02.md)、[0.7.0 版本说明](docs/releases/v0.7.0.md)；[OPT-01～13 旧批次](docs/hall/optimization-round-2026-12-02.zh-CN.md)保留原身份。既有 v0.6.1 仍是独立的历史正式发行，下一版需完成统一工作流才能算公开交付。
+完整方案见 [OPT-14～31 实施与迁移对照](docs/hall/completion-round-2026-12-02.zh-CN.md)、[中英操作与采集手册](docs/hall/completion-operations-2026-12-02.md)、[0.7.0 版本说明](docs/releases/v0.7.0.md)；[OPT-01～13 旧批次](docs/hall/optimization-round-2026-12-02.zh-CN.md)保留原身份。[0.7.0 统一发行与公开独立回验](docs/hall/verification/release-v0.7.0.json)已完成；v0.6.1 的历史身份保留。
 
 真机验收和实际部署按你的安排暂缓。两款公开游戏必须在同一精确 APK 完成自身 G0，BotW 另保留实验目标；[75 项账本](docs/hall/delivery-ledger.md)和 90 项需求／360 条规则不会因写入代码或电脑测试自动通过。下方实拍来自 2026-11-07 旧包，不能作为本候选验收。
 
@@ -37,13 +37,13 @@
 
 ## 发行准备与实际交付范围
 
-**[v0.6.1](https://github.com/wikigsroom/NsA-core/releases/tag/v0.6.1) 对应本轮源码与 Windows/macOS x64 配套制作工具。** 统一工作流使用三平台依赖锁完成检查，生成实际依赖清单与 SBOM，核对两份 ZIP、标签文档/实拍文件及上传回读后发布；实际附件与摘要以发行页为准。Android 新候选与真机／部署门槛继续独立保留。
+**[v0.7.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0) 对应本轮源码与 Windows/macOS x64 配套制作工具。** 统一工作流使用三平台依赖锁完成检查，生成实际依赖清单与 SBOM，核对两份 ZIP、标签文档/实拍文件及上传回读后发布；实际附件与摘要以发行页为准。Android 新候选与真机／部署门槛继续独立保留。
 
-已完成[公开独立回验](docs/hall/verification/release-v0.6.1.json)：4 个附件的摘要与版本正确，两包各 444 份标签文档／实拍文件全部一致，依赖清单及 SBOM 通过。
+已完成[公开独立回验](docs/hall/verification/release-v0.7.0.json)：4 个附件的摘要与版本正确，两包各 493 份标签文档／实拍文件全部一致，依赖清单及 SBOM 通过。
 
-[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/nx2android-v0.6.1-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/nx2android-v0.6.1-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/SHA256SUMS.txt) · [发行清单](https://github.com/wikigsroom/NsA-core/releases/download/v0.6.1/release-manifest.json)
+[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.7.0/nx2android-v0.7.0-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.7.0/nx2android-v0.7.0-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.7.0/SHA256SUMS.txt) · [发行清单](https://github.com/wikigsroom/NsA-core/releases/download/v0.7.0/release-manifest.json)
 
-前一正式版本 v0.5.2 的[独立公开回验](docs/hall/verification/release-v0.5.2.json)保留原身份；本轮验证见[优化实施记录](docs/hall/verification/optimization-2026-12-02/implementation.json)。
+此前 v0.6.1 的[独立回验](docs/hall/verification/release-v0.6.1.json)保留原身份。当前[电脑检查](docs/hall/verification/completion-2026-12-02-host.json)及[原生／候选核验](docs/hall/verification/completion-2026-12-02-candidates.json)分别保留准确范围。0.7.0 工具包包含打标签时的完整文档；随后完成的公开发布与独立回验结果记录在当前 main。
 
 | 交付内容 | 用途 | 使用前提 |
 |---|---|---|
