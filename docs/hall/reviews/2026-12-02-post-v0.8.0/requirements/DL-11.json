@@ -1,0 +1,210 @@
+{
+ "requirement_id": "DL-11",
+ "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+ "statement": "Wi-Fi 转到移动网络、网络失去互联网或计费属性改变时重新检查已授权网络策略；默认暂停，不悄悄继续消耗移动数据。",
+ "verdict": "partial",
+ "rules": [
+  {
+   "rule_id": "DL-11.01",
+   "text": "网络接入、计费属性和互联网可达性改变时重新计算任务阻断条件。",
+   "verdict": "implemented",
+   "confidence": "high",
+   "entry_points": [
+    "TransferScheduling.submit",
+    "TransferJobService.onStartJob/onStopJob",
+    "TransferWorker.doWork"
+   ],
+   "paths_walked": [
+    "UIDT network constraint -> onStartJob(params.network) -> Runner.checkpoint -> capabilities/task-consent blockers -> waiting/interruption. Legacy uses activeNetwork.",
+    "Connectivity onStop preserves run and requests rescheduling; legacy Result.retry re-enters guards."
+   ],
+   "searched": [
+    {
+     "pattern": "NetworkCallback|onNetworkChanged|CONNECTIVITY_CHANGE|register.*NetworkCallback",
+     "scope": "android/app/src/main",
+     "result": "0 hits; enforcement is repeated checkpoints plus JobScheduler connectivity handling, not an app listener."
+    },
+    {
+     "pattern": "NET_CAPABILITY_|activeNetwork|allNetworks",
+     "scope": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt; android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+     "result": "allNetworks:84-89 is FIFO only; execution:103-115 checks bound/active network; scheduling:51-61 sets required network."
+    }
+   ],
+   "code_refs": [
+    {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt","start":51,"end":66},
+    {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt","start":36,"end":66},
+    {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":103,"end":115},
+    {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferEligibility.kt","start":6,"end":12}
+   ],
+   "limits": [
+    "No app network listener/onNetworkChanged override; polling and system rescheduling provide enforcement. A lost captured Network blocks/retries. Callback timing/routes were not observed."
+   ],
+   "finding_ids": []
+  },
+  {
+   "rule_id": "DL-11.02",
+   "text": "用户只同意非计费传输时，切到计费网络先停止继续接收并保存可信进度。",
+   "verdict": "implemented",
+   "confidence": "medium",
+   "entry_points": [
+    "TransferRunner.perform/auxiliary",
+    "Api.open/networkClient",
+    "StorageReconciliation.reconcile"
+   ],
+   "paths_walked": [
+    "Checkpoint gates metering/validation using task consent. UIDT grant/renewal/object sockets and DNS use the same bound Network.",
+    "64 KiB archive-read checkpoints -> complete chunk hash/copy/sync -> Room progress. Unwind closes response/deletes chunk.partial; recovery rehashes/truncates.",
+    "Auxiliary reads check every 1 MiB; signed size/hash/sync/rename gate adoption."
+   ],
+   "searched": [
+    {
+     "pattern": "checkpoint|input.read|fd.sync|transferProgress",
+     "scope": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+     "result": "Auxiliary checkpoints 151/163/169-170; archive 228/231-240; segment sync precedes progress commit."
+    },
+    {
+     "pattern": "networkClient|socketFactory|getAllByName|readTimeout",
+     "scope": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+     "result": "Network-specific socket/DNS binding 125-128; legacy null uses standard client. Read timeout is 30 seconds at 55."
+    }
+   ],
+   "code_refs": [
+    {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":132,"end":170},
+    {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":223,"end":240},
+    {"file":"android/app/src/main/java/org/nsa/hall/data/Api.kt","start":125,"end":128},
+    {"file":"android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt","start":56,"end":78}
+   ],
+   "limits": [
+    "Synchronous in-flight reads/HTTP buffering are not atomically cancelled. Buffer sizes and 30-second read timeout do not establish a mobile-byte ceiling; auxiliary checkpoints are coarser.",
+    "Legacy activeNetwork-to-open routing race remains unmeasured. No trace proved a new forbidden-route request or sustained metered reception; checkpoint latency alone is not another finding. No phone/power-loss case ran."
+   ],
+   "finding_ids": []
+  },
+  {
+   "rule_id": "DL-11.03",
+   "text": "等待网络与用户暂停可以同时存在；移除网络阻断不能移除用户阻断。",
+   "verdict": "partial",
+   "confidence": "high",
+   "entry_points": [
+    "TransferActionReceiver -> HallRepository.transferAction(pause)",
+    "TransferCard cellular action",
+    "HallDao.approveCellular"
+   ],
+   "paths_walked": [
+    "pauseTransfer persists pause and advances generation without clearing blockers. Conditional progress/failure SQL, queue selectors and recovery retain pause.",
+    "F1: paused card retaining cellular_consent still offers consent; approveCellular sets run/queued and advances generation, then Repository submits."
+   ],
+   "searched": [
+    {
+     "pattern": "approveCellular|pauseTransfer|resumeTransfer|transferProgress",
+     "scope": "android/app/src/main; android/app/src/test; android/app/src/androidTest",
+     "result": "One consent writer (Database:48), called by Repository:327; existing tests cover stale writes/resume; no approveCellular test."
+    },
+    {
+     "pattern": "cellular_consent|task.intent|action(\"cellular\")",
+     "scope": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+     "result": "647 exposes consent for every non-cancel row with that blocker; 649 provides a distinct Continue action."
+    }
+   ],
+   "code_refs": [
+    {"file":"android/app/src/main/java/org/nsa/hall/data/Database.kt","start":43,"end":55},
+    {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":322,"end":335},
+    {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":645,"end":651}
+   ],
+   "limits": [
+    "F1 requires retained cellular_consent, reachable via notification pause after the wait checkpoint. This interleaving was not exercised; ordinary network restoration preserves pause."
+   ],
+   "finding_ids": [
+    "DL-11-F1"
+   ]
+  },
+  {
+   "rule_id": "DL-11.04",
+   "text": "恢复网络后仅恢复满足全部条件的任务，且不自动启动游戏。",
+   "verdict": "implemented",
+   "confidence": "high",
+   "entry_points": [
+    "UIDT connectivity rescheduling",
+    "TransferWorker retry",
+    "TransferRunner.run",
+    "Installation.activate"
+   ],
+   "paths_walked": [
+    "Network retry -> run/generation/owner/nonterminal admission -> network/runtime/retry checks -> space/grant -> receive/install. Queue skips paused rows.",
+    "Cold/system stops conservatively persist pause. Content activation/completion does not launch; HallApp offers a Start Game click."
+   ],
+   "searched": [
+    {
+     "pattern": "intent|commandGeneration|transferBlockers|space\\(|grant\\(",
+     "scope": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt; android/app/src/main/java/org/nsa/hall/transfer/TransferQueue.kt; android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+     "result": "Run/ownership/terminal admission and current checks found; automatic recovery has no resumeTransfer writer."
+    },
+    {
+     "pattern": "startActivity|GameActivity|sessionController|startGame\\(",
+     "scope": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt; android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt; android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+     "result": "No game launch in runner/installation. HallApp.kt:295 supplies a click handler; startGame at 156-158 routes through model.launch."
+    }
+   ],
+   "code_refs": [
+    {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt","start":36,"end":66},
+    {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":176,"end":203},
+    {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":208,"end":216},
+    {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":291,"end":295}
+   ],
+   "limits": [
+    "Android delivery need not be immediate. F1 is an explicit consent action, not automatic network restoration. Deep rights/install/runtime correctness is outside DL-11."
+   ],
+   "finding_ids": []
+  }
+ ],
+ "findings": [
+  {
+   "local_id": "DL-11-F1",
+   "rule_ids": [
+    "DL-11.03"
+   ],
+   "summary": "Granting task cellular consent also clears an existing user pause.",
+   "category": "code_gap",
+   "consequence": "A paused task retaining cellular_consent becomes run/queued and is submitted after the permission tap, without the separate Continue action. Transfer still needs other guards. Cellular consent is explicit; the defect is clearing independent pause.",
+   "preconditions": [
+    "Owned nonterminal task: wifiOnly=true, cellularApproved=false, cellular_consent present.",
+    "While its notification is still addressable, Pause is processed after checkpoint persisted network wait. Pause preserves blockers and intent=pause survives reconstruction.",
+    "User then taps '允许此任务使用移动网络' on the paused card; no corrupt data/direct SQL is needed."
+   ],
+   "code_refs": [
+    {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":103,"end":113},
+    {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt","start":97,"end":119},
+    {"file":"android/app/src/main/java/org/nsa/hall/data/Database.kt","start":45,"end":48},
+    {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":647,"end":650},
+    {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":322,"end":335}
+   ],
+   "spec_refs": [
+    {"file":"docs/product/产品需求细则.md","start":489,"end":489},
+    {"file":"docs/engineering/05-data-state.md","start":99,"end":99},
+    {"file":"docs/engineering/contracts/state-machines.json","start":424,"end":426}
+   ],
+   "counterevidence": [
+    "Ordinary recovery and old-generation writes cannot clear pause; both execution paths skip non-run rows.",
+    "Consent is an explicit tap and could express a player's wish to continue, but its label grants network use while Continue is separate and the rule keeps blockers independent.",
+    "Waiting cards lack the main Pause button; reachability depends on notification ordering. Source proves the state transition, not device frequency."
+   ],
+   "suggested_fix": "Update consent while retaining paused intent/state; invalidate old execution as needed and submit only an already-run task. Clear user pause through explicit resume, or a separate clearly labeled combined choice.",
+   "confidence": "high",
+   "probe_needed": "Later parent-coordinated wait -> notification pause -> consent, including reconstruction: expect consent=true, intent=pause, and no runnable submission until Resume. No probe/test ran here."
+  }
+ ],
+ "documents_read": [
+  "AGENTS.md; ancestor 游戏移植/AGENTS.md; CLAUDE.md; REVIEW_TASK.md; skill SKILL.md and ANALYSIS_FORMAT.md",
+  "Product/engineering README; requirements.json:1110-1148; 产品需求细则.md:478-492",
+  "页面与交互验收规格.md:S04/S05/S19; 03-screen-specs.md:S04/S05/S19; 04-state-interaction.md:47-57",
+  "04-transfer-install-save.md; 05-data-state.md:91-103; ADR0007:1-23, ADR0008:1-35; ADR0013-0015",
+  "Contracts: local-records.schema.json:59-129; domain.schema.json:63-76,104-115; state-machines.json:4-175,398-429; examples/transfer-record.json",
+  "Optimization/completion reports searched for network/pause/DL-11; current ADRs do not relax pause independence.",
+  "Coverage only: DevelopmentRoundTest.kt:16-24; TransferBoundaryTest.kt:68-83; TransferPersistenceTest.kt:63-93,107-132"
+ ],
+ "unread_or_unverified": [
+  "No application/test edits, test/probe execution, network/browser/device/adb/VM/Docker/WSL or delegation. Read-back revision matches e0de62874c0b531a95901fbffb4ae9bc220d6264.",
+  "Framework/library internals, callback timing, actual routes/buffering/mobile bytes and F1 device frequency unverified.",
+  "Server rights, observation-upload callees and deep install/runtime internals not recursively audited; relevant boundaries read. Phone/deployment/power-loss acceptance unchanged."
+ ]
+}

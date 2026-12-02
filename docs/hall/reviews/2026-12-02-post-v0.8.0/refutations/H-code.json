@@ -1,0 +1,236 @@
+{
+ "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+ "perspective": "code",
+ "findings": [
+  {
+   "local_id": "SAVE-03-F1",
+   "disposition": "narrow",
+   "reason": "The standalone dialog lacks current-save size/latest commit, but deletion already requires a dedicated entry and confirmation. Resource deletion resets keepSaves=true; opting out shows an explicit warning before the final confirm. No separate save-dialog is called from that branch.",
+   "narrowed_summary": "Retain missing current-save metadata; describe combined resource/save deletion as lacking a separate save-confirm flow, not unwarned or one-click deletion.",
+   "preconditions": [
+    "Local saves/backups exist; user opens delete-saves, or explicitly unchecks keep-saves and confirms resource deletion."
+   ],
+   "code_refs": [
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 304, "end": 304},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 314, "end": 327},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 414, "end": 414},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 423, "end": 423},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 436, "end": 441}
+   ],
+   "spec_refs": [
+    {"file": "docs/product/产品需求细则.md", "start": 945, "end": 945},
+    {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 1028, "end": 1028}
+   ],
+   "counterevidence": [
+    "Default preservation and a warning plus final destructive click exist. Backup list separately shows backup sizes; that does not supply current-save metadata in the dialog."
+   ],
+   "limits": [
+    "Whether checkbox opt-out plus final confirm meets the independent-action wording is a specification judgment; no UI run."
+   ],
+   "searched": [
+    {
+     "pattern": "delete-saves|keepSaves|deleteResources",
+     "scope": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+     "result": "Dedicated modal at 414; default reset at 304; resource modal 423 calls deletion directly after warned opt-out."
+    }
+   ]
+  },
+  {
+   "local_id": "SAVE-03-F2",
+   "disposition": "retain",
+   "reason": "Resources/saves/backups are deleted sequentially with Boolean checks. A later failure can leave partial work and only a fixed error, without an operation-specific deleted/residual receipt. Exceptions prevent the following success message.",
+   "narrowed_summary": "Keep the partial-deletion result/reporting gap; do not claim false success or false freed-space totals for these checked paths.",
+   "preconditions": [
+    "A deletion fails after earlier selected files/versions have been removed."
+   ],
+   "code_refs": [
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 429, "end": 441},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 470, "end": 478},
+    {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 57, "end": 57},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 309, "end": 309},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 414, "end": 414},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 449, "end": 463},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/SessionLogRetention.kt", "start": 24, "end": 32}
+   ],
+   "spec_refs": [
+    {"file": "docs/product/产品需求细则.md", "start": 947, "end": 947},
+    {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 1034, "end": 1034}
+   ],
+   "counterevidence": [
+    "Failed resource version is marked repair_required; success is not emitted after an exception. Global free space reads real StatFs, but is not an operation receipt.",
+    "OPT-49 already records actual deleted/residual/failed log results; it is a separate path, not absent maintenance accounting."
+   ],
+   "limits": [
+    "No injected deletion failure or runtime capacity observation; overlaps SAVE-06-F2 reporting scope."
+   ],
+   "searched": [
+    {
+     "pattern": "local-cleanup|trimSessionLogs|deleteResources|deleteSaves",
+     "scope": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+     "result": "Receipts at 449-463 are log-only; resource/save branches do not produce one."
+    }
+   ]
+  },
+  {
+   "local_id": "SAVE-03-F3",
+   "disposition": "narrow",
+   "reason": "After keep-save resource deletion clears activeRelease, prepareActivation returns before comparing save groups. Preflight verifies signed/current resources/slot/policy but not retained save-index group. The publication worker/schema/approval paths do not enforce a cross-release group invariant.",
+   "narrowed_summary": "Conditional retained-save identity/compatibility check gap on empty-active reinstallation; no demonstrated incompatible public module or loss.",
+   "preconditions": [
+    "Retained committed save/index; resource deletion clears activeRelease; another independently approved, authorized release declares a different group and omits prior compatibility.",
+    "To claim destructive impact, the approved compiled runtime must actually be incompatible with retained bytes; a metadata group change alone is insufficient."
+   ],
+   "code_refs": [
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 423, "end": 441},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 90, "end": 104},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 403, "end": 421},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 183, "end": 215},
+    {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "start": 116, "end": 129},
+    {"file": "services/worker/main.py", "start": 73, "end": 102},
+    {"file": "services/catalog/approvals.py", "start": 43, "end": 60},
+    {"file": "services/catalog/app.py", "start": 637, "end": 651},
+    {"file": "android/native-games/2048/game.c", "start": 249, "end": 260},
+    {"file": "android/native-games/fifteen/game.c", "start": 253, "end": 264}
+   ],
+   "spec_refs": [
+    {"file": "docs/product/产品需求细则.md", "start": 944, "end": 944},
+    {"file": "docs/engineering/04-transfer-install-save.md", "start": 80, "end": 80},
+    {"file": "docs/engineering/contracts/release-manifest.schema.json", "start": 103, "end": 126}
+   ],
+   "counterevidence": [
+    "Normal upgrades compare group/prior release and make OPT-35 snapshot-aware backups; imports explicitly compare groups (SaveManager:167-170).",
+    "Worker binds release/build/profile/slot and validates package; publication needs exact independent approval, rights and applicable channel evidence; Trust pins compiled modules. No anonymous/custom native execution bypass.",
+    "Current original source reads its fixed state format; no current incompatible release or save loss was established."
+   ],
+   "limits": [
+    "No legal alternate-group fixture/publication/signing run. Receipt/signing internals not re-audited; exact-approved manifest authority credited."
+   ],
+   "searched": [
+    {
+     "pattern": "compatibility_group|compatible_previous_releases",
+     "scope": "services/catalog services/worker",
+     "result": "0 hits; read generic worker/schema/approval checks to rule out hidden same-game group enforcement."
+    },
+    {
+     "pattern": "compatibility_group|save-index",
+     "scope": "android/app/src/main/java/org/nsa/hall/runtime, data/HallRepository.kt, transfer/Installation.kt",
+     "result": "Normal-upgrade comparison and index writes/deletes only; no retained-group preflight comparison."
+    }
+   ]
+  },
+  {
+   "local_id": "SAVE-06-F1",
+   "disposition": "retain",
+   "reason": "S14 temporary cleanup and S31 cache cleanup pass deletion directly to model.perform, which serializes/runs work but presents no pre-action confirmation.",
+   "narrowed_summary": "Keep missing confirmation for these two buttons only; resource/save/settings confirmation is already present.",
+   "preconditions": [
+    "User activates the named cleanup button while its existing idle guard allows the operation."
+   ],
+   "code_refs": [
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 312, "end": 312},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 395, "end": 395},
+    {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 57, "end": 57},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 444, "end": 447},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 414, "end": 423}
+   ],
+   "spec_refs": [
+    {"file": "docs/product/产品需求细则.md", "start": 992, "end": 992},
+    {"file": "docs/product/页面与交互验收规格.md", "start": 472, "end": 472}
+   ],
+   "counterevidence": [
+    "Commands have distinct labels; cache uses operation/runtime exclusion, and destructive resource/save/settings dialogs exist."
+   ],
+   "limits": [
+    "Confirmation requirement interpretation belongs to specification challenge; visual interaction unexecuted."
+   ],
+   "searched": [
+    {
+     "pattern": "clearCache|exports|save-import",
+     "scope": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+     "result": "312/395 start work directly; no corresponding confirmation branch in dialog dispatch."
+    }
+   ]
+  },
+  {
+   "local_id": "SAVE-06-F2",
+   "disposition": "narrow",
+   "reason": "Per-action byte previews are absent on the cited manual paths, and S14 ignores both deleteRecursively Boolean results before announcing cleanup. Its cacheDir roots differ from current filesDir workspaces; this does not justify deleting those roots.",
+   "narrowed_summary": "Retain manual byte-preview/result gap and conditional S14 false-success; do not treat legacy-target cleanup as permission to clear save-exchange/transfers.",
+   "preconditions": [
+    "Selected cleanup scope exists; false-success requires deleteRecursively=false rather than an exception."
+   ],
+   "code_refs": [
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 307, "end": 312},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 395, "end": 395},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 423, "end": 478},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt", "start": 114, "end": 130},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveImportDraft.kt", "start": 18, "end": 31},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 266, "end": 316},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/SessionLogRetention.kt", "start": 24, "end": 32}
+   ],
+   "spec_refs": [
+    {"file": "docs/product/产品需求细则.md", "start": 993, "end": 993},
+    {"file": "docs/engineering/05-data-state.md", "start": 119, "end": 123}
+   ],
+   "counterevidence": [
+    "Current workspace files belong to pending-save/export operations or transfer/journal owners. SaveExchange preserves its pending file under locks; import recovery protects journals/old copy; installation cancellation validates owner/publication and preserves sole old resources.",
+    "OPT-49 verifies actual log deletions and persists bounded receipts (HallRepository:449-463); old-resource collection also returns bytes. Existing accounting must not be re-reported as globally absent."
+   ],
+   "limits": [
+    "No false-return experiment. Whether legacy cache roots still contain migrated files is unverified; only current producers were searched."
+   ],
+   "searched": [
+    {
+     "pattern": "\"exports\"|\"save-import\"",
+     "scope": "android/app/src/main/java/org/nsa/hall/",
+     "result": "Only S14:312; current exchange producer uses filesDir/save-exchange (SaveManager:21), transfers use filesDir/transfers (HallRepository:50)."
+    }
+   ]
+  },
+  {
+   "local_id": "SAVE-06-F3",
+   "disposition": "narrow",
+   "reason": "Manual paths call File.deleteRecursively without deletePrivateTree's no-link preflight. Actual cached Kotlin 2.2.21 bytecode walks bottom-up, uses File.isDirectory/listFiles and calls File.delete; it provides no explicit NOFOLLOW test. Target Android File implementation was unavailable locally, so platform traversal/loss is not established.",
+   "narrowed_summary": "Conditional consistency hardening for a pre-existing private-tree link; not a demonstrated public-player escape or deletion vulnerability.",
+   "preconditions": [
+    "A privileged/private-tree writer, corruption, or migration residue introduces a link before manual cleanup.",
+    "Directory-link traversal additionally depends on target Android File.isDirectory/listFiles semantics; no link producer from ordinary public install/import was found."
+   ],
+   "code_refs": [
+    {"file": "android/build.gradle.kts", "start": 3, "end": 5},
+    {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 423, "end": 478},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt", "start": 20, "end": 26},
+    {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "start": 52, "end": 66},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/ZipMetadata.kt", "start": 35, "end": 39},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 155, "end": 174},
+    {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 158, "end": 170}
+   ],
+   "spec_refs": [
+    {"file": "docs/product/产品需求细则.md", "start": 995, "end": 995},
+    {"file": "docs/engineering/05-data-state.md", "start": 107, "end": 107}
+   ],
+   "counterevidence": [
+    "Fixed private roots/safe IDs, operation/runtime/pending/reference guards exist. Installation/import reject link entries and create ordinary files; no normal public creator was established.",
+    "A recursive API name alone was not used as proof. File-link unlink, directory-link descent and ancestor replacement are distinct platform cases; no outcome was tested."
+   ],
+   "limits": [
+    "Inspected Kotlin bytecode is an existing cached dependency, not source publication or a device probe. SDK has API stubs and no local libcore/File source; exact Android platform implementation and exploitability remain unverified."
+   ],
+   "searched": [
+    {
+     "pattern": "SymbolicLink|symlink|readSymbolic|createSymbolic|Os\\.symlink",
+     "scope": "android/app/src/main/java android/native-games",
+     "result": "Existing rejection checks; no ordinary public link creator found."
+    }
+   ]
+  }
+ ],
+ "binary_inspection": {
+  "artifact": "tools/hall/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.2.21/fa374a986e128314c3db00a20aae55f72a258511/kotlin-stdlib-2.2.21.jar",
+  "method": "Read-only javap -c -p: kotlin.io.FilesKt__UtilsKt.deleteRecursively; FileTreeWalk$FileTreeWalkIterator; BottomUpDirectoryState.step.",
+  "observed": "deleteRecursively invokes walkBottomUp and File.delete/exists; iterator tests File.isDirectory/isFile; directory state invokes File.listFiles. No behavior probe or file/link mutation."
+ },
+ "limits": [
+  "No H-spec read. No tests/network/browser/device/virtualization/private material/signing or state probes. Six source challenges only; no new requirements or code changes."
+ ]
+}

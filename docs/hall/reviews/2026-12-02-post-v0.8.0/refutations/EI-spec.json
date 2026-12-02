@@ -1,0 +1,545 @@
+{
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "perspective": "specification",
+  "summary": "2 retain / 4 narrow / 1 reject. No tests or probes; only the assigned specification challenge.",
+  "findings": [
+    {
+      "local_id": "DL-11-F1",
+      "disposition": "narrow",
+      "reason": "DL-11.03明确网络阻断与用户暂停独立。approveCellular将pause改run，而当前卡片把“允许此任务使用移动网络”和“继续”分为两动作，因此保留未说明的合并继续语义。网络同意本身是明确点击，不能称静默授权；规范不禁止清楚说明的“允许并继续”合并命令。",
+      "narrowed_summary": "已有pause与cellular_consent并存时，当前网络同意动作同时重置独立暂停；仅保留该动作语义缺口。",
+      "preconditions": [
+        "未结束任务先有计费阻断，仍能处理的通知Pause保留该blocker并写pause，随后点击网络同意；下载另须其余阻断及平台条件通过。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 45,
+          "end": 48
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 647,
+          "end": 650
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 322,
+          "end": 335
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+          "start": 97,
+          "end": 119
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 103,
+          "end": 113
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 487,
+          "end": 490
+        },
+        {
+          "file": "docs/engineering/05-data-state.md",
+          "start": 99,
+          "end": 99
+        },
+        {
+          "file": "docs/engineering/contracts/state-machines.json",
+          "start": 424,
+          "end": 426
+        }
+      ],
+      "counterevidence": [
+        "用户已明确允许移动数据；旧代次、普通网络恢复及执行器仍不能自行清pause。允许并继续若明确呈现可合法合并，不强制两次点击。"
+      ],
+      "limits": [
+        "通知先后窗口未复现，发生频率未知；未证明实际流量/账单后果。"
+      ]
+    },
+    {
+      "local_id": "PKG-05-F1",
+      "disposition": "narrow",
+      "reason": "工程04:45明确提交前重算，故最终检查点有规范依据；但PKG-05.01/.02要求剩余实际分配量，禁止再扣已占用峰值。最后逐文件预算在Installation171，后续prepareActivation/finish/InstallCommit没有内容reserve检查；备份的bytes+64MiB检查不能替代它。",
+      "narrowed_summary": "保留正常及VERIFIED/DIRECTORY_PUBLISHED恢复提交前的剩余新增工作+余量复检缺失；不要求重新保留完整下载/展开峰值。",
+      "preconditions": [
+        "最后展开检查后或候选等待恢复期间free下降；后续小写入仍可成功，新装/无存档/不变备份未触发相同内容预算。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/StorageBudget.kt",
+          "start": 3,
+          "end": 10
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 90,
+          "end": 123
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 167,
+          "end": 216
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt",
+          "start": 26,
+          "end": 58
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "start": 86,
+          "end": 96
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 103,
+          "end": 122
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 628,
+          "end": 637
+        },
+        {
+          "file": "docs/engineering/04-transfer-install-save.md",
+          "start": 36,
+          "end": 45
+        },
+        {
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 7,
+          "end": 9
+        }
+      ],
+      "counterevidence": [
+        "已有分块/逐文件检查、余量、字节抵扣、同卷移动及OPT-33/35失败/备份保护；完成归档、展开和索引必须按实际占用抵扣，旧版不重复加。"
+      ],
+      "limits": [
+        "无填盘/注入/恢复实验；未证明ENOSPC、损坏或丢档。再加检查也不能锁住其他App后续占用。"
+      ]
+    },
+    {
+      "local_id": "PKG-09-F1",
+      "disposition": "narrow",
+      "reason": "PKG-09.02/.03要求关键配置快验及损坏降级，但未指定全资源逐次SHA-256。2048启动必读rules.tsv，其board/target/概率是实际配置；合法范围内的等长变化会被原生接受，而默认full=false只查存在/长度。保留该小型必需配置未对已签内容做有效完整性判定，不扩大到全部RomFS或任意游戏。",
+      "narrowed_summary": "仅保留公开2048启动必需rules.tsv的等长有效变更可越过快验；不要求每次完整哈希所有大资源或唯一算法。",
+      "preconditions": [
+        "私有已安装rules.tsv偏离签名索引但等长且可解析，例如假定10变90；其他元数据、内置库、策略、能力通过，未先手动完整校验。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+          "start": 18,
+          "end": 50
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 404,
+          "end": 421
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 232,
+          "end": 253
+        },
+        {
+          "file": "content_tools/package.py",
+          "start": 52,
+          "end": 63
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt",
+          "start": 48,
+          "end": 70
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "start": 116,
+          "end": 128
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 692,
+          "end": 701
+        },
+        {
+          "file": "docs/engineering/contracts/file-index.schema.json",
+          "start": 24,
+          "end": 53
+        },
+        {
+          "file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+          "start": 5,
+          "end": 7
+        }
+      ],
+      "counterevidence": [
+        "元数据/内置库验签与哈希、初装/完整候选/S31摘要及原生语义检查均存在。producer将RomFS文本标resource，不改变rules.tsv在该模块中的配置用途。"
+      ],
+      "limits": [
+        "没有写文件或启动复现；不假定匿名可改私有资源，不声称任意代码执行。schema未枚举critical集合，结论不外推到所有资源或Fifteen文件。"
+      ]
+    },
+    {
+      "local_id": "PKG-09-F2",
+      "disposition": "retain",
+      "reason": "PKG-09.03明确要求“标为repair_required”及禁止普通开始。热大厅preflight发现缺失只require拒绝，失败收尾不写InstallRecord；已有冷对账/S31降级不能替代这次已知损坏的持久状态更新。",
+      "narrowed_summary": "初始化后发现的新缺失阻止本次执行，但ready安装与继续动作未持久降级。",
+      "preconditions": [
+        "本进程已初始化、安装ready，随后关键文件/READY消失，再发起普通开始；尚未另做冷对账/S31检查。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 404,
+          "end": 421
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 176,
+          "end": 188
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 221,
+          "end": 222
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 335,
+          "end": 348
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+          "start": 52,
+          "end": 55
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 321,
+          "end": 333
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 239,
+          "end": 239
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 692,
+          "end": 700
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 330,
+          "end": 336
+        }
+      ],
+      "counterevidence": [
+        "本次preflight在createSession前有效阻断；冷对账和S31确会降级，玩家可手动进入修复。不得称缺损文件已执行或无恢复入口。"
+      ],
+      "limits": [
+        "未删除文件/执行启动；不要把网络、空间、策略或能力拒绝误标为内容损坏。"
+      ]
+    },
+    {
+      "local_id": "PKG-09-F3",
+      "disposition": "reject",
+      "reason": "目标由活动A转目录B的源码事实成立，但引用规范未要求所有完整包修复必须同一release或永远提供历史A重下。PKG-09.04允许完整包并要求实际下载量，S31要求计划/保档/失败恢复，没有禁止合法兼容B作替代。确认显示B实际字节，slot/授权/存档兼容/备份仍检查；B不兼容被正确拒绝、或用户只想修A，不足以推出本条违约。",
+      "narrowed_summary": "推翻“必须同版本完整重取”的规范前提；不另造修复/升级说明候选。",
+      "preconditions": [
+        "原候选假定A损坏且B最新，A在某授权条件下仍可取得；该条件本身不产生规范未写明的历史下载UI保证。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 390,
+          "end": 396
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 416,
+          "end": 422
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 220,
+          "end": 241
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 256,
+          "end": 265
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 293,
+          "end": 306
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 90,
+          "end": 103
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 692,
+          "end": 701
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 456,
+          "end": 459
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 1056,
+          "end": 1066
+        },
+        {
+          "file": "docs/engineering/04-transfer-install-save.md",
+          "start": 74,
+          "end": 76
+        }
+      ],
+      "counterevidence": [
+        "实际选择完整包大小有确认，失败保留数据及依赖/存档守卫存在。增量补丁必须绑定基线/目标、不混版，不等于完整修复禁止选择新版。"
+      ],
+      "limits": [
+        "没有A/B授权或修复实测，也未证明当前A实际可重取；没有额外明确需求时不把同版修复偏好当bug。"
+      ]
+    },
+    {
+      "local_id": "UPD-02-F1",
+      "disposition": "narrow",
+      "reason": "UPD-02.04及S26明确当前/可用版本与相关大小，所以有可见事实要求。共用currentDetail显示目录新版，继续却绑定active旧版；任务卡不显示目标版本。保留展示不足，不能将其等同于内部身份混淆或半成品执行。",
+      "narrowed_summary": "仅保留S26及同名任务历史对旧版/可用版/准备目标身份与相关字节表达不足，不要求重复所有历史归档成本。",
+      "preconditions": [
+        "活动A与目录B不同，或同游戏有不同版本历史任务；A只有ready且未阻断才应可继续。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 140,
+          "end": 142
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 156,
+          "end": 158
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 270,
+          "end": 304
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 589,
+          "end": 616
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 633,
+          "end": 653
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 546,
+          "end": 551
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 1059,
+          "end": 1062
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 386,
+          "end": 391
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 894,
+          "end": 915
+        }
+      ],
+      "counterevidence": [
+        "selectedInstall/startGame/preflight及task.id/releaseId/manifest/total仍分离；OPT-40已区分已安装支持/阻断，不能声称旧版按钮实际执行半包。"
+      ],
+      "limits": [
+        "未做截图/设备UI验证；不推导误操作频率、数据丢失或所有页必须展示全部历史字节。"
+      ]
+    },
+    {
+      "local_id": "UPD-06-F1",
+      "disposition": "retain",
+      "reason": "旧状态机确列blocked→unlisted，.04单看也允许新可信策略解除；决定性较新约束为ADR0015:5：保持blocked完成新独立审核和新适用证据才能恢复，且.01严重阻断独立于普通下架。实际oncall可unlist却无unblock；unlist绕过批准解析器，隔离policy signer按当前unlisted签更高epoch，Android替换blocked后新会话仅查当前state。因此是解除既有严重阻断的受权动作旁路。",
+      "narrowed_summary": "保留已安装内容的新启动恢复旁路；不是匿名权限、签名伪造、新下载授权或私钥泄露。",
+      "preconditions": [
+        "已有ready安装及可信历史清单，已知blocked@N；有效oncall/publisher/admin有项目范围，以当前revision、新幂等键和合法reason unlist。",
+        "API及隔离signer正常共享提交事实、policy用途服务凭据及可信key可用，后续同端点/范围策略同步成功为更高epoch；其他本地启动约束通过。"
+      ],
+      "code_refs": [
+        {
+          "file": "services/catalog/app.py",
+          "start": 609,
+          "end": 626
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 637,
+          "end": 659
+        },
+        {
+          "file": "services/catalog/auth.py",
+          "start": 23,
+          "end": 44
+        },
+        {
+          "file": "services/catalog/auth.py",
+          "start": 82,
+          "end": 85
+        },
+        {
+          "file": "services/catalog/record_access.py",
+          "start": 20,
+          "end": 39
+        },
+        {
+          "file": "services/catalog/db.py",
+          "start": 98,
+          "end": 108
+        },
+        {
+          "file": "services/catalog/approvals.py",
+          "start": 31,
+          "end": 69
+        },
+        {
+          "file": "services/catalog/policy.py",
+          "start": 36,
+          "end": 62
+        },
+        {
+          "file": "services/catalog/remote_signer.py",
+          "start": 55,
+          "end": 69
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 77,
+          "end": 87
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 143,
+          "end": 164
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/PolicyState.kt",
+          "start": 7,
+          "end": 33
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 352,
+          "end": 389
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 277,
+          "end": 282
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 48,
+          "end": 61
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 1123,
+          "end": 1126
+        },
+        {
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 5,
+          "end": 5
+        },
+        {
+          "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+          "start": 9,
+          "end": 9
+        },
+        {
+          "file": "docs/engineering/contracts/state-machines.json",
+          "start": 378,
+          "end": 394
+        },
+        {
+          "file": "docs/engineering/06-services-api.md",
+          "start": 87,
+          "end": 93
+        },
+        {
+          "file": "docs/engineering/contracts/openapi.json",
+          "start": 1997,
+          "end": 2001
+        },
+        {
+          "file": "docs/engineering/contracts/openapi.json",
+          "start": 2134,
+          "end": 2136
+        }
+      ],
+      "counterevidence": [
+        "正常unblock确有OPT-32新证据/独立批准；HTTP角色、项目范围、CAS、幂等、审计和隔离signer均有效。它们不要求unlist保留严重阻断。",
+        "manifest新签仍要求affirmative approval，不能外推成新下载绕过；Android旧epoch/同epoch及窄范围缺项保护也仍有效，本例是显式高epoch可信状态。"
+      ],
+      "limits": [
+        "未unlist、签名或启动实验；OIDC/DB/OS实际部署隔离与设备同步未验证，不把延期部署当bug。",
+        "只限给定游戏范围的受权操作者和已安装内容；不声称立即全网撤回、当前会话被恢复或任意actor可改任意游戏。"
+      ]
+    }
+  ],
+  "searches": [
+    {
+      "pattern": "remainingStorageBudget|additionalBytes|availableBytes",
+      "scope": "Installation.kt, InstallCommit.kt, StorageReconciliation.kt, StorageBudget.kt",
+      "result": "内容预算仅Installation171；commit路径无同类查询，checkpoint仅意图/网络，备份另查bytes+64MiB。"
+    },
+    {
+      "pattern": "同版|同一版本.*修复|修复.*同一|repair.*(release_id|target_release|manifest)",
+      "scope": "docs/product, docs/engineering, docs/design/obsidian-portrait; Markdown/JSON",
+      "result": "未找到完整包必须同release的要求；增量补丁基线/目标约束不支持该推论。"
+    },
+    {
+      "pattern": "approval|blocked_revision|blocked_by|state.*unlisted|unlistRelease|unblockRelease",
+      "scope": "catalog app/approvals/policy, signing/main.py, Android PolicyState.kt",
+      "result": "publish/unblock及release用途检查批准；policy按当前release.state签策略，不用blocked_revision保留独立阻断。"
+    }
+  ],
+  "limits": [
+    "未读EI-code或其他反证；仅读指定候选、规范及必要直接源码。仅写EI-spec.md/json，未改程序/规范/测试/账本/Git/APP04或其他输出。",
+    "无测试、探针、构建、状态变更/签名实验、网络/浏览器/设备/USB/虚拟化或私密输入。公开范围为原创MIT2048/Fifteen；不推任意新游戏执行。",
+    "ADR0013–0015优先于旧实施状态；相关OPT-01–56保护已计入反证。源码结论不提升用户暂缓的设备/部署门槛，无性能/物理耐久结论。"
+  ]
+}

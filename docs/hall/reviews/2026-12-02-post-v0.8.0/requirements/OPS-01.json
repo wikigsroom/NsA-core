@@ -1,0 +1,88 @@
+{
+  "requirement_id": "OPS-01",
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "statement": "后台编辑游戏 ID、名称与别名、类型、介绍、封面截图、语言、控制方式及已知限制；玩家目录和这些信息由同一份发布数据生成。",
+  "spec_refs": [{"file":"docs/product/产品需求细则.md","start":1165,"end":1179}],
+  "rules": [
+    {
+      "rule_id": "OPS-01.01",
+      "text": "后台编辑元数据与玩家目录使用同一 game/release 身份，名称与别名可版本化修改。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "entry_points": ["后台 games 编辑器", "POST /admin/v1/games", "PATCH /admin/v1/games/{game_id}", "GET /v1/catalogue、/v1/games/{game_id}"],
+      "paths_walked": ["JSON 编辑器提交 → 契约校验/认证/角色 → updateGame → 对象引用与项目范围 → game 行 CAS → 审计/事务提交；失败保留编辑器内容，旧修订返回 409。", "release.game_id → worker 对比 manifest game/release/version/channel → 目录按 game_key 连接同一 game；名称/别名进入搜索投影，新代次生成快照，旧页保留冻结值。"],
+      "searched": [{"pattern":"game|Game|release|cover|asset|aliases|known_limitations|input_modes","scope":"services/admin/app.js, services/admin/index.html","result":"找到 games/release 模板、编辑动作和提交处理；实际读取相应代码。"}, {"pattern":"cover_url|screenshots|asset_object_ids|known_limitations|GameCreate|GamePatch|game_version|content_type","scope":"docs/engineering/contracts（-g *.json）","result":"定位 AdminGame、AdminGameUpdate、AdminRelease 定义；name/aliases 可修改，game_id 不在 changes 中。"}],
+      "code_refs": [{"file":"services/admin/app.js","start":50,"end":69}, {"file":"docs/engineering/contracts/domain.schema.json","start":1906,"end":1990}, {"file":"services/catalog/app.py","start":547,"end":552}, {"file":"services/catalog/db.py","start":98,"end":118}, {"file":"services/catalog/db.py","start":136,"end":142}, {"file":"services/catalog/catalogue_query.py","start":24,"end":50}, {"file":"services/worker/main.py","start":80,"end":89}],
+      "limits": ["版本化按 expected_revision/CAS 与冻结目录快照判断；未宣称存在任意历史元数据恢复。"],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "OPS-01.02",
+      "text": "封面截图校验格式/大小并生成面向移动端的受控素材引用，不接受任意内网热链。",
+      "verdict": "contradicted",
+      "confidence": "high",
+      "entry_points": ["后台上传按钮及游戏资料 JSON 编辑器", "createArtifactUpload/completeArtifactUpload", "createGame/updateGame", "目录与详情 Cover"],
+      "paths_walked": ["cover_url 的 URI/HTTPS 正则 → require_reference_access（只枚举 object_id）→ 原样写 game → summary/frozen_summary 原样输出 → Android HTTPS 前缀检查后交 AsyncImage。", "kind=cover 上传 → 平台生成 object_id/限时授权 → complete 实际读回长度与 SHA-256 → verified；未进入图片解码、像素/图片字节预算或移动端派生引用流程。"],
+      "searched": [{"pattern":"screenshots|image/|PIL|Image\\.open|resize|thumbnail|cover","scope":"services/catalog, services/worker, services/signing, services/admin（-g *.py -g *.js）","result":"cover 仅命中权限表、输入/输出/UI及无关 sample_coverage；没有截图、图片解码或缩放处理命中。"}, {"pattern":"cover_url|AsyncImage|coverUrl|ImageRequest|allowedHost","scope":"android（-g *.kt）","result":"仅 HallApp.kt 的 Cover 命中，读取 478–485；未找到素材主机白名单。"}],
+      "code_refs": [{"file":"docs/engineering/contracts/domain.schema.json","start":1965,"end":1982}, {"file":"docs/engineering/contracts/domain.schema.json","start":2115,"end":2150}, {"file":"services/catalog/artifact_access.py","start":22,"end":35}, {"file":"services/catalog/app.py","start":558,"end":570}, {"file":"services/catalog/app.py","start":604,"end":608}, {"file":"services/catalog/catalogue_query.py","start":115,"end":123}, {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":478,"end":485}],
+      "limits": ["未请求内网地址或上传文件。TLS/证书、实际连接成功及图片解码资源消耗未验证；未声称服务端代抓取或已发生 SSRF。"],
+      "finding_ids": ["OPS-01-F1"]
+    },
+    {
+      "rule_id": "OPS-01.03",
+      "text": "必填版本、语言、输入和限制完整后才能进入审核；草稿不出现在正式接口。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": ["createGame/createRelease", "verifyReleaseArtifacts → worker", "reviewRelease → approval_record", "listCatalogue/getGameDetail/getReleaseManifest"],
+      "paths_walked": ["AdminGame 要求语言/输入非空，AdminRelease 要求 game_version；worker 校验最终清单与产物绑定；verifying 失败进入 verification_failed，失租约/修订变化不能提交。", "reviewRelease 要求已验证、独立人员及 CAS，approval_record 绑定 release/manifest/rights/evidence；没有限制完整性门槛。目录/详情要求 published；清单仅允许公开可见或原有效授权，未公开候选不能借此交付。"],
+      "searched": [{"pattern":"known_limitations","scope":"docs/engineering/contracts/domain.schema.json, services/catalog, services/worker, services/signing, services/admin（相关 *.json/*.py/*.js）","result":"7 行命中：Compatibility 定义/required、Evidence 可选属性及 API/快照输出；AdminGame/Update/Release 与审核处理没有该必填事实。"}],
+      "code_refs": [{"file":"docs/engineering/contracts/domain.schema.json","start":956,"end":1037}, {"file":"docs/engineering/contracts/domain.schema.json","start":1261,"end":1289}, {"file":"services/catalog/app.py","start":609,"end":636}, {"file":"services/catalog/approvals.py","start":14,"end":40}, {"file":"services/catalog/app.py","start":256,"end":282}, {"file":"services/worker/main.py","start":127,"end":158}, {"file":"services/tests/test_distribution.py","start":40,"end":63}],
+      "limits": ["仅检查测试源码覆盖，未重跑。game 行默认 draft、公开资格由 release 控制，未将这一存储命名另报为所有正式条目泄漏草稿。"],
+      "finding_ids": ["OPS-01-F2"]
+    },
+    {
+      "rule_id": "OPS-01.04",
+      "text": "编辑元数据不改变已发布包的对象字节和清单摘要。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "entry_points": ["PATCH /admin/v1/games/{game_id}", "GET /v1/games/{game_id}", "GET /v1/releases/{release_id}/manifest", "独立 signer /v1/sign"],
+      "paths_walked": ["updateGame 仅合并 game 行；change 约束 kind/identity/revision，另推进目录代次及审计，不写对象或 manifest。详情的 manifest_sha256 仅从独立 manifest canonical 字节计算。", "manifest → production RemoteSigner（只提交目标/摘要）→ 独立进程读取已提交批准与 verified manifest → 比较摘要再签名；API 校验返回用途/公钥/精确 payload。元数据变化不进入清单或 approved release facts。"],
+      "searched": [{"pattern":"^def |^class |manifest|require_release_approval|verify|artifact","scope":"services/signing/main.py, services/catalog/approvals.py","result":"找到共享批准解析器、committed manifest 解析和摘要拒绝分支，均已逐段读取。"}],
+      "code_refs": [{"file":"services/catalog/app.py","start":547,"end":552}, {"file":"services/catalog/db.py","start":98,"end":118}, {"file":"services/catalog/app.py","start":259,"end":265}, {"file":"services/catalog/crypto.py","start":49,"end":53}, {"file":"services/catalog/remote_signer.py","start":46,"end":61}, {"file":"services/signing/main.py","start":48,"end":61}, {"file":"services/signing/main.py","start":129,"end":141}],
+      "limits": ["未做真实对象前后哈希探针；结论限于资料编辑调用链，不保证外部存储管理员无法改字节。"],
+      "finding_ids": []
+    }
+  ],
+  "findings": [
+    {
+      "local_id": "OPS-01-F1",
+      "rule_ids": ["OPS-01.02"],
+      "summary": "素材未由受控对象生成引用：任意内网 HTTPS 封面可写入，cover 上传也只校验声明大小与摘要。",
+      "category": "code_gap",
+      "consequence": "编辑者填入 https://127.0.0.1/cover.png 可通过现有 URI/正则和更新路径，并进入玩家 DTO；Android 将其交给图片加载器。另将非图片字节声明为 cover，只要长度/摘要相符即可成为 verified。是否实际连通或导致资源问题未证明。",
+      "preconditions": ["有权限且在项目范围内的 editor/admin；更新使用当前 revision。", "公开展示需该 game 已有对当前玩家可见的 published release。"],
+      "code_refs": [{"file":"docs/engineering/contracts/domain.schema.json","start":1973,"end":1982}, {"file":"services/catalog/app.py","start":547,"end":552}, {"file":"services/catalog/artifact_access.py","start":22,"end":35}, {"file":"services/catalog/app.py","start":604,"end":608}, {"file":"services/catalog/catalogue_query.py","start":115,"end":123}, {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":478,"end":485}],
+      "spec_refs": [{"file":"docs/product/产品需求细则.md","start":1175,"end":1175}, {"file":"docs/engineering/06-services-api.md","start":69,"end":69}],
+      "counterevidence": ["现有正则要求 HTTPS，拒绝 userinfo/query/fragment；不是完全无 URL 限制。", "object_id 引用已有角色/对象范围校验，complete 从真实存储读回大小/摘要；这两项不验证图片格式、像素和受控主机。", "后台 64 MiB 文件选择限制是客户端通用提示；API 无图片专用限制。未发现服务端抓取 cover_url，不能据此声称已证明服务端 SSRF。"],
+      "suggested_fix": "封面/截图只接收已验证的素材 object_id；验证实际图片类型、字节与像素预算，生成固定规格移动端派生对象，再从受控域/对象构造 DTO 引用；移除自由 cover_url 写入口。",
+      "confidence": "high",
+      "probe_needed": "后续由父任务协调无网络的契约/内存服务负控制：private-host URL、伪图片 cover 与合法图片对照；本轮未执行。"
+    },
+    {
+      "local_id": "OPS-01-F2",
+      "rule_ids": ["OPS-01.03"],
+      "summary": "资料编辑没有已知限制字段，候选审核不要求显式限制声明。",
+      "category": "code_gap",
+      "consequence": "games/release 请求不带限制仍可继续验证及独立审核；向 game 创建/更新加入 known_limitations 反而被 additionalProperties=false 拒绝。现有内部发行测试定义了无此字段、无证据条目仍审核成功的路径；这不证明真实游戏一定存在未披露限制。",
+      "preconditions": ["版本、语言、输入及其他构建/权利门槛齐全；不同审核人提交当前修订。", "限制没有在自由文本介绍里另行人工表达；系统没有结构化的限制或明确无已知限制确认。"],
+      "code_refs": [{"file":"docs/engineering/contracts/domain.schema.json","start":925,"end":1037}, {"file":"docs/engineering/contracts/domain.schema.json","start":1261,"end":1289}, {"file":"docs/engineering/contracts/domain.schema.json","start":1979,"end":1990}, {"file":"services/catalog/app.py","start":609,"end":626}, {"file":"services/catalog/approvals.py","start":14,"end":40}, {"file":"services/tests/test_distribution.py","start":40,"end":63}],
+      "spec_refs": [{"file":"docs/product/产品需求细则.md","start":1168,"end":1168}, {"file":"docs/product/产品需求细则.md","start":1176,"end":1176}],
+      "counterevidence": ["语言/输入非空、版本必填、实际包校验、独立审核、精确批准绑定和草稿发行隐藏均已实现。", "QA Evidence 有可选 known_limitations，verified 兼容输出会读取它；但它不提供 editor 游戏资料字段或限制完整性门槛，空/缺省也不挡审核。", "允许显式空列表表达没有已知限制是合理设计；候选仅要求区分未填写与明确无已知限制。"],
+      "suggested_fix": "在版本化资料中增加限制声明（列表或显式 none），支持后台编辑；进入审核时校验并冻结其修订，公开详情使用同一已审核值。保留现有发布/签名与草稿可见性保护。",
+      "confidence": "high",
+      "probe_needed": "后续可添加未声明/明确无/非空限制三组审核负正控制；本轮仅源码推导和读取现有测试。"
+    }
+  ],
+  "documents_read": ["AGENTS.md", "CLAUDE.md", "output/hall/review-v080-2026-12-02/REVIEW_TASK.md", "C:/Users/carzy/.codex/skills/spec-to-code-compliance/SKILL.md", "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/ANALYSIS_FORMAT.md", "docs/product/README.md", "docs/product/data/requirements.json", "docs/product/产品需求细则.md", "docs/product/页面与交互验收规格.md（S01/S03）", "docs/design/obsidian-portrait/03-screen-specs.md（S01/S03）", "docs/engineering/README.md", "docs/engineering/06-services-api.md（相关章节）", "docs/engineering/07-build-release-operations.md（1–99）", "docs/engineering/contracts/domain.schema.json（相关定义）", "docs/engineering/contracts/openapi.json（相关请求绑定）", "docs/engineering/contracts/release-manifest.schema.json（身份/required）", "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md", "docs/hall/optimization-round-2026-12-02.zh-CN.md（OPT-01–13 对照）", "docs/hall/completion-round-2026-12-02.zh-CN.md（OPT-14–31 对照及操作说明）", "docs/hall/completion-v0.8.0-2026-12-02.zh-CN.md（OPT-32–56 对照及迁移说明）", "docs/hall/operations-v0.8.0-2026-12-02.md（审批/审计相关段）"],
+  "unread_or_unverified": ["未运行测试、网络/浏览器、设备/USB、虚拟化、签名或状态变更探针；未读私有材料。HEAD 只读核对为指定 revision。", "未递归审计包解码/index_store、兼容 evidence_for、地区断言、OIDC 供应商或底层数据库/图片库实现；本需求不需要证明这些外部算法。", "已读取测试定义：test_distribution 的完整发行/幂等/快照，test_completion_round 的候选清单及代次快照，test_consistent_recovery_round 的批准失配，test_security_distribution_round 的对象引用范围，test_isolated_signer_and_evidence_tools 的隔离 signer 负控制。仅作为覆盖证据。", "最初对不存在 docs/adr、docs/acceptance、android/hall/src 及 PowerShell 字面 *.json/test_*.py 的搜索有路径错误；已改用实际目录与 -g，未据失败搜索判断不存在。", "ADR0013–15 与相关 OPT-01–56 已有保护优先于旧基线未实现文字。用户暂缓的精确 APK 真机/G0、生产签名隔离/TLS/数据库角色和实际部署验收仍未验证，不列作新增实现缺口。"]
+}

@@ -1,0 +1,183 @@
+{
+  "requirement_id": "SAVE-06",
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "statement": "清图形缓存、清下载临时文件、卸载游戏资源、重置设置、删除存档分成不同动作，并分别显示可释放空间和影响范围。不能以“修复游戏”为由清掉存档。",
+  "rules": [
+    {
+      "rule_id": "SAVE-06.01",
+      "text": "清缓存、清临时文件、删资源、重置设置和删存档使用独立命令与确认文案。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": ["HallApp manage/storage/repair/saves/game-settings"],
+      "paths_walked": ["HallApp storage/repair -> perform -> direct temporary deletion/clearCache: no confirmation. Resource/save/settings have dialogs; resource deletion defaults keepSaves=true, with warned optional combined deletion.","cancel-transfer confirmation -> persisted intent -> runner/maintenance cleanup."],
+      "searched": [
+        {
+          "pattern": "deleteResources|deleteSaves|resetSettings|clearCache",
+          "scope": "android/app/src/main/java/org/nsa/hall/ui",
+          "result": "Separate methods/dialogs; cache executes directly at HallApp:395."
+        },
+        {
+          "pattern": "exports|save-import|save-exchange",
+          "scope": "android/app/src/main/java and res/xml",
+          "result": "HallApp:312 old cache names; SaveManager:21 current exchange root."
+        }
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":298,"end":312},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":390,"end":395},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":413,"end":423}
+      ],
+      "limits": ["No UI execution. Warned optional combined resource/save deletion is not reported as silent/default loss."],
+      "finding_ids": ["SAVE-06-F1"]
+    },
+    {
+      "rule_id": "SAVE-06.02",
+      "text": "每个动作先给作用域和可释放量，完成后按真实文件更新容量。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": ["HallApp storage/manage/repair and destructive dialogs"],
+      "paths_walked": ["storage -> real StatFs free bytes, but no five-action reclaimable-byte plan/result. Manual commands return no deleted/residual bytes.","S14 ignores deletion Booleans and announces success for old cacheDir/exports and save-import. Current exchange/download roots differ.","Old-resource collection returns sizes; OPT-49 logs have real receipts. Neither supplies these five previews."],
+      "searched": [
+        {
+          "pattern": "deleteResources|deleteSaves|resetSettings|clearCache|StorageSnapshot|可释放|remaining_bytes",
+          "scope": "android/app/src/main, src/test, src/androidTest",
+          "result": "No five-action capacity plan/result; remaining_bytes exists in repaired log receipts."
+        },
+        {
+          "pattern": "exports|save-import|save-exchange",
+          "scope": "android/app/src/main/java and res/xml",
+          "result": "S14 old targets; SaveManager current root; FileProvider old exports declaration."
+        }
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":307,"end":312},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":414,"end":423},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":423,"end":478},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt","start":21,"end":22}
+      ],
+      "limits": ["StatFs is real free space, not an action estimate. Legacy cleanup may be intentional; protected exchange/download roots must not be cleared wholesale."],
+      "finding_ids": ["SAVE-06-F2"]
+    },
+    {
+      "rule_id": "SAVE-06.03",
+      "text": "修复只处理内容/缓存，不默认操作用户存档或控制布局。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "entry_points": ["HallApp repair -> integrity check / clearCache / re-download"],
+      "paths_walked": ["repair -> idle -> structural/full hash checks -> install state only; clearCache targets runtime-cache/game.","re-download -> operation lock/idle -> recover and back up compatible old saves -> activate preserving settings.","Next launch consumes separate save/settings/cache roots and retains layout fields."],
+      "searched": [
+        {
+          "pattern": "repair|saveRoot|settingRoot|deleteSaves|resetSettings",
+          "scope": "HallApp.kt, HallRepository.kt, Installation.kt, TransferRunner.kt, SessionController.kt",
+          "result": "Repair verifies/installs resources; save access preserves, not resets."
+        }
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":90,"end":104},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":208,"end":216},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":321,"end":333},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","start":201,"end":215}
+      ],
+      "limits": ["Source only; native/device durability unverified. Backup/recovery is preservation."],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "SAVE-06.04",
+      "text": "清理任务中断可幂等重试，始终验证目录归属和活跃引用。",
+      "verdict": "partial",
+      "confidence": "medium",
+      "entry_points": ["Manual cleanup methods; transfer cancellation/recovery; SaveExchange.recover; ContentHealth.collect"],
+      "paths_walked": ["manual verbs -> operationLock + session/kernel idle check; pending-save/save recovery; resources first marked repair_required.","cancel retains transfer owner -> TransferLease/operation lock -> durable abandoned journal -> owned cleanup protecting unique old copy -> acknowledge; maintenance retries.","SaveSwap precedes durable SaveImportDraft cleanup. SaveExchange retains pending archive; ContentHealth retains active/predecessor/save/all backup sources.","Manual verbs use raw deleteRecursively without deletePrivateTree no-link validation."],
+      "searched": [
+        {
+          "pattern": "deletePrivateTree",
+          "scope": "android/app/src/main/java/org/nsa/hall/security and transfer",
+          "result": "Installation/commit/import draft use helper; manual repository verbs do not."
+        },
+        {
+          "pattern": "deleteResources|deleteSaves|resetSettings|clearCache",
+          "scope": "android/app/src/test and src/androidTest",
+          "result": "0 hits. Adjacent recovery/log tests read, not run."
+        }
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":375,"end":376},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":423,"end":478},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":266,"end":319},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt","start":20,"end":26},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt","start":98,"end":133},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt","start":114,"end":141}
+      ],
+      "limits": ["F3 requires unexpected private-tree links. No ordinary public-game/SAF producer found; platform traversal/damage unproved. Existing retry/reference protections credited."],
+      "finding_ids": ["SAVE-06-F3"]
+    }
+  ],
+  "findings": [
+    {
+      "local_id": "SAVE-06-F1",
+      "rule_ids": ["SAVE-06.01"],
+      "summary": "Cache and temporary cleanup execute immediately without the required pre-action confirmation.",
+      "category": "code_gap",
+      "consequence": "Clicking the cache/temporary button starts deletion; the player cannot review and cancel its scope first.",
+      "preconditions": ["Player activates S31 cache cleanup or S14 temporary cleanup while idle."],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":312,"end":312},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":395,"end":395},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":57,"end":58}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":992,"end":992},
+        {"file":"docs/product/页面与交互验收规格.md","start":472,"end":472}
+      ],
+      "counterevidence": ["Distinct verbs and resource/save/settings dialogs exist; cancel confirmation is correct. F1 concerns cache/temp only."],
+      "suggested_fix": "Add distinct impact confirmations backed by the selected action plan; cancellation must perform no deletion.",
+      "confidence": "high",
+      "probe_needed": "No source probe needed; UI acceptance unexecuted."
+    },
+    {
+      "local_id": "SAVE-06-F2",
+      "rule_ids": ["SAVE-06.02"],
+      "summary": "Five verbs lack byte previews/results; S14 ignores deletion failure.",
+      "category": "code_gap",
+      "consequence": "No per-action gain comparison. S14 announces success if deletion returns false. Its legacy targets are not current exchange/download workspaces.",
+      "preconditions": ["Any nonempty selected cleanup scope; false-success variant requires deletion returning false rather than throwing."],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":307,"end":312},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":414,"end":423},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":423,"end":478},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt","start":21,"end":22}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":993,"end":993},
+        {"file":"docs/engineering/05-data-state.md","start":119,"end":123},
+        {"file":"docs/design/obsidian-portrait/03-screen-specs.md","start":1024,"end":1034}
+      ],
+      "counterevidence": ["Real free space and old-resource size results exist. OPT-49 log receipts/retries are repaired, not re-reported. Legacy targets may be intentional; current pending files remain protected."],
+      "suggested_fix": "Plan scope/bytes before confirmation; recheck ownership and return actual deleted/residual bytes. Label legacy targets. Current temporary cleanup must select unreferenced owned objects, preserving pending-save, active transfers, journals and unique old copies; never clear whole exchange/transfers roots.",
+      "confidence": "high",
+      "probe_needed": "Later harmless injected delete=false check for failure variant; none run."
+    },
+    {
+      "local_id": "SAVE-06-F3",
+      "rule_ids": ["SAVE-06.04"],
+      "summary": "Manual deletion omits explicit no-link ownership validation.",
+      "category": "conditional_risk",
+      "consequence": "Unexpected links reach recursive deletion instead of ownership rejection/quarantine; traversal/data loss unproved.",
+      "preconditions": ["An actor with private-tree write access, corruption or migration residue creates a link; no normal public-player trigger established."],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":423,"end":478},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt","start":20,"end":26}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":995,"end":995},
+        {"file":"docs/engineering/05-data-state.md","start":107,"end":107}
+      ],
+      "counterevidence": ["safeId/fixed private roots prevent lexical traversal. Operation/runtime exclusion, pending-save recovery and install checks protect normal references. Installation/import reject links. No normal-flow loss demonstrated."],
+      "suggested_fix": "Use shared anchored no-link deletion for manual verbs, preserving locks/recovery guards.",
+      "confidence": "medium",
+      "probe_needed": "Parent-coordinated harmless link probe before asserting platform traversal/data-loss severity; none run."
+    }
+  ],
+  "documents_read": ["Parent/repository AGENTS.md; CLAUDE.md; REVIEW_TASK.md; spec skill/ANALYSIS_FORMAT.md.","Product/engineering READMEs; requirements.json SAVE-06/SAVE-07.01; 产品需求细则.md:984-1008.","页面与交互验收规格.md:198-223,436-475; design screen specs:504-529,1014-1034.","04-transfer-install-save.md; 05-data-state.md:99-107,119-123; full ADR0013-0015; relevant OPT01-56 implementation tables/scope.","Tests read only: BoundedDeliveryTest:27-50; TransferBoundaryTest:115-141; RecoveryResourceBoundaryTest:73-82; TransferPersistenceTest:107-123."],
+  "unread_or_unverified": ["No tests/probes/network/browser/device/virtualization/signing executed; only assigned outputs written. No phone/deployment acceptance promoted.","Public original 2048/Fifteen; cloud is SAVE-07 P1. External SAF exports are player-owned and preserved by deletion.","Native internals, SAF/platform recursive-link semantics and physical durability unverified; outside-scope trust/network/index callees not recursively audited. Existing OPT04/07/15/20/33-36/49 protections credited."]
+}

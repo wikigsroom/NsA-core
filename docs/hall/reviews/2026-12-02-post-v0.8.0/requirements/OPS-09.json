@@ -1,0 +1,249 @@
+{
+  "requirement_id": "OPS-09",
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "rules": [
+    {
+      "rule_id": "OPS-09.01",
+      "text": "玩家反馈包括类型、描述和可选联系方式，校验失败保留草稿并就地提示。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": [
+        "HallApp 设置/帮助与反馈 → FeedbackForm"
+      ],
+      "paths_walked": [
+        "类型/描述/可选联系齐全；rememberSaveable 与页面状态键保留字段，输入截上限、trim 后限长。",
+        "本地 UTF-16 长度与服务字符长度不同；服务拒绝经 ApiException → perform.notice → 全局提示，不清字段但无字段错误/焦点，见 F2。"
+      ],
+      "searched": [
+        {
+          "pattern": "FeedbackForm|isError|FocusRequester|requestFocus",
+          "scope": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "result": "反馈入口及定义；后三种字段错误/焦点标记零命中。"
+        },
+        {
+          "pattern": "Feedback|feedback",
+          "scope": "android/app/src/test, android/app/src/androidTest",
+          "result": "未找到表单校验/错误字段交互用例。"
+        }
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":661,"end":676},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":57,"end":57},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":402,"end":402},
+        {"file":"docs/engineering/contracts/domain.schema.json","start":785,"end":825}
+      ],
+      "limits": [
+        "未执行 Compose/Unicode 输入探针；字段保留不等于任意进程终止后的持久草稿保证。"
+      ],
+      "finding_ids": [
+        "OPS-09-F2"
+      ]
+    },
+    {
+      "rule_id": "OPS-09.02",
+      "text": "附加诊断默认未选，用户先预览脱敏内容；有效提交收到真实工单编号后才显示成功。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "entry_points": [
+        "FeedbackForm 附件选择/预览确认/取消",
+        "POST diagnostic-uploads → complete → POST feedback → feedback-done"
+      ],
+      "paths_walked": [
+        "本次选择初始 false；未选不准备/上传。选后生成有界报告和 ZIP，预览完整 JSON/大小/保留期；取消只删本地附件。",
+        "确认后复核原文件摘要；服务验证本人、大小、哈希和报告 schema，只有本人 verified 附件可关联。异常留原页；ZIP finally 删除，可取消勾选改纯文字。",
+        "服务创建记录并提交事务后返回 ticket_id，客户端取得真实响应编号才进成功页。丢失响应重试见 F1。"
+      ],
+      "searched": [
+        {
+          "pattern": "FeedbackForm|prepareDiagnostic|uploadDiagnostic|ticket_id",
+          "scope": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "result": "追完实际预览、取消、上传及成功页四条路径。"
+        },
+        {
+          "pattern": "DiagnosticRequest|content_type|verify_diagnostic",
+          "scope": "domain.schema.json, services/catalog/diagnostics.py",
+          "result": "ZIP 当前已被契约接受；legacy gzip 亦有有界解析，历史 MIME 不一致不再成立。"
+        }
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":662,"end":711},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":350,"end":358},
+        {"file":"services/catalog/app.py","start":317,"end":341},
+        {"file":"services/catalog/diagnostics.py","start":9,"end":25}
+      ],
+      "limits": [
+        "implemented 仅为静态实现结论；未复验真实 APK、网络和服务部署。预览文件为 remember 临时对象，不宣称跨进程恢复附件。"
+      ],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "OPS-09.03",
+      "text": "日志不得包含私钥、prod.keys、签名 URL 查询、原始程序、完整存档或其他 App 数据。",
+      "verdict": "implemented",
+      "confidence": "medium",
+      "entry_points": [
+        "prepareDiagnostic → diagnosticTransfer/diagnosticSession",
+        "大厅 stderr → HallLog → NsaLogFilter",
+        "bootstrap host.log_message → NsaLogFilter"
+      ],
+      "paths_walked": [
+        "transfer/session 显式重建白名单；能力只投影摘要。不复制异常、上下文、nonce、路径或存档，不读原始日志/任意目录；服务拒绝额外文件/字段。",
+        "大厅先打开 sink 再记录目录；跨 pipe 完整行过滤敏感词/URL/路径/超长记录，打开失败转空设备。bootstrap 共用过滤器；服务校验日志不记请求值。",
+        "附件读取要求工单/附件归属、支持范围、verified 和保留期；worker 按原修订/负载锁行后删过期对象、记 expired。"
+      ],
+      "searched": [
+        {
+          "pattern": "log_privacy|nsa_log_filter|dm_hall_log_open|log_message",
+          "scope": "nxnative/dm/android, android/app/src/main/cpp/bootstrap.c",
+          "result": "过滤器及两个真实 sink 已接线；不是仅有未调用帮助函数。"
+        },
+        {
+          "pattern": "diagnosticTransfer|diagnosticSession|verify_diagnostic",
+          "scope": "Android 反馈/诊断及 services/catalog",
+          "result": "上传采用白名单；原始日志/游戏/存档文件不在附件生产链。"
+        }
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/DiagnosticFields.kt","start":7,"end":27},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionDiagnostics.kt","start":20,"end":38},
+        {"file":"nxnative/dm/android/front_android.c","start":1196,"end":1202},
+        {"file":"nxnative/dm/android/hall_adapter.c","start":57,"end":78},
+        {"file":"nxnative/dm/android/log_privacy.h","start":19,"end":40},
+        {"file":"android/app/src/main/cpp/bootstrap.c","start":71,"end":77}
+      ],
+      "limits": [
+        "限已追大厅日志/诊断边界；过滤器不证明任意未来 producer 无泄漏。未读真实私有材料、日志或最终 APK。"
+      ],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "OPS-09.04",
+      "text": "失败可保留草稿重试，幂等键防止弱网重复提交多个工单。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": [
+        "FeedbackForm 提交/再次提交 → model.perform → Api.request('/v1/feedback')"
+      ],
+      "paths_walked": [
+        "异常保留字段；actionLock 只串行不合并，按钮未按 working 禁用。",
+        "Api.request 不接收反馈键，send 每次 POST 新建 UUID；服务只重放相同 actor/path/key/正文，未命中即创建随机 ticket。",
+        "首请求 commit 后丢失响应，再试换键生成新工单。附件重试也改变 upload_id，修键同时需冻结正文/附件。"
+      ],
+      "searched": [
+        {
+          "pattern": "Idempotency-Key|pending.*feedback|FeedbackDraft|feedbackDraft",
+          "scope": "android/app/src/main/java/org/nsa/hall",
+          "result": "只有 send 的通用随机 header；未见反馈键/最终正文持久记录；bootstrap/refresh 有各自显式键，反馈未复用该能力。"
+        },
+        {
+          "pattern": "feedback|idempotency|replay",
+          "scope": "services/tests, Android tests",
+          "result": "有通用服务同键重放和诊断权限用例；未见真实客户端反馈丢失响应/连点重试链用例。"
+        }
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":350,"end":356},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Api.kt","start":106,"end":110},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Api.kt","start":130,"end":139},
+        {"file":"services/catalog/app.py","start":742,"end":774}
+      ],
+      "limits": [
+        "未制造丢包或提交工单；重复记录结果为源码路径推导。底层对同一已构造 HTTP request 的透明重试不等于用户重试。"
+      ],
+      "finding_ids": [
+        "OPS-09-F1"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "local_id": "OPS-09-F1",
+      "rule_ids": [
+        "OPS-09.04"
+      ],
+      "summary": "反馈草稿没有稳定幂等键，丢失成功响应后的重试可创建第二张工单",
+      "category": "code_gap",
+      "consequence": "首请求 commit 后响应丢失，再试换键绕过原收据而新建 ticket。连点也仅串行执行；未声称线上已出现重复。",
+      "preconditions": [
+        "同一安装身份；首请求已被服务接受而成功响应丢失；玩家保留相同反馈再次提交。纯文字路径即可触发，无需诊断或私有数据。"
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":350,"end":356},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":670,"end":676},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":57,"end":57},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Api.kt","start":106,"end":110},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Api.kt","start":130,"end":139},
+        {"file":"services/catalog/app.py","start":334,"end":341},
+        {"file":"services/catalog/app.py","start":742,"end":774}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":1305,"end":1305},
+        {"file":"docs/product/页面与交互验收规格.md","start":474,"end":474},
+        {"file":"docs/engineering/06-services-api.md","start":99,"end":101}
+      ],
+      "counterevidence": [
+        "服务同键同体重放及 24h 加密收据已实现；不是服务端完全无幂等。字段 rememberSaveable 和全局互斥锁已实现，但不保留反馈键或消除重复动作。bootstrap/refresh 的专用稳定键不流入反馈请求。"
+      ],
+      "suggested_fix": "同次反馈保存稳定键及冻结正文/附件 upload_id，贯通公开 request、用户及鉴权重试；未收确定回执即恢复同次提交。拒绝重复排队；编辑后显式建立新提交。",
+      "confidence": "high",
+      "probe_needed": "后续由父任务协调：合成纯文字提交在服务 commit 后丢弃响应，再以客户端重试；核对同 ticket、工单数不增及请求键/正文稳定。本次未执行。"
+    },
+    {
+      "local_id": "OPS-09-F2",
+      "rule_ids": [
+        "OPS-09.01"
+      ],
+      "summary": "补充平面字符可通过本地长度门槛后被服务拒绝，错误没有回到字段",
+      "category": "code_gap",
+      "consequence": "五个代理对字符的 Kotlin length=10、schema 长度=5：按钮可提交而服务拒绝。REQUEST_INVALID 被映为通用连接失败提示；草稿保留但无字段错误/焦点。",
+      "preconditions": [
+        "描述由五个补充平面字符组成、无首尾空白，诊断不勾选；仍使用冻结契约。此为静态推导，未实际输入或发请求。"
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":665,"end":676},
+        {"file":"docs/engineering/contracts/domain.schema.json","start":798,"end":802},
+        {"file":"services/catalog/app.py","start":708,"end":710},
+        {"file":"services/catalog/app.py","start":782,"end":788},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Api.kt","start":149,"end":154},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":402,"end":402}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":1302,"end":1302},
+        {"file":"docs/design/obsidian-portrait/03-screen-specs.md","start":745,"end":752}
+      ],
+      "counterevidence": [
+        "常用 BMP 中文/ASCII 的 trim 长度限制、字数说明、上限截取和字段保留均已实现。并非未校验或丢失草稿；影响限定于长度口径和字段错误恢复。"
+      ],
+      "suggested_fix": "本地按契约的 Unicode 字符口径计算 trim 后长度，避免截断代理对；显示字段错误并聚焦。将服务校验拒绝转为可修正表单状态，保留所有草稿字段。",
+      "confidence": "high",
+      "probe_needed": "后续可用合成 BMP/补充平面字符与首尾空白边界核对 UI/服务一致性及错误焦点；本次未执行测试或请求。"
+    }
+  ],
+  "documents_read": [
+    "output/hall/review-v080-2026-12-02/REVIEW_TASK.md",
+    "AGENTS.md; CLAUDE.md; nxnative/AGENTS.md",
+    "C:/Users/carzy/.codex/skills/spec-to-code-compliance/SKILL.md; resources/ANALYSIS_FORMAT.md",
+    "docs/product/README.md; docs/engineering/README.md",
+    "docs/product/data/requirements.json OPS-09; docs/product/产品需求细则.md OPS-09",
+    "docs/product/页面与交互验收规格.md S21/S29/INT-06",
+    "docs/design/obsidian-portrait/03-screen-specs.md S21/S29",
+    "docs/engineering/02-android-client.md §5; docs/engineering/06-services-api.md §7及幂等/角色约束",
+    "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+    "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+    "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+    "docs/hall/optimization-round-2026-12-02.zh-CN.md OPT-01–13",
+    "docs/hall/completion-round-2026-12-02.zh-CN.md OPT-14–31",
+    "docs/hall/completion-v0.8.0-2026-12-02.zh-CN.md OPT-32–56",
+    "docs/engineering/contracts/domain.schema.json Feedback/Diagnostic; operations-extension.schema.json DiagnosticReport/SessionDiagnostic; openapi.json submitFeedback",
+    "已引用源码区段，另读 Api 完整文件、DeviceCapabilities、diagnostics.py、receipts.py、contracts.py、反馈/附件服务分支、DB Record/create、worker 过期附件分支",
+    "services/tests/test_diagnostic_boundary.py 全文; test_distribution.py 同键重放用例; test_native_privacy_playback.py 全文",
+    "android/app/src/test/java/org/nsa/hall/BoundedDeliveryTest.kt 结构化错误/会话白名单用例"
+  ],
+  "unread_or_unverified": [
+    "只读冻结 e0 源码和公开规范；HEAD 核对为 e0，所引关键文件无工作区差异。本次只写 OPS-09.md/json。",
+    "所有测试只读，未运行；无网络、浏览器、USB/设备、虚拟化、签名或状态变更探针。候选还待独立反证。",
+    "OPT-01–56 表和 ADR0013–0015 已计入；本题相关 OPT-08 白名单、OPT-18 密钥隔离、OPT-29/44/52 独立统计同意及 OPT-49 日志维护不能误报缺失；仅核查与 OPS-09 相交的调用链。",
+    "未递归审查 projection/bump_catalogue、第三方内部 HTTP/JSON/数据库实现及所有原生日志 producer；无实际日志/私钥/ROM/存档/App 私有数据读取。",
+    "真机和实际部署由用户暂缓，不列新缺陷；本审查不证明实测性能、ANR、音频、物理耐久性或生产接收结果。"
+  ]
+}

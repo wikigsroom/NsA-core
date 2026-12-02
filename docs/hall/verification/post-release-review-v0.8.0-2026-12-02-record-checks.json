@@ -1,0 +1,38 @@
+{
+  "checked_at_utc": "2026-12-02T14:05:31.305244+00:00",
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "scope": "review records and documentation only",
+  "checks": [
+    {
+      "name": "record_scope_references_and_paired_challenges",
+      "status": "passed",
+      "detail": {
+        "requirements": 24,
+        "rules": 96,
+        "candidate_findings": 46,
+        "consolidated_items": 35,
+        "dropped": 1,
+        "references": 1968
+      }
+    },
+    {
+      "name": "source_specification_and_ledger_preservation",
+      "status": "passed",
+      "detail": {
+        "unchanged_files": 2105,
+        "method": "passed baseline protected_runtime_work_preserved; not another duplicate hash pass"
+      }
+    },
+    {
+      "name": "review_and_navigation_links",
+      "status": "passed",
+      "detail": {
+        "markdown_documents": 49,
+        "local_links": 476
+      }
+    }
+  ],
+  "passed": true,
+  "program_tests_rerun": false,
+  "device_or_deployment_acceptance": false
+}

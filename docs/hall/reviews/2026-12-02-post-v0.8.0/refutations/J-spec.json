@@ -1,0 +1,230 @@
+{
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "perspective": "specification",
+  "findings": [
+    {
+      "local_id": "OPS-01-F1",
+      "disposition": "retain",
+      "reason": "规则明确要求“校验格式/大小”“受控素材引用”“不接受任意内网热链”；工程06:69进一步限定平台object_id。HTTPS正则允许127.0.0.1主机，updateGame原样合并并输出至玩家DTO；cover完成路径只验真实长度/摘要。ADR0013–15没有取消这些P0资料要求。",
+      "narrowed_summary": "保留受控图片准入与格式校验缺口；不升级为服务端SSRF或已发生资源故障。",
+      "preconditions": [
+        "具备对应game范围的editor/admin及正确revision；玩家看到该封面还需可见发行。URL是否连通/图片解码后果未验证。"
+      ],
+      "code_refs": [
+        {"file":"docs/engineering/contracts/domain.schema.json","start":1973,"end":1982},
+        {"file":"services/catalog/app.py","start":547,"end":552},
+        {"file":"services/catalog/app.py","start":604,"end":608},
+        {"file":"services/catalog/catalogue_query.py","start":115,"end":123},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":478,"end":485}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":1175,"end":1175},
+        {"file":"docs/engineering/06-services-api.md","start":69,"end":69}
+      ],
+      "counterevidence": [
+        "有HTTPS、无userinfo/query/fragment限制，以及对象角色/引用范围和真实存储读回校验；不是任意匿名输入或完全不校验。",
+        "规范未指定固定像素数/图片库；移动端固定规格派生是可选实现方案。已读cover_url用途未见服务抓取，Android AsyncImage属于客户端消费。"
+      ],
+      "limits": [
+        "静态URL准入和无格式检查路径可保留；未发请求/上传伪图，不证明服务端SSRF、内网可达、内存问题或实机表现。"
+      ]
+    },
+    {
+      "local_id": "OPS-01-F2",
+      "disposition": "narrow",
+      "reason": "OPS-01原文要求后台编辑已知限制，.03要求限制完整才进审核，确非凭空增项。当前AdminGame/Change无对应声明字段且additionalProperties=false；Evidence虽可带known_limitations但非必填，reviewed_facts只冻结实际提供的证据。应保留完整性缺口，但规范没有强制字段名、结构化列表或非空限制。",
+      "narrowed_summary": "编辑/审核契约未区分限制未声明与已完成声明；修复应允许明确无已知限制，不以必须新增某个字段名作为合规唯一办法。",
+      "preconditions": [
+        "未在介绍或其他受审资料中明确表达限制/无已知限制；候选已通过版本、包、权利及独立审核的其他要求。"
+      ],
+      "code_refs": [
+        {"file":"docs/engineering/contracts/domain.schema.json","start":925,"end":1037},
+        {"file":"docs/engineering/contracts/domain.schema.json","start":1261,"end":1289},
+        {"file":"docs/engineering/contracts/domain.schema.json","start":1973,"end":1990},
+        {"file":"services/catalog/approvals.py","start":14,"end":40},
+        {"file":"services/catalog/app.py","start":609,"end":626},
+        {"file":"services/tests/test_distribution.py","start":40,"end":63}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":1168,"end":1168},
+        {"file":"docs/product/产品需求细则.md","start":1176,"end":1176},
+        {"file":"docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md","start":5,"end":5}
+      ],
+      "counterevidence": [
+        "语言/输入/版本字段、真实包验证、独立审核、精确批准及草稿隐藏已存在。",
+        "QA可选known_limitations和自由文本可承载事实；不能由缺结构化字段直接断言某真实内容未披露限制，或要求所有游戏必须有非空限制。"
+      ],
+      "limits": [
+        "保留的是未声明可进入审核的通路；测试仅只读，不证明当前真实游戏存在被隐藏限制。"
+      ]
+    },
+    {
+      "local_id": "OPS-09-F1",
+      "disposition": "retain",
+      "reason": ".04、INT-06与工程06:99均明确要求同次反馈沿用幂等键。反馈调用普通Api.request；request不传键，send为每次POST生成UUID。服务同actor/path/key/body有收据重放，但换键后dispatch另建ticket，因此服务幂等与客户端草稿保留不反驳此候选。",
+      "narrowed_summary": "同次反馈缺稳定提交身份；首提交已commit而响应丢失后的用户重试可产生另一工单。",
+      "preconditions": [
+        "同安装主体、首请求已提交但响应丢失，随后以同一纯文字草稿再点提交；无需诊断附件或私有数据。"
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":350,"end":356},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":661,"end":676},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Api.kt","start":106,"end":110},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Api.kt","start":130,"end":139},
+        {"file":"services/catalog/app.py","start":334,"end":341},
+        {"file":"services/catalog/app.py","start":742,"end":774}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":1305,"end":1305},
+        {"file":"docs/product/页面与交互验收规格.md","start":474,"end":474},
+        {"file":"docs/engineering/06-services-api.md","start":99,"end":99}
+      ],
+      "counterevidence": [
+        "rememberSaveable保留表单字段；MainActivity.perform有actionLock串行化。串行和保留输入不会把两个不同键合并。",
+        "服务已实现同键同体重放/异体冲突，成功UI也等真实ticket；不得报告服务完全无幂等或反馈草稿丢失。"
+      ],
+      "limits": [
+        "条件性源码结果，未执行弱网/丢响应实验，未声称线上已有重复工单。"
+      ]
+    },
+    {
+      "local_id": "OPS-09-F2",
+      "disposition": "retain",
+      "reason": "规则要求校验失败就地提示，设计S21还明确字段旁错误与焦点；工程06:99要求先本地后服务校验。Kotlin String.length按UTF-16单位，五个补充平面字符可满足本地10门槛，但Draft202012的minLength=10按字符拒绝；REQUEST_INVALID经通用notice显示，未回到字段。",
+      "narrowed_summary": "仅保留补充平面字符长度口径不一致及字段错误恢复缺口，不扩为无本地校验或草稿丢失。",
+      "preconditions": [
+        "描述为五个补充平面字符且无首尾空白，纯文字提交；表单当前使用length/take计数。"
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":661,"end":676},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":402,"end":402},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Api.kt","start":149,"end":154},
+        {"file":"docs/engineering/contracts/domain.schema.json","start":798,"end":802},
+        {"file":"services/catalog/contracts.py","start":23,"end":30},
+        {"file":"services/catalog/app.py","start":782,"end":788}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":1302,"end":1302},
+        {"file":"docs/engineering/06-services-api.md","start":99,"end":99},
+        {"file":"docs/design/obsidian-portrait/03-screen-specs.md","start":745,"end":752}
+      ],
+      "counterevidence": [
+        "BMP中文/ASCII有trim长度门槛/说明/截取；rememberSaveable及错误分支保留草稿；无错误也不会显示ticket成功。",
+        "未知错误使用通用说明是工程06:111允许的兜底，但不替代本条要求的可修正表单校验与就地错误。"
+      ],
+      "limits": [
+        "字符口径与显示路径是静态推导，未实际输入或请求；未推断所有Unicode输入均失败。"
+      ]
+    },
+    {
+      "local_id": "NFR-03-F1",
+      "disposition": "narrow",
+      "reason": ".02要求整套监控区分DNS/TLS、API、对象及签名授予，并未指定同一个内置对象探针承担所有层级。operations_health确将其异常折叠为DELIVERY_PROBE_FAILED，但这单独不能证明分层监控要求未满足。ADR0014:19和操作手册明确外部通知/监控窗口仍属部署工作。",
+      "narrowed_summary": "可选工具优化：为内置对象探针补脱敏失败阶段，或绑定外部分层探针；不作为已确认产品规范缺陷或生产可用率失败。",
+      "preconditions": [
+        "配置合法health_probe且源站GET/Range或其传输失败；只有需要从该内置记录独立定位失败层级时才显露信息不足。"
+      ],
+      "code_refs": [
+        {"file":"services/catalog/operations_health.py","start":16,"end":20},
+        {"file":"services/catalog/operations_health.py","start":32,"end":57},
+        {"file":"services/catalog/operations_health.py","start":75,"end":91}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":1363,"end":1372},
+        {"file":"docs/engineering/decisions/0014-health-admission-signing-and-operations.md","start":19,"end":19},
+        {"file":"docs/hall/completion-operations-2026-12-02.md","start":70,"end":72}
+      ],
+      "counterevidence": [
+        "现有探针明确origin范围、时间/时长、受控对象、固定预算、GET/hash与Range/ETag，并持久记录告警。",
+        "外部DNS/TLS探针与API/对象/签名监控可共同满足规范；用户暂缓部署，不允许据未部署判源码缺失或99.5%失败。"
+      ],
+      "limits": [
+        "实际外部监控配置/周期未检查；只保留可选优化，不得计入必须修复的规范偏差数量。"
+      ]
+    },
+    {
+      "local_id": "NFR-07-F1",
+      "disposition": "retain",
+      "reason": "NFR-07.02与工程08要求恢复边界测试能检出破坏；ADR0014:13更明确旧夹具须符合完整当前索引/manifest。该正例的文件条目缺role，IndexStore:168最先拒绝；legacyCanonical仅在解析/finish后188–190处理摘要身份，不豁免schema。因此不能以摘要兼容或真机延期反驳夹具缺陷。",
+      "narrowed_summary": "SaveRecoveryTest单一启动恢复正例在首断言前被合法严格消费者拒绝，后续该方法断言未覆盖；不等于生产应放宽校验或全套恢复测试无效。",
+      "preconditions": [
+        "实际执行该仪器测试且Android/Room等前置正常；未声称本轮已运行。"
+      ],
+      "code_refs": [
+        {"file":"android/app/src/androidTest/java/org/nsa/hall/SaveRecoveryTest.kt","start":98,"end":125},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt","start":162,"end":190},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt","start":79,"end":94},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt","start":18,"end":50},
+        {"file":"android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt","start":193,"end":243}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":1434,"end":1434},
+        {"file":"docs/engineering/08-quality-governance.md","start":25,"end":39},
+        {"file":"docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md","start":11,"end":11},
+        {"file":"docs/engineering/decisions/0014-health-admission-signing-and-operations.md","start":13,"end":13}
+      ],
+      "counterevidence": [
+        "缺role是最早确定拒绝点；index_schema/release_id及后续chunk schema/8MiB几何是修复正例时还需解决的后续问题，不能都说在168触发。",
+        "TransferPersistenceTest已有当前完整索引正负例；SaveSwap/InstallCommit边界用例存在。此候选不抹去OPT-21既有修复。"
+      ],
+      "limits": [
+        "未执行仪器测试或测断电；只确认源夹具不满足当前消费者。延期真机验证本身不是此缺陷。"
+      ]
+    },
+    {
+      "local_id": "NFR-07-F2",
+      "disposition": "narrow",
+      "reason": ".04明确要求迁移失败进入只读恢复并提供诊断/备份，非纯验收愿望。!ready分支唯一动作是重试；正常诊断读取失败DAO，普通导出也依赖已安装DB状态。保留此入口缺口，但规范未要求把原数据库/完整存档作为诊断上传，也不能由DAO订阅推断已发生崩溃或数据损失。",
+      "narrowed_summary": "持续迁移失败时缺少不依赖正常DAO的只读脱敏诊断及用户可控保全备份入口；备份用途与诊断上传应分离。",
+      "preconditions": [
+        "既有hall.db迁移/schema验证持续失败；若讨论可见重试页，还需界面能够渲染，提前订阅DAO是否使其退出未验证。"
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":208,"end":215},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":691,"end":700},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Database.kt","start":86,"end":110},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":35,"end":45},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt","start":85,"end":98}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":1436,"end":1436},
+        {"file":"docs/engineering/05-data-state.md","start":117,"end":117},
+        {"file":"docs/product/开发计划与验收矩阵.md","start":261,"end":261},
+        {"file":"docs/engineering/06-services-api.md","start":101,"end":101}
+      ],
+      "counterevidence": [
+        "增量迁移无fallbackToDestructiveMigration；初始化ready门禁、保留数据/既有备份措施已存在，不能报缺迁移、清库重建或已丢档。",
+        "补救可选实现：本地故障说明/脱敏报告、受控用户导出的保全备份；不要求联网发送原库或完整存档。"
+      ],
+      "limits": [
+        "未注入失败、执行Room迁移或观察崩溃；仅界面与helper依赖的静态缺口，物理恢复效果仍需隔离夹具验证。"
+      ]
+    }
+  ],
+  "searches": [
+    {
+      "pattern": "image|cover|limit|feedback|retry|idempot|monitor|probe|health|test|fixture|schema|migration|diagnos|backup|defer|scope",
+      "scope": "docs/engineering/decisions/0013–0015",
+      "result": "未发现对本组原始P0条款的豁免；0014:13明确有效恢复夹具，:19保留部署告警边界，0015:3/21继续延后真机/部署验收。"
+    },
+    {
+      "pattern": "cover_url|known_limitations|asset_object_ids|Image\\.open|ImageReader|PIL|image/(png|jpeg)|pixel|thumbnail",
+      "scope": "services/catalog + services/admin + domain.schema.json（py/js/json）",
+      "result": "cover_url进入DTO和编辑字段；known_limitations仅兼容/证据路径；无图片解码/像素处理命中。初查services/admin/src不存在，已改查services/admin。"
+    },
+    {
+      "pattern": "initializationError|迁移|只读|read.only|readOnly|fallbackToDestructiveMigration",
+      "scope": "android/app/src/main/java",
+      "result": "只见初始化错误/ready及重试分支，无独立只读恢复入口或破坏迁移fallback命中。"
+    },
+    {
+      "pattern": "DNS|TLS|探针|分层|监控|known_limitations|限制完整|已知限制|cover_url|受控素材",
+      "scope": "工程06/07 + completion-operations与operations-v0.8.0",
+      "result": "规范有已知限制/受控引用要求；手册70–72明确部署监控窗口、外部路由及probe范围。"
+    }
+  ],
+  "limits": [
+    "只读source/specification挑战；未读J-code，未创作J候选，未运行测试/网络/浏览器/设备/USB/虚拟化/签名或状态探针，未读取私有材料。",
+    "ADR0013的双原创公开范围、0014–15部署/真机暂缓不免除上述P0源码要求；所有运行后果均保留前提，不提升验收状态。"
+  ]
+}

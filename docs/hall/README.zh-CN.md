@@ -1,5 +1,7 @@
 # NsA 玩家与操作手册
 
+最新系统复查：[v0.8.0 后续报告](post-release-review-v0.8.0-2026-12-02.zh-CN.md)深入检查 **24 项需求／96 条细则**，经独立代码与规范反证后归并 **35 项后续工作（OPT-57～91）**，逐项列出触发条件、已有保护和验收标准。其余 66 项／264 条仅做总览；本轮未修改程序或验收账本，真机与实际部署继续暂缓。
+
 当前 Android **0.5.0 / code 5**：[25 项实施对照](completion-v0.8.0-2026-12-02.zh-CN.md)、[完整操作与迁移](operations-v0.8.0-2026-12-02.md)、[执行记录](verification/completion-v0.8.0-2026-12-02.json)。管理游戏中明确选择旧版本和存档，详情可展开脱敏证据，更新结果区分历史目标，可选统计默认关闭且撤回取消登记请求。下列 0.4.0 与发布/实拍记录为历史范围。
 
 [v0.8.0 source/companion release / 源码与配套工具正式版](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0) · [Public read-back / 公开回验](verification/release-v0.8.0.json): four assets verified; both archives match 561 tagged documentation/media files. Android phone/deployment acceptance remains user-deferred.

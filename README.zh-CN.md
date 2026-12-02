@@ -1,5 +1,7 @@
 # NsA Core
 
+最新系统复查：[v0.8.0 后续报告](docs/hall/post-release-review-v0.8.0-2026-12-02.zh-CN.md)深入检查 **24 项需求／96 条细则**，经独立代码与规范反证后归并 **35 项后续工作（OPT-57～91）**，逐项列出触发条件、已有保护和验收标准。其余 66 项／264 条仅做总览；本轮未修改程序或验收账本，真机与实际部署继续暂缓。
+
 [English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.8.0 版本说明](docs/releases/v0.8.0.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
 
 **一个 Android App：找到支持的游戏，下载资源，然后直接在本机游玩。** NsA 基于 nx2android/nxnative 原生运行能力，补齐竖屏大厅、内容交付、安装、存档与运营后台。

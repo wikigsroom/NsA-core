@@ -1,0 +1,736 @@
+{
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "perspective": "specification",
+  "findings": [
+    {
+      "local_id": "RUN-03-F1",
+      "disposition": "retain",
+      "reason": "RUN-03.01 explicitly requires the portrait checks to display checking/module loading/graphics preparation and session/sequence-bearing events. The inspected launch UI is generic, the receiver stores phases without using them to update that message, and both public starts omit loading_modules/preparing_graphics. This survives the public-scope challenge; software rendering may make a phase short, but does not justify inventing work or permanently showing one generic stage.",
+      "narrowed_summary": "Retain missing truthful stage binding/public phase production; preserve existing authenticated event metadata and do not fabricate timed progress.",
+      "preconditions": [
+        "Ordinary manual launch of the public original 2048/Fifteen modules."
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 403,
+          "end": 408
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 173,
+          "end": 174
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 253,
+          "end": 282
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 249,
+          "end": 260
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 253,
+          "end": 264
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 54,
+          "end": 60
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 56,
+          "end": 62
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 743,
+          "end": 751
+        },
+        {
+          "file": "docs/engineering/03-runtime-integration.md",
+          "start": 43,
+          "end": 55
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 134,
+          "end": 138
+        },
+        {
+          "file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+          "start": 5,
+          "end": 9
+        }
+      ],
+      "counterevidence": [
+        "Session/generation/sequence producer and receiver guards are present; receiver recognizes all intended phases (SessionController.kt:253-264).",
+        "This is a display/event binding gap, not proof of slow public loading or absent cancellation. Native first_frame and interactive remain separate."
+      ],
+      "limits": [
+        "No UI timing or phase visibility test was run; a native stage of negligible duration need not be artificially delayed.",
+        "Independent SPECIFICATION challenge at e0de62874c0b531a95901fbffb4ae9bc220d6264. Only assigned candidates and actual source/specification were read; FG-code and other authors' challenge output were not read.",
+        "No test, state/fault probe, benchmark, signing, private material, browser/network, USB/device, emulator or virtualization operation was performed.",
+        "ADR0013 public scope is the original MIT 2048/Fifteen modules; private experimental adapters do not establish public behavior. Pending phone/deployment acceptance is not itself a code finding."
+      ],
+      "searched": [
+        {
+          "pattern": "phase|timeout|deadline|withTimeout|loading_modules|preparing_graphics|message.value",
+          "scope": "SessionController.kt; SessionWatchdog.kt; GameProcessService.kt; android/native-games/2048/game.c; android/native-games/fifteen/game.c",
+          "result": "Receiver recognizes phases, but original producers do not emit loading_modules/preparing_graphics; message assignments remain generic. Actual bodies were read."
+        }
+      ]
+    },
+    {
+      "local_id": "RUN-03-F2",
+      "disposition": "narrow",
+      "reason": "RUN-03.02 and the S08/S09 contracts use actual running-window takeover, not first_frame, as the orientation boundary; no first-frame prerequisite can be added. ADR0015:17 explicitly preserves authenticated prepared-library/Activity handoff and cover disposal, without redefining runtime_entered. The older still-present runtime contract:55 defines that event as window/execution-loop takeover. Therefore retain only the source ordering concern: orientation is declared on GameActivity, Activity starts after library PREPARED/cover acknowledgement, and both originals emit runtime_entered before pthread_create. Manifest timing alone is insufficient to claim an observed premature rotation or that the actual GameActivity window is still the hall's preparation UI.",
+      "narrowed_summary": "Narrow to takeover-event/order compliance: runtime_entered precedes loop creation and orientation has no explicit event gate. Do not assert that landscape must wait for first_frame or that every Activity handoff visibly rotates too early.",
+      "preconditions": [
+        "For a visible orientation consequence, the OS must apply landscape before the actual authorized running window/loop takes ownership; that platform interval is unmeasured.",
+        "The normative event meaning remains docs/engineering/03-runtime-integration.md:55; no ADR0013-0015 first_frame gate or explicit event-definition replacement was found."
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "start": 16,
+          "end": 19
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt",
+          "start": 48,
+          "end": 57
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 230,
+          "end": 251
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "start": 45,
+          "end": 65
+        },
+        {
+          "file": "android/app/src/main/cpp/bootstrap.c",
+          "start": 166,
+          "end": 196
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 257,
+          "end": 260
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 261,
+          "end": 264
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 743,
+          "end": 750
+        },
+        {
+          "file": "docs/engineering/03-runtime-integration.md",
+          "start": 43,
+          "end": 55
+        },
+        {
+          "file": "docs/engineering/02-android-client.md",
+          "start": 46,
+          "end": 48
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 134,
+          "end": 150
+        },
+        {
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 17,
+          "end": 17
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 330,
+          "end": 330
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 350,
+          "end": 362
+        }
+      ],
+      "counterevidence": [
+        "OPT-50/51 background library verification, authenticated handoff, cover disposal and cancellation/lifecycle checks are implemented; hash work stays before Activity handoff (GameProcessService.kt:48-57; SessionController.kt:230-251).",
+        "first_frame is emitted after a successful post; interactive follows an actual legal move (2048/game.c:100-103,177-178; fifteen/game.c:98-104,184-185). Those semantics should not be conflated with orientation."
+      ],
+      "limits": [
+        "No rotation interval, window ownership trace, failed thread creation or platform callback sequence was observed. Keep actual orientation consequence conditional, and distinguish it from the explicit native event emission order.",
+        "Independent SPECIFICATION challenge at e0de62874c0b531a95901fbffb4ae9bc220d6264. Only assigned candidates and actual source/specification were read; FG-code and other authors' challenge output were not read.",
+        "No test, state/fault probe, benchmark, signing, private material, browser/network, USB/device, emulator or virtualization operation was performed.",
+        "ADR0013 public scope is the original MIT 2048/Fifteen modules; private experimental adapters do not establish public behavior. Pending phone/deployment acceptance is not itself a code finding."
+      ],
+      "searched": [
+        {
+          "pattern": "portrait|landscape|横屏|竖屏|runtime_entered|first_frame|执行循环|运行窗口",
+          "scope": "ADR0013, ADR0014, ADR0015",
+          "result": "No orientation/first_frame/loop rule or waiver in these ADRs; ADR0015:17 changes verification/handoff/cover management, not an explicit takeover-event definition."
+        },
+        {
+          "pattern": "requestedOrientation|setRequestedOrientation|SCREEN_ORIENTATION|runtime_entered",
+          "scope": "android/app/src/main/java/org/nsa/hall/runtime; AndroidManifest.xml",
+          "result": "runtime_entered is received/diagnosed; no Java requestedOrientation event gate found. Manifest's static sensorLandscape declaration was read separately."
+        }
+      ]
+    },
+    {
+      "local_id": "RUN-03-F3",
+      "disposition": "retain",
+      "reason": "RUN-03.03 requires stage-timeout wait/cancel/help. The defaults independently name 15s preflight, 120s default launch and profile-bounded graphics preparation as well as the 60s no-heartbeat rule. The inspected watchdog starts only after connect and tests liveness, while service heartbeats continue whenever context exists. Thus a slow preflight or a nonadvancing phase with responsive service is not covered by the existing liveness warning.",
+      "narrowed_summary": "Retain missing phase/preflight deadline and timeout choices; do not repeat historical absence claims about no-heartbeat detection, ordinary cancellation or stale callback guards.",
+      "preconditions": [
+        "Preflight exceeds its configured stage limit, or a phase stops making real progress while the service/main handler remains responsive.",
+        "No such hang was exercised; ordinary fast launches are not evidence of this condition."
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 106,
+          "end": 136
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 176,
+          "end": 222
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 253,
+          "end": 264
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 287,
+          "end": 329
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionWatchdog.kt",
+          "start": 3,
+          "end": 5
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt",
+          "start": 93,
+          "end": 95
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 403,
+          "end": 410
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 751,
+          "end": 751
+        },
+        {
+          "file": "docs/product/data/defaults.json",
+          "start": 60,
+          "end": 66
+        },
+        {
+          "file": "docs/engineering/03-runtime-integration.md",
+          "start": 78,
+          "end": 86
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 134,
+          "end": 137
+        }
+      ],
+      "counterevidence": [
+        "A 60s monotonic no-PREPARED/no-heartbeat watchdog exists, with reconnect/exit recovery; normal exit has a 10s wait/force choice (SessionWatchdog.kt:3-5; SessionController.kt:128-143; GameActivity.kt:110-118).",
+        "Nonce/session/generation/sequence, cancellation epoch and runtime lease protections are real (SessionController.kt:230-264,287-329). The candidate only concerns phase deadlines/help, not their removal."
+      ],
+      "limits": [
+        "No stalled-phase, wait/cancel/help UI or task-latency test was run. Lower-level I/O timeouts were not exhaustively audited and are not equivalent to the specified phase deadline.",
+        "Independent SPECIFICATION challenge at e0de62874c0b531a95901fbffb4ae9bc220d6264. Only assigned candidates and actual source/specification were read; FG-code and other authors' challenge output were not read.",
+        "No test, state/fault probe, benchmark, signing, private material, browser/network, USB/device, emulator or virtualization operation was performed.",
+        "ADR0013 public scope is the original MIT 2048/Fifteen modules; private experimental adapters do not establish public behavior. Pending phone/deployment acceptance is not itself a code finding."
+      ],
+      "searched": [
+        {
+          "pattern": "phase|timeout|deadline|withTimeout|loading_modules|preparing_graphics|message.value",
+          "scope": "SessionController.kt; SessionWatchdog.kt; GameProcessService.kt; public original game.c files",
+          "result": "Only connection-liveness timeout/watchdog found in controller; phases stored but no independent phase-progress deadline. Full controller timing/event/cancellation paths cited above were read."
+        }
+      ]
+    },
+    {
+      "local_id": "RUN-04-F1",
+      "disposition": "narrow",
+      "reason": "The S17 contract explicitly says unsupported options must not be fake switches and that games without supported options use game defaults. Public direct-touch puzzles do not thereby acquire a mandatory virtual-stick mechanic or a relocatable game-board editor. The concrete retained gap is the unconditional touch_controls preference with no corresponding public module consumer. RUN-04's per-game draft/apply/cancel obligations remain for supported overlay editing; hiding this inapplicable switch can be the correct capability-scoped behavior for these two originals.",
+      "narrowed_summary": "Retain the unsupported/inert S17 pad option; reject the implication that 2048/Fifteen must implement a virtual controller/layout editor merely because they support direct touch.",
+      "preconditions": [
+        "Open S17 for public 2048/Fifteen and change the displayed touch_controls setting.",
+        "The setting is presented as controlling onscreen buttons; neither original consumes that preference."
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 329,
+          "end": 336
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 201,
+          "end": 215
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 180,
+          "end": 202
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 249,
+          "end": 260
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 187,
+          "end": 210
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 253,
+          "end": 264
+        },
+        {
+          "file": "nxnative/dm/android/front_android.c",
+          "start": 81,
+          "end": 110
+        },
+        {
+          "file": "nxnative/dm/android/front_android.c",
+          "start": 636,
+          "end": 665
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 759,
+          "end": 767
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 260,
+          "end": 263
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 611,
+          "end": 619
+        },
+        {
+          "file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+          "start": 5,
+          "end": 9
+        }
+      ],
+      "counterevidence": [
+        "Both originals have working direct-touch/key handlers; virtual pad movement-plus-action is a capability-specific input model, not their puzzle mechanic.",
+        "The legacy host does consume overlay/settings and has separate active/draft layout arrays, so the implementation is not globally devoid of an editor."
+      ],
+      "limits": [
+        "No apply/cancel/restart round trip was run. Do not promote this to a demand for arbitrary-game runtime support, or assert every per-game setting is inert.",
+        "Independent SPECIFICATION challenge at e0de62874c0b531a95901fbffb4ae9bc220d6264. Only assigned candidates and actual source/specification were read; FG-code and other authors' challenge output were not read.",
+        "No test, state/fault probe, benchmark, signing, private material, browser/network, USB/device, emulator or virtualization operation was performed.",
+        "ADR0013 public scope is the original MIT 2048/Fifteen modules; private experimental adapters do not establish public behavior. Pending phone/deployment acceptance is not itself a code finding."
+      ],
+      "searched": [
+        {
+          "pattern": "touch_controls|settings_root|settings_json|layout|overlay|AMotionEvent_getPointerId",
+          "scope": "android/native-games/2048/game.c; android/native-games/fifteen/game.c",
+          "result": "Only settings_json consumer is audio_enabled; no touch_controls/layout/settings-file consumer. Actual handlers/start functions were read."
+        }
+      ]
+    },
+    {
+      "local_id": "RUN-04-F2",
+      "disposition": "retain",
+      "reason": "The candidate does not require a virtual joystick: it identifies inconsistent finger ownership in a direct-touch swipe. Both handlers store pointer-index-0 DOWN coordinates, ignore POINTER_UP ownership, then compare final UP index 0 against that first origin. Under the listed uninterrupted stationary two-finger release order, those coordinates can come from different fingers. Existing CANCEL/epoch/reset controls do not refute a sequence without those transitions.",
+      "narrowed_summary": "Retain the bounded source-derived false-swipe condition for direct-touch puzzles; do not describe it as missing simultaneous virtual movement/action mechanics.",
+      "preconditions": [
+        "A DOWN, B POINTER_DOWN, A POINTER_UP, B UP without lifecycle/CANCEL/epoch reset.",
+        "Two stationary fingers are separated beyond the 32px swipe threshold and the resulting direction is legal for the board. Platform delivery of the sequence was not tested."
+      ],
+      "code_refs": [
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 180,
+          "end": 202
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 187,
+          "end": 210
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 223,
+          "end": 229
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 231,
+          "end": 237
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 766,
+          "end": 766
+        },
+        {
+          "file": "docs/engineering/02-android-client.md",
+          "start": 48,
+          "end": 48
+        }
+      ],
+      "counterevidence": [
+        "Paused input, stale timestamps/key repeats, epoch resets and ACTION_CANCEL are handled. Those existing repairs must be credited.",
+        "No actual two-finger device observation is claimed; ordinary one-finger gesture behavior is outside this narrow defect."
+      ],
+      "limits": [
+        "No input/state probe or physical gesture test ran. The source case assumes ordinary pointer-index reassignment on the described final UP; no assertion of all multi-touch sequences failing.",
+        "Independent SPECIFICATION challenge at e0de62874c0b531a95901fbffb4ae9bc220d6264. Only assigned candidates and actual source/specification were read; FG-code and other authors' challenge output were not read.",
+        "No test, state/fault probe, benchmark, signing, private material, browser/network, USB/device, emulator or virtualization operation was performed.",
+        "ADR0013 public scope is the original MIT 2048/Fifteen modules; private experimental adapters do not establish public behavior. Pending phone/deployment acceptance is not itself a code finding."
+      ]
+    },
+    {
+      "local_id": "RUN-04-F3",
+      "disposition": "narrow",
+      "reason": "RUN-04.02 and engineering:48 require actual Surface dimensions to reach render/hit geometry. The bridge forwards resize/redraw/configuration, but the originals register only create/destroy/queue/pause/resume/destroy; board geometry updates only in render behind dirty. Keep the source gap conditional on a same-window in-place resize with no create/resume/gameplay invalidation. Do not call all rotations stale, since create/resume sets dirty and platform surface recreation may fully avoid the branch.",
+      "narrowed_summary": "Conditional missing geometry invalidation for an in-place dimension change; actual visible scaling/hit misalignment is unverified.",
+      "preconditions": [
+        "Actual NativeWindow dimensions change in place while resumed and dirty==0.",
+        "No window-created/onResume/gameplay invalidation occurs before input, and any platform compositor/input transformation does not already keep coordinates consistent."
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/cpp/bootstrap.c",
+          "start": 96,
+          "end": 105
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 161,
+          "end": 177
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 204,
+          "end": 229
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 257,
+          "end": 258
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 168,
+          "end": 184
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 212,
+          "end": 237
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 261,
+          "end": 262
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 766,
+          "end": 766
+        },
+        {
+          "file": "docs/engineering/02-android-client.md",
+          "start": 46,
+          "end": 48
+        },
+        {
+          "file": "docs/engineering/03-runtime-integration.md",
+          "start": 55,
+          "end": 55
+        }
+      ],
+      "counterevidence": [
+        "Create/resume and legal gameplay mark dirty; devices that recreate a window or resume during rotation take those paths.",
+        "Native rendering and hit tests share board geometry; no independent assertion that the platform's current input/window transformations are wrong was established."
+      ],
+      "limits": [
+        "No in-place resize, split-window, rotation or hit-test experiment ran. Preserve all stated callback/platform prerequisites; source omission is not measured visible misalignment.",
+        "Independent SPECIFICATION challenge at e0de62874c0b531a95901fbffb4ae9bc220d6264. Only assigned candidates and actual source/specification were read; FG-code and other authors' challenge output were not read.",
+        "No test, state/fault probe, benchmark, signing, private material, browser/network, USB/device, emulator or virtualization operation was performed.",
+        "ADR0013 public scope is the original MIT 2048/Fifteen modules; private experimental adapters do not establish public behavior. Pending phone/deployment acceptance is not itself a code finding."
+      ],
+      "searched": [
+        {
+          "pattern": "onNativeWindowResized|onNativeWindowRedrawNeeded|onConfigurationChanged",
+          "scope": "android/native-games/2048/game.c; android/native-games/fifteen/game.c; bootstrap.c",
+          "result": "5 bridge forwarding/registration lines, 0 public-module handlers. Full public callback registrations and dirty/render paths were read."
+        }
+      ]
+    },
+    {
+      "local_id": "RUN-04-F4",
+      "disposition": "narrow",
+      "reason": "The normative safe region is system-derived, but it need not require a new explicit inset API if the platform already supplies a safely cropped runtime window. The inspected Activity/bootstrap/public geometry/legacy overlay paths have no explicit safe/gesture/cutout input and use whole-window bounds. Retain only the risk where reserved regions are actually inside that supplied window and affect controls; do not infer overlap on all devices or that normalized/density geometry is absent.",
+      "narrowed_summary": "Conditional safe-region integration gap for uncropped runtime windows containing reserved navigation/gesture/cutout space.",
+      "preconditions": [
+        "Platform-supplied runtime window includes reserved system regions affecting an actual control/hit area; the system has not already cropped/excluded them.",
+        "A legal replacement position is not already provided by platform layout or current control placement. Actual overlap remains unobserved."
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "start": 45,
+          "end": 69
+        },
+        {
+          "file": "android/app/src/main/cpp/bootstrap.c",
+          "start": 174,
+          "end": 178
+        },
+        {
+          "file": "nxnative/dm/android/overlay_layout.h",
+          "start": 28,
+          "end": 56
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 168,
+          "end": 182
+        },
+        {
+          "file": "android/app/src/main/res/values/styles.xml",
+          "start": 8,
+          "end": 8
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 766,
+          "end": 768
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 148,
+          "end": 150
+        }
+      ],
+      "counterevidence": [
+        "The overlay scales with window height/density, stores normalized positions and clamps dragged controls to screen bounds; it is not one absolute-pixel layout for every phone.",
+        "Platform cropping/inset handling can satisfy the requirement without this repository explicitly reading WindowInsets. No actual navigation or cutout overlap was measured."
+      ],
+      "limits": [
+        "Android/framework safe-window delivery was not audited or exercised. Treat as conditional integration, not universal safety failure or new phone-acceptance bug.",
+        "Independent SPECIFICATION challenge at e0de62874c0b531a95901fbffb4ae9bc220d6264. Only assigned candidates and actual source/specification were read; FG-code and other authors' challenge output were not read.",
+        "No test, state/fault probe, benchmark, signing, private material, browser/network, USB/device, emulator or virtualization operation was performed.",
+        "ADR0013 public scope is the original MIT 2048/Fifteen modules; private experimental adapters do not establish public behavior. Pending phone/deployment acceptance is not itself a code finding."
+      ],
+      "searched": [
+        {
+          "pattern": "WindowInsets|insets|DisplayCutout|OnApplyWindowInsets|onContentRectChanged|safe_rect|safe_area",
+          "scope": "android/app/src/main/java/org/nsa/hall/runtime; bootstrap.c; both public game.c files; overlay_layout.h; front_android.c",
+          "result": "0 hits. Read actual Activity, bootstrap callback registration, original geometry, overlay placement/clamp and GameTheme; no inference was made about framework cropping."
+        }
+      ]
+    },
+    {
+      "local_id": "RUN-04-F5",
+      "disposition": "narrow",
+      "reason": "INT-01 expressly requires retaining a draft when writing fails, beyond RUN-04.03's draft/apply/cancel separation. In the actual host editor SAVE path, ed_close promotes the draft and closes editing before the void settings_save writer; open failure only logs, and close/rename status is ignored. That is a concrete conditional persistence-error gap for modules actually invoking this editor, not a public-original execution path or proof that dragging normally persists drafts.",
+      "narrowed_summary": "Legacy-host editor only: failed SAVE persistence can close/promote the draft and log success rather than retaining an editable failed draft.",
+      "preconditions": [
+        "A runtime module actually uses front_android.c's menu OVM_EDIT -> ed_open -> OVE_SAVE -> ed_close(1).",
+        "Settings .new open/write/close/rename fails; no such filesystem fault was injected.",
+        "Public 2048/Fifteen do not call this editor."
+      ],
+      "code_refs": [
+        {
+          "file": "nxnative/dm/android/front_android.c",
+          "start": 101,
+          "end": 110
+        },
+        {
+          "file": "nxnative/dm/android/front_android.c",
+          "start": 455,
+          "end": 464
+        },
+        {
+          "file": "nxnative/dm/android/front_android.c",
+          "start": 636,
+          "end": 665
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 767,
+          "end": 767
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 469,
+          "end": 469
+        },
+        {
+          "file": "docs/engineering/02-android-client.md",
+          "start": 54,
+          "end": 54
+        }
+      ],
+      "counterevidence": [
+        "Separate draft/active arrays, explicit SAVE/cancel/discard, reset/size controls and temporary rename are present. This is a failure-commit/status problem, not absence of an editor.",
+        "The public direct-touch originals cannot be used as evidence that this legacy editor is invoked in their path."
+      ],
+      "limits": [
+        "No failed writer, edited setting, private module or restart behavior was exercised. Restrict scope to the demonstrated host-editor caller and error precondition.",
+        "Independent SPECIFICATION challenge at e0de62874c0b531a95901fbffb4ae9bc220d6264. Only assigned candidates and actual source/specification were read; FG-code and other authors' challenge output were not read.",
+        "No test, state/fault probe, benchmark, signing, private material, browser/network, USB/device, emulator or virtualization operation was performed.",
+        "ADR0013 public scope is the original MIT 2048/Fifteen modules; private experimental adapters do not establish public behavior. Pending phone/deployment acceptance is not itself a code finding."
+      ],
+      "searched": [
+        {
+          "pattern": "ed_open|ed_close|settings_save\\(",
+          "scope": "nxnative/dm/android/front_android.c",
+          "result": "Actual OVM_EDIT caller at :463 and OVE_SAVE at :665 found; full caller/draft/writer/close spans were read."
+        }
+      ]
+    },
+    {
+      "local_id": "RUN-09-F1",
+      "disposition": "retain",
+      "reason": "Retain strictly as an optimization. RUN-09.01 requires pausing rendering, sound and input/releasing old keys; it does not require destroying an AAudio stream or blocking every maintenance wakeup. Both originals gate input/render, silence paused callbacks and reset gestures/keys, but continue a loop with usleep(16000), queue draining/audio maintenance and possible silent stream reopen. Those are source costs only; CPU, power, thermal, output leakage and benefit remain unmeasured.",
+      "narrowed_summary": "Cost-only opportunity for event-woken paused loops and control-thread output suspension, preserving the existing lifecycle/route/recovery/shutdown guards.",
+      "preconditions": [
+        "Original game process remains alive and paused/backgrounded.",
+        "Audio is enabled for the stream/reopen portion; loop maintenance still exists with audio disabled."
+      ],
+      "code_refs": [
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 106,
+          "end": 150
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 180,
+          "end": 185
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 204,
+          "end": 229
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 113,
+          "end": 157
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 187,
+          "end": 192
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 212,
+          "end": 237
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "start": 28,
+          "end": 43
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "start": 74,
+          "end": 101
+        },
+        {
+          "file": "android/app/src/main/cpp/bootstrap.c",
+          "start": 79,
+          "end": 114
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/PlaybackGate.kt",
+          "start": 3,
+          "end": 16
+        },
+        {
+          "file": "android/app/src/main/cpp/playback_state.h",
+          "start": 2,
+          "end": 15
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 839,
+          "end": 845
+        },
+        {
+          "file": "docs/engineering/03-runtime-integration.md",
+          "start": 76,
+          "end": 78
+        },
+        {
+          "file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+          "start": 5,
+          "end": 5
+        }
+      ],
+      "counterevidence": [
+        "Paused callback outputs zero; input/render gates and input epoch/cutoff resets exist. Focus gain cannot erase interruption/user pause, and route/noisy-output handling exists.",
+        "AAudio errors only record atomics in the callback; reopen/stop/close occurs on the game control thread. An optimization must not move close into the error callback or break resume/Surface/InputQueue/shutdown handling."
+      ],
+      "limits": [
+        "No normative rule violation is asserted. No actual background CPU/energy/temperature/audio leakage, restart cadence or improvement was measured.",
+        "Independent SPECIFICATION challenge at e0de62874c0b531a95901fbffb4ae9bc220d6264. Only assigned candidates and actual source/specification were read; FG-code and other authors' challenge output were not read.",
+        "No test, state/fault probe, benchmark, signing, private material, browser/network, USB/device, emulator or virtualization operation was performed.",
+        "ADR0013 public scope is the original MIT 2048/Fifteen modules; private experimental adapters do not establish public behavior. Pending phone/deployment acceptance is not itself a code finding."
+      ]
+    }
+  ],
+  "limits": [
+    "Independent SPECIFICATION challenge at e0de62874c0b531a95901fbffb4ae9bc220d6264. Only assigned candidates and actual source/specification were read; FG-code and other authors' challenge output were not read.",
+    "No test, state/fault probe, benchmark, signing, private material, browser/network, USB/device, emulator or virtualization operation was performed.",
+    "ADR0013 public scope is the original MIT 2048/Fifteen modules; private experimental adapters do not establish public behavior. Pending phone/deployment acceptance is not itself a code finding."
+  ]
+}

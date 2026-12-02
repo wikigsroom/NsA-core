@@ -1,0 +1,104 @@
+{
+  "requirement_id": "CAT-07",
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "statement": "同一游戏条目关联同一个下载与安装记录；从列表、搜索和详情重复点击不会创建第二份资源副本。",
+  "rules": [
+    {
+      "rule_id": "CAT-07.01",
+      "text": "game_id 是逻辑身份，release_id 是不可变版本身份；名称修改不产生新资源副本。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "entry_points": ["Discovery/search -> detail -> confirm; catalogue refresh/detail; admin rename"],
+      "paths_walked": ["GameRecord.id and InstallRecord(gameId,releaseId) keys; releaseRoot uses IDs (HallRepository:92). Metadata refresh/detail preserve the latest active pointer in Room transactions.","enqueue verifies manifest game/release; Installation:130-132,208-216 rejects same-release digest changes and activates transactionally. Service updateGame changes metadata; validated AdminGameUpdate forbids identity edits; worker:53-89 binds the build manifest and object hashes."],
+      "searched": [{"pattern":"putTransfer\\(|deleteTransfer\\(|activeTransfer\\(|enqueue\\(","scope":"android/app/src/main/java","result":"One production putTransfer call, HallRepository:308; one UI enqueue caller, HallApp:422. Creation takes stable IDs, not names."},{"pattern":"updateRelease","scope":"services/catalog services/worker -g '*.py'","result":"0 hits; release creation and manifest verification inspected separately."}],
+      "code_refs": [{"file":"android/app/src/main/java/org/nsa/hall/data/Database.kt","start":9,"end":20},{"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":205,"end":230},{"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":208,"end":216},{"file":"services/catalog/app.py","start":547,"end":552}],
+      "limits": ["Static rename/identity path only; no new concurrency, crypto or object-storage experiment."],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "CAT-07.02",
+      "text": "同一游戏最多一个未结束内容任务，重复操作返回既有 task_id，目标版本改变需显式取消或更新。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": ["Confirm download; manage->repair->redownload; pause/retry/cancel"],
+      "paths_walked": ["Normal detail redirects an existing task; repair->redownload still opens confirmation. enqueue:295 rejects any owner instead of returning its ID (F1).","operationLock plus unique ownerGameId retain one owner through pause/failure/cancel cleanup. Resume updates the same ID and commandGeneration; runner checkpoints fence stale writes.","Both schedulers -> shared runner/TransferLease. Cancel -> MaintenanceWorker:14-29 -> Installation:287-316 -> acknowledgeCancellation. Commit activates before completion releases ownership. Legacy duplicate rows are cancellation-only; post-activation GC is terminal readiness under ADR0008."],
+      "searched": [{"pattern":"putTransfer\\(|deleteTransfer\\(|activeTransfer\\(|enqueue\\(","scope":"android/app/src/main/java android/app/src/test android/app/src/androidTest","result":"One production insert at HallRepository:308; pause/retry/cancel mutate the existing ID. owner lookup, unique index and migration inspected."},{"pattern":"TransferCard|GameRow|CompactGame|Featured|enqueue\\(","scope":"android/app/src/test android/app/src/androidTest -g '*.kt'","result":"0 hits; DAO tests do not cover enqueue reentry or UI rendering."}],
+      "code_refs": [{"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":293,"end":310},{"file":"android/app/src/main/java/org/nsa/hall/data/Database.kt","start":40,"end":55},{"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":103,"end":115}],
+      "limits": ["No duplicate-resource finding. Existing ownership/migration/retry test assertions were read, not rerun; OS delivery and cancellation latency unverified."],
+      "finding_ids": ["CAT-07-F1"]
+    },
+    {
+      "rule_id": "CAT-07.03",
+      "text": "卡片进度从对应任务订阅，已安装状态从对应激活记录订阅，不能由页面本地布尔值推测。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": ["DAO flows -> ViewModel -> game cards and TransferCard"],
+      "paths_walked": ["games/transfers/installed Room flows are collected by lifecycle; selected install joins gameId+activeRelease; launch requires that ready install.","TransferCard bytes/total/state come from the task. Its local speed samples those bytes. Installed labels use persisted activeRelease, not installed=true.","Featured/CompactGame/GameRow take no pending task: discovery/search/library omit GameCard.pendingTask and corresponding progress (F2)."],
+      "searched": [{"pattern":"class HallViewModel|fun perform|val games|val transfers|observeInstalls|observeGames|observeTransfers","scope":"android/app/src/main/java/org/nsa/hall","result":"MainActivity:35-37 exposes all three DAO flows; HallApp:87-90 collects them."},{"pattern":"releaseId|activeRelease|selectedTransfer|TransferCard\\(","scope":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","result":"TransferCard only in downloads/install; ordinary game cards receive no TransferRecord."}],
+      "code_refs": [{"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":33,"end":40},{"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":140,"end":158},{"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":503,"end":545},{"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":616,"end":644}],
+      "limits": ["Correct TaskCard provenance is credited; no rendered-UI or recomposition measurement."],
+      "finding_ids": ["CAT-07-F2"]
+    },
+    {
+      "rule_id": "CAT-07.04",
+      "text": "同时保留旧安装与新版任务时，旧版继续入口和新版进度分开呈现。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": ["R1 ready + R2 queued/downloading/paused -> detail/library/downloads"],
+      "paths_walked": ["Installation:199-216 switches active only after verified commit; preflight:403-421 resolves persisted activeRelease.","Detail keeps old continue separate from view-task, but has only latest game_version and no task stage/bytes or explicit version pairing. Library cards have no task input.","Downloads/install shows task progress, without releaseId or an old-continue action: safe actions exist, paired presentation is incomplete (F2)."],
+      "searched": [{"pattern":"releaseId|activeRelease|selectedTransfer|TransferCard\\(","scope":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","result":"Old continue at 282, view-task routing at 286, progress at 638-640; no target-version rendering in TransferCard."},{"pattern":"S03|S05|S07|旧版|新版|激活记录","scope":"docs/product/页面与交互验收规格.md docs/design/obsidian-portrait/03-screen-specs.md","result":"S03 separates old/new; S07 requires install/download card state and old/new versions shown separately."}],
+      "code_refs": [{"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":231,"end":250},{"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":270,"end":296},{"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":589,"end":654}],
+      "limits": ["Presentation finding only; no wrong launch, overwrite, data loss or deferred acceptance finding."],
+      "finding_ids": ["CAT-07-F2"]
+    }
+  ],
+  "findings": [
+    {
+      "local_id": "CAT-07-F1",
+      "rule_ids": ["CAT-07.02"],
+      "summary": "enqueue rejects an existing owner instead of returning its task ID.",
+      "category": "code_gap",
+      "consequence": "Repair->redownload of an already-owned game reaches the existing-task error, with no existing-ID result/focus. Owner uniqueness still prevents a duplicate resource.",
+      "preconditions": ["A nonterminal task owns the game; manage->repair->redownload is confirmed after detail loads."],
+      "code_refs": [{"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":390,"end":396},{"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":416,"end":422},{"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":293,"end":310}],
+      "spec_refs": [{"file":"docs/product/产品需求细则.md","start":261,"end":261},{"file":"docs/product/页面与交互验收规格.md","start":78,"end":81}],
+      "counterevidence": ["Normal detail already routes to downloads (HallApp:282-286); uniqueness/fencing retain ownership. A changed target is safely rejected, never silently retargeted."],
+      "suggested_fix": "Atomically return/focus existing task_id for the same target; distinguish changed-target conflict requiring cancel/update. Preserve owner uniqueness; cover repository reentry.",
+      "confidence": "high",
+      "probe_needed": "Parent may check repeat-command notice/navigation; no probe run."
+    },
+    {
+      "local_id": "CAT-07-F2",
+      "rule_ids": ["CAT-07.03","CAT-07.04"],
+      "summary": "Game cards omit pending-task progress and old/new version pairing.",
+      "category": "code_gap",
+      "consequence": "With R1 ready and R2 downloading/paused, library shows continue without R2 progress; detail shows latest version plus old continue/view-task. Task progress is elsewhere without R1/R2 labels.",
+      "preconditions": ["R1 active+ready, catalogue target and owned task R2; neither blocked nor unsupported. Use queued/downloading/paused before exclusive verification/install."],
+      "code_refs": [{"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":231,"end":250},{"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":270,"end":286},{"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":589,"end":654}],
+      "spec_refs": [{"file":"docs/product/产品需求细则.md","start":262,"end":263},{"file":"docs/engineering/02-android-client.md","start":13,"end":18},{"file":"docs/design/obsidian-portrait/03-screen-specs.md","start":291,"end":311}],
+      "counterevidence": ["Room supplies task progress/active release; detail separates continue and view-task and activation remains transactional. No local installed Boolean, wrong-version launch or overwrite claim.","Current OPT-24 genre/support labels and OPT-39/40 admission/block UI are credited."],
+      "suggested_fix": "Join gameId+active install+owned task into cards/detail; label continue R1 separately from preparing R2 stage/bytes, with actions bound to release/task IDs. Cover coexistence/completion.",
+      "confidence": "high",
+      "probe_needed": "Parent may render synthetic coexistence states; no probe run."
+    }
+  ],
+  "documents_read": [
+    "AGENTS.md; ../AGENTS.md; CLAUDE.md; review-v080-2026-12-02/REVIEW_TASK.md; analysis-format instructions",
+    "docs/product/README.md; docs/engineering/README.md (current decisions/execution)",
+    "docs/product/data/requirements.json:560-595; docs/product/产品需求细则.md:252-265",
+    "docs/product/页面与交互验收规格.md:11,58-125,477",
+    "docs/design/obsidian-portrait/03-screen-specs.md:144-178,214-246,283-313",
+    "docs/engineering/02-android-client.md:11-40; 04-transfer-install-save.md:5,59-76; 05-data-state.md:9-18,31-65; 06-services-api.md:53-67",
+    "docs/engineering/decisions/0008,0013,0014,0015 (full)",
+    "docs/engineering/contracts/openapi.json:1119-1185; domain.schema.json:1906-1989",
+    "docs/hall/{optimization-round,completion-round,completion-v0.8.0}-2026-12-02.zh-CN.md (relevant OPT entries)",
+    "android/app/schemas/org.nsa.hall.data.HallDatabase/4.json:198-215",
+    "TransferPersistenceTest.kt:26-44,63-164; TransferBoundaryTest.kt:45-151"
+  ],
+  "unread_or_unverified": [
+    "No tests/probes rerun or network/browser/device/VM used. Existing test assertions cover ownership, cancellation, failure budget, migration, identity renewal, queue/lease and commit faults; they are not new pass evidence.",
+    "SaveManager, StorageReconciliation integrity, Trust verification/slot, API transport and runtime-session internals stop at the read call boundaries; no recursive audit.",
+    "Schedulers/maintenance and installation recovery were read at source; actual OS delivery, cancellation latency, physical durability and deployment remain unverified.",
+    "Initial invalid-path/wildcard searches were corrected; no absence conclusion relies on them. Current OPT-06/07/20/24/33/35/39/40 controls credited; user-deferred gates unchanged."
+  ]
+}

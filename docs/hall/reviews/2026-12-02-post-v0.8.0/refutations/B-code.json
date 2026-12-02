@@ -1,0 +1,177 @@
+{
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "perspective": "code",
+  "independence": "Different author from the four CAT-02 candidates; did not read B-spec or any other refutation. Read-only source/spec challenge; no execution or further delegation.",
+  "findings": [
+    {
+      "local_id": "CAT-02-F1",
+      "disposition": "retain",
+      "reason": "Followed raw HTTP query -> dispatch and JSON body validation -> create/update -> projection/backfill -> materialize, plus actual local SearchField -> library predicate. No NFKC transformation exists on this chain. Online strip/casefold and explicit aliases are implemented; local case-insensitive name matching is implemented, but local trim/aliases are not. Existing controls do not refute the specified conditional mismatch.",
+      "narrowed_summary": "保留条件化缺口：在线查询/索引未做 NFKC，本地 name-only 查询不 trim 或搜索显式 aliases；不声称普通大小写/首尾空格的在线搜索或所有查询失效。",
+      "preconditions": [
+        "For NFKC mismatch, query and registered searchable text have distinct compatibility forms with no separately matching explicit alias or database-specific equivalence compensating for them.",
+        "For local trim/alias mismatch, activeRelease is nonempty and the name-only predicate would match only after trimming, or the query matches an explicit alias not already contained in the displayed name."
+      ],
+      "code_refs": [
+        {"file": "services/catalog/app.py", "start": 224, "end": 228},
+        {"file": "services/catalog/app.py", "start": 511, "end": 552},
+        {"file": "services/catalog/app.py", "start": 699, "end": 710},
+        {"file": "services/catalog/app.py", "start": 761, "end": 761},
+        {"file": "services/catalog/contracts.py", "start": 29, "end": 44},
+        {"file": "services/catalog/db.py", "start": 89, "end": 108},
+        {"file": "services/catalog/db.py", "start": 130, "end": 142},
+        {"file": "services/catalog/db.py", "start": 159, "end": 166},
+        {"file": "services/catalog/catalogue_query.py", "start": 24, "end": 41},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 231, "end": 238},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 475, "end": 475},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 169, "end": 191}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/data/requirements.json", "start": 368, "end": 369},
+        {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 123, "end": 125},
+        {"file": "docs/engineering/contracts/domain.schema.json", "start": 925, "end": 945},
+        {"file": "docs/engineering/contracts/domain.schema.json", "start": 1917, "end": 1934}
+      ],
+      "counterevidence": [
+        "Online q is stripped and casefolded, and the searchable projection includes both name and aliases. CRUD projection and version-3 backfill already maintain that field; this is not an absent alias-maintenance feature.",
+        "Library name.contains(..., true) already ignores case; an alias also present in the name or an additional registered compatibility-form alias can make particular examples succeed.",
+        "HTTP body schema validation returns values unchanged; query_params is passed directly into dispatch. The searched NFC normalizers validate archive paths and are not called by search."
+      ],
+      "searched": [
+        {"pattern": "NFKC|Normalizer|unicodedata|normalize|collation", "scope": "services/catalog and android/app/src/main/java/org/nsa/hall, *.py/*.kt", "result": "No search NFKC or explicit collation override; only unrelated NFC path validation in package_rules.py and Trust.kt. Those matching helpers were read and excluded."},
+        {"pattern": "NFKC|Normalizer|normalize|unicodedata|casefold|search_text|aliases|listCatalogue|AdminGame|UpdateGame", "scope": "services/catalog/app.py, db.py, catalogue_query.py and Android data/UI sources", "result": "Located strip/casefold, name+aliases projection, direct SQL contains and local name-only contains. Read actual callers, persistence and migration rather than infer absence from one search hit."}
+      ],
+      "limits": [
+        "No query was executed; exact production database collation, keyboard composition and deployed metadata were not measured.",
+        "Controlled compatibility-form/alias examples are preconditions, not claims about every existing public game or every database configuration."
+      ]
+    },
+    {
+      "local_id": "CAT-02-F2",
+      "disposition": "narrow",
+      "reason": "The installed result set does not join unfinished transfers, while enqueue can persist a task before activeRelease is set. However, an uninstalled favorite is rendered in the separate favorites section regardless of libraryQuery, and all unfinished tasks remain on the Downloads root. The absolute statement that any task-only game is absent from the whole My Games page is too broad.",
+      "narrowed_summary": "未安装、未收藏但有未结束任务的游戏缺少“我的游戏”本地搜索结果；收藏区偶然可显示该游戏，下载页仍可查看和控制原任务。",
+      "preconditions": [
+        "The game has cached matching name metadata and a locally persisted unfinished transfer, while activeRelease is empty.",
+        "For absence from the entire My Games page, favorite is false; otherwise the independent, unfiltered favorites section is a counterexample."
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 35, "end": 37},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Database.kt", "start": 9, "end": 18},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Database.kt", "start": 30, "end": 41},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 227, "end": 230},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 293, "end": 309},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 208, "end": 216},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 190, "end": 195},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 231, "end": 253},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 589, "end": 607}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/data/requirements.json", "start": 376, "end": 377},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 50, "end": 53}
+      ],
+      "counterevidence": [
+        "favorite && activeRelease.isEmpty games are rendered after installed results and are not filtered by libraryQuery. Such a task-only game can already be visible, though this is not a task-aware search implementation.",
+        "The Downloads root consumes the actual transfer flow and includes states outside completed/cancelled, with task ID-specific controls. No task disappearance, data loss or need to redownload was established.",
+        "An existing installation of the same game satisfies the installed result predicate even while another transfer exists. The gap is the task-only case, not every downloading game."
+      ],
+      "searched": [
+        {"pattern": "libraryQuery|activeRelease|favorites|transfers|Downloads", "scope": "HallApp library branch and MainActivity/Database transfer projections", "result": "Read the whole library branch including favorites and Downloads, then enqueue and actual installation activation. No transfer join enters the installed search predicate."}
+      ],
+      "limits": [
+        "No task was created, paused or executed; this is a source-derived pre-activation state, not a device reproduction.",
+        "No additional multi-player identity defect is inferred; the candidate concerns the current single-local-player search scope only."
+      ]
+    },
+    {
+      "local_id": "CAT-02-F3",
+      "disposition": "narrow",
+      "reason": "S02 indeed ignores catalogueError, and an unchanged more=true retry retains the failed cursor. But S02's visible search submit and IME Search call refresh(query, genre) with more=false; requestCursor begins null, so the old cursor is not sent. The server then obtains a fresh applicable snapshot, and success replaces the first segment. This directly refutes any claim of no recovery or a need to change the query/restart the app. Retain only absent pagination-failure/cursor-expiry feedback and guidance.",
+      "narrowed_summary": "S02 未展示分页错误或游标过期原因，也未提示应重提搜索；同查询的搜索按钮/IME 搜索已能刷新首段，不能报告为无法恢复。",
+      "preconditions": [
+        "S02 has nonempty retained results, a nonnull next cursor and an unchanged endpoint/query/genre binding with cache present.",
+        "That cursor is expired or its snapshot was collected before Load more, and the failing request remains the latest catalogue revision.",
+        "Repeated Load more refers to the same binding without a successful fresh search or newer request superseding the failure."
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 93, "end": 97},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 121, "end": 129},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 219, "end": 229},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 261, "end": 269},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 475, "end": 475},
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 66, "end": 68},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 131, "end": 146},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 169, "end": 218},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/CatalogueBinding.kt", "start": 6, "end": 17},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Api.kt", "start": 106, "end": 111},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Api.kt", "start": 149, "end": 153},
+        {"file": "services/catalog/app.py", "start": 230, "end": 255},
+        {"file": "services/catalog/app.py", "start": 789, "end": 790},
+        {"file": "services/catalog/catalogue_query.py", "start": 67, "end": 107}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/data/requirements.json", "start": 380, "end": 381},
+        {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 129, "end": 137},
+        {"file": "docs/engineering/contracts/errors.json", "start": 33, "end": 39},
+        {"file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md", "start": 19, "end": 19}
+      ],
+      "counterevidence": [
+        "Search submit is already an alternate first-segment refresh, not merely an unrelated UI action. The persistent label and IME action added by OPT-54 are present.",
+        "Successful more=false refresh replaces prior items; append distinctBy(game_id) already deduplicates. Existing query and selected identity are separate saved UI state and are not reset by refresh.",
+        "The catalogue revision and commit lock reject superseded responses/errors; a late old failure cannot be assumed to remain current after a new request. No reproduced concurrency race is claimed.",
+        "Submitted intent is persisted before HTTP; matching snapshots/items/cursors can restore after initialization. Discover also already exposes retry/network-recovery actions.",
+        "The service correctly binds and rejects expired/mismatched cursors, freezes pages, rechecks withdrawal, and reuses only generation/scope-valid unexpired snapshots. The source issue is presentation of the failure, not a server paging failure."
+      ],
+      "searched": [
+        {"pattern": "CURSOR_EXPIRED|catalogueError|model\\.refresh\\(query, genre", "scope": "HallApp.kt, Api.kt and HallRepository.kt", "result": "catalogueError is collected by HallApp and rendered on Discover/network recovery, not S02. Located both S02 more=true and manual more=false callers and traced actual request construction."},
+        {"pattern": "data class CatalogueBinding|fun restoreCatalogueContext", "scope": "android/app/src/main/java/org/nsa/hall/data", "result": "Located CatalogueBinding.kt and read its exact binding-based intent/snapshot restoration."}
+      ],
+      "limits": [
+        "No HTTP/test/device request was executed or snapshot clock advanced. The specified latest-request failure path is static, not a reproduced race or measured hang.",
+        "Whether the contract requires a separately labeled Refresh results control is for the specification challenge; code already provides manual first-segment refresh and must not be reported otherwise."
+      ]
+    },
+    {
+      "local_id": "CAT-02-F4",
+      "disposition": "narrow",
+      "reason": "The raw-empty condition does omit the Empty component when only visibleCatalogue is empty. However, S02 still renders both filter groups: All states directly sets the local filter to all and can immediately show the retained items, while All genres clears genre and submits the same query; header/system back remain. Thus missing explanatory empty-state/consolidated-clear guidance is supported, but missing all filter-clearing/return capability is not.",
+      "narrowed_summary": "已加载目录非空、当前筛选无匹配时，S02 缺少说明性空态和集中清除引导；现有全部状态/全部类型及返回仍可恢复浏览。",
+      "preconditions": [
+        "S02 has at least one loaded raw catalogue item, but the currently selected local state filter excludes every loaded item.",
+        "This establishes only the currently loaded subset being empty; it does not establish that all remaining cursor pages have no matching results."
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 143, "end": 150},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 153, "end": 155},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 189, "end": 200},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 261, "end": 269},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 476, "end": 477},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 178, "end": 180},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 190, "end": 213}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/data/requirements.json", "start": 380, "end": 381},
+        {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 119, "end": 137},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 50, "end": 53}
+      ],
+      "counterevidence": [
+        "All states is an existing action that clears the active local state filter without any HTTP request. In the candidate's Installed/no-install example, it can reveal retained raw results immediately.",
+        "All genres submits genre empty with the same query. Header/system back retain a return path. The zero-visible-results branch does not remove those controls.",
+        "A raw-empty catalogue already renders an Empty control. Its callback clears query/genre but does not assign catalogueFilter; this was read as an implementation limit, not expanded into a new candidate.",
+        "Load more remains shown based on raw catalogue nonemptiness, but an existing next cursor may still yield matching rows. With cursor null the repository returns without a request. No assertion that the overall query is exhausted is justified."
+      ],
+      "searched": [
+        {"pattern": "catalogueFilter|visibleCatalogue|libraryQuery|catalogueError", "scope": "android/app/src/main/java/org/nsa/hall, *.kt", "result": "Read visible filtering and every S02 branch plus manual chip callbacks and actual cursor-null behavior. Confirmed the omitted empty explanation, while finding the alternate clear/return paths."}
+      ],
+      "limits": [
+        "No screenshot/device interaction or pagination sequence was executed. Only the static branch combination and existing alternate actions are established.",
+        "If the specification requires only the existence of clear-filter/return capabilities and not a separate empty-state presentation, the current manual controls substantially refute a code-gap classification. Final requirement interpretation belongs to the independent specification challenge."
+      ]
+    }
+  ],
+  "limits": [
+    "Only the assigned four CAT-02 candidates were challenged; no APP-06 record, original candidate, application, tests, specification, ledger or Git state was edited.",
+    "No tests/probes, network/browser, device/USB/adb, Docker/WSL/VM/emulator, private material, signing or further agents. Wrote B-code.md and B-code.json only.",
+    "Source observations are not current APK, production database, timing or device acceptance. No other refutation author's output was read."
+  ]
+}

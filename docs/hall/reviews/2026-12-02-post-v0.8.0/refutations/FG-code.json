@@ -1,0 +1,254 @@
+{
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "perspective": "code",
+  "input": "output/hall/review-v080-2026-12-02/candidate-group-fg.json",
+  "review_mode": "Independent read-only challenge of nine assigned candidates. No FG-spec read, tests/probes/network/browser/device/virtualization/private-material/signing operations or further delegation.",
+  "shared_controls": {
+    "summary": "Cancellation epoch, session/generation/sequence, runtime lease protection, resumed attached-Activity handoff, and Java/native playback gates remain. OPT-50/51 background library verification/cover handoff are implemented and not historical absence findings.",
+    "code_refs": [
+      {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 224, "end": 298},
+      {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 315, "end": 348},
+      {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt", "start": 74, "end": 101},
+      {"file": "android/app/src/main/cpp/bootstrap.c", "start": 79, "end": 105},
+      {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt", "start": 41, "end": 57},
+      {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 111, "end": 115}
+    ]
+  },
+  "findings": [
+    {
+      "local_id": "RUN-03-F1",
+      "disposition": "retain",
+      "reason": "S08 displays the generic launch message, while accepted phases update the persisted session/diagnostics without updating that display. Both original modules emit validating then runtime_entered but no loading_modules/preparing_graphics; legacy adapter events do not repair their producers or the UI consumer.",
+      "narrowed_summary": "Authenticated actual preparation phases are not projected into the public modules' portrait launch progress. No timer-generated stages or measured visible duration claim.",
+      "preconditions": ["Normal manual launch of original 2048 or Fifteen."],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 403, "end": 410},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 173, "end": 174},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 253, "end": 282},
+        {"file": "android/native-games/2048/game.c", "start": 249, "end": 260},
+        {"file": "android/native-games/fifteen/game.c", "start": 253, "end": 264},
+        {"file": "nxnative/dm/android/hall_adapter.c", "start": 126, "end": 133}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 749, "end": 749},
+        {"file": "docs/engineering/03-runtime-integration.md", "start": 43, "end": 55}
+      ],
+      "counterevidence": ["Public events retain session/generation/sequence and the receiver supports ordered phase names; private legacy emits loading_modules. Shared cancellation and preparation controls remain."],
+      "limits": ["No UI execution or visible-stage timing observed. Stages must describe real work, not fabricated sequential labels."],
+      "searched": [
+        {"pattern": "loading_modules|preparing_graphics|runtime_entered", "scope": "android/app/src/main, android/native-games, nxnative/dm/android/hall_adapter.c", "result": "Receiver/diagnostic vocabulary exists; originals emit runtime_entered only among these preparation names; loading_modules producer is legacy adapter."},
+        {"pattern": "message.value|launchMessage|latest\\?", "scope": "runtime/SessionController.kt and ui/HallApp.kt", "result": "Launch UI consumes generic message; acceptEvent updates session/diagnostics, not displayed phase text."}
+      ]
+    },
+    {
+      "local_id": "RUN-03-F2",
+      "disposition": "narrow",
+      "reason": "The target is a real dedicated, authenticated NativeActivity, which is counterevidence to calling it merely a hall loading page. Its landscape declaration nevertheless precedes internal dlopen/start and original loop creation; no runtime_entered-driven orientation gate was found. Actual OS-visible rotation order and the normative meaning of runtime-window takeover remain distinct from the static request order.",
+      "narrowed_summary": "Landscape request/execution ordering needs the strict window-plus-loop takeover interpretation; do not report measured early rotation or treat library PREPARED/event naming as proof of actual takeover.",
+      "preconditions": ["OS honors the Activity orientation declaration; the required boundary is actual window and execution-loop takeover rather than entry into the dedicated runtime Activity."],
+      "code_refs": [
+        {"file": "android/app/src/main/AndroidManifest.xml", "start": 13, "end": 21},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt", "start": 48, "end": 57},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 230, "end": 251},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt", "start": 45, "end": 65},
+        {"file": "android/app/src/main/cpp/bootstrap.c", "start": 187, "end": 196},
+        {"file": "android/native-games/2048/game.c", "start": 257, "end": 260},
+        {"file": "android/native-games/fifteen/game.c", "start": 261, "end": 264}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 750, "end": 750},
+        {"file": "docs/engineering/03-runtime-integration.md", "start": 43, "end": 55},
+        {"file": "docs/engineering/02-android-client.md", "start": 46, "end": 48},
+        {"file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md", "start": 17, "end": 17}
+      ],
+      "counterevidence": [
+        "Hall/resource checks/background library verification/cover disposal remain portrait and session-authenticated; GameActivity is the actual dedicated runtime component.",
+        "Both originals emit runtime_entered before pthread_create, so the event name is not evidence of execution-loop takeover.",
+        "first_frame follows successful buffer post and interactive follows a real move (2048:100–103,177–178; Fifteen:102–104,184–185); they are not conflated."
+      ],
+      "limits": ["No platform WindowManager/window-visible timing source or device observation; no rotation interval or ANR claim. Independent specification challenge must resolve boundary interpretation."],
+      "searched": [
+        {"pattern": "requestedOrientation|setRequestedOrientation|runtime_entered", "scope": "android/app/src/main, android/native-games, nxnative/dm/android/hall_adapter.c", "result": "Static sensorLandscape manifest declaration plus runtime events; no dynamic orientation request bound to takeover found."}
+      ]
+    },
+    {
+      "local_id": "RUN-03-F3",
+      "disposition": "retain",
+      "reason": "The monotonic 60-second watchdog starts at connect, after preflight. It observes service heartbeats, not phase progress; context-only heartbeat can continue while native work fails to advance. No independent preflight/initialization/graphics deadline or stage-timeout wait/cancel/help projection was found.",
+      "narrowed_summary": "Missing phase deadlines/progress timeout behavior despite existing liveness watchdog and ordinary cancellation; not a reproduced stall or ANR.",
+      "preconditions": ["Preflight exceeds its configured default, or native phase stops advancing while service context/main handler remains responsive."],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 124, "end": 136},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 178, "end": 220},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionWatchdog.kt", "start": 3, "end": 5},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt", "start": 93, "end": 95},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 403, "end": 410},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Api.kt", "start": 53, "end": 55},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt", "start": 110, "end": 117}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 751, "end": 751},
+        {"file": "docs/product/data/defaults.json", "start": 60, "end": 66},
+        {"file": "docs/engineering/03-runtime-integration.md", "start": 84, "end": 84}
+      ],
+      "counterevidence": ["No-PREPARED/no-heartbeat recovery warning, ordinary cancel/reconnect/confirmed force-exit, 10-second normal-exit choices and per-network connect/read/write timeouts exist. Shared epoch/authentication/lease guards prevent stale callbacks or uncertainty from releasing ownership."],
+      "limits": ["No observed hang, elapsed time or device ANR. A service main-thread stall itself can stop heartbeats and reach the existing watchdog; candidate requires a responsive service or long preflight."],
+      "searched": [
+        {"pattern": "deadline|timeout|Timeout|check_seconds|initialization_seconds|graphics.*seconds|stage.*seconds", "scope": "android/app/src/main, android/native-games, nxnative/dm/android/hall_adapter.c", "result": "Session liveness watchdog and unrelated HTTP/transfer timeouts; no 15/120/600 phase deadline consumer found."},
+        {"pattern": "帮助|帮助|openHelp|launch.*help", "scope": "ui/HallApp.kt runtime/SessionController.kt", "result": "General settings/feedback Help exists; launch warning/dialog has no stage-timeout Help action."}
+      ]
+    },
+    {
+      "local_id": "RUN-04-F1",
+      "disposition": "narrow",
+      "reason": "Public S17 saves a pad preference which becomes overlay= in settings.txt, but the original modules consume only the audio field and use fixed direct-touch/button geometry. Legacy host does implement saved defaults/overrides, drafts and opacity; its implementation is not absent, but is not a public-original consumer.",
+      "narrowed_summary": "Public original slots expose an unsupported pad switch and lack a connected adjustable-layout consumer; do not require adding a virtual joystick to a direct-touch puzzle.",
+      "preconditions": ["Use S17 for original 2048 or Fifteen and change the displayed pad switch or seek applicable control-layout editing."],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 329, "end": 336},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 201, "end": 215},
+        {"file": "android/native-games/2048/game.c", "start": 161, "end": 202},
+        {"file": "android/native-games/2048/game.c", "start": 249, "end": 260},
+        {"file": "android/native-games/fifteen/game.c", "start": 168, "end": 210},
+        {"file": "android/native-games/fifteen/game.c", "start": 253, "end": 264},
+        {"file": "nxnative/dm/android/front_android.c", "start": 75, "end": 110},
+        {"file": "nxnative/dm/android/front_android.c", "start": 276, "end": 284},
+        {"file": "nxnative/dm/android/front_android.c", "start": 642, "end": 665},
+        {"file": "nxnative/dm/android/front_android.c", "start": 1194, "end": 1194},
+        {"file": "nxnative/dm/android/hall_adapter.c", "start": 115, "end": 115}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 759, "end": 767},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 260, "end": 263},
+        {"file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "start": 5, "end": 9}
+      ],
+      "counterevidence": ["Both originals support direct touch; there is no inherent need for a puzzle joystick/compound movement mechanic. Legacy host already separates default/user controls and editor drafts and binds settings_root per game/local player."],
+      "limits": ["No setting round-trip executed. Exact applicable editor capabilities for public direct-touch controls remain a specification question; do not describe global layout support as absent."],
+      "searched": [
+        {"pattern": "touch_controls|overlay|opacity|ui=|settings_json|settings_root|layout", "scope": "android/native-games -g '*.c' -g '*.h'", "result": "Only settings_json audio consumption in each game; no overlay/layout settings consumer."}
+      ]
+    },
+    {
+      "local_id": "RUN-04-F2",
+      "disposition": "retain",
+      "reason": "Both public handlers arm one origin on ACTION_DOWN and consume final ACTION_UP index 0 without pointer ID ownership. Ignored POINTER_UP for A can leave the origin armed until B's final UP; stationary separated fingers can therefore form a synthetic displacement.",
+      "narrowed_summary": "Uninterrupted two-finger release order can compare different fingers and invoke a legal direction move, despite existing cancellation/epoch cleanup.",
+      "preconditions": ["A down → B pointer down → A pointer up → B final up with no cancel/pause/epoch reset; separation exceeds 32 pixels and the chosen board direction is legal."],
+      "code_refs": [
+        {"file": "android/native-games/2048/game.c", "start": 180, "end": 202},
+        {"file": "android/native-games/2048/game.c", "start": 90, "end": 103},
+        {"file": "android/native-games/fifteen/game.c", "start": 187, "end": 210},
+        {"file": "android/native-games/fifteen/game.c", "start": 95, "end": 111},
+        {"file": "nxnative/dm/android/front_android.c", "start": 829, "end": 875}
+      ],
+      "spec_refs": [{"file": "docs/product/产品需求细则.md", "start": 766, "end": 766}],
+      "counterevidence": ["ACTION_CANCEL, paused gate, event cutoff and epoch reset clear stale public gestures. They are not reached by the stated uninterrupted sequence. Legacy pointer-ID ownership is implemented but lies on a different input consumer."],
+      "limits": ["No gesture/device or board observation. This is a pointer-ownership logic issue, not an unmet request for dual-stick puzzle controls or a stuck-button claim."],
+      "searched": [
+        {"pattern": "AMotionEvent_getPointerId|POINTER_DOWN|POINTER_UP|touch_armed|input_epoch", "scope": "android/native-games/2048/game.c android/native-games/fifteen/game.c", "result": "touch_armed/epoch controls present; no pointer-ID or POINTER_UP/DOWN ownership handling."}
+      ]
+    },
+    {
+      "local_id": "RUN-04-F3",
+      "disposition": "narrow",
+      "reason": "Bootstrap forwards resize/redraw/config but the originals register no consumers. Their render updates cached board geometry only when dirty, and the loop processes input before rendering. This leaves an unchanged dirty=0 surface's geometry stale only if no create/resume/gameplay invalidation accompanies an in-place resize.",
+      "narrowed_summary": "Conditional stale cached hit geometry for an in-place resized public window: Fifteen cell taps and shared side buttons, not every swipe or every rotation.",
+      "preconditions": ["Existing resumed native window dimensions actually change with dirty=0; no window-created, onResume or other dirty-setting event occurs before relevant input."],
+      "code_refs": [
+        {"file": "android/app/src/main/cpp/bootstrap.c", "start": 98, "end": 105},
+        {"file": "android/native-games/2048/game.c", "start": 161, "end": 177},
+        {"file": "android/native-games/2048/game.c", "start": 191, "end": 229},
+        {"file": "android/native-games/2048/game.c", "start": 257, "end": 258},
+        {"file": "android/native-games/fifteen/game.c", "start": 168, "end": 184},
+        {"file": "android/native-games/fifteen/game.c", "start": 198, "end": 237},
+        {"file": "android/native-games/fifteen/game.c", "start": 261, "end": 262},
+        {"file": "nxnative/dm/android/front_android.c", "start": 829, "end": 830}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 766, "end": 766},
+        {"file": "docs/engineering/02-android-client.md", "start": 46, "end": 48}
+      ],
+      "counterevidence": ["created_window/onResume/gameplay set dirty and refresh geometry on the next render; platform rotations recreating surfaces or resuming can reach these controls. Legacy input reads current native W/H each event. Pure directional swipes mainly compare displacement, not board boxes."],
+      "limits": ["No platform delivery sequence, actual dimensions, compositor scaling or visible mis-hit measured. Do not assert universal rotation failure."],
+      "searched": [
+        {"pattern": "onNativeWindowResized|onNativeWindowRedrawNeeded|onConfigurationChanged|dirty", "scope": "android/native-games/2048/game.c android/native-games/fifteen/game.c", "result": "Dirty mutations/render guard and create/resume invalidation found; no resize/redraw/config callback consumers registered."}
+      ]
+    },
+    {
+      "local_id": "RUN-04-F4",
+      "disposition": "narrow",
+      "reason": "The inspected runtime/input geometry has no explicit system safe/gesture/cutout region bridge; overlay boxes/clamps use whole-window bounds. Normalized/density sizing and platform-cropped windows are substantial counterevidence to any inevitable overlap claim.",
+      "narrowed_summary": "Conditional absence of a system-derived replacement placement when the actual runtime window includes reserved regions affecting a control and the platform has not already cropped them out.",
+      "preconditions": ["Supplied native window includes a reserved system/cutout/gesture region; an actual control intersects it; OS has not already supplied a safely cropped window."],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt", "start": 45, "end": 69},
+        {"file": "android/app/src/main/cpp/bootstrap.c", "start": 174, "end": 185},
+        {"file": "nxnative/dm/android/overlay_layout.h", "start": 42, "end": 56},
+        {"file": "nxnative/dm/android/front_android.c", "start": 269, "end": 301},
+        {"file": "android/native-games/fifteen/game.c", "start": 168, "end": 182},
+        {"file": "android/app/src/main/res/values/styles.xml", "start": 8, "end": 8}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 766, "end": 768},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 148, "end": 150}
+      ],
+      "counterevidence": ["Legacy controls use normalized coordinates, density-based scaling and window-edge clamp. Public boards/side buttons have margins; particular OS windows may already exclude reserved areas. Fullscreen theme does not by itself prove reserved-area inclusion."],
+      "limits": ["No WindowManager/cutout implementation inspection or actual insets/navigation-mode/control overlap observation. Do not claim all devices use absolute-pixel-only adaptation or that overlap necessarily occurs."],
+      "searched": [
+        {"pattern": "WindowInsets|ContentRect|contentRect|insets|cutout|systemGesture|onContentRectChanged|GESTURE_EXCLUSION", "scope": "runtime, app/src/main/cpp, android/native-games, front_android.c, overlay_layout.h and app/src/main/res", "result": "No explicit system safe-region bridge found in these runtime surfaces; actual platform cropping remains outside source evidence."}
+      ]
+    },
+    {
+      "local_id": "RUN-04-F5",
+      "disposition": "retain",
+      "reason": "Legacy ed_close(save) promotes the draft, closes editing and then calls void settings_save with an unconditional saved log. Writer open failure returns only through logging and write/close/rename failures are unchecked, so caller cannot preserve an open retry state or report failed persistence.",
+      "narrowed_summary": "Existing legacy layout editor can activate/close a draft despite failed persistence; current session may use the new layout while restart loads old saved settings. This is not a public-original execution path.",
+      "preconditions": ["A module uses the legacy host/native editor; user applies a changed draft and settings writer open/write/close/rename fails."],
+      "code_refs": [
+        {"file": "nxnative/dm/android/front_android.c", "start": 81, "end": 110},
+        {"file": "nxnative/dm/android/front_android.c", "start": 642, "end": 667},
+        {"file": "nxnative/dm/android/overlay_layout.h", "start": 165, "end": 167}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 767, "end": 767},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 469, "end": 469},
+        {"file": "docs/engineering/02-android-client.md", "start": 54, "end": 54}
+      ],
+      "counterevidence": ["Separate saved/draft arrays, discard confirmation, reset, scale bounds and temporary-file rename exist. Dragging does not generally persist the layout draft; this finding is the apply failure path, not absence of draft separation."],
+      "limits": ["No I/O failure injection, restart or setting loss observed. In-memory draft arrays are not claimed erased; failure does not keep the editor open or distinguish success. Legacy host scope must remain explicit."],
+      "searched": [
+        {"pattern": "settings_save\\(|ed_close\\(", "scope": "nxnative/dm/android/front_android.c", "result": "One void writer and editor apply caller; no checked persistence status/error-return branch."}
+      ]
+    },
+    {
+      "local_id": "RUN-09-F1",
+      "disposition": "retain",
+      "reason": "Original paused loops still update audio/queues and sleep 16ms; update_audio has no paused guard and may open/start output while paused. The callback explicitly clears pending tone and outputs zero when paused, and stop/close remains on the control thread.",
+      "narrowed_summary": "Source-located paused-loop polling and silent-stream lifecycle optimization only; no audible leakage, measured energy/CPU/thermal impact or mandatory stream-destruction rule violation.",
+      "preconditions": ["Original 2048/Fifteen process remains alive and scheduled while paused/backgrounded. Audio observation additionally requires audio enabled; loop polling does not."],
+      "code_refs": [
+        {"file": "android/native-games/2048/game.c", "start": 106, "end": 150},
+        {"file": "android/native-games/2048/game.c", "start": 204, "end": 229},
+        {"file": "android/native-games/fifteen/game.c", "start": 113, "end": 157},
+        {"file": "android/native-games/fifteen/game.c", "start": 212, "end": 237},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt", "start": 74, "end": 101},
+        {"file": "android/app/src/main/cpp/bootstrap.c", "start": 79, "end": 114}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 839, "end": 845},
+        {"file": "docs/engineering/03-runtime-integration.md", "start": 76, "end": 78}
+      ],
+      "counterevidence": ["Render/input paused gates, event cutoff/epoch reset, zero paused audio samples and explicit user/focus/lifecycle resume remain implemented. Audio error callback only exchanges atomics; control thread owns reopen/close. The rule does not demand destruction of a silent stream."],
+      "limits": ["OS may suspend process/stream execution; actual callbacks, audible output, battery/CPU/thermal costs and savings were not measured. Any event-woken loop/control-thread audio pause change must preserve queue/window/resume/route/exit wakeups and cannot close from the error callback."],
+      "searched": [
+        {"pattern": "paused|update_audio|close_audio|usleep|AAUDIO_CALLBACK_RESULT_CONTINUE", "scope": "android/native-games/2048/game.c android/native-games/fifteen/game.c", "result": "Paused render/input/sample gates coexist with unconditional loop audio maintenance and 16ms sleep; audio callbacks continue with zero samples."}
+      ]
+    }
+  ],
+  "unverified": [
+    "No test, probe, device or state-changing experiment ran. Static timeout absence is not ANR; source silent-stream retention is not audible leakage or measured power cost.",
+    "Actual native-window takeover/visible orientation, OS in-place resize delivery, compositor behavior, safe-region cropping and pointer sequence observation remain unverified.",
+    "Public direct-touch puzzle requirements and dedicated NativeActivity boundary interpretation require the independent specification challenge; no arbitrary-new-game scope inferred.",
+    "Existing cancellation/epoch/lease/session/pause controls are credited. User-deferred phone/deployment acceptance remains unchanged."
+  ]
+}

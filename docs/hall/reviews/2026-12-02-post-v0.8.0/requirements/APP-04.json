@@ -1,0 +1,815 @@
+{
+  "requirement_id": "APP-04",
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "statement": "权限按用户动作申请；下载、通知、存档导出分别处理。拒绝通知后仍能在 App 内看到任务状态，并按系统允许的机制工作。默认应用目录不要求全部文件访问权限。",
+  "overall_verdict": "partial",
+  "scope": "Source-only review of APP-04 and its four normative rules. Public reference scope is original MIT 2048/Fifteen; private experimental BotW and arbitrary new-game execution are not inferred. Implemented means source enforcement only, never device/deployment acceptance.",
+  "rules": [
+    {
+      "rule_id": "APP-04.01",
+      "text": "私有目录下载和安装不申请全部文件访问权限；通知在用户发起任务时解释用途。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": [
+        "HallApp detail download action and confirmation: HallApp.kt:283-286,416-422",
+        "HallApp download-settings/permissions explicit notification actions: HallApp.kt:340,367-371"
+      ],
+      "paths_walked": [
+        "Download button -> dialog=download -> confirmation text (game, sizes, space, cellular consent, experimental acknowledgment) -> HallViewModel.perform -> HallRepository.enqueue -> durable transfer row -> TransferScheduling.submit. No notification-purpose explanation or notification-permission launcher occurs on this path.",
+        "HallRepository.transferRoot/facts -> context.filesDir; TransferRunner.perform -> per-task private workspace; Installation.paths/install -> releaseRoot -> filesDir/content/game/versions/release and owned sibling staging/journals. No all-files-access declaration/request in application source.",
+        "Notification request launcher is registered at HallApp.kt:152; only the download-preference switch and S25 row call notifications.launch, and the callback stores the real OS result as a user preference. Creating a notification channel at Application startup does not request a runtime permission."
+      ],
+      "searched": [
+        {
+          "pattern": "MANAGE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION",
+          "scope": "android/app/src/main, -g '*.kt' -g '*.xml'",
+          "result": "0 hits; rg exit 1."
+        },
+        {
+          "pattern": "notifications\\.launch|通知|notification|Notification",
+          "scope": "HallApp.kt, HallRepository.kt, MainActivity.kt",
+          "result": "HallApp.kt:152,257,340,368,369; only launch call sites are 340 and 369. No hit in enqueue or download confirmation."
+        },
+        {
+          "pattern": "fun |releaseRoot|transferRoot|saveRoot|filesDir|cancelled|completeTransfer|acknowledgeCancellation",
+          "scope": "transfer/Installation.kt and MaintenanceWorker.kt",
+          "result": "Located private journal/path/install/cancel/recovery consumers; opened Installation.kt:17-317 relevant functions and MaintenanceWorker.kt:1-31."
+        }
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "start": 1,
+          "end": 29
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 49,
+          "end": 50
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 92,
+          "end": 94
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 293,
+          "end": 310
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 152,
+          "end": 152
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 283,
+          "end": 286
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 338,
+          "end": 342
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 367,
+          "end": 372
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 416,
+          "end": 422
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 176,
+          "end": 188
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 36,
+          "end": 66
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 150,
+          "end": 160
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/HallApplication.kt",
+          "start": 16,
+          "end": 20
+        }
+      ],
+      "limits": [
+        "No final merged APK manifest or installed permission state inspected.",
+        "The missing explanation is an interaction/source gap; it does not establish that denied notification permission prevents transfers."
+      ],
+      "finding_ids": [
+        "APP-04-F1"
+      ]
+    },
+    {
+      "rule_id": "APP-04.02",
+      "text": "拒绝通知后保留 App 内任务中心；按平台允许的执行机制运行，不能伪造已获授权。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "entry_points": [
+        "Download confirmation -> HallRepository.enqueue -> TransferScheduling.submit",
+        "Task center resume/pause/cancel -> HallRepository.transferAction",
+        "TransferWorker.doWork (API31-33), TransferJobService.onStartJob/onStopJob (API34+)",
+        "HallViewModel.initialize -> HallRepository.initialize and durable cold-start reconciliation"
+      ],
+      "paths_walked": [
+        "HallDao.transfers Flow -> HallViewModel.transfers -> HallApp transfers collection -> root downloads tab -> Downloads/TransferCard. Notification grants do not gate navigation, row retention, progress, pause, cancel or resume.",
+        "API34+: submit checks intent/state, allocates a persisted per-task job identity, records generation, requires an actually RESUMED source and canRunUserInitiatedJobs, schedules setUserInitiated(true); a rejected submission calls generation-guarded systemPauseTransfer. No foreground-service fallback on API34+.",
+        "TransferJobService immediately attaches a per-job notification, validates task/generation/intent, observes delivery then invokes shared TransferRunner with the assigned network. Notification/start errors become system_pause; stop cancels the coroutine, connectivity stop preserves waiting/network, other stops preserve system_pause, and jobFinished is suppressed for stopped jobs.",
+        "API31-33: wakeLegacy appends unique WorkManager work; TransferWorker reads a guarded snapshot, calls setForeground(dataSync), then TransferRunner. Foreground-start errors and cancellation pause only recorded generations; queued successors are not failed by an old rejection.",
+        "TransferRunner uses a kernel TransferLease, initializes before writes, checks task intent/generation and network/storage/game blockers, commits verified offsets, and retains shared retry/failure state. Its notification callback is independent from permission preference.",
+        "Cold start: process-exit history reconciliation and per-task delivery/generation map -> systemPauseTransfer -> cancellation of prior jobs -> StorageReconciliation verifies chunk prefix/truncates untrusted tails -> conditional reconcileTransfer preserves system_pause. Explicit resume increments commandGeneration before a new visible UIDT submission.",
+        "Cancellation: center confirms -> persisted cancel intent -> cancelJob + MaintenanceWorker -> TransferLease + operation/runtime exclusion -> Installation.cancel/abandon -> cleanup only owned transfer/staging and preserve sole replaced resources -> acknowledgeCancellation.",
+        "S25 derives its label from API level/runtime POST_NOTIFICATIONS, not from app-wide notification or channel enablement. This separate completeness problem is recorded under APP-04.04/F2; it is not treated as fabricated runtime permission or an execution admission bypass."
+      ],
+      "searched": [
+        {
+          "pattern": "minSdk|targetSdk|compileSdk|work-runtime",
+          "scope": "android/app/build.gradle.kts",
+          "result": "compileSdk36; minSdk31; targetSdk36; WorkManager2.10.5."
+        },
+        {
+          "pattern": "transfer|systemPause|resumeTransfer|pauseTransfer|cancelTransfer",
+          "scope": "data/Database.kt",
+          "result": "Flow and conditional command/progress/system-pause SQL at 37-56; read exact statements."
+        },
+        {
+          "pattern": "uidt_enabled|RUN_USER_INITIATED_JOBS|FOREGROUND_SERVICE|POST_NOTIFICATIONS",
+          "scope": "android/app/src/main, -g '*.xml'",
+          "result": "Permissions at manifest4-6,9; protected nonexported service22; default false bool switched true only values-v34."
+        },
+        {
+          "pattern": "Notification|notification|POST_NOTIFICATIONS|permissions|权限|通知|system_paused|UIDT|uidt|TransferJobService|TransferWorker|awaiting-result|picker|SaveExchange|saveExchange|Uri|cancel",
+          "scope": "android/app/src/test and src/androidTest, '*.kt', excluding DevelopmentRoundTest.kt",
+          "result": "TransferPersistenceTest contains orphan/generation/stop/cancel coverage; SaveRecoveryTest covers save flows. No notification-permission test discovered; dedicated follow-up query below also returned 0."
+        }
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/build.gradle.kts",
+          "start": 21,
+          "end": 25
+        },
+        {
+          "file": "android/app/build.gradle.kts",
+          "start": 93,
+          "end": 93
+        },
+        {
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "start": 1,
+          "end": 29
+        },
+        {
+          "file": "android/app/src/main/res/values/bools.xml",
+          "start": 1,
+          "end": 3
+        },
+        {
+          "file": "android/app/src/main/res/values-v34/bools.xml",
+          "start": 1,
+          "end": 3
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 35,
+          "end": 36
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 37,
+          "end": 56
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 87,
+          "end": 91
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 160,
+          "end": 166
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 187,
+          "end": 194
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 253,
+          "end": 253
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 589,
+          "end": 655
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+          "start": 26,
+          "end": 85
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+          "start": 91,
+          "end": 121
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "start": 12,
+          "end": 39
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt",
+          "start": 17,
+          "end": 71
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferQueue.kt",
+          "start": 10,
+          "end": 37
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferEligibility.kt",
+          "start": 6,
+          "end": 13
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 30,
+          "end": 122
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 176,
+          "end": 255
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 65,
+          "end": 105
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 147,
+          "end": 166
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 319,
+          "end": 337
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+          "start": 52,
+          "end": 88
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt",
+          "start": 14,
+          "end": 29
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 266,
+          "end": 316
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 369,
+          "end": 371
+        },
+        {
+          "file": "android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt",
+          "start": 63,
+          "end": 93
+        }
+      ],
+      "limits": [
+        "Positive execution/recovery conclusions describe source branches, not tested notification-denial or Android scheduler behavior.",
+        "Jetpack/OS internals, API34-36 actual UIDT delivery, API31-33 foreground-start restrictions, Task Manager stop behavior and physical lifetime were not exercised or independently proven.",
+        "OS app/channel notification availability is distinct from POST_NOTIFICATIONS runtime permission. No fake grant or scheduler authorization bypass was found; S25's incomplete availability display is recorded only under APP-04.04."
+      ],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "APP-04.03",
+      "text": "导入/导出调用系统文件选择器；取消或权限撤回不删除原档。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "entry_points": [
+        "S15 export/import buttons -> HallViewModel.beginSave",
+        "Operation-keyed CreateDocument/OpenDocument callbacks -> HallViewModel.saveResult",
+        "Import confirmation/cancel/retry and cold recovery"
+      ],
+      "paths_walked": [
+        "S15 beginSave -> SaveExchange.begin persists operation/game/kind/source/stage before export snapshot; claimPicker associates awaiting-result with the same id; HallApp launches CreateDocument(application/zip) or OpenDocument(zip/octet-stream) keyed by operation id.",
+        "Result rejects missing/wrong-kind/stale-id/unexpected-stage callbacks. Null URI clears only that operation's owned exchange draft and import recovery staging, returns false; HallViewModel shows success only on a true result.",
+        "Export reads private committed snapshot under operation lock and runtime exclusion, writes a separate private archive, then writes selected output URI. Permission/provider/write exceptions persist failed state before rethrow; the committed source is never the output URI or deletion target. A partial new external export may remain on provider failure; source save is protected.",
+        "Import source URI is read-only and copied through a bounded private .partial file; grant retention failure is tolerated for the current read, but a subsequent open/copy failure becomes failed state with no current-save mutation. Inspection and private copy precede confirmation, after which external URI access is no longer required.",
+        "Confirm rechecks private archive identity -> SaveManager.importVerified operation lock + requireIdle -> recover prior swap/draft -> validate archive/game/save group -> space check -> backup existing committed data -> persist import-owner before mkdir -> fully validate staging -> SaveSwap journal/rename/index. Cancellation before applying discards only owned draft; UI and SaveExchange reject cancellation during applying/copying/writing/preparing.",
+        "Recovery restores indexed verified new save or original before-import snapshot, protects unmatched unique old copy, and only reaps owned uncommitted import-* staging after journal recovery. SaveExchange.recover recovers copying/confirm/applying/writing/awaiting-result into confirmation or explicit failed/retry state."
+      ],
+      "searched": [
+        {
+          "pattern": "OpenDocument|CreateDocument|saveResult|beginSave|confirmSave|saveExchange\\.(cancel|retry)",
+          "scope": "MainActivity.kt and ui/HallApp.kt",
+          "result": "Begin/result/confirm wrappers at MainActivity58-65; system contracts HallApp173-178, S15 buttons317-318, cancellation/retry/confirm427-441. All relevant bodies opened."
+        },
+        {
+          "pattern": "contentResolver\\.(delete|update)|deleteDocument|DocumentsContract|delete.*[Uu]ri",
+          "scope": "android/app/src/main, -g '*.kt'",
+          "result": "0 hits; application never issues deletion of selected source URI."
+        },
+        {
+          "pattern": "fun |openInputStream|openOutputStream|delete|rename|SaveSwap|recover|journal|exchangeRoot",
+          "scope": "SaveManager.kt, SaveImportDraft.kt, SaveSwap.kt",
+          "result": "Located copy/import/export, private ownership, swap and recovery consumers; read SaveManager1-229, SaveImportDraft1-34, SaveSwap1-87."
+        }
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 38,
+          "end": 65
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 171,
+          "end": 181
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 314,
+          "end": 327
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 427,
+          "end": 441
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+          "start": 17,
+          "end": 142
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "start": 20,
+          "end": 69
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "start": 85,
+          "end": 228
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveImportDraft.kt",
+          "start": 8,
+          "end": 33
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveSwap.kt",
+          "start": 18,
+          "end": 85
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 93,
+          "end": 93
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 375,
+          "end": 376
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/RuntimeLease.kt",
+          "start": 10,
+          "end": 22
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "start": 52,
+          "end": 66
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt",
+          "start": 20,
+          "end": 26
+        },
+        {
+          "file": "android/app/src/test/java/org/nsa/hall/BoundedDeliveryTest.kt",
+          "start": 25,
+          "end": 50
+        },
+        {
+          "file": "android/app/src/test/java/org/nsa/hall/RecoveryBoundaryTest.kt",
+          "start": 89,
+          "end": 141
+        },
+        {
+          "file": "android/app/src/androidTest/java/org/nsa/hall/SaveRecoveryTest.kt",
+          "start": 63,
+          "end": 80
+        },
+        {
+          "file": "android/app/src/androidTest/java/org/nsa/hall/SaveRecoveryTest.kt",
+          "start": 128,
+          "end": 146
+        }
+      ],
+      "limits": [
+        "implemented is a source verdict; SAF provider callbacks, live grant revocation, OS picker cancellation and external provider failures were not exercised.",
+        "SaveRecoveryTest uses file URIs, not an actual revocable document provider; publication tests inject host file errors, not physical power loss.",
+        "Archive security validators, IndexStore, all cryptographic implementations and the full native save protocol were not comprehensively audited; this rule review follows original-save mutation/deletion ownership and direct exchange/recovery consumers."
+      ],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "APP-04.04",
+      "text": "权限永久拒绝显示前往系统设置的操作，返回后重新读取实际权限，不靠按钮点击自改状态。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": [
+        "Settings -> permissions route -> request notification permission / open Android app settings",
+        "MainActivity.onResume after returning from system settings",
+        "Download-preferences notification switch -> OS permission callback"
+      ],
+      "paths_walked": [
+        "Settings always exposes S25; S25 always offers ACTION_APPLICATION_DETAILS_SETTINGS for its actual package. This also remains available after permanent denial; no absence finding is based merely on a missing rationale API.",
+        "RequestPermission callback stores its actual Boolean result. The settings button only launches Android settings and does not fabricate a grant; permission requests are explicit clicks, not an automatic loop.",
+        "S25's displayed state is computed during composition: API<33 short-circuits to 已允许; API33+ checks only POST_NOTIFICATIONS. There is no app-wide notification enablement or downloads-channel query.",
+        "Return lifecycle -> MainActivity.onResume -> SessionController.attach/startPreparedActivity and AppUpdater.reconcile. No notification-state refresh is performed; no LifecycleResumeEffect/LifecycleEventObserver/ON_RESUME notification snapshot exists. An unrelated later recomposition can reread POST_NOTIFICATIONS on API33+, so stale text on a particular phone return is conditional and untested, not claimed as a universal observed outcome.",
+        "AppUpdater.reconcile reads actual package version/certificate and unknown-sources-install permission for its own update attempt; it does not refresh notification state. This existing real OS reconciliation is credited and is not repurposed into a notification guarantee."
+      ],
+      "searched": [
+        {
+          "pattern": "areNotificationsEnabled|getNotificationChannel|shouldShowRequestPermissionRationale|ON_RESUME|LifecycleEventObserver|LifecycleResumeEffect",
+          "scope": "android/app/src/main, -g '*.kt'",
+          "result": "0 hits. Notification status relies on the single composition-time check at HallApp369."
+        },
+        {
+          "pattern": "POST_NOTIFICATIONS|MANAGE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|shouldShowRequestPermissionRationale|checkSelfPermission|requestPermissions|RequestPermission|ACTION_APPLICATION_DETAILS_SETTINGS|ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION|OpenDocument|CreateDocument|openDocument|createDocument|ACTION_OPEN_DOCUMENT|ACTION_CREATE_DOCUMENT|takePersistableUriPermission|onResume|onStart",
+          "scope": "android/app/src/main, src/test, src/androidTest, '*.kt' and '*.xml'",
+          "result": "HallApp152,173-174,340,369,371; MainActivity109 and runtime GameActivity96; SaveExchange69; TransferJobService17; manifest6. Relevant hall lifecycle and request/action bodies read."
+        },
+        {
+          "pattern": "POST_NOTIFICATIONS|RequestPermission|checkSelfPermission|areNotificationsEnabled|getNotificationChannel|shouldShowRequestPermissionRationale|ON_RESUME|LifecycleEventObserver|LifecycleResumeEffect",
+          "scope": "android/app/src/test and src/androidTest, -g '*.kt'",
+          "result": "0 hits; rg exit1. No dedicated notification-permission/return-refresh coverage found."
+        }
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 87,
+          "end": 120
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 152,
+          "end": 152
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 254,
+          "end": 258
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 340,
+          "end": 340
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 367,
+          "end": 372
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 109,
+          "end": 117
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 224,
+          "end": 238
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt",
+          "start": 132,
+          "end": 148
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Preferences.kt",
+          "start": 11,
+          "end": 18
+        }
+      ],
+      "limits": [
+        "Permanent-denial system behavior and phone recomposition timing were not exercised.",
+        "API31/32已允许文案不读取系统通知开关是确定源码事实；API33+返回后是否显示旧POST_NOTIFICATIONS状态需要原Activity保留且无其他重组等前提，单独列为未验证风险，不与运行时授权混称。",
+        "A permanently denied user can already reach system app settings; absence of shouldShowRequestPermissionRationale alone is not a defect."
+      ],
+      "finding_ids": [
+        "APP-04-F2"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "local_id": "APP-04-F1",
+      "rule_ids": [
+        "APP-04.01"
+      ],
+      "summary": "实际下载确认与任务发起路径没有解释通知用途；通知申请仅位于设置动作。",
+      "category": "code_gap",
+      "consequence": "从详情第一次确认下载时，用户只看到体积、空间、移动网络和实验适配说明，随后任务直接提交；缺少规范要求的任务通知用途说明。此结论不表示通知拒绝会阻断下载，也不要求授权成为下载前置。",
+      "preconditions": [
+        "使用详情页的正常下载或游戏更新确认流程。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 283,
+          "end": 286
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 416,
+          "end": 422
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 293,
+          "end": 310
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 152,
+          "end": 152
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 338,
+          "end": 342
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 367,
+          "end": 372
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 75,
+          "end": 84
+        },
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 123,
+          "end": 141
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 372,
+          "end": 375
+        }
+      ],
+      "counterevidence": [
+        "通知权限请求均由显式设置动作发起，不在冷启动自动请求。",
+        "下载偏好显示“完成与异常通知”“下载仍会受系统通知权限控制”，S25显示拒绝仍可在App内查看进度；这些是已有说明，但未出现在发起任务时。",
+        "默认目录为App私有filesDir，源码没有全部文件访问权限声明或请求；任务中心不依赖通知授权。"
+      ],
+      "suggested_fix": "在首次用户确认任务的上下文说明通知用于任务进度/异常提示，并给出可选的实际系统权限动作或进入权限页；保持拒绝后的任务中心与合法执行/暂停恢复路径。",
+      "confidence": "high",
+      "probe_needed": false
+    },
+    {
+      "local_id": "APP-04-F2",
+      "rule_ids": [
+        "APP-04.04"
+      ],
+      "summary": "S25把运行时通知权限当作完整通知状态，API31/32不读取应用通知开关。",
+      "category": "code_gap",
+      "consequence": "确定的源码触发：API31/32用户已在系统关闭本应用通知，再进入S25，SDK<33分支仍显示“已允许”。API33+即使POST_NOTIFICATIONS已获准，代码也没有读取downloads渠道是否关闭；这同样是页面事实不完整。它不等于运行时权限被伪造，也没有调度越权证据。返回设置后是否另因未重组而显示旧权限值列在规则limits中，未计为已复现缺陷。",
+      "preconditions": [
+        "运行于支持范围内的API31或32，系统已关闭本App通知，打开S25。",
+        "另一完整性边界：API33+实际POST_NOTIFICATIONS获准但downloads通知渠道关闭，打开S25。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 367,
+          "end": 372
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/HallApplication.kt",
+          "start": 16,
+          "end": 20
+        },
+        {
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "start": 6,
+          "end": 6
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 84,
+          "end": 84
+        },
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 139,
+          "end": 141
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 372,
+          "end": 375
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 864,
+          "end": 879
+        },
+        {
+          "file": "docs/engineering/02-android-client.md",
+          "start": 50,
+          "end": 52
+        }
+      ],
+      "counterevidence": [
+        "API33+每次相关组合真正重组时会读取真实POST_NOTIFICATIONS；其已允许文案不是来自本地preferences自授予。",
+        "API31/32没有POST_NOTIFICATIONS运行时请求；缺口是把这件事替代为系统通知整体已允许，而不是声称不存在的运行时请求遭拒。",
+        "系统设置按钮始终存在且只打开真实package的系统页；RequestPermission回调取OS结果，没有按钮点击自改授权。",
+        "Room任务中心、UIDT/合法旧版前台分流、system_pause与冷启动恢复均存在；通知可用状态的错误显示不证明OS授权绕过。"
+      ],
+      "suggested_fix": "将通知事实建成在每次回到前台时刷新的状态：API33+读实际POST_NOTIFICATIONS，全部支持版本读应用通知开关及downloads渠道可用性；把用户通知偏好与OS授权/渠道状态分开展示，永久拒绝继续保留系统设置入口。补相应状态与返回生命周期覆盖。",
+      "confidence": "high",
+      "probe_needed": false
+    }
+  ],
+  "documents_read": [
+    {
+      "file": "E:/dev/sandbox/游戏移植/AGENTS.md",
+      "coverage": "full"
+    },
+    {
+      "file": "AGENTS.md",
+      "coverage": "full"
+    },
+    {
+      "file": "CLAUDE.md",
+      "coverage": "full"
+    },
+    {
+      "file": "output/hall/review-v080-2026-12-02/REVIEW_TASK.md",
+      "coverage": "full"
+    },
+    {
+      "file": "C:/Users/carzy/.codex/skills/spec-to-code-compliance/SKILL.md",
+      "coverage": "full"
+    },
+    {
+      "file": "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/ANALYSIS_FORMAT.md",
+      "coverage": "full"
+    },
+    {
+      "file": "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/DOMAIN_NOTES.md",
+      "coverage": "full"
+    },
+    {
+      "file": "docs/product/README.md",
+      "coverage": "full; latest ADR/implementation precedence and deferred acceptance"
+    },
+    {
+      "file": "docs/engineering/README.md",
+      "coverage": "full; older implementation-state wording not treated as current absence"
+    },
+    {
+      "file": "docs/product/游戏大厅二次开发需求说明书.md",
+      "coverage": "APP-04 original row138"
+    },
+    {
+      "file": "docs/product/data/requirements.json",
+      "coverage": "APP-04 lines123-149"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "coverage": "APP-04 lines72-86"
+    },
+    {
+      "file": "docs/product/页面与交互验收规格.md",
+      "coverage": "S05 86-97; S15/16 225-244; S19 284-293; S25 366-377; INT03/07 467-475; related search results"
+    },
+    {
+      "file": "docs/engineering/02-android-client.md",
+      "coverage": "44-56 and relevant search results"
+    },
+    {
+      "file": "docs/engineering/04-transfer-install-save.md",
+      "coverage": "full 1-90"
+    },
+    {
+      "file": "docs/engineering/07-build-release-operations.md",
+      "coverage": "system adaptation 76-84 and relevant search results"
+    },
+    {
+      "file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+      "coverage": "full"
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "coverage": "full"
+    },
+    {
+      "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+      "coverage": "full"
+    },
+    {
+      "file": "docs/design/obsidian-portrait/README.md",
+      "coverage": "full 1-45"
+    },
+    {
+      "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+      "coverage": "S25 854-883 and relevant S01/S15/S19 search results"
+    },
+    {
+      "file": "docs/design/obsidian-portrait/04-state-interaction.md",
+      "coverage": "relevant system/download/save state search results at9,14,34,47,49,83,93,96,98"
+    },
+    {
+      "file": "docs/design/obsidian-portrait/data/state-contracts.json",
+      "coverage": "S25 474-488"
+    },
+    {
+      "file": "docs/hall/optimization-round-2026-12-02.zh-CN.md",
+      "coverage": "OPT01-13 table24-40 and scope/relevant search results; OPT04-08 credited"
+    },
+    {
+      "file": "docs/hall/completion-round-2026-12-02.zh-CN.md",
+      "coverage": "OPT14-31 table9-28 and relevant operations/limits search results; OPT20/21 credited"
+    },
+    {
+      "file": "docs/hall/completion-v0.8.0-2026-12-02.zh-CN.md",
+      "coverage": "OPT32-56 table8-37 and relevant scope/recovery/limits search results; OPT33/35/36/43 credited where read"
+    },
+    {
+      "file": "docs/hall/operations-v0.8.0-2026-12-02.md",
+      "coverage": "relevant search results only; no permission-flow override found"
+    }
+  ],
+  "tests_read_as_coverage_only": [
+    {
+      "file": "android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt",
+      "lines": "26-181",
+      "evidence": "Per-task cold recovery, generation protection, stale command rejection, cancellation ownership; no Android scheduler or notification-denial execution."
+    },
+    {
+      "file": "android/app/src/androidTest/java/org/nsa/hall/SaveRecoveryTest.kt",
+      "lines": "31-81,128-148",
+      "evidence": "Import confirmation persistence, idempotent snapshot, operation-keyed stale picker rejection using file URIs."
+    },
+    {
+      "file": "android/app/src/test/java/org/nsa/hall/BoundedDeliveryTest.kt",
+      "lines": "25-50",
+      "evidence": "Pre-journal import ownership and unique old copy protection."
+    },
+    {
+      "file": "android/app/src/test/java/org/nsa/hall/RecoveryBoundaryTest.kt",
+      "lines": "89-141",
+      "evidence": "Injected save swap publication boundaries, compensation and unique legacy old copy."
+    },
+    {
+      "file": "android/app/src/test/java/org/nsa/hall/TransferBoundaryTest.kt",
+      "lines": "25-112",
+      "evidence": "Range identity, shared retry, late arrival queue and writer lease; not OS permission/lifecycle tests."
+    }
+  ],
+  "unread_or_unverified": [
+    "No tests, build, harmless probe, state-changing/signing experiment, network, browser, virtualization, emulator, USB/adb or private inputs used. Only this requirement's two output files written.",
+    "No notification-permission denial/permanent denial/channel-disable/return-from-settings case was executed. API33+ stale-on-return observation is conditional; no claim of measured universal failure.",
+    "Final merged APK manifest, actual installed artifact, Android/Jetpack framework implementation and API31-36 scheduling restrictions were not validated. Source branching and error/recovery handling do not constitute device acceptance.",
+    "Api.request/open, Trust verification/slot implementations, IndexStore, TransferProtocol and archive/hash/native-save internals were reached by the reviewed orchestration but not comprehensively audited for their separate requirements. Their completion does not prove notification authorization.",
+    "Unrelated SessionController launch/reconnect graph was not reviewed; only attach/startPreparedActivity224-238 was followed to rule out notification refresh in the main onResume path. AppUpdater132-148 actual reconcile read only; its remaining update graph is outside APP-04.",
+    "No FPS, memory, ANR, audio, actual transfer durability, physical power-loss, G0 or production/deployment conclusion. User-deferred phone/deployment gates remain deferred, not new bugs.",
+    "Two initial discovery commands were retried after Windows-specific path/parser failures; no source or test state changed. The broad ancestor AGENTS search outside this repository was interrupted after unrelated access-denied paths; applicable ancestor and repository AGENTS were read directly.",
+    "No independent refutation performed in this per-requirement author pass; both candidates await the parent's independent code/spec challenges."
+  ]
+}

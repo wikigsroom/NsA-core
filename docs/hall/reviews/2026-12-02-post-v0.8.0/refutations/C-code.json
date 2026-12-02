@@ -1,0 +1,191 @@
+{
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "perspective": "code",
+  "input": "output/hall/review-v080-2026-12-02/candidate-group-c.json",
+  "review_mode": "Independent read-only challenge. No other refutations read; no APP-08 changes; no tests/probes/signing/save experiments/network/browser/device/virtualization operations.",
+  "findings": [
+    {
+      "local_id": "NFR-06-F1",
+      "disposition": "retain",
+      "reason": "Evidence creation auto-appends links, but a nonempty review evidence_ids replaces them. Eold can be recorded with Eother, excluded by a publication review selecting only Eother, absent from the block baseline, then selected by a new independent restoration review. The shared resolver excludes blocked linked IDs and checks applicable identity/result; it does not compare evidence creation order/block generation. API and signer share this behavior.",
+      "narrowed_summary": "Authorized, independently reviewed restoration may treat an already-recorded but unlinked-at-block evidence row as new restoration evidence. No unauthenticated signing or arbitrary-publication claim.",
+      "preconditions": [
+        "Eold belongs to the same verified-manifest release and satisfies applicable runtime/result identity; it was created before block but removed from links by a nonempty independent review list.",
+        "QA/admin creates evidence; scoped oncall/admin blocks; reviewer/admin differs from both release owner and blocker; publisher/admin explicitly unblocks with current revisions. Independently approved current rights remain required.",
+        "Official restoration still needs verified evidence; player download still needs applicable capability/admission."
+      ],
+      "code_refs": [
+        {"file": "services/catalog/app.py", "start": 533, "end": 546},
+        {"file": "services/catalog/app.py", "start": 609, "end": 655},
+        {"file": "services/catalog/app.py", "start": 703, "end": 720},
+        {"file": "services/catalog/approvals.py", "start": 14, "end": 69},
+        {"file": "services/catalog/record_access.py", "start": 20, "end": 39},
+        {"file": "services/catalog/db.py", "start": 12, "end": 21},
+        {"file": "services/catalog/compatibility.py", "start": 39, "end": 46},
+        {"file": "services/catalog/app.py", "start": 277, "end": 296},
+        {"file": "services/signing/main.py", "start": 48, "end": 61}
+      ],
+      "spec_refs": [
+        {"file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md", "start": 5, "end": 5},
+        {"file": "docs/hall/operations-v0.8.0-2026-12-02.md", "start": 39, "end": 44},
+        {"file": "docs/engineering/contracts/openapi.json", "start": 1795, "end": 1798},
+        {"file": "docs/engineering/contracts/openapi.json", "start": 1862, "end": 1865},
+        {"file": "docs/engineering/contracts/openapi.json", "start": 2066, "end": 2069},
+        {"file": "docs/engineering/contracts/openapi.json", "start": 2133, "end": 2135}
+      ],
+      "counterevidence": [
+        "Blocking clears approval; review keeps the release blocked until explicit restoration. Approval binds exact content/manifest/rights/evidence revision hashes and enforces independent reviewer/current rights.",
+        "Evidence creation auto-links the row. This does not refute the candidate because reviewRelease can replace the linked set.",
+        "Server roles/project scope, signer purpose isolation and official verified/capability requirements remain. The issue is restoration freshness, not private-key exposure or a player route.",
+        "Read services/tests/test_consistent_recovery_round.py:48–84: it creates new evidence after block, so it does not cover selecting previously recorded, removed evidence. Not executed."
+      ],
+      "limits": [
+        "No unblock/publication/signing request or state experiment executed; actual privileged workflow outcome inferred from complete source branches.",
+        "Freshness requirement is explicit ADR0015/operations text; NFR-06.01 alone is broader. Independent specification challenge remains separate.",
+        "No proof that an unresolved underlying defect is actually distributed or that any player is harmed."
+      ],
+      "searched": [
+        {"pattern": "blocked_revision|blocked_evidence_ids|evidence_ids|created", "scope": "services/catalog/approvals.py", "result": "Linked evidence collection, baseline existence and ID exclusion only; no evidence-created ordering check."},
+        {"pattern": "blocked_evidence_ids|blocked_revision|blocked_at|require_release_approval|\\.created", "scope": "services/catalog/approvals.py services/signing/main.py services/catalog/app.py", "result": "Block captures current linked IDs; downstream manifest/grant/unblock/signer use the same resolver, with no separate creation-order guard found."}
+      ]
+    },
+    {
+      "local_id": "NFR-06-F2",
+      "disposition": "narrow",
+      "reason": "Auth retains exact opaque sub and handlers look up that exact identity, but UI encodes it into ordinary one-segment routes loaded from current contracts. Under an ordinary decoded ASGI path, a slash-bearing subject cannot be represented by those target parameters. No body subject/mapping/catch-all role route was found. The configured issuer format and dependency URL-decoding path were not exercised.",
+      "narrowed_summary": "Conditional role-management representability gap for an actual slash-bearing OIDC subject under ordinary decoded ASGI paths; not general rejection of uppercase/colon subjects and not privilege escalation.",
+      "preconditions": [
+        "The configured issuer actually emits a subject containing slash, and an administrator must query/assign/revoke it through current role routes.",
+        "The server/proxy supplies ordinary decoded ASGI paths; exact target is not replaced by an issuer-approved path-safe identity.",
+        "A legitimate authenticated admin exists; the one-time initial host bootstrap is not available for routine subsequent assignments."
+      ],
+      "code_refs": [
+        {"file": "services/catalog/auth.py", "start": 73, "end": 85},
+        {"file": "services/catalog/app.py", "start": 429, "end": 444},
+        {"file": "services/catalog/app.py", "start": 703, "end": 720},
+        {"file": "services/catalog/app.py", "start": 761, "end": 761},
+        {"file": "services/catalog/app.py", "start": 793, "end": 796},
+        {"file": "services/catalog/contracts.py", "start": 9, "end": 13},
+        {"file": "services/admin/app.js", "start": 26, "end": 26},
+        {"file": "services/admin/app.js", "start": 53, "end": 53},
+        {"file": "devtools/hall_ops.py", "start": 76, "end": 101},
+        {"file": "services/requirements-windows.lock", "start": 13, "end": 13},
+        {"file": "services/requirements-windows.lock", "start": 39, "end": 44}
+      ],
+      "spec_refs": [
+        {"file": "docs/engineering/06-services-api.md", "start": 22, "end": 29},
+        {"file": "docs/engineering/contracts/domain.schema.json", "start": 5, "end": 14},
+        {"file": "docs/engineering/contracts/domain.schema.json", "start": 1353, "end": 1412},
+        {"file": "docs/engineering/contracts/extensions-v1.1.json", "start": 183, "end": 274},
+        {"file": "docs/engineering/contracts/openapi.json", "start": 2139, "end": 2184}
+      ],
+      "counterevidence": [
+        "Path Id schema is not explicitly applied by the endpoint; body-only validation cannot prove that uppercase/colon subjects fail. Existing opaque fixture uses URN/uppercase actors, not slash-target role APIs (test_consistent_recovery_round.py:52–56).",
+        "Admin permission, no-self-change, role enumeration, compare-and-swap and auditing remain intact; path-safe subjects use exact case-sensitive lookup.",
+        "Initial host bootstrap accepts an exact bounded subject but refuses once any administrator exists, so it is not a general subsequent role-change API."
+      ],
+      "limits": [
+        "No request/route probe, issuer login, current issuer subject example or production behavior checked. Specific HTTP status and reverse-proxy encoding behavior remain unverified.",
+        "Pinned FastAPI/Starlette/Uvicorn package router and URL decoder sources were not read; retain the decoded-path premise explicitly.",
+        "Whether older path Id contracts versus newer StaffSubject obligations constitute the normative gap is for the independent specification challenge."
+      ],
+      "searched": [
+        {"pattern": "subject_id|principal_id|/roles|unquote|:path", "scope": "services/catalog services/admin devtools -g '*.py' -g '*.js'", "result": "Current-actor subject output, path-only role handler and two UI URLs; no body target, second decoding or catch-all role route."},
+        {"pattern": "roles/|principals/|subject_id|principal_id", "scope": "docs/engineering/contracts/openapi.json docs/engineering/contracts/extensions-v1.1.json", "result": "Only ordinary /roles/{subject_id} GET/PATCH and /principals/{principal_id}/roles PUT target routes found; all declare path Id."}
+      ]
+    },
+    {
+      "local_id": "SAVE-05-F1",
+      "disposition": "narrow",
+      "reason": "Cold initialization resolves save swaps before ready and normal import exceptions immediately try recovery. Matching indexed new trees retain the target; recovery failure aborts launch. A remaining conditional state is a warm initialized process with a residual indexed rollback journal whose next recovery successfully compensates active/index from A to B. Launch preflight captured A before that recovery and the final session claim/context still consume A without checking the compensated active/group.",
+      "narrowed_summary": "Specific residual rollback-fault state can make a successful recovery compensate to B while the same launch creates session/package identity from pre-recovery selection A and uses the shared game save path. Runtime incompatibility and data loss are unproved.",
+      "preconditions": [
+        "Repository is already initialized/ready; no runtime owns saves and A passes preflight ready/signature/module/capability/policy checks.",
+        "Earlier rollback/import error handling has not completed recovery and leaves a valid indexed journal naming from B/target A, active/index A, with a mismatching new tree and a recoverable old snapshot or restoring-phase committed old tree.",
+        "The next launch's recovery successfully restores the old tree and compensates Room active/index to B, including successful draft cleanup; if it throws, this launch is stopped.",
+        "No intervening successful cold/global or explicit recovery has already resolved the journal. Actual reachable UI/storage fault sequence and public cross-group installation pair remain to be demonstrated."
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 178, "end": 222},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 253, "end": 275},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveSwap.kt", "start": 51, "end": 85},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 23, "end": 48},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 186, "end": 227},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 107, "end": 114},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 154, "end": 164},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 375, "end": 421},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt", "start": 114, "end": 141},
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 57, "end": 71},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt", "start": 41, "end": 67},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt", "start": 45, "end": 65}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 970, "end": 978},
+        {"file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md", "start": 9, "end": 9},
+        {"file": "docs/hall/operations-v0.8.0-2026-12-02.md", "start": 48, "end": 52},
+        {"file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "start": 3, "end": 5}
+      ],
+      "counterevidence": [
+        "Cold startup SaveManager.recoverAll runs before ready; initialization failure keeps gameplay unavailable. Ordinary import catch runs recovery immediately. Matching indexed new trees keep A; failed recovery stops the launch before session creation.",
+        "Room active/index compensation is transactional and validates from/target ownership and manifest identities. This is not missing transactionality; the potential mismatch is the launch consumer's earlier selection.",
+        "ActionLock prevents starting while another UI operation is executing. Error return releases the lock without clearing repository ready; already-initialized initialize fast-path and SaveExchange draft/result recovery do not globally reconcile rollback swaps.",
+        "Final session claim retains idle/policy/unique generation guards. Service/Activity authentication and exact library/path checks remain. Save events retain real-session/generation/sequence guards, but choose group from the session install rather than compensating active/index.",
+        "RecoveryBoundaryTest.kt:89–108 checks intended whole-snapshot/index/active coupling through a stub callback, not the controller/Room compensation consumer; no test executed."
+      ],
+      "limits": [
+        "No isolated fault injection establishes the residual warm-process state is reachable through a specific real UI/storage failure. Do not label an untested interleaving as reproduced.",
+        "No native save read/write, incompatible-format effect, overwrite or data loss observed. Only conditional identity mismatch is source-supported.",
+        "No proof of a shipped public-original cross-group prior-install pair; no arbitrary-game execution promise or acceptance status inferred."
+      ],
+      "searched": [
+        {"pattern": "preflightUnderOperationLock\\(|createSessionUnderOperationLock\\(|recoverUnderOperationLock\\(", "scope": "runtime, data and transfer/SaveManager.kt under android/app/src/main/java/org/nsa/hall", "result": "Controller launch is preflight→recover→create using preflight selection; other save operations generally recover before reading their current installation."},
+        {"pattern": "compatibility_group|save-index|rollback|activeRelease", "scope": "android/app/src/main/java/org/nsa/hall/runtime and data/HallRepository.kt", "result": "Runtime group use is native save-event indexing. Final createSession checks idle/policy but has no recovered active/group recheck."}
+      ]
+    },
+    {
+      "local_id": "SAVE-05-F2",
+      "disposition": "retain",
+      "reason": "Options is called on first page entry/explicit reload through an IO operation. It holds the global operation lock while materializing/filtering/sorting the directory before taking 200 archives, fully validating each eligible older target and repeating ZIP/metadata/entry validation for each target/archive pair. The selected-archive cap and existing size/cancellation guards do not remove that repeated work or bound the preceding directory enumeration to 200 entries.",
+      "narrowed_summary": "Bounded S26 preview optimization: reuse/index/page backup metadata and reduce global-lock preview occupancy while retaining complete confirmation checks. No measured latency, memory, ANR or per-frame execution claim.",
+      "preconditions": [
+        "The same supported game has accumulated local backup archives and locally healthy prior installations; user enters or explicitly reloads S26.",
+        "T counts targets passing health/resource validation and N counts eligible directory archives; pair inspections can reach T*min(N,200). Actual N/T and device cost are unmeasured."
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt", "start": 20, "end": 80},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt", "start": 18, "end": 20},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt", "start": 74, "end": 83},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 155, "end": 181},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveFormat.kt", "start": 32, "end": 60},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ZipMetadata.kt", "start": 9, "end": 45},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/StreamingHash.kt", "start": 9, "end": 14},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 772, "end": 807},
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 57, "end": 71}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 978, "end": 978},
+        {"file": "docs/hall/operations-v0.8.0-2026-12-02.md", "start": 48, "end": 52},
+        {"file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md", "start": 9, "end": 9}
+      ],
+      "counterevidence": [
+        "Recent 200 is an explicit current search policy, not itself a defect. Full archive hash is after source_release_id matches, so a unique target list does not hash every archive once per target.",
+        "UI remembers options and loads on entry/manual reload; work executes on Dispatchers.IO with loading presentation, not the UI thread or every recomposition.",
+        "2 GiB archive/expanded, 8 MiB metadata, 10000-file and ZIP central-directory budgets exist, with cancellation-aware bounded hashing.",
+        "Initial idle/recovery/health checks and complete policy/runtime/resource/backup validation on confirmation protect correctness. Optimization must not remove them."
+      ],
+      "limits": [
+        "No measured device latency/ANR/memory/lock-contention duration; no benchmark, filesystem experiment or current backup population inspected.",
+        "Original public-game saves/installed-version counts were not measured; permitted upper bounds do not establish real workloads or an arbitrary-game scalability promise.",
+        "This remains a source-located optimization, not a demonstrated SAVE-05 functional violation."
+      ],
+      "searched": [
+        {"pattern": "listFiles\\(\\)|nsa-save.zip|take\\(200\\)|options\\(game|olderInstallations|operationLock|sha256Checked", "scope": "ContentRollback.kt, SaveManager.kt, ui/HallApp.kt", "result": "One options loader, full directory sort before cap, nested metadata inspection and source-matched hash; no cross-target preview metadata cache found."}
+      ]
+    }
+  ],
+  "unverified": [
+    "Actual OIDC issuer/subject format, proxy and ASGI/router decoding, all runtime/device outcomes and residual storage/Room fault reachability.",
+    "Native game save-format compatibility semantics and data-loss outcomes; phone/deployment acceptance remains user-deferred.",
+    "Inspected existing tests only as source counterevidence. No tests, probes or experiments ran."
+  ]
+}

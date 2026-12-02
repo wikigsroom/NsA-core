@@ -1,0 +1,131 @@
+{
+  "probe_schema": 1,
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "checked_at_utc": "2026-12-02T12:57:53.171074+00:00",
+  "kind": "read_only_pure_projection_and_framework_route_matching",
+  "database_engine_created": false,
+  "database_mutation": false,
+  "service_started": false,
+  "keys_loaded_or_created": false,
+  "signatures_requested": false,
+  "network_or_device_used": false,
+  "projection": [
+    {
+      "synthetic_input": {
+        "name": "FOO",
+        "aliases": [
+          "BAR"
+        ]
+      },
+      "actual_production_search_text": "foo bar",
+      "required_nfkc_text": "foo bar",
+      "equal": true
+    },
+    {
+      "synthetic_input": {
+        "name": "ＦＯＯ",
+        "aliases": [
+          "ＢＡＲ"
+        ]
+      },
+      "actual_production_search_text": "ｆｏｏ ｂａｒ",
+      "required_nfkc_text": "foo bar",
+      "equal": false
+    },
+    {
+      "synthetic_input": {
+        "name": "Example",
+        "aliases": [
+          "ＡＬＩＡＳ"
+        ]
+      },
+      "actual_production_search_text": "example ａｌｉａｓ",
+      "required_nfkc_text": "example alias",
+      "equal": false
+    },
+    {
+      "synthetic_input": {
+        "name": "Café",
+        "aliases": []
+      },
+      "actual_production_search_text": "café",
+      "required_nfkc_text": "café",
+      "equal": false
+    }
+  ],
+  "route_matching": [
+    {
+      "path": "/admin/v1/principals/{principal_id}/roles",
+      "synthetic_subject": "staff-demo",
+      "encoded_path": "/admin/v1/principals/staff-demo/roles",
+      "decoded_asgi_path": "/admin/v1/principals/staff-demo/roles",
+      "match": "FULL",
+      "handler_invoked": false
+    },
+    {
+      "path": "/admin/v1/principals/{principal_id}/roles",
+      "synthetic_subject": "URN:Reviewer-A",
+      "encoded_path": "/admin/v1/principals/URN%3AReviewer-A/roles",
+      "decoded_asgi_path": "/admin/v1/principals/URN:Reviewer-A/roles",
+      "match": "FULL",
+      "handler_invoked": false
+    },
+    {
+      "path": "/admin/v1/principals/{principal_id}/roles",
+      "synthetic_subject": "issuer/team-a",
+      "encoded_path": "/admin/v1/principals/issuer%2Fteam-a/roles",
+      "decoded_asgi_path": "/admin/v1/principals/issuer/team-a/roles",
+      "match": "NONE",
+      "handler_invoked": false
+    },
+    {
+      "path": "/admin/v1/principals/{principal_id}/roles",
+      "synthetic_subject": "auth0|abc",
+      "encoded_path": "/admin/v1/principals/auth0%7Cabc/roles",
+      "decoded_asgi_path": "/admin/v1/principals/auth0|abc/roles",
+      "match": "FULL",
+      "handler_invoked": false
+    },
+    {
+      "path": "/admin/v1/roles/{subject_id}",
+      "synthetic_subject": "staff-demo",
+      "encoded_path": "/admin/v1/roles/staff-demo",
+      "decoded_asgi_path": "/admin/v1/roles/staff-demo",
+      "match": "FULL",
+      "handler_invoked": false
+    },
+    {
+      "path": "/admin/v1/roles/{subject_id}",
+      "synthetic_subject": "URN:Reviewer-A",
+      "encoded_path": "/admin/v1/roles/URN%3AReviewer-A",
+      "decoded_asgi_path": "/admin/v1/roles/URN:Reviewer-A",
+      "match": "FULL",
+      "handler_invoked": false
+    },
+    {
+      "path": "/admin/v1/roles/{subject_id}",
+      "synthetic_subject": "issuer/team-a",
+      "encoded_path": "/admin/v1/roles/issuer%2Fteam-a",
+      "decoded_asgi_path": "/admin/v1/roles/issuer/team-a",
+      "match": "NONE",
+      "handler_invoked": false
+    },
+    {
+      "path": "/admin/v1/roles/{subject_id}",
+      "synthetic_subject": "auth0|abc",
+      "encoded_path": "/admin/v1/roles/auth0%7Cabc",
+      "decoded_asgi_path": "/admin/v1/roles/auth0|abc",
+      "match": "FULL",
+      "handler_invoked": false
+    }
+  ],
+  "initial_harness_correction": "The first harness selected only paths ending in /roles and omitted the legacy /roles/{subject_id} route; its own route-count assertion failed. The selector now uses both actual OpenAPI paths. No endpoint was invoked in either attempt.",
+  "limits": [
+    "Projection calls actual production projection(), not the complete SQL catalogue or Android search.",
+    "Route patterns come from merged current OpenAPI and use the pinned Starlette router against an explicitly decoded ASGI path.",
+    "No real endpoint, request validation, authentication, authorization, proxy or production route was executed.",
+    "Passing safe-subject route matching does not prove a complete administrative request is accepted.",
+    "These probes are not phone, deployment or gameplay acceptance."
+  ],
+  "probe_source_sha256": "672454c70dc91932c7e2fd5d8573e1d179857dfe296527a5e7415de240b4154f"
+}

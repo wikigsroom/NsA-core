@@ -1,0 +1,157 @@
+{
+  "requirement_id": "NFR-03",
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "rules": [
+    {
+      "rule_id": "NFR-03.01",
+      "text": "目录核心 API 月目标 99.5%，维护窗口另列，并同时提供含维护的原始可用率。",
+      "verdict": "undecidable",
+      "confidence": "high",
+      "entry_points": ["GET /v1/catalogue", "GET /admin/v1/health-summary"],
+      "paths_walked": [
+        "boundary middleware → catalogue_observations：仅保留本进程最近300秒/最多10000条，达到容量时标记截断。",
+        "readHealthSummary → 5xx计数、p95、实际覆盖秒数、进程标识；输出明确为短窗口错误率，没有月达标声明。",
+        "metrics.summary → 授权请求与自愿样本分列，窗口最多7日且all_user_rate_available=false；不是目录月可用率。"
+      ],
+      "searched": [
+        {"pattern": "catalogue_observations|observation_started|observation_truncated", "scope": "services/catalog/app.py", "result": "找到构造、middleware采集、健康摘要三个消费者并阅读；范围为单进程短窗口。"},
+        {"pattern": "month|availability|maintenance|DNS|TLS|probe|window", "scope": "services/config; services/catalog/operations_health.py; services/catalog/metrics.py; devtools/hall_ops.py; devtools/hall_backup.py", "result": "找到短窗口、对象探针和保留维护；该范围没有月度维护剔除/原始可用率报告入口。"}
+      ],
+      "code_refs": [
+        {"file": "services/catalog/app.py", "start": 81, "end": 86},
+        {"file": "services/catalog/app.py", "start": 477, "end": 495},
+        {"file": "services/catalog/app.py", "start": 677, "end": 685},
+        {"file": "services/catalog/metrics.py", "start": 91, "end": 112}
+      ],
+      "limits": ["99.5%目标见defaults.json:78、质量章:76；正式域名、多进程外部汇总、公告维护与一个月观测数据均未核验。ADR0014:19及操作手册:70明确不以这些样本声称月可用率；部署暂缓不列新缺陷。"],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "NFR-03.02",
+      "text": "监控区分 DNS/TLS、API、对象服务及签名授予，记录测量探针与窗口。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": ["MaintenanceLoop.run", "operations_health.probe", "GET /admin/v1/health-summary", "hall_ops.py preflight --online"],
+      "paths_walked": [
+        "MaintenanceLoop → maintain → probe/alerts：约每30秒调度，探针以60秒节流；只访问指定verified health_probe对象。",
+        "probe → signed_url → transport(GET/Range)：固定读取上限、摘要/ETag/范围校验；成功/失败/未配置和时刻落入delivery_probe/latest，alerts消费连续失败数。",
+        "readHealthSummary分别返回目录错误率、signer_available、object_store_available和授权计数；boundary为授权/续签分开计数。",
+        "transport及校验均处在一个try内，所有异常只生成DELIVERY_PROBE_FAILED；没有DNS/TLS层级字段。preflight返回组件布尔值，异常顶层只保留安全类型。"
+      ],
+      "searched": [
+        {"pattern": "probe|consecutive_failures|delivery_probe_failure", "scope": "services/catalog/operations_health.py; services/worker/main.py; services/config/alert-rules.json; services/tests/test_completion_round.py", "result": "入口、最新持久状态、告警消费者和GET/Range/错误摘要测试均找到并阅读；测试181–195未覆盖失败层级分类。"},
+        {"pattern": "DNS|TLS|dns|available|health", "scope": "devtools/hall_ops.py; services/catalog/remote_signer.py; services/catalog/storage.py", "result": "TLS在代理侧；signer/对象各有布尔健康探测，未发现可与对象HTTP失败区分的DNS/TLS结构字段。"}
+      ],
+      "code_refs": [
+        {"file": "services/catalog/operations_health.py", "start": 16, "end": 58},
+        {"file": "services/catalog/operations_health.py", "start": 61, "end": 96},
+        {"file": "services/worker/main.py", "start": 236, "end": 254},
+        {"file": "services/catalog/app.py", "start": 686, "end": 695},
+        {"file": "services/tests/test_completion_round.py", "start": 181, "end": 195}
+      ],
+      "limits": ["F1仅为内置探针可诊断性优化。外部DNS/TLS/API监控可能另行部署，本轮未读私有部署配置，不能据此宣称生产系统没有监控。探针时刻/范围和摘要窗口已有；外部路由/人员/演练按ADR0014另验。"],
+      "finding_ids": ["NFR-03-F1"]
+    },
+    {
+      "rule_id": "NFR-03.03",
+      "text": "服务故障保留客户端本地库和合法离线游玩能力，不能统一阻断已安装内容。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "entry_points": ["HallViewModel.initialize/refresh/launch", "HallApp我的游戏/网络恢复", "SessionController.beginLaunch"],
+      "paths_walked": [
+        "Room games/installs → ViewModel流 → 我的游戏；网络恢复页可直接回本地库。初始化恢复本地缓存/安装后设ready，目录刷新另行运行。",
+        "refresh → API/兼容评估 → 成功后事务写目录；异常仅写catalogueError，不清games/installs/activeRelease。查询变化会清当前查询展示，不删除本地安装。",
+        "本地继续 → ViewModel.launch → beginLaunch(IO/operationLock) → preflight：读取activeRelease/ready安装，验证签名、资源/slot/minimum/空间。",
+        "preflight尝试updatePolicies；取消继续传播，其他服务异常仅对offline_permitted=false重新抛出；合法离线内容继续检查持久本地策略。",
+        "updatePolicies → 验签/acceptPolicy/mergeReleasePolicies → 事务保存；requireLaunchPolicy拒绝已知blocked及尚未完成首次策略准备。createSession再次在policyLock内核验，随后本地准备并connect；取消/异常走finish。"
+      ],
+      "searched": [
+        {"pattern": "refresh|offline|currentPolicy|requireLaunchPolicy|updatePolicies|preflight", "scope": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt; MainActivity.kt; runtime/SessionController.kt", "result": "追到目录写入/异常、本地恢复、启动调用者、政策生产/持久化/最终消费者。"},
+        {"pattern": "network-error|library|startGame|model.launch", "scope": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "result": "本地库和恢复入口独立于目录成功；首卡直接启动，其余详情正常服务失败可使用已存detail缓存。"},
+        {"pattern": "offline|preflight|updatePolicies|catalogue.*fail", "scope": "android/app/src/test; android/app/src/androidTest", "result": "未找到同名专项离线故障测试；本条结论限于已读源码控制流，不声称真机通过。"}
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 35, "end": 71},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 131, "end": 168},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 193, "end": 242},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 340, "end": 421},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/PolicyState.kt", "start": 7, "end": 33},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 157, "end": 222},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 231, "end": 250},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 382, "end": 388}
+      ],
+      "limits": ["implemented是源码判断，不提升AC-N01或APK真机验收；前提是有效安装、已保存可信策略、offline_permitted、无已知阻断及满足本地运行条件。服务超时后降级的真实等待时间和原生可玩性未测。StorageReconciliation/Trust已读入口保护，不递归重审IndexStore、完整保存恢复和原生游戏。"],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "NFR-03.04",
+      "text": "部署前完成恢复演练和预算评估；没有一个月数据时仅报告实际观察值。",
+      "verdict": "undecidable",
+      "confidence": "high",
+      "entry_points": ["hall_backup.py backup/restore-extract", "hall_ops.py preflight", "GET /admin/v1/health-summary"],
+      "paths_walked": [
+        "backup → SQLite备份/PG共享快照 → 对象版本清单/摘要 → 流式加密 → 不覆盖发布；生产私钥不入API备份。",
+        "restore-extract → 新隔离目标、解密/目录/展开/空间预算 → 摘要/SQLite对象读回 → 验证后rename；不连生产数据库，独立signer恢复仍显式要求。",
+        "preflight → 组件连通/配置检查；offline ready=false。真实恢复演练、供应商价格和DEC-09预算是运维发布前输入，工具不声称已执行。",
+        "健康摘要只报实际短窗口覆盖；操作手册要求真实备份恢复与上线检查，不将本地测试作为部署完成。"
+      ],
+      "searched": [
+        {"pattern": "restore|budget|snapshot|production_modified", "scope": "devtools/hall_backup.py; services/tests/test_native_operations.py; services/tests/test_bounded_delivery_round.py", "result": "隔离恢复和有界保护已有；只阅读SQLite往返/损坏与超预算测试，未运行。PG/S3/密钥独立恢复没有本轮实际演练证据。"},
+        {"pattern": "预算|恢复演练|可用率|99\\.5|monthly", "scope": "docs/engineering/07-build-release-operations.md; docs/engineering/08-quality-governance.md; docs/hall/completion-operations-2026-12-02.md; docs/hall/operations-v0.8.0-2026-12-02.md", "result": "容量/交付量公式、RPO/RTO、演练与短样本限制均有；实际部署仍明确暂缓。"}
+      ],
+      "code_refs": [
+        {"file": "devtools/hall_backup.py", "start": 87, "end": 154},
+        {"file": "devtools/hall_backup.py", "start": 157, "end": 221},
+        {"file": "devtools/hall_ops.py", "start": 38, "end": 73},
+        {"file": "services/tests/test_native_operations.py", "start": 15, "end": 43},
+        {"file": "services/tests/test_bounded_delivery_round.py", "start": 225, "end": 237}
+      ],
+      "limits": ["未检查任何备份私有材料、价格/预算审批、生产恢复目标、完整月数据或实际部署；这些是用户暂缓的验收边界，不是本轮确认代码bug。恢复解密/ZIP下层加密和路径库不再递归审计。"],
+      "finding_ids": []
+    }
+  ],
+  "findings": [
+    {
+      "local_id": "NFR-03-F1",
+      "rule_ids": ["NFR-03.02"],
+      "summary": "内置对象探针把DNS/TLS、HTTP/摘要和Range失败折叠为同一状态，缺少安全的失败层级字段。",
+      "category": "optimization",
+      "consequence": "配置探针对象后，名称解析/握手失败与对象服务返回错误均持久化为DELIVERY_PROBE_FAILED，dashboard告警仅有连续失败数，不能由这些记录区分网络入口层和对象协议/内容失败。没有据此推断真实停机、误阻离线内容或生产监控整体缺失。",
+      "preconditions": ["已配置verified、2–65536字节health_probe对象；transport或后续HTTP/摘要/Range校验失败。"],
+      "code_refs": [
+        {"file": "services/catalog/operations_health.py", "start": 16, "end": 20},
+        {"file": "services/catalog/operations_health.py", "start": 32, "end": 57},
+        {"file": "services/catalog/operations_health.py", "start": 75, "end": 91}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/data/requirements.json", "start": 3265, "end": 3266},
+        {"file": "docs/product/产品需求细则.md", "start": 1369, "end": 1372},
+        {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 19, "end": 19}
+      ],
+      "counterevidence": ["API、对象、signer健康和授权计数已有独立字段；探针已有范围、时刻、时长、固定预算和持久告警。外部反向代理/合成监控可另外满足分层要求；实际配置不在本轮，因此此项是内置工具优化候选，不是生产验收失败。"],
+      "suggested_fix": "在保留脱敏和固定预算的前提下，为探针增加受控stage/reason枚举，区分DNS/TLS、连接、GET状态/内容和Range校验；或明确绑定外部同窗口的DNS/TLS探针，避免依靠原始异常/URL。",
+      "confidence": "high",
+      "probe_needed": "独立挑战后可由父任务协调无网络stub：分别注入解析、TLS、HTTP和Range失败，比较持久记录及告警字段。本轮未执行。"
+    }
+  ],
+  "documents_read": [
+    "AGENTS.md; CLAUDE.md; output/hall/review-v080-2026-12-02/REVIEW_TASK.md",
+    "C:/Users/carzy/.codex/skills/spec-to-code-compliance/SKILL.md; resources/ANALYSIS_FORMAT.md",
+    "docs/product/README.md; docs/engineering/README.md",
+    "docs/product/data/requirements.json:3255–3280; docs/product/产品需求细则.md:1360–1374; docs/product/data/defaults.json:70–87",
+    "docs/product/游戏大厅二次开发需求说明书.md相关离线/预算/NFR段；docs/product/页面与交互验收规格.md:S01/S07/S08/S27",
+    "docs/design/obsidian-portrait/03-screen-specs.md:S01/S27",
+    "docs/engineering/06-services-api.md相关身份/健康条款；07-build-release-operations.md:95–121；08-quality-governance.md:68–85",
+    "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md（全文）",
+    "docs/engineering/decisions/0014-health-admission-signing-and-operations.md（全文）",
+    "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md（全文）",
+    "docs/hall/completion-operations-2026-12-02.md相关迁移/统计/探针段；docs/hall/operations-v0.8.0-2026-12-02.md相关部署/验收段",
+    "docs/hall/optimization-round-2026-12-02.zh-CN.md相关恢复预算/暂缓段；docs/hall/completion-v0.8.0-2026-12-02.zh-CN.md相关统计/内存段"
+  ],
+  "unread_or_unverified": [
+    "没有运行测试、签名/状态探针、网络/浏览器、USB/设备或虚拟化；仅写本需求两份记录。",
+    "部署DNS/TLS/代理、外部监控汇总、月度维护原始数据、真实演练/预算和实际APK行为未验证。",
+    "原生connect/finish后续IPC、保存恢复、IndexStore内部、生产PG/S3恢复与外部signer按需求边界停止；不据函数名声称运行结果。",
+    "公开范围限两个原创MIT模块；BotW私有实验及任意新游戏不纳入。既有OPT-01–56的有界I/O、统计和封面内存控制未重报为缺失，也不由同步I/O推断ANR/OOM。"
+  ]
+}

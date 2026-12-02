@@ -1,0 +1,270 @@
+{
+  "requirement_id": "SAVE-03",
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "rules": [
+    {
+      "rule_id": "SAVE-03.01",
+      "text": "删除资源确认默认保留存档、控制布局和必要设置，重下后再次使用同一保存身份。",
+      "verdict": "partial",
+      "confidence": "medium",
+      "entry_points": [
+        "HallApp manage → delete dialog → HallRepository.deleteResources",
+        "download enqueue → Installation.prepareActivation/activate → SessionController.beginLaunch"
+      ],
+      "paths_walked": [
+        "304重置keepSaves=true；423→deleteResources默认仅删版本/安装索引并清active，保留save-index/seq、备份、设置目录与GameRecord.settings。",
+        "activate用game.copy保留设置；启动复用固定saveRoot并保留ui/opacity/grid。两公开模块读同根state.dat；空active的兼容复验边界见F3。"
+      ],
+      "searched": [
+        {
+          "pattern": "deleteResources|deleteSaves|keepSaves",
+          "scope": "android/app/src/main/java",
+          "result": "资源删除唯一 UI 调用在 HallApp:423；入口304重置默认true；删档另有414入口。"
+        },
+        {
+          "pattern": "compatibility_group|save-index|saveRoot",
+          "scope": "android/app/src/main/java/org/nsa/hall/runtime + transfer/Installation.kt",
+          "result": "Installation:94空active跳过97兼容检查；SessionController只在提交事件写group，启动传同一saveRoot。"
+        }
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":304,"end":304},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":423,"end":423},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":92,"end":94},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":423,"end":442},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":90,"end":104},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":208,"end":216},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","start":201,"end":215},
+        {"file":"android/native-games/2048/game.c","start":249,"end":260},
+        {"file":"android/native-games/fifteen/game.c","start":253,"end":264}
+      ],
+      "limits": [
+        "同版本/兼容格式的保留与重读路径成立；未执行卸资源、重装或真机读档。F3不代表当前公开内容存在不兼容版本。"
+      ],
+      "finding_ids": [
+        "SAVE-03-F3"
+      ]
+    },
+    {
+      "rule_id": "SAVE-03.02",
+      "text": "删除存档为独立破坏性动作，展示游戏名、大小、最近提交和不可撤销影响并二次确认。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": [
+        "HallApp saves → delete-saves dialog → deleteSaves",
+        "HallApp manage → delete dialog (keepSaves=false) → deleteResources"
+      ],
+      "paths_walked": [
+        "327→414有独立删档按钮、游戏名/影响/不可撤销及外部导出保留说明；确认才执行，取消不执行。",
+        "框内无大小/最近提交；423取消保留后同一资源确认直接删档及本地备份，未进独立预览（F1）。"
+      ],
+      "searched": [
+        {
+          "pattern": "delete-saves|keepSaves|dialog = \"delete\"",
+          "scope": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "result": "136默认；304资源入口；327独立删档入口；414/423为两条完整确认路径。"
+        },
+        {
+          "pattern": "save-index|save-seq|committed_at",
+          "scope": "android/app/src/main/java/org/nsa/hall/ui",
+          "result": "无删档预览元数据读取；saves页面仅枚举备份文件名及大小。"
+        }
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":314,"end":327},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":414,"end":423},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":436,"end":441}
+      ],
+      "limits": [
+        "二次确认已存在，缺口不是完全无确认；没有观察实际误删或用户误解。"
+      ],
+      "finding_ids": [
+        "SAVE-03-F1"
+      ]
+    },
+    {
+      "rule_id": "SAVE-03.03",
+      "text": "运行/导入/导出占用期间禁止删除活动存档，操作先取得互斥锁。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "entry_points": [
+        "deleteResources/deleteSaves",
+        "SaveExchange begin/result/confirm/cancel",
+        "SessionController.beginLaunch → createSessionUnderOperationLock → GameProcessService PREPARE"
+      ],
+      "paths_walked": [
+        "删除入口持operationLock；requireIdle检查未结束会话及fail-closed内核租约；拒绝同游戏pending-save，资源另拒绝下载/安装日志。",
+        "UI actionLock串行化命令；SaveExchange锁/持久pending-save保护选择器、复制、失败/取消；快照与导入发布同operationLock。",
+        "启动同锁登记会话后服务取得内核租约；大厅死亡仍保护运行档。删除先恢复SaveSwap/SaveImportDraft，未解决旧档保护会拒绝。"
+      ],
+      "searched": [
+        {
+          "pattern": "operationLock.withLock|pending-save|requireIdle|RuntimeLease",
+          "scope": "HallRepository.kt + SaveExchange.kt + SaveManager.kt + SessionController.kt + GameProcessService.kt",
+          "result": "删除锁/占用检查在423–428、470–473；快照85–87、导入183–187同锁；服务45取得内核租约。"
+        },
+        {
+          "pattern": "deleteResources|deleteSaves|keepSaves",
+          "scope": "android/app/src/test + android/app/src/androidTest",
+          "result": "0个直接删除用例；现有测试覆盖租约/孤儿会话、导入恢复及选择器归属。"
+        }
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":375,"end":377},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":423,"end":428},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":470,"end":478},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":57,"end":71},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt","start":36,"end":53},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt","start":183,"end":196},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/RuntimeLease.kt","start":9,"end":22},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt","start":41,"end":67},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt","start":98,"end":104}
+      ],
+      "limits": [
+        "仅确认已读入口的源码互斥/归属；未重跑测试、测试跨进程故障或真机占用。SAF平台/完整运行ABI的内部行为未审计。"
+      ],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "SAVE-03.04",
+      "text": "删除成功以实际文件与索引一致为准，失败报告残留，不伪称空间已释放。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": [
+        "deleteResources/deleteSaves → HallViewModel.perform → notice/dialog"
+      ],
+      "paths_walked": [
+        "资源先标repair_required，删除结果成功才删install；最后清active。存档/备份成功才清save-index/seq。",
+        "异常→perform.notice，成功提示在调用返回后；只有固定未完全删除文字，无本操作实际残留/已释放量回执（F2）。"
+      ],
+      "searched": [
+        {
+          "pattern": "deletion|tombstone|delete-saves|deleteResources|deleteSaves",
+          "scope": "android/app/src/main/java + src/test + src/androidTest",
+          "result": "两repository函数和两UI调用；failedDeletionRemainsInBudgetAndReceipt...只测日志回收，未发现存档/资源删除回执。"
+        },
+        {
+          "pattern": "deleted_bytes|remaining_bytes|local-cleanup",
+          "scope": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "result": "451–460仅trimSessionLogs收集日志回执；423–442及470–479未调用它。"
+        }
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":429,"end":442},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":470,"end":479},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":449,"end":463},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":57,"end":57},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":414,"end":423}
+      ],
+      "limits": [
+        "未见虚报具体释放字节；F2是残留报告缺口，不是已证明的数据丢失。删除中断后的文件/索引中间态和物理耐断电未验证。"
+      ],
+      "finding_ids": [
+        "SAVE-03-F2"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "local_id": "SAVE-03-F1",
+      "rule_ids": [
+        "SAVE-03.02"
+      ],
+      "summary": "删档确认缺少大小/最近提交；资源确认的取消保留分支直接合并删档。",
+      "category": "code_gap",
+      "consequence": "独立框无法核对当前档大小/最近提交；资源取消保留分支仅确认删资源便同时删当前档和本地备份。",
+      "preconditions": [
+        "有本地存档/备份；打开存档页删除，或在资源框取消保留并确认。"
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":314,"end":327},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":414,"end":423},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":436,"end":441}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":945,"end":945},
+        {"file":"docs/design/obsidian-portrait/03-screen-specs.md","start":1028,"end":1028},
+        {"file":"docs/engineering/04-transfer-install-save.md","start":86,"end":86}
+      ],
+      "counterevidence": [
+        "独立入口和第二次点击确认已实现；资源每次默认保留，取消保留后也有警告；并非无提示。"
+      ],
+      "suggested_fix": "统一独立删档确认：固定游戏身份、实际大小、最近有效提交及档/备份影响；连带删除也应进入该确认。",
+      "confidence": "high",
+      "probe_needed": "无需新探针确认源码；后续可补界面/回调回归。"
+    },
+    {
+      "local_id": "SAVE-03-F2",
+      "rule_ids": [
+        "SAVE-03.04"
+      ],
+      "summary": "资源/存档删除失败未报告实际残留与已释放量。",
+      "category": "code_gap",
+      "consequence": "多版本删除后项失败或当前档已删但备份失败时，仅有固定重试错误；本操作不报告真实残留/已释放量。未观察虚报或误删。",
+      "preconditions": [
+        "文件删除返回false或抛错，且此前可能已经删除部分范围。"
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":429,"end":442},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":470,"end":479},
+        {"file":"android/app/src/main/java/org/nsa/hall/MainActivity.kt","start":57,"end":57}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":947,"end":947},
+        {"file":"docs/design/obsidian-portrait/03-screen-specs.md","start":1034,"end":1034},
+        {"file":"docs/engineering/04-transfer-install-save.md","start":90,"end":90}
+      ],
+      "counterevidence": [
+        "返回值有检查，失败资源保留repair_required；未正常返回不显示成功。OPT-49有日志回执，未接入本删除路径。"
+      ],
+      "suggested_fix": "持锁生成资源/当前档/备份分项结果，复测实际残留并保存重试回执；仅反馈已确认删除量。",
+      "confidence": "high",
+      "probe_needed": "后续由父任务协调隔离假文件的删除失败/重启用例；本次未执行。"
+    },
+    {
+      "local_id": "SAVE-03-F3",
+      "rule_ids": [
+        "SAVE-03.01"
+      ],
+      "summary": "保留档后重装的空activeRelease路径跳过存档兼容组检查。",
+      "category": "conditional_risk",
+      "consequence": "默认保留档但清active后，重装prepareActivation提前返回，启动不比对旧group便交付同一saveRoot。合法新发行若不兼容旧组，此处缺保护；未证明当前公开模块会丢档。",
+      "preconditions": [
+        "已有保留档；资源删除后重装同游戏，发行通过签名/策略/slot检查但未声明兼容旧组；该可发布输入是否存在未实证。"
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":423,"end":441},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":90,"end":104},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","start":178,"end":215},
+        {"file":"android/app/src/main/java/org/nsa/hall/security/Trust.kt","start":116,"end":129},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":293,"end":305},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":403,"end":421}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":944,"end":944},
+        {"file":"docs/engineering/04-transfer-install-save.md","start":80,"end":80}
+      ],
+      "counterevidence": [
+        "入队/启动仍受签名、策略、slot与设备能力检查，空active不允许绕过授权。同版本/同格式重下会读旧档；普通升级有group/compatible_previous_releases和OPT-35备份，导入/回退亦有控制。服务发布端可能另有group不变约束；未证明当前不兼容或损失。"
+      ],
+      "suggested_fix": "无active也用保留save-index来源/group校验重装，启动前复核；不兼容则保留档/备份并要求明确恢复选择。",
+      "confidence": "medium",
+      "probe_needed": "需父任务后续协调同游戏异组的合法隔离夹具，并挑战服务端是否另行保证group不可变；本次未运行。"
+    }
+  ],
+  "documents_read": [
+    "AGENTS.md、CLAUDE.md、REVIEW_TASK.md、ANALYSIS_FORMAT.md；产品/工程README。",
+    "requirements.json:2220–2255；产品需求细则.md:936–949；页面与交互验收规格.md及设计03-screen-specs.md的S13/S15/S16/S30。",
+    "工程04-transfer-install-save.md；ADR0013–0015；optimization-round与completion-round/completion-v0.8.0中OPT-14/20/35/36/49段。",
+    "contracts/release-manifest.schema.json:103–126；05-data-state/02-android-client/local-records.schema删除关键词检索无命中。",
+    "源码见code_refs；SaveManager/SaveExchange/SaveSwap/SaveImportDraft/StorageReconciliation相关函数已读。",
+    "测试只读：SaveRecoveryTest:31–147；RecoveryBoundaryTest:80–141；SessionRecoveryTest:79–104；RecoveryResourceBoundaryTest:73–82。"
+  ],
+  "unread_or_unverified": [
+    "未执行测试/探针/签名/网络/浏览器/设备/虚拟化，不读私有游戏/密钥/玩家数据，不改验收。",
+    "SAF内部、完整运行ABI/解包/信任链、服务发布约束未递归审计；F3可发布输入与不兼容后果待挑战。",
+    "未实测重装读档、删除故障/中断、耐断电或空间回收；导入日志不自动证明删除恢复。",
+    "初始brace/HallModel/HallDatabase/android-runtime路径失败后已重查实际文件；长范围tools搜索已中止，不作证据。",
+    "限ADR0013的2048/Fifteen；BotW独立私有实验，未接触材料。"
+  ]
+}

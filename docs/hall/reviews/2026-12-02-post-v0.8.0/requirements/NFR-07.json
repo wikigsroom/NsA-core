@@ -1,0 +1,171 @@
+{
+  "requirement_id": "NFR-07",
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "statement": "用户界面、下载、安装、版本与会话数据有统一事实来源和可恢复事务记录；进程退出、设备重启与存储中断不会把半成品标成可玩。",
+  "rules": [
+    {
+      "rule_id": "NFR-07.01",
+      "text": "下载、安装、版本切换、存档导入和会话都有可恢复事务/租约记录。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "entry_points": ["TransferRunner.run/perform", "SaveExchange.confirm", "RollbackPage → ContentRollback.restore", "HallViewModel.launch"],
+      "paths_walked": [
+        "Room TransferRecord/conditional updates → transfer lease → initialize → storage reconciliation; install journal precedes owned staging and reaches InstallCommit recovery.",
+        "SaveExchange pending-save → SaveManager import → durable import-owner → SaveSwap journal; recovery reconciles committed tree and save-index. Backup rollback switches save-index and active release in the same Room transaction; compatible-save rollback uses a short DB transaction.",
+        "SessionController preflight → persisted session generation/row and runtime-context → GameProcessService kernel lease; startup closes orphan rows only while owning that lease."
+      ],
+      "searched": [{"pattern": "recover|reconcil|journal|migration|readOnly|Migration|commit|success|completed|fsync", "scope": "Database.kt, Installation.kt, TransferRunner.kt, SessionController.kt", "result": "Found durable phases, conditional progress/ownership and recovery consumers; HallRepository was subsequently read at its actual data/ path."}],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Database.kt", "start": 11, "end": 55},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 154, "end": 165},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 143, "end": 160},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveSwap.kt", "start": 31, "end": 85},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 23, "end": 48},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt", "start": 54, "end": 82},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionRecovery.kt", "start": 13, "end": 33}
+      ],
+      "limits": ["Recovery design is implemented in the walked source paths; this does not establish physical power-loss durability or acceptance."],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "NFR-07.02",
+      "text": "模拟每个持久化边界断电/杀进程，重启按记录及磁盘证据恢复，不靠 UI 最后画面。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": ["HallRepository.initialize", "RecoveryBoundaryTest", "TransferBoundaryTest", "SaveRecoveryTest.startupReconcilesReadyFilesAndPausedChunksButKeepsCompletedHistory"],
+      "paths_walked": [
+        "initialize → stopped-session lease reconciliation → save/install recovery → READY/file-index and verified-chunk reconciliation → ready=true.",
+        "JVM tests inject Error at SaveSwap/InstallCommit publication and cleanup boundaries, then recover twice. Android suites define real Room/lease/migration cases, but one startup reconciliation positive fixture is rejected before its target assertions (F1).",
+        "android.yml runs JVM tests and assembles androidTest only. Public publication → android_release.prepare → check_release requires all P0 rules, exact APK evidence and physical/deployment gates; it does not convert compilation into execution."
+      ],
+      "searched": [{"pattern": "SaveRecovery|connected.*Test|assemble.*AndroidTest|testDebugUnitTest|RecoveryBoundary|boundary|fault|kill|fsync", "scope": ".github/workflows, android/app/src/test/java/org/nsa/hall, android/app/src/androidTest/java/org/nsa/hall", "result": "Found publication/save boundary injections and Android persistence suites; android.yml:51 assembles Android tests; no connected-test execution found in these workflows."}],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt", "start": 18, "end": 79},
+        {"file": "android/app/src/test/java/org/nsa/hall/RecoveryBoundaryTest.kt", "start": 89, "end": 120},
+        {"file": "android/app/src/test/java/org/nsa/hall/TransferBoundaryTest.kt", "start": 115, "end": 150},
+        {"file": "android/app/src/androidTest/java/org/nsa/hall/SaveRecoveryTest.kt", "start": 93, "end": 125},
+        {"file": ".github/workflows/android.yml", "start": 47, "end": 65},
+        {"file": "devtools/hall_acceptance.py", "start": 62, "end": 86}
+      ],
+      "limits": ["No test, kill/power interruption, CI status or phone check was run. Deferred physical execution is not a code finding; F1 concerns the checked-in test definition."],
+      "finding_ids": ["NFR-07-F1"]
+    },
+    {
+      "rule_id": "NFR-07.03",
+      "text": "所有完成和成功事件在实际提交后发出，失败保留可恢复旧状态。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "entry_points": ["TransferRunner.perform", "SaveExchange.confirm", "ContentRollback.restore", "2048/Fifteen save"],
+      "paths_walked": [
+        "Chunk hash/write/fsync precede conditional progress and notification. InstallCommit validates and publishes directories, commits active release, then completes transfer. Installation.install throws on pre-activation failure; TransferRunner emits success only after its return.",
+        "DB_ACTIVATED cleanup failure retains journal and reports pending cleanup, matching ADR0015. SaveSwap commits tree/index before confirmation; import exception recovery accepts success only for the same committed operation. Rollback UI success follows restore.",
+        "Both public games write a temporary complete state, fsync, rename and synchronize directories before save_committed. SessionController validates generation/sequence and persists index/session before downstream reactions."
+      ],
+      "searched": [{"pattern": "completeTransfer|success|install\\(|installing|fd.sync|segmentHash|IndexStore|operationLock", "scope": "TransferRunner.kt, TransferWorker.kt, TransferJobService.kt", "result": "Traced actual transfer/install completion rather than scheduler Result.success; corrected INSTALL_COMMIT_FAILED propagation is present."}],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt", "start": 230, "end": 255},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt", "start": 31, "end": 58},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 106, "end": 123},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 205, "end": 216},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 219, "end": 227},
+        {"file": "android/native-games/2048/game.c", "start": 64, "end": 85},
+        {"file": "android/native-games/fifteen/game.c", "start": 66, "end": 87}
+      ],
+      "limits": ["Public runtime scope is the two original MIT games. This source-order conclusion does not attest to device/filesystem barrier behavior or audit private BotW save semantics."],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "NFR-07.04",
+      "text": "数据库迁移失败不静默删除用户库与存档，进入只读恢复并提供诊断/备份入口。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": ["HallDatabase.open", "HallViewModel.initialize/DAO flows", "HallApp !ready branch"],
+      "paths_walked": [
+        "Room registers incremental 1→2→3→4 migrations without destructive fallback; initialization failure records an error and withholds ready. Migration-preservation Android tests exist.",
+        "!ready UI offers retry only. Save export and feedback remain inside the ready branch; both SaveExchange/SaveManager and prepareDiagnostic require DAO access. No DB-independent recovery diagnostics/backup entry was found (F2)."
+      ],
+      "searched": [{"pattern": "readonly|readOnly|read.only|fallbackToDestructiveMigration|databaseBuilder|迁移|migration|hall.db|CREATE_DOCUMENT|CreateDocument|exportDatabase|databaseBackup", "scope": "android/app/src/main/java/org/nsa/hall", "result": "Only Migration import, normal Room builder and save SAF CreateDocument matched; no separate read-only/database-export recovery path. Follow-up diagnostic/backup searches resolve to guarded ordinary pages and DAO-based producers."}],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Database.kt", "start": 82, "end": 110},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 162, "end": 165},
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 33, "end": 57},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 208, "end": 215},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 691, "end": 700},
+        {"file": "android/app/src/androidTest/java/org/nsa/hall/TransferPersistenceTest.kt", "start": 135, "end": 190}
+      ],
+      "limits": ["No migration failure was injected. Do not infer data deletion or a guaranteed crash; the confirmed gap is the absent independent diagnostic/backup recovery entry."],
+      "finding_ids": ["NFR-07-F2"]
+    }
+  ],
+  "findings": [
+    {
+      "local_id": "NFR-07-F1",
+      "rule_ids": ["NFR-07.02"],
+      "summary": "启动恢复正例夹具仍为旧索引格式，在目标断言前被当前严格消费者拒绝。",
+      "category": "code_gap",
+      "consequence": "正常仪器测试前提下，installationProblem 返回非 null，:110 assertNull 失败；:111–125 的缺文件、暂停分块截尾和完成历史保护断言均未到达。编译 androidTest 不会揭露它。",
+      "preconditions": ["执行 SaveRecoveryTest.startupReconcilesReadyFilesAndPausedChunksButKeepsCompletedHistory，Android/Room 初始化正常。"],
+      "code_refs": [
+        {"file": "android/app/src/androidTest/java/org/nsa/hall/SaveRecoveryTest.kt", "start": 98, "end": 125},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt", "start": 162, "end": 190},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt", "start": 79, "end": 94},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt", "start": 28, "end": 50}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 1433, "end": 1436},
+        {"file": "docs/engineering/08-quality-governance.md", "start": 25, "end": 56},
+        {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 13, "end": 13}
+      ],
+      "counterevidence": [
+        "最早确定拒绝点是文件条目缺 role → keys==fields (:168)。legacyCanonical=true 只在解析/finish 成功后的 :188–190 兼容摘要，不豁免 schema。生产严格拒绝本身正确。",
+        "后续独立问题：文件索引还缺 index_schema，安装 manifest 缺 release_id；分块索引缺 index_schema/bytes/chunk_size_bytes，第二段 offset=3 且首段仅3字节，不符合8MiB几何；transfer manifest 缺 archive.bytes。这些不是同时在 :168 触发。",
+        "TransferPersistenceTest:193–243 已有完整当前文件索引正负例；JVM SaveSwap/InstallCommit 边界测试也存在。本项不表示所有恢复测试失效。"
+      ],
+      "suggested_fix": "补全当前契约正例工厂；保留重序列化摘要兼容用例。两段截尾样本应使用8MiB完整首段与小末段并更新总长/断言，再加入独立非法索引负例；不放宽生产校验。",
+      "confidence": "high",
+      "probe_needed": true,
+      "probe_plan": "待父任务协调允许的 Android 仪器测试执行；本轮只作源码推导，没有执行。"
+    },
+    {
+      "local_id": "NFR-07-F2",
+      "rule_ids": ["NFR-07.04"],
+      "summary": "迁移失败只提供重试，缺少数据库不可用时的独立诊断/备份恢复出口。",
+      "category": "code_gap",
+      "consequence": "迁移持续失败时，ready 不能发布；恢复页没有导出既有存档/库快照或故障诊断动作。普通诊断还会查询失败库，不能充当该入口。未证明已有数据丢失。",
+      "preconditions": ["冷启动打开既有 hall.db 时迁移/迁移后 schema 验证持续失败。"],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 208, "end": 215},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 691, "end": 700},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 85, "end": 98},
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 35, "end": 40}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 1436, "end": 1436},
+        {"file": "docs/engineering/05-data-state.md", "start": 117, "end": 117},
+        {"file": "docs/product/开发计划与验收矩阵.md", "start": 261, "end": 261}
+      ],
+      "counterevidence": ["已有非破坏性增量迁移、初始化失败门禁及旧库数据保留测试，不能报成缺迁移/静默清库。DAO flows 在 ready 前即订阅，也未隔离为独立只读恢复模型；是否导致界面退出未经执行验证。"],
+      "suggested_fix": "将库打开/迁移失败转为独立恢复状态，隔离正常 DAO 订阅与写入；在不成功打开玩家库的条件下提供脱敏故障诊断、受控原库及既有存档/备份的保全导出，再以失败迁移夹具验证。",
+      "confidence": "high",
+      "probe_needed": true,
+      "probe_plan": "后续隔离数据库夹具注入迁移/schema失败，核对恢复入口和原库/存档字节保留；不得使用真实玩家材料。"
+    }
+  ],
+  "documents_read": [
+    "AGENTS.md; CLAUDE.md; output/hall/review-v080-2026-12-02/REVIEW_TASK.md",
+    "spec-to-code-compliance/SKILL.md and resources/ANALYSIS_FORMAT.md",
+    "docs/product/README.md; docs/engineering/README.md",
+    "docs/product/data/requirements.json:NFR-07; docs/product/产品需求细则.md:1424–1438",
+    "docs/product/页面与交互验收规格.md:S05/S06/S08; docs/design/obsidian-portrait/03-screen-specs.md:S05/S06/S08",
+    "docs/engineering/04-transfer-install-save.md; docs/engineering/05-data-state.md; docs/engineering/08-quality-governance.md",
+    "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md; 0014-health-admission-signing-and-operations.md; 0015-recovery-approval-and-evidence-consistency.md",
+    "docs/engineering/contracts/file-index.schema.json; docs/engineering/contracts/chunk-index.schema.json",
+    "docs/product/开发计划与验收矩阵.md:AC-N02/CON-15; .github/workflows/android.yml; android-production.yml; android-publish.yml:46–58; devtools/hall_acceptance.py; packaging/android_release.py:10–32"
+  ],
+  "unread_or_unverified": [
+    "Read-only review; no tests, network, browser, CI status, device/USB, signing, application-state probes or virtualization invoked; only these two report files written.",
+    "No empirical power-loss, flash durability, device reboot or all-boundary execution claim. User-deferred phone/deployment gates stay deferred; source/tool v0.8.0 does not accept an APK.",
+    "Security-policy internals, native private BotW adapter, ZIP/link internals and unrelated performance/operations paths were not independently audited; guard calls were credited only for this persistence scope.",
+    "Initial filename inventory accidentally included tools/ cache names and was stopped; no cache/probe/private material contents were used. Relevant source searches were then restricted to android/, docs/, .github/, devtools/ and packaging/."
+  ]
+}

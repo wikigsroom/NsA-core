@@ -1,0 +1,574 @@
+{
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "perspective": "specification",
+  "scope": "独立反证 candidate-group-d.json 的四项；没有阅读 D-code 或其他作者反证，没有运行测试/探针、网络/浏览器/设备/虚拟化或签名动作。只读取当前规范/源码及指定历史源码，并只写 D-spec.md/json。",
+  "historical_source_revision": "312bfbe515e4a7a2fed05ccf3291c91e6d114e52",
+  "common_spec_refs": [
+    {
+      "file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+      "start": 3,
+      "end": 7
+    },
+    {
+      "file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+      "start": 13,
+      "end": 13
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "start": 3,
+      "end": 3
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "start": 13,
+      "end": 15
+    },
+    {
+      "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+      "start": 3,
+      "end": 3
+    },
+    {
+      "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+      "start": 7,
+      "end": 7
+    },
+    {
+      "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+      "start": 19,
+      "end": 21
+    }
+  ],
+  "common_limits": [
+    "最新 ADR 保留原 P0 与验收身份，并继续暂缓设备/部署验收（ADR0013:3–7；ADR0015:3、21）；本次不把暂缓的验证当作缺失实现。",
+    "以下结论是源码/契约审查，不表示实际重复点击、删除失败或历史升级曾在真实设备发生。没有新增实测严重度或发布门禁通过结论。"
+  ],
+  "searches": [
+    {
+      "id": "S-RETURN-PROJECTION",
+      "flags": "rg -n",
+      "pattern": "transferNavigation|Downloads\\(|selectedTransfer|pendingTask|task\\.releaseId|activeRelease|game_version|version",
+      "scopes": [
+        "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt"
+      ],
+      "result": "同时检查了实际调用者与完整卡片/下载组件：UI:140–161、231–286、298–304、390–396、416–422、503–551、589–654。下载中心的已有 task_id 定位能力确实存在（589–599），不能说项目完全没有任务定位。"
+    },
+    {
+      "id": "S-CLEANUP",
+      "flags": "rg -n -i",
+      "pattern": "remaining_bytes|remainingBytes|residual|reclaimed_bytes|install-cleanup|install-recovery|清理待完成|残留|待清理",
+      "scopes": [
+        "android/app/src/main/java/org/nsa/hall",
+        "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+        "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md"
+      ],
+      "result": "取消/草稿失败只发现消息、pending/code 等记录；remaining_bytes 的已实现持久记录在 HallRepository.kt:449–460，调用的是 sessions 日志回收，不是任务取消。另完整读 Installation.kt:247–317 与 TransferRunner.kt:38–65。"
+    },
+    {
+      "id": "S-LEGACY",
+      "flags": "read-only git log/show/rev-parse",
+      "pattern": "journal_schema / .staging / enqueue / failed / pause / retry / recover",
+      "scopes": [
+        "git log --oneline -12 -- android/app/src/main/java/org/nsa/hall/transfer/Installation.kt android/app/src/main/java/org/nsa/hall/data/Database.kt",
+        "git show 9c26afd^:android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+        "git show 9c26afd^:android/app/src/main/java/org/nsa/hall/data/Database.kt",
+        "git show 9c26afd^:android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+        "git show 312bfbe515e4a7a2fed05ccf3291c91e6d114e52:android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+        "git show 312bfbe515e4a7a2fed05ccf3291c91e6d114e52:android/app/src/main/java/org/nsa/hall/ui/HallApp.kt"
+      ],
+      "result": "9c26afd^ 精确解析为 historical_source_revision。通过真实旧 writer、错误转 failed、旧 UI 重下载/重试/暂停、当前 1→2→3→4 注册迁移追踪可达条件；没有伪造日志、调用私有函数或运行迁移。"
+    },
+    {
+      "id": "S-LEGACY-CURRENT",
+      "flags": "rg -n",
+      "pattern": "suspend fun cancel|TransferLease|journal_schema|paths\\(|reclaimDraft|own|reference|activeRelease",
+      "scopes": [
+        "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+        "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+        "docs/engineering/contracts/local-records.schema.json"
+      ],
+      "result": "结合全文恢复/取消函数，未找到按其他任务日志派生路径检查同一个 legacy staging 的分支。结论仅限所列已读路径，不能据此宣布任何旧数据或新任务必然碰撞。"
+    }
+  ],
+  "findings": [
+    {
+      "local_id": "CAT-07-F1",
+      "disposition": "narrow",
+      "reason": "CAT-07.02 明文要求重复操作返回既有 task_id，同时规定目标改变必须显式取消/更新（产品需求细则:261；requirements.json:569–570）。因此应保留同一精确目标的幂等重入缺口，不能把不同目标的安全拒绝算作违规。正常详情已有 selectedTransfer 导航防护，但管理→修复→重新下载不检查它，待详情载入仍打开共享确认框；enqueue 遇任意 owner 直接抛错，后续成功导航不执行（HallApp.kt:283–286、298–300、390–396、416–422；HallRepository.kt:293–310）。",
+      "narrowed_summary": "同游戏、同一精确目标已有 owner 时，修复页重新下载的重入返回通用已有任务错误，未返回/打开该既有任务；不同目标冲突继续安全拒绝。",
+      "preconditions": [
+        "同游戏已有未结束且拥有 owner 的任务，确认弹窗中的 release_id 与它相同；这是对原候选必要的收窄（CAT-07.02；HallRepository.kt:294–295）。",
+        "从管理页进入修复，点重新下载，详情成功载入后确认；不是普通详情已被 selectedTransfer 分流的按钮（HallApp.kt:298–300、390–396、416–422）。",
+        "没有在设备上执行此重入；返回错误及不走成功导航由上述源码分支推导。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 140,
+          "end": 161
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 270,
+          "end": 286
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 298,
+          "end": 304
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 390,
+          "end": 396
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 416,
+          "end": 422
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 293,
+          "end": 310
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 11,
+          "end": 18
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 38,
+          "end": 54
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 589,
+          "end": 599
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 254,
+          "end": 263
+        },
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 560,
+          "end": 578
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 78,
+          "end": 81
+        },
+        {
+          "file": "docs/engineering/02-android-client.md",
+          "start": 9,
+          "end": 11
+        },
+        {
+          "file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md",
+          "start": 7,
+          "end": 13
+        }
+      ],
+      "counterevidence": [
+        "正常详情已经转下载中心；下载中心还支持按 target task_id 滚动定位，不能宣称项目没有已有任务访问能力（HallApp.kt:283–286、589–599）。",
+        "operationLock、ownerGameId 唯一索引以及代次/意图条件 SQL 防止新副本与旧执行者覆盖；它们是真正已实现的保护（HallRepository.kt:293–310；Database.kt:11、40–54；ADR0008:7）。",
+        "不同 release 不能无提示切换或复用；拒绝该冲突符合 CAT-07.02 的后一半，不能以返回旧 ID 偷偷更改目标（产品需求细则:261）。"
+      ],
+      "limits": [
+        "仅要求命令层给出可识别的既有 task_id/current-state 结果并让调用者使用，不强制某个 Kotlin 返回类型、每次自动滚动或所有页面新增弹窗（02-android-client.md:11；CAT-07.02）。",
+        "未证明有重复资源、版本被暗改或任务所有权失效；该候选只能登记为同目标重入/恢复体验缺口。"
+      ]
+    },
+    {
+      "local_id": "CAT-07-F2",
+      "disposition": "retain",
+      "reason": "CAT-07.03 不只是禁止本地布尔值，它要求卡片订阅对应任务进度；.04 明确要求旧版继续与新版进度分开呈现（产品需求细则:262–263）。GameCard 的最小投影含 activeInstall/pendingTask，S07 也要求更新/任务事实与有效旧版、新版分别显示（02-android-client.md:13–18；页面规格:120–124；设计03:291–311）。现有卡片只接 summary/GameRecord，旧版库卡没有接入 R2 task；详情虽有继续和查看任务两个动作，也没有呈现新版实际阶段/字节（HallApp.kt:231–250、270–286、503–551）。因此任务中心另有真实进度不能完全反驳本项。",
+      "narrowed_summary": "有效旧版与新版任务并存时，库/目录卡片没有订阅并显示该新版任务进度，详情也缺少旧版继续与新版真实准备进度的完整分离呈现；不要求把原始 release_id 当普通玩家文案。",
+      "preconditions": [
+        "R1 激活且 ready，R2 为目录目标并有 queued/downloading/paused 的 owned task；尚未进入阻止旧版启动的独占校验/安装阶段（原候选前提；未构造或运行状态）。",
+        "R1/R2 未被新阻断或缺少本地组件等其他条件覆盖；这里只讨论并存展示。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 140,
+          "end": 150
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 231,
+          "end": 250
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 270,
+          "end": 286
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 503,
+          "end": 551
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 589,
+          "end": 654
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 9,
+          "end": 20
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 36,
+          "end": 40
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 254,
+          "end": 263
+        },
+        {
+          "file": "docs/engineering/02-android-client.md",
+          "start": 11,
+          "end": 18
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 120,
+          "end": 124
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 291,
+          "end": 313
+        },
+        {
+          "file": "docs/design/obsidian-portrait/05-components-copy.md",
+          "start": 15,
+          "end": 22
+        },
+        {
+          "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+          "start": 15,
+          "end": 15
+        },
+        {
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 11,
+          "end": 11
+        }
+      ],
+      "counterevidence": [
+        "已安装状态确实来自 GameRecord.activeRelease/InstallRecord，任务中心确实用 TransferRecord 的阶段与已验证字节；不能说数据来自页面自造布尔值或项目没有任何进度（HallApp.kt:239、282、616–645；Database.kt:9–20）。",
+        "详情把继续与查看任务动作分开；这部分已符合行为方向，只是缺少新版实际进度在对应卡片/详情的展示（HallApp.kt:282–286）。",
+        "OPT-24 的类型/支持文案和 OPT-39/40 的当前版本/阻断覆盖已经存在，不能重复报为未实现（HallApp.kt:282–286、546–551；ADR0014:15；ADR0015:11）。"
+      ],
+      "limits": [
+        "规范不要求每张卡都复制全部历史版本、内部 release_id 或任务技术字段；最小修复是清楚标识当前可继续版本与另一个准备中版本，并接同一任务事实。",
+        "没有证明启动错版、提前激活、覆盖旧资源或发生数据副本；实际 R1/R2 组合与视觉截图未执行。"
+      ]
+    },
+    {
+      "local_id": "DL-08-F1",
+      "disposition": "retain",
+      "reason": "DL-08.03 明文要求删除失败时记录残留大小与可重试状态、不得回报已释放；工程清理章同样要求真实残留字节（产品需求细则:441；04-transfer-install-save.md:90）。这不是额外增加精确字段名的要求。当前取消/abandon 失败记录的是 abandoned、warning 或任务 error；草稿删除失败的外层只写 pending/code，没有任务剩余大小（Installation.kt:247–257、266–316；TransferRunner.kt:51–65）。OPT-49 的 remaining_bytes 属于 sessions 日志回收，不能替代下载取消目录的记录（HallRepository.kt:449–460）。",
+      "narrowed_summary": "任务取消删除/同步失败后，缺少按该任务受控临时目录记录的实际残留大小（或明确无法安全测量状态）；现有待清理提示、意图与恢复仍有效。",
+      "preconditions": [
+        "任务有临时数据，取消期间删除或目录同步失败；条件未在文件系统或实机上注入/复现。",
+        "只评估该失败分支的记录，不将仍在提交最短临界区、正确等待完成的阶段算作清理失败。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 30,
+          "end": 34
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 66,
+          "end": 75
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 247,
+          "end": 257
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 266,
+          "end": 317
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 51,
+          "end": 65
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 11,
+          "end": 18
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 47,
+          "end": 56
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 449,
+          "end": 460
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+          "start": 56,
+          "end": 78
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 635,
+          "end": 652
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 433,
+          "end": 442
+        },
+        {
+          "file": "docs/engineering/04-transfer-install-save.md",
+          "start": 70,
+          "end": 70
+        },
+        {
+          "file": "docs/engineering/04-transfer-install-save.md",
+          "start": 88,
+          "end": 90
+        },
+        {
+          "file": "docs/engineering/02-android-client.md",
+          "start": 23,
+          "end": 23
+        },
+        {
+          "file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md",
+          "start": 7,
+          "end": 13
+        },
+        {
+          "file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md",
+          "start": 27,
+          "end": 33
+        },
+        {
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 7,
+          "end": 7
+        }
+      ],
+      "counterevidence": [
+        "失败有消息和待清理状态，cancel intent 与任务 owner 不会像已成功删除那样直接释放；具备后续恢复路径（Installation.kt:268–316；Database.kt:47、54；TransferRunner.kt:63–65；ADR0008:7、31）。",
+        "成功草稿删除后才写 reclaimed_bytes；该成功记录不能当作失败后实际剩余字节（Installation.kt:250–256）。",
+        "临界区完成/激活后的清理与未提交失败已区分；OPT-33 的真实失败传播和 OPT-49 的日志回收已实施，不应抹掉这些控制（Installation.kt:106–123、303–306；HallRepository.kt:449–460；ADR0015:7）。"
+      ],
+      "limits": [
+        "S-CLEANUP 限定生产 Android hall 源码和最新 ADR。残留量缺口不等于已经虚报释放空间，也未证明损坏安装或存档。",
+        "规范要求语义记录，不强制新增 remaining_bytes 列或 Room 迁移；可以使用已有受控 facts。现有 TransferRecord.bytes 是可信下载进度，不能当作部分删除后的磁盘残留（TransferCard:638–640；StorageReconciliation.kt:56–78）。",
+        "遇到无法安全枚举、同步失败等不确定状态，应如实保留未知/待处理，不把未测数字包装成实际结果（02-android-client.md:23）。"
+      ]
+    },
+    {
+      "local_id": "DL-08-F2",
+      "disposition": "narrow",
+      "category": "conditional_risk",
+      "reason": "仅两个 validateJournal 能接受的私有输入不足以证明生产风险。本次查到真实 schema-1 生成器：历史 312bfbe 的 enqueue 允许 failed 行旁再建任务，install 为每个 transfer 写日志但用同 release staging，并先写 VERIFIED 再做可能失败的备份/存档兼容检查（历史 HallRepository.kt:144–158；Installation.kt:27–36、65–81；TransferWorker.kt:42–47）。旧版还能经修复重下载及 failed→retry→queued→pause 保留 A（历史 UI:341–347、458–459；Repository:166–175）。因此存在源码可达的升级前提，不只是手造 JSON。现行迁移将最早 A 保为 owner、B 设 cancel；A paused/VERIFIED 在恢复中保留，而 B 的取消可直接删共享 staging，未检查 A 的日志引用（Database.kt:86–93、110；Installation.kt:228–234、266–274、301–316）。但应删去对任意 schema-1 草稿回收、现行新任务或已观测设备故障的泛化。",
+      "narrowed_summary": "仅在从旧版保留下来的同游戏/同发行双 schema-1 日志共享一个有效候选、A 仍有引用而 B 被迁移取消的升级场景，B 取消清理缺少跨日志 staging 引用保护；这是未执行的历史兼容条件风险。",
+      "preconditions": [
+        "两份日志必须由历史受支持 writer 实际生成，绑定同一游戏/同一不可变发行及各自持久 task/manifest，候选满足当前完整索引/READY/文件校验；不是只写两个能过私有 validateJournal 的 JSON（历史 Installation.kt:27–81；当前 Installation.kt:48–65；StorageReconciliation.kt:18–45）。",
+        "一个旧版已初始化的进程中，A 在 VERIFIED 后失败至 failed；旧修复重新下载生成 B，B 对同一签名内容的共享 staging 也达到完整候选并在发布前失败。旧版未冷启 recover 删除这些日志/候选（历史 Repository.kt:59–88、144–158；Installation.kt:65–81、110–130；Worker.kt:42–47）。这些失败是条件性源码路径，未证明真实发生。",
+        "迁移时 A 最早且 paused；源码可达步骤是旧版在断网且无活动 writer 时对 failed A 点继续变 queued，再暂停，保留既有日志/候选；不得把未知竞争时间当作已复现（历史 Repository.kt:166–175；UI:458–459）。",
+        "随后直接升级到注册了 1→2→3→4 迁移的实现；B 是同游戏非 owner 重复项而转为 cancel，R2 尚未激活/发布，A 在 B 清理前未消耗共享目录（Database.kt:86–110；Installation.kt:228–234、301–306）。",
+        "未核实真实设备存在该历史组合，也未核实当前公开双原创 APK 的发行历史实际包含该 schema-1 升级来源；不能据此列为已发生的公开生产故障。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 39,
+          "end": 65
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 126,
+          "end": 159
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 218,
+          "end": 257
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 266,
+          "end": 317
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 86,
+          "end": 110
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 30,
+          "end": 35
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 98,
+          "end": 105
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt",
+          "start": 26,
+          "end": 57
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+          "start": 18,
+          "end": 45
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 59,
+          "end": 88,
+          "revision": "312bfbe515e4a7a2fed05ccf3291c91e6d114e52"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 144,
+          "end": 175,
+          "revision": "312bfbe515e4a7a2fed05ccf3291c91e6d114e52"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 9,
+          "end": 16,
+          "revision": "312bfbe515e4a7a2fed05ccf3291c91e6d114e52"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 45,
+          "end": 49,
+          "revision": "312bfbe515e4a7a2fed05ccf3291c91e6d114e52"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 27,
+          "end": 36,
+          "revision": "312bfbe515e4a7a2fed05ccf3291c91e6d114e52"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 65,
+          "end": 100,
+          "revision": "312bfbe515e4a7a2fed05ccf3291c91e6d114e52"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 110,
+          "end": 130,
+          "revision": "312bfbe515e4a7a2fed05ccf3291c91e6d114e52"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "start": 32,
+          "end": 50,
+          "revision": "312bfbe515e4a7a2fed05ccf3291c91e6d114e52"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "start": 145,
+          "end": 153,
+          "revision": "312bfbe515e4a7a2fed05ccf3291c91e6d114e52"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 341,
+          "end": 347,
+          "revision": "312bfbe515e4a7a2fed05ccf3291c91e6d114e52"
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 458,
+          "end": 460,
+          "revision": "312bfbe515e4a7a2fed05ccf3291c91e6d114e52"
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 433,
+          "end": 442
+        },
+        {
+          "file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md",
+          "start": 7,
+          "end": 11
+        },
+        {
+          "file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md",
+          "start": 23,
+          "end": 33
+        },
+        {
+          "file": "docs/engineering/04-transfer-install-save.md",
+          "start": 59,
+          "end": 70
+        },
+        {
+          "file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+          "start": 5,
+          "end": 7
+        },
+        {
+          "file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+          "start": 13,
+          "end": 13
+        },
+        {
+          "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+          "start": 13,
+          "end": 13
+        },
+        {
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 19,
+          "end": 19
+        }
+      ],
+      "counterevidence": [
+        "全新 schema-2 staging/replaced 带 transfer 哈希，已避免该路径共享；不能描述为新任务普遍相撞（Installation.kt:56–62、151–154；ADR0008:23）。",
+        "唯一 owner、条件 SQL、真实 TransferLease 与 operationLock 保护并发/旧 writer；这里若条件成立，是串行清理不同日志的引用问题，并非绕过这些锁（Database.kt:11、40–54；TransferRunner.kt:30–35、98–105）。",
+        "ownsPublication、已提交完成逻辑、完整候选验证、唯一旧副本保护以及损坏日志保留均存在；必须限定 B 不拥有该发布且 R2 未激活，不能推导安装/存档丢失（Installation.kt:64–65、271–274、287–306；InstallCommit.kt:26–57）。",
+        "旧版冷启动 recover 会处理/删除未发布 staging 和日志，因此不能把任意多次旧版重启后的双日志当作可达历史；同一旧进程生成后直接升级是必要边界（历史 Installation.kt:110–130；Repository.kt:59–88）。",
+        "当前 reclaimDraft 仅清 CREATED/EXTRACTED，VERIFIED 已受 OPT-07/ADR0013:13 保护；未找到足够历史证据把一般 draft 回收另算一个实际删除有效 A 候选的场景（Installation.kt:247–257）。"
+      ],
+      "limits": [
+        "该源码路径是带多项前提的推演，没有执行历史 APK、迁移、双日志合成、故障注入或设备验证；不能使用“已复现”措辞。",
+        "完整旧索引/manifest/READY 适配、当前 runtime/内容范围及真实设备遗留数据仍须在后续授权验证中逐项确认；ADR0014:13 禁止用不完整夹具证明恢复失败，ADR0015:19 接受三字段 READY 也不豁免完整候选校验。",
+        "最坏结论限于 A 的可重建暂存候选被删除、需重新解包/恢复；未证明已安装版本、已提交存档或唯一旧副本遭删除。",
+        "保留为历史兼容条件风险；删除“任意两个私有函数输入即可证明生产故障”和“现行 schema-2 普遍缺所有权”的扩大解释。"
+      ]
+    }
+  ]
+}

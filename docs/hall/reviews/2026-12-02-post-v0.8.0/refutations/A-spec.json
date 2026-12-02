@@ -1,0 +1,553 @@
+{
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "perspective": "specification",
+  "scope": "仅独立反证 candidate-group-a.json。读取规范及实际源文件，未读取其他反证输出；没有运行测试、探针、网络、浏览器、设备或虚拟环境，没有修改程序、规范、账本或 Git 状态。",
+  "common_spec_refs": [
+    {
+      "file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+      "start": 3,
+      "end": 7
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "start": 15,
+      "end": 15
+    },
+    {
+      "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+      "start": 3,
+      "end": 3
+    },
+    {
+      "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+      "start": 21,
+      "end": 21
+    }
+  ],
+  "common_limits": [
+    "ADR0013:7 保留全部 P0，ADR0014:15 保留冻结 D 设计；ADR0015:3、21 明确设备/部署验收暂缓。因此以下裁定是源码与规范符合性判断，不把暂缓验证记成未实现，也不赋予实测严重度。",
+    "已计入 OPT-01～56 对当前范围的实际相关控制：精确兼容身份/失效、欢迎滚动、限宽/边距、大字库布局、运行交接、搜索标签；它们分别见下列 code_refs 和反证，不从已实施总表推定所有边界都通过。"
+  ],
+  "searches": [
+    {
+      "id": "S-ADR",
+      "flags": "rg -n -i",
+      "pattern": "capabil|probe|Vulkan|startup|launch|通知|notif|permission|APP-03|APP-04|APP-06|wrap|horizontal|C06|filter|保留结果|截止|采集|豁免|waiv|except",
+      "scopes": [
+        "docs/engineering/decisions",
+        "docs/product/data/defaults.json"
+      ],
+      "result": "另全文读取 ADR0013～0015，并读取 ADR0003、ADR0007 的相关段。未在这些材料找到取消探测截止、最低能力记录、任务时用途解释或 C06 的决定；正面保留依据见 common_spec_refs。"
+    },
+    {
+      "id": "S-CAP",
+      "flags": "rg -n -i; -g *.kt; -g *.json; -g !**/build/**; -g !**/.gradle/**; -g !**/src/test/**; -g !**/src/androidTest/**",
+      "pattern": "compatibilityCacheIdentity|measured_at|measuredAt|probe_state|probeState|device_capability|DeviceCapabilityRecord",
+      "scopes": [
+        "android"
+      ],
+      "result": "仅命中 HallRepository.kt:118 及 security/CompatibilityCache.kt:7 的兼容哈希接口；未命中所列采集时间、probe 状态或能力记录名称。结合 C:11–32、R:116–130、Database.kt:23–26/73–82 的写入追踪判断默认首启路径，不声称排除了任意不同命名的未来实现。"
+    },
+    {
+      "id": "S-CAP-CONSUMERS",
+      "flags": "rg -n -i; -g *.kt; -g *.c; -g *.json",
+      "pattern": "device[_-]?capabilit|measured[_-]?at|probe[_-]?state|capability-cache|compatibility-cache-identity|DeviceCapabilities|capability\\(",
+      "scopes": [
+        "android/app/src/main/java",
+        "android/app/src/main/cpp/bootstrap.c",
+        "android/app/src/main/assets"
+      ],
+      "result": "追踪默认初始化、当前能力读取、诊断与可选统计的调用；条件性诊断/在线上下文不代替默认离线首启记录。实际读取范围及条件见 APP-03-F2 code_refs。"
+    },
+    {
+      "id": "S-NOTIFY",
+      "flags": "rg -n -i",
+      "pattern": "areNotificationsEnabled|getNotificationChannel|IMPORTANCE_NONE|POST_NOTIFICATIONS|notifications\\.launch|通知|onResume|ON_RESUME",
+      "scopes": [
+        "android/app/src/main/java/org/nsa/hall",
+        "android/app/src/main/AndroidManifest.xml"
+      ],
+      "result": "没有命中应用通知开关/渠道查询 API；显式请求/说明位于 HallApp.kt:340/369，实际下载弹窗与提交路径另外逐行读取。MainActivity.kt:109–116 有 onResume，但不能仅凭该方法未读通知便断言每次返回都不重组。"
+    }
+  ],
+  "findings": [
+    {
+      "local_id": "APP-03-F1",
+      "disposition": "retain",
+      "reason": "尝试用已接受的轻量系统属性探测（ADR0003:13–24）及必要恢复门控（ADR0007:19）反驳，均不能取消 APP-03.03 明文的后台截止和先提供本地入口义务（产品需求细则:59–68；设计03:57–63）。实际初始化在 capability() 返回后才到 ready（HallRepository.kt:116–118、147–165），界面先等待 ready 才提供欢迎/主导航（HallApp.kt:190–215）。因此条件性的等待依赖成立；并非已证明常规设备启动慢。",
+      "narrowed_summary": "冷进程的首次 Vulkan 同步探测位于全局 ready 依赖路径，所读路径没有截止或脱离等待机制；若底层调用迟迟不返回，本地库入口同样等待。",
+      "preconditions": [
+        "进程内 graphics lazy 尚未完成；同步 loader/instance/物理设备查询实际发生迟延或不返回（DeviceCapabilities.kt:13–24；bootstrap.c:124–140）。",
+        "该迟延是条件性前提，未在任何设备或探针上复现。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "start": 11,
+          "end": 32
+        },
+        {
+          "file": "android/app/src/main/cpp/bootstrap.c",
+          "start": 120,
+          "end": 163
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 99,
+          "end": 118
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 147,
+          "end": 165
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 43,
+          "end": 57
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 190,
+          "end": 215
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 59,
+          "end": 68
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 57,
+          "end": 63
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 302,
+          "end": 305
+        },
+        {
+          "file": "docs/engineering/decisions/0003-windows-build-and-device-capabilities.md",
+          "start": 13,
+          "end": 24
+        },
+        {
+          "file": "docs/engineering/decisions/0007-policy-runtime-save-recovery.md",
+          "start": 17,
+          "end": 23
+        },
+        {
+          "file": "docs/engineering/05-data-state.md",
+          "start": 103,
+          "end": 105
+        },
+        {
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 17,
+          "end": 21
+        },
+        {
+          "file": "docs/product/data/defaults.json",
+          "start": 60,
+          "end": 67
+        }
+      ],
+      "counterevidence": [
+        "主初始化通过 Dispatchers.IO；UI 有真实恢复进度/错误和重试，因此不是同步主线程探测或已观测 ANR（MainActivity.kt:43–57；HallRepository.kt:99；HallApp.kt:209–212）。",
+        "graphics lazy 去重，普通异常返回空对象；原生不创建逻辑 GPU device/不加载游戏，并销毁 instance、关闭库（DeviceCapabilities.kt:13–18；bootstrap.c:120–163）。",
+        "初始化门控与元数据对账本身是保护措施，必须保留；修复应拆出慢图形探测，不能提前把未经恢复的安装标为可操作（ADR0007:19；05-data-state:105）。",
+        "OPT-50/51 的库哈希和封面交接针对进入游戏阶段，不能替代首次能力探测截止（ADR0015:17）。"
+      ],
+      "limits": [
+        "没有实测卡顿、白屏、ANR、p95 或故障频率；不能据此写成性能验收已失败。",
+        "所读完整函数范围为 DeviceCapabilities.kt:11–32、bootstrap.c:120–163、HallRepository.kt:99–168、MainActivity.kt:43–57；截止缺口限定于这条直接首启调用链。",
+        "规范没有给这项探测指定秒数或强制实现 API；运行启动的默认时限不能自动算作能力探测时限（defaults.json:60–67）。"
+      ]
+    },
+    {
+      "local_id": "APP-03-F2",
+      "disposition": "narrow",
+      "reason": "持久化并非候选臆造：APP-03 要求保留结果并记录时间/App/系统版本（产品需求细则:59、68），数据章将 device_capability 的 App/OS/GPU/driver/ABI、probe_state、measured_at 列为 Room 最小字段并要求保留 unknown（05-data-state:25–35）。当前默认初始化只把规范化能力摘要写成哈希（HallRepository.kt:116–130；CompatibilityCache.kt:7–11），不能从该哈希恢复采集时间或版本。收窄点是只要求这个可恢复的最小能力摘要/元数据记录；所读规范未要求完整原始 JNI 包、无限历史、重启免重探或 S20 必须显示采集年龄。",
+      "narrowed_summary": "默认离线首启缺少可恢复的最近能力摘要及采集时间、App/系统版本和 probe 状态记录；保留最低记录缺口，不要求保存完整原始探测数据，也不声称旧可玩证据失效机制缺失。",
+      "preconditions": [
+        "默认离线首次初始化完成，未主动选择诊断或运行统计；默认开关为 false（Preferences.kt:13、18）。",
+        "审查对象是默认首启本地记录，不是以后某次游戏会话、可选事件或服务端短时上下文。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "start": 13,
+          "end": 32
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 116,
+          "end": 130
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 283,
+          "end": 288
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt",
+          "start": 7,
+          "end": 17
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 23,
+          "end": 26
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 73,
+          "end": 82
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Preferences.kt",
+          "start": 11,
+          "end": 18
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 343,
+          "end": 348
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 691,
+          "end": 700
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt",
+          "start": 49,
+          "end": 75
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 59,
+          "end": 68
+        },
+        {
+          "file": "docs/engineering/05-data-state.md",
+          "start": 23,
+          "end": 35
+        },
+        {
+          "file": "docs/engineering/05-data-state.md",
+          "start": 52,
+          "end": 52
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 302,
+          "end": 305
+        },
+        {
+          "file": "docs/engineering/decisions/0007-policy-runtime-save-recovery.md",
+          "start": 23,
+          "end": 23
+        },
+        {
+          "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+          "start": 7,
+          "end": 7
+        },
+        {
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 11,
+          "end": 11
+        },
+        {
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 15,
+          "end": 15
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 703,
+          "end": 715
+        },
+        {
+          "file": "docs/engineering/decisions/0003-windows-build-and-device-capabilities.md",
+          "start": 13,
+          "end": 24
+        }
+      ],
+      "counterevidence": [
+        "进程内 graphics lazy 确实保留图形结果；不能说完全没有保留任何能力结果（DeviceCapabilities.kt:13–18）。",
+        "精确 APK/registry/capability/binding 哈希与事务失效已实现，GPU 成功测量还绑定系统 fingerprint；这符合 OPT-15/38 的关键防护，缺少记录不能推导成继续借用旧正式证据（DeviceCapabilities.kt:25–29；CompatibilityCache.kt:7–17；HallRepository.kt:118–130；ADR0015:11）。",
+        "在线 compatibilityContext 有当前测量与 App 构建，诊断有版本/能力，可选统计有时间与粗分设备桶；它们不等于默认离线首启的最低记录（HallRepository.kt:283–286；HallApp.kt:691–700；UsageObservations.kt:49–71）。",
+        "namespaced facts 已是接受的本地适配方式，不应把必须新增同名 Room 表或必须提升 Room schema 作为结论（ADR0007:23；Database.kt:23–24、73–82）。"
+      ],
+      "limits": [
+        "元数据缺口通过 S-CAP / S-CAP-CONSUMERS 的精确搜索及调用/写入追踪界定；没有读取真实玩家库或执行重启/升级实验。",
+        "S20 只要求必要摘要、unknown、最近探测及可返回/重验，没有明确规定单独的采集年龄 UI 字段；删除该字段缺失作为独立违规的暗示（页面规格:302–305；设计03:703–715）。",
+        "最低能力摘要及状态需要可恢复，但完整 driver_marker/UUID/native JSON、无限采集历史和每次重启避免探测不是本次找到的硬要求（数据章:27–35；ADR0003:13–24）。"
+      ]
+    },
+    {
+      "local_id": "APP-04-F1",
+      "disposition": "retain",
+      "reason": "APP-04.01 精确要求“通知在用户发起任务时解释用途”（产品需求细则:81）；它不是“下载时必须弹系统权限”或“授权后才能下载”。S04 样例只列空间/网络并不豁免这条共同约束（产品需求细则:5；页面规格:78–83）。默认详情/更新进入相同确认框，内容和确认动作没有通知用途说明；说明/请求只在设置动作（HallApp.kt:283–286、338–342、367–372、416–422）。因此候选已经正确限定为动作上下文的解释缺口。",
+      "narrowed_summary": "首次正常下载/游戏更新确认缺少任务通知用途说明；不把下载时未自动申请通知权限本身认作缺陷，不要求授权成为下载前置。",
+      "preconditions": [
+        "从详情或游戏更新开始新的任务，走共享下载确认框（HallApp.kt:270–286、416–422）。",
+        "本次候选针对首次任务解释，不把每次继续/重试都重复弹解释设为额外硬要求。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 152,
+          "end": 152
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 283,
+          "end": 286
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 338,
+          "end": 342
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 367,
+          "end": 372
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 416,
+          "end": 422
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 293,
+          "end": 310
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 5,
+          "end": 5
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 75,
+          "end": 84
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 78,
+          "end": 83
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 372,
+          "end": 375
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 57,
+          "end": 57
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 860,
+          "end": 879
+        }
+      ],
+      "counterevidence": [
+        "S19 已解释“完成与异常通知”和系统权限约束，S25 已说拒绝仍可在 App 内看进度；这些已有文案应保留，但发生在独立设置入口（HallApp.kt:338–342、367–372）。",
+        "权限请求由显式设置点击调用 RequestPermission，回调取实际结果；没有冷启动自动索权，符合按动作申请的一部分（HallApp.kt:152、340、369；产品需求细则:75）。",
+        "拒绝后保留任务中心是明确要求；不能以补解释为由建立通知授权墙（产品需求细则:82；页面规格:374）。"
+      ],
+      "limits": [
+        "S-NOTIFY 搜索及共享弹窗/提交链的完整范围支持“此路径没有解释”，不声称任何地方都没有通知说明。",
+        "没有执行系统权限或下载任务；不作通知拒绝导致下载失败、越过平台调度或所有文件权限缺失的结论。",
+        "具体解释可用内联文案或其他合适入口；规范没有强制新增阻断弹窗或每次下载强制弹权限。"
+      ]
+    },
+    {
+      "local_id": "APP-04-F2",
+      "disposition": "retain",
+      "reason": "单看 APP-04.04 是永久拒绝/返回重读义务，不能扩成所有系统状态已复现失效；但 S25 明确以 Android 权限、通知渠道和系统真实结果为事实来源（页面规格:372–375），且 API31/32 在支持范围（defaults.json:5–8；build.gradle.kts:24–25）。S25 在 SDK<33 时无条件显示“系统通知 已允许”，不读取应用通知开关；API33+ 只读 POST_NOTIFICATIONS，不表示 downloads 渠道状态（HallApp.kt:367–372；HallApplication.kt:16–20）。故初始打开页面的状态/完整性缺口有直接规范依据。",
+      "narrowed_summary": "S25 在 API31/32 无条件把系统通知显示为已允许；全部支持版本缺少 downloads 渠道事实。API33+ 渠道被关是状态展示不完整，不等于 POST_NOTIFICATIONS 被伪造。",
+      "preconditions": [
+        "条件场景一：API31/32 系统应用通知开关已关闭，然后打开 S25；未在实机执行这个场景。",
+        "条件场景二：API33+ POST_NOTIFICATIONS 实际获准而 downloads 渠道已关闭；这是渠道事实遗漏场景，未在实机执行。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/build.gradle.kts",
+          "start": 21,
+          "end": 25
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 152,
+          "end": 152
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 367,
+          "end": 372
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/HallApplication.kt",
+          "start": 16,
+          "end": 20
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 109,
+          "end": 116
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 84,
+          "end": 84
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 372,
+          "end": 375
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 864,
+          "end": 879
+        },
+        {
+          "file": "docs/engineering/02-android-client.md",
+          "start": 50,
+          "end": 52
+        },
+        {
+          "file": "docs/product/data/defaults.json",
+          "start": 5,
+          "end": 8
+        }
+      ],
+      "counterevidence": [
+        "API33+ 若相关组合实际重组，会读取当前 POST_NOTIFICATIONS；这是实时 OS 权限判断，不是 preferences 自授予（HallApp.kt:369）。",
+        "系统应用设置入口始终用实际 packageName；RequestPermission 回调来自系统结果（HallApp.kt:152、371）。",
+        "API31/32 没有该运行时请求分支，问题是把不需 POST 请求等同于系统通知可用；不是已证明一个不存在的运行时授权被拒（HallApp.kt:369）。",
+        "MainActivity.onResume 确有恢复逻辑，但所读内容没有显式通知状态刷新；其他状态引起的重组仍可能重读 API33 权限（MainActivity.kt:109–116；HallApp.kt:369）。"
+      ],
+      "limits": [
+        "没有把所有返回帧必然陈旧算作已复现问题；需具体生命周期/重组前提才能主张该变体。",
+        "S-NOTIFY 精确搜索未命中应用开关/渠道查询 API；S25 分支是直接证据。无实机 OS 操作，系统开关/渠道情形保留为条件性触发。",
+        "未证明实际调度越权、假授权或通知拒绝损坏任务；正式结果仍需要后续获授权的设备验证。"
+      ]
+    },
+    {
+      "local_id": "APP-06-F1",
+      "disposition": "retain",
+      "reason": "APP-06.04 单独不禁止所有横向滚动；成立的规范依据是共同冻结设计及 C06 明文“标签可换行，无横向强制拖动”（产品需求细则:5、113–116；05-components-copy:14；components.json:38–42）。ADR0014:15 重申冻结 D 仍有效。发现和搜索实际共享两个无条件 Row(horizontalScroll)（HallApp.kt:222–226、261–265、476–477），所以当选项宽度超出内容区时与 C06 契约不符；无需把手机字体矩阵尚未验收当作未实现证据。",
+      "narrowed_summary": "发现/搜索共享筛选在选项超宽时依赖横向滚动，缺少冻结 C06 要求的换行/无需横向强制拖动布局；只保留组件契约偏离。",
+      "preconditions": [
+        "使用发现或搜索的类型/状态筛选；两处都调用相同组件（HallApp.kt:222–226、261–265）。",
+        "累计选项宽度超过内容区；何种设备/字号达到该条件没有测量。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 198,
+          "end": 198
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 222,
+          "end": 226
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 233,
+          "end": 234
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 261,
+          "end": 265
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 475,
+          "end": 477
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 5,
+          "end": 5
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 113,
+          "end": 116
+        },
+        {
+          "file": "docs/design/obsidian-portrait/05-components-copy.md",
+          "start": 5,
+          "end": 14
+        },
+        {
+          "file": "docs/design/obsidian-portrait/data/components.json",
+          "start": 38,
+          "end": 42
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 85,
+          "end": 89
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 119,
+          "end": 125
+        },
+        {
+          "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+          "start": 15,
+          "end": 15
+        },
+        {
+          "file": "docs/design/obsidian-portrait/06-accessibility.md",
+          "start": 13,
+          "end": 15
+        },
+        {
+          "file": "docs/engineering/02-android-client.md",
+          "start": 62,
+          "end": 62
+        },
+        {
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 19,
+          "end": 19
+        }
+      ],
+      "counterevidence": [
+        "FilterChip 仍有可见文字、selected 与 min48dp，并有横向滚动路径；不是所有选项丢失、触控目标不足或读屏必不可达（HallApp.kt:476–477）。",
+        "现有 520dp/16–24dp 框与大字库降列是有效实现，但不改变这两个 Row 的换行行为（HallApp.kt:198、233–234、476–477；ADR0014:15）。",
+        "OPT-54 的持久搜索标签/键盘提交已在共享 SearchField 实现，不重复为缺口（HallApp.kt:475；ADR0015:19）。"
+      ],
+      "limits": [
+        "没有测试具体 dp/字体阈值、裁切、TalkBack、键盘或手柄；这些结果仍未验证。",
+        "标签组换行契约来源必须保留 C06 和冻结设计，不能只引用 APP-06.04 便宣称任何横向滚动都违规。",
+        "规范接受的修复不限定 Kotlin 布局类名；仅保留选择身份、操作、触控与文本语义等现有控制（05-components-copy:5、14）。"
+      ]
+    }
+  ]
+}

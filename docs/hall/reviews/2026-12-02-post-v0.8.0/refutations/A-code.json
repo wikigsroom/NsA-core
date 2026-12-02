@@ -1,0 +1,493 @@
+{
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "perspective": "code",
+  "findings": [
+    {
+      "local_id": "APP-03-F1",
+      "disposition": "retain",
+      "reason": "The counterexamples do not break the first-process dependency: initialize holds its initialization/operation locks while calling capability(), and sets ready only afterwards; the UI's local content and bottom navigation remain behind ready. DeviceCapabilities.read synchronously enters the lazy JNI probe, whose loader/instance/properties/cleanup calls have no application deadline. [C1–C5] APP-03.03 explicitly requires a deadline and local actions before a slow probe finishes. [S1]",
+      "narrowed_summary": "Conditional liveness gap: on the first process-level graphics read, a slow or nonreturning Vulkan loader/API call keeps ready false and leaves the recovery screen without local-library actions for that wait. [C1–C5] Ordinary latency or an ANR is unverified.",
+      "preconditions": [
+        "The process graphics lazy has not completed, and initialization reaches capability(). [C1,C3]",
+        "A native loader/Vulkan call is slow or fails to return: an explicit external precondition, not an observed device fact. [C2]",
+        "If a prior background initialization already finished, initialized bypasses this work; this candidate does not apply to that warm path. [C3]"
+      ],
+      "code_refs": [
+        {
+          "id": "C1",
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "start": 11,
+          "end": 31
+        },
+        {
+          "id": "C2",
+          "file": "android/app/src/main/cpp/bootstrap.c",
+          "start": 120,
+          "end": 164
+        },
+        {
+          "id": "C3",
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 99,
+          "end": 165
+        },
+        {
+          "id": "C4",
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 43,
+          "end": 57
+        },
+        {
+          "id": "C5",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 190,
+          "end": 215
+        },
+        {
+          "id": "C6",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "start": 15,
+          "end": 33
+        },
+        {
+          "id": "C7",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt",
+          "start": 39,
+          "end": 52
+        }
+      ],
+      "spec_refs": [
+        {
+          "id": "S1",
+          "file": "docs/product/产品需求细则.md",
+          "start": 59,
+          "end": 68
+        },
+        {
+          "id": "S2",
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 17,
+          "end": 19
+        }
+      ],
+      "counterevidence": [
+        "The ViewModel and repository use Dispatchers.IO; the recovery UI draws progress and exposes retry after an initialization exception. This refutes a UI-thread-JNI or white-screen claim. [C3–C5]",
+        "The native path creates no logical GPU device/game runtime, bounds its own output/work lists, destroys the instance and closes the loader, and returns an empty result on ordinary failure; the process lazy deduplicates successful/empty results. These reduce cost but supply no deadline for an external native call. [C1,C2]",
+        "The worker's 2-second scopes surround cancellation bookkeeping after cancellation reaches its catch/finally, not the direct ViewModel initialization or nativeProbe. [C4,C6,C7]",
+        "The newer game-service background preparation decision concerns runtime handoff; it is not a replacement for the capability-probe path. [C1–C4,S2]"
+      ],
+      "limits": [
+        "Unverified: frequency, duration, driver hangs, ANRs, white screens and device acceptance. No probe or test was executed.",
+        "Do not claim an unbounded application loop, a logical-device creation, or that a coroutine timeout alone can terminate JNI; the confirmed property is the missing application wait boundary around the listed synchronous calls. [C1–C4]"
+      ],
+      "searches": [
+        {
+          "pattern": "withTimeout|withTimeoutOrNull|\\.initialize\\(",
+          "scopes": [
+            "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+            "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+            "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+            "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+            "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt",
+            "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+            "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt"
+          ],
+          "outcome": "No outer deadline found on the direct initialization/probe path; matching worker timeout bodies were inspected. [C1–C4,C6,C7]"
+        }
+      ]
+    },
+    {
+      "local_id": "APP-03-F2",
+      "disposition": "retain",
+      "reason": "The default initialization writes a hashed compatibility identity after reading current capabilities, rather than a recoverable measurement/capture record. The hash function retains neither measured_at nor readable capture metadata. Room has a generic facts store, so this conclusion is based on the actual first-use writes and capability consumers, not merely the absence of a named table. [C1–C4] The capture-time/App-system requirement and device-capability data contract remain explicit. [S1,S2]",
+      "narrowed_summary": "Default offline first-use collection has no durable capture time plus recoverable App/OS/probe-state capability snapshot; the S20 route reads current values and shows no stored capture age. [C1–C5] This is a collection-record gap, not stale verified admission.",
+      "preconditions": [
+        "Fresh/default offline first use completes initialization; no voluntary observation/diagnostic or online compatibility request is substituted for its local record. [C2,C6–C8]",
+        "Scope is the first-use collection record, not every later artifact that can contain capability or version data. [C6–C8]"
+      ],
+      "code_refs": [
+        {
+          "id": "C1",
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "start": 11,
+          "end": 31
+        },
+        {
+          "id": "C2",
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 116,
+          "end": 164
+        },
+        {
+          "id": "C3",
+          "file": "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt",
+          "start": 7,
+          "end": 17
+        },
+        {
+          "id": "C4",
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 73,
+          "end": 82
+        },
+        {
+          "id": "C5",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 343,
+          "end": 348
+        },
+        {
+          "id": "C6",
+          "file": "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt",
+          "start": 36,
+          "end": 75
+        },
+        {
+          "id": "C7",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 691,
+          "end": 700
+        },
+        {
+          "id": "C8",
+          "file": "services/catalog/app.py",
+          "start": 266,
+          "end": 276
+        },
+        {
+          "id": "C9",
+          "file": "android/app/src/main/java/org/nsa/hall/data/Preferences.kt",
+          "start": 11,
+          "end": 18
+        },
+        {
+          "id": "C10",
+          "file": "services/catalog/compatibility.py",
+          "start": 8,
+          "end": 72
+        },
+        {
+          "id": "C11",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 661,
+          "end": 676
+        }
+      ],
+      "spec_refs": [
+        {
+          "id": "S1",
+          "file": "docs/product/产品需求细则.md",
+          "start": 59,
+          "end": 68
+        },
+        {
+          "id": "S2",
+          "file": "docs/engineering/05-data-state.md",
+          "start": 23,
+          "end": 35
+        },
+        {
+          "id": "S3",
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 11,
+          "end": 11
+        }
+      ],
+      "counterevidence": [
+        "The process lazy does retain graphics results; basic fields are read afresh, and a successful GPU digest incorporates Build.FINGERPRINT. There is no claim that capabilities are wholly absent. [C1]",
+        "The cache identity binds exact APK/registry, API/ABI/GPU/driver/page/RAM/Vulkan/features and runtime bindings; changed identities transactionally invalidate game/detail/catalogue compatibility. This credits OPT-15/38 rather than reopening them. [C2,C3,S3]",
+        "The current service matcher checks exact App/registry/runtime/driver and normalized capability scope before returning evidence; missing local capture metadata does not show evidence reuse. [C10,S3]",
+        "Optional observations carry App identity and occurred_at, diagnostics carry App version/current capability, and the online service stores capability requests. These are real alternate records, but observations default off and require consent/release attribution; diagnostic capture requires the separately checked feedback action; online requests do not cover offline first use. [C6–C11]"
+      ],
+      "limits": [
+        "Absence is scoped to main-source collection/persistence paths below. No live database, player files, upgrade or restart was inspected.",
+        "Unverified: physical upgrade/driver-change behavior. Current hash-based invalidation is implemented and must be preserved. [C1–C3]",
+        "Do not infer that a missing named Room entity alone proves missing persistence: facts can store arbitrary records. [C4]"
+      ],
+      "searches": [
+        {
+          "pattern": "measured_at|probe_state|capture_time|captured_at|device.capability|capability.snapshot|capability-record|DeviceCapabilities|nativeProbe",
+          "scopes": [
+            "android/app/src/main"
+          ],
+          "outcome": "No collection-time/probe-state snapshot implementation matched; actual DeviceCapabilities and initialize writes were read. [C1–C4]"
+        },
+        {
+          "pattern": "capabilit",
+          "scopes": [
+            "android/app/src/main/java/org/nsa/hall (all *.kt)"
+          ],
+          "outcome": "Read the capability/hash/default-init and conditional observation/diagnostic consumers; default first-use persistence was inspected directly. [C1–C7,C9–C11]"
+        }
+      ]
+    },
+    {
+      "local_id": "APP-04-F1",
+      "disposition": "retain",
+      "reason": "Detail and game-update share a download dialog explaining bytes, space, cellular consent and experimental support, then invoke enqueue directly. enqueue verifies admission/space/grant and persists/submits the task without a notification-purpose UI step. [C1,C2,C4] Settings explanations exist outside this task-start path. [C3] APP-04.01 explicitly requires use-time explanation. [S1]",
+      "narrowed_summary": "A user starting a normal game download/update without first visiting download/permission settings receives no in-context explanation of task notification purpose before confirmation/submission. [C1–C3] This is a copy/flow gap, not an authorization or execution bypass.",
+      "preconditions": [
+        "A new game transfer is started from detail/game-update, rather than opening an existing transfer. [C1]",
+        "The relevant first-use case has not already learned the notification explanation by visiting settings. [C3]"
+      ],
+      "code_refs": [
+        {
+          "id": "C1",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 283,
+          "end": 286
+        },
+        {
+          "id": "C2",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 416,
+          "end": 422
+        },
+        {
+          "id": "C3",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 338,
+          "end": 372
+        },
+        {
+          "id": "C4",
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 293,
+          "end": 310
+        },
+        {
+          "id": "C5",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+          "start": 30,
+          "end": 71
+        },
+        {
+          "id": "C6",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+          "start": 91,
+          "end": 107
+        },
+        {
+          "id": "C7",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 152,
+          "end": 152
+        },
+        {
+          "id": "C8",
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "start": 1,
+          "end": 9
+        }
+      ],
+      "spec_refs": [
+        {
+          "id": "S1",
+          "file": "docs/product/产品需求细则.md",
+          "start": 75,
+          "end": 84
+        }
+      ],
+      "counterevidence": [
+        "Settings describe completion/exception notifications, OS control and the in-App progress fallback; OS requests occur only through explicit settings actions, and the permission callback uses the OS result. [C3,C7]",
+        "Actual execution has a clearly named NsA game-download notification with progress text and pause/cancel actions. This refutes any claim that no task notification exists, but it is built after confirmation and is not a first-task purpose explanation. [C2,C4,C6]",
+        "Admission, storage, grant and platform scheduling checks remain; no notification grant is fabricated by enqueue, and the manifest requests no all-files permission. [C4,C5,C8]"
+      ],
+      "limits": [
+        "No test/device run. This record does not require notification authorization to become a download prerequisite, or claim that denial blocks the task centre.",
+        "Keep the conclusion about a missing explanation at task start; notification delivery and platform acceptance are separate behaviors. [C2,C4–C6]"
+      ],
+      "searches": [
+        {
+          "pattern": "POST_NOTIFICATIONS|notifications\\.launch|areNotificationsEnabled|getNotificationChannel|NotificationManagerCompat",
+          "scopes": [
+            "android/app/src/main"
+          ],
+          "outcome": "Permission requests resolve only to the two settings controls. The complete normal confirmation, enqueue and scheduler/notification construction paths were inspected. [C2–C8]"
+        }
+      ]
+    },
+    {
+      "local_id": "APP-04-F2",
+      "disposition": "retain",
+      "reason": "For supported API 31/32, the S25 condition short-circuits on SDK<33 and always renders 已允许; it cannot reflect an app notification switch being off. On API 33+, it reads the real POST_NOTIFICATIONS grant but never the downloads channel. [C1–C3] Thus the app-level false-positive branch survives independently of any return/recomposition timing, and channel availability is a separate missing fact required by S25. [S1,S2]",
+      "narrowed_summary": "S25 always labels system notifications allowed on API 31/32, even under the explicit precondition that app notifications are disabled. API 33+ correctly reads its runtime grant but does not report downloads-channel availability. [C1–C3] No OS authorization bypass is established.",
+      "preconditions": [
+        "API 31/32 (within minSdk 31 support) with the app notification switch off; open/re-enter S25 so its branch is evaluated. [C1,C2] Switch behavior is an external platform precondition, not a reproduced device state.",
+        "Separate completeness case: API 33+ runtime grant is allowed while the downloads channel is disabled. Channel identity is implemented; its disabled state was not exercised. [C1,C3]"
+      ],
+      "code_refs": [
+        {
+          "id": "C1",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 367,
+          "end": 372
+        },
+        {
+          "id": "C2",
+          "file": "android/app/build.gradle.kts",
+          "start": 21,
+          "end": 25
+        },
+        {
+          "id": "C3",
+          "file": "android/app/src/main/java/org/nsa/hall/HallApplication.kt",
+          "start": 16,
+          "end": 20
+        },
+        {
+          "id": "C4",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 152,
+          "end": 152
+        },
+        {
+          "id": "C5",
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 109,
+          "end": 117
+        },
+        {
+          "id": "C6",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt",
+          "start": 24,
+          "end": 45
+        },
+        {
+          "id": "C7",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+          "start": 30,
+          "end": 84
+        }
+      ],
+      "spec_refs": [
+        {
+          "id": "S1",
+          "file": "docs/product/产品需求细则.md",
+          "start": 75,
+          "end": 84
+        },
+        {
+          "id": "S2",
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 372,
+          "end": 375
+        }
+      ],
+      "counterevidence": [
+        "API 33+ uses ContextCompat.checkSelfPermission rather than locally granting itself permission; its allowed state is true for the runtime permission even when a channel is disabled. Treat that channel case as incomplete availability reporting, not a false runtime-grant claim. [C1]",
+        "The real package system-settings action is always present and the request callback records the OS result. Permanent-denial navigation is not missing. [C1,C4]",
+        "UIDT scheduling checks eligibility; notification setup failures persist system_paused, and cold-start reconciliation preserves tasks for explicit continuation. Status-display incompleteness does not remove these controls. [C6,C7]"
+      ],
+      "limits": [
+        "Unverified: whether a particular return from system settings re-executes the relevant Compose scope. onResume has no explicit notification refresh, but that absence alone cannot show every resumed frame is stale. [C1,C5]",
+        "No device settings were changed, and no notification/permission/OS execution was probed. API 33+ channel-disabled text remains a completeness issue, not proof of forged authorization. [C1,C3]"
+      ],
+      "searches": [
+        {
+          "pattern": "areNotificationsEnabled|getNotificationChannel|NotificationManagerCompat|IMPORTANCE_NONE|ACTION_APP_NOTIFICATION_SETTINGS|POST_NOTIFICATIONS|notifications\\.launch",
+          "scopes": [
+            "android/app/src/main"
+          ],
+          "outcome": "No app-switch/channel-availability reader matched. All POST_NOTIFICATIONS/request matches and S25 plus onResume were read; channel creation exists in HallApplication. [C1,C3–C5]"
+        }
+      ]
+    },
+    {
+      "local_id": "APP-06-F1",
+      "disposition": "retain",
+      "reason": "Both shared functions are unconditional Row(horizontalScroll(...)) containers, used by both discovery and search. There is no width/fontScale-dependent replacement or wrapping group in those paths. [C1,C2] C06 explicitly requires no forced horizontal dragging, while ADR 0014 keeps the frozen design authoritative. [S1,S2]",
+      "narrowed_summary": "When the intrinsic combined chip widths exceed the content frame, the discovery/search filters remain a horizontally scrolling strip rather than wrapping their options. [C1,C2] No clipping, inaccessible target or specific failure width was measured.",
+      "preconditions": [
+        "Discovery or search renders GenreChips/CatalogueFilters. [C1]",
+        "Combined chip widths exceed the available frame (for example in a narrow/enlarged-text configuration); the actual threshold is unverified. [C2,C3]"
+      ],
+      "code_refs": [
+        {
+          "id": "C1",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 222,
+          "end": 265
+        },
+        {
+          "id": "C2",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 475,
+          "end": 477
+        },
+        {
+          "id": "C3",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 197,
+          "end": 198
+        },
+        {
+          "id": "C4",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 231,
+          "end": 246
+        },
+        {
+          "id": "C5",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 449,
+          "end": 463
+        },
+        {
+          "id": "C6",
+          "file": "android/app/gradle.lockfile",
+          "start": 21,
+          "end": 26
+        }
+      ],
+      "spec_refs": [
+        {
+          "id": "S1",
+          "file": "docs/design/obsidian-portrait/05-components-copy.md",
+          "start": 5,
+          "end": 14
+        },
+        {
+          "id": "S2",
+          "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+          "start": 15,
+          "end": 15
+        },
+        {
+          "id": "S3",
+          "file": "docs/product/产品需求细则.md",
+          "start": 113,
+          "end": 116
+        }
+      ],
+      "counterevidence": [
+        "The FilterChip calls retain visible Chinese labels, selected values/callbacks and an explicit minimum 48dp height; horizontalScroll preserves an access path. Do not convert this into a missing-touch-target or wholly unreachable-option finding. [C2]",
+        "The hall has a 520dp maximum frame, 16/24dp gutters, fontScale-aware library columns, a scrollable welcome, and the OPT-54 persistent search label/keyboard action. None conditionally replaces the two filter rows. [C2–C5]",
+        "The locked dependencies are Compose foundation/layout 1.9.4 and Material3 1.4.0; no custom FilterChip implementation or minimum-interactive-size override matched the UI source search. The conclusion relies on the explicit Row/scroll structure, not a guessed Material default visual height. [C2,C6]"
+      ],
+      "limits": [
+        "Unverified: device/font/window measurements, TalkBack traversal, keyboard/gamepad focus and practical severity. No tests or UI were run.",
+        "The claim concerns group wrapping. Text(label) has no explicit maxLines=1, so do not assert that the label component itself categorically forbids multiline text. [C2]",
+        "Pinned dependency source jars were not present in the searched local module caches; internal library defaults were not independently inspected. They are not used to infer a touch-target defect."
+      ],
+      "searches": [
+        {
+          "pattern": "FlowRow|GenreChips|CatalogueFilters|horizontalScroll|LocalMinimumInteractiveComponent|fun FilterChip",
+          "scopes": [
+            "android/app/src/main/java/org/nsa/hall/ui"
+          ],
+          "outcome": "Only the two shared unconditional scroll rows and their four callers matched; no alternate wrapping implementation or target-size override matched. [C1,C2]"
+        },
+        {
+          "pattern": "*sources.jar",
+          "scopes": [
+            "tools/hall/gradle-home/caches/modules-2/files-2.1/androidx.compose.foundation/foundation-layout-android/1.9.4",
+            "tools/hall/gradle-home/caches/modules-2/files-2.1/androidx.compose.foundation/foundation-android/1.9.4",
+            "tools/hall/gradle-home/caches/modules-2/files-2.1/androidx.compose.material3/material3-android/1.4.0"
+          ],
+          "outcome": "No source jars found; no download or build was attempted."
+        }
+      ]
+    }
+  ]
+}

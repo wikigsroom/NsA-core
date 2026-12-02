@@ -1,0 +1,478 @@
+{
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "perspective": "code",
+  "findings": [
+    {
+      "local_id": "CAT-07-F1",
+      "disposition": "narrow",
+      "reason": "The ordinary detail action already opens downloads when selectedTransfer exists. The separate repair action clears/loads detail while opening the download dialog, whose confirm calls enqueue without that reuse branch. enqueue throws on any active owner before persisting a new row or returning an existing ID. [C1–C4] Keep only the same-target reentry case: changed-target rejection is required protection, not this defect. [S1]",
+      "narrowed_summary": "Same-release repair→redownload reentry can show the existing-task error instead of returning/focusing the already-owned task. The normal detail route already reuses the task and no duplicate resource is created. [C1–C5]",
+      "preconditions": [
+        "A nonterminal owner exists for the same game AND same requested release; a changed release is excluded. [C4,C5,S1]",
+        "The user enters manage→repair→redownload, detail loads, and the compatibility/working checks allow confirmation. [C1–C3]"
+      ],
+      "code_refs": [
+        {
+          "id": "C1",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 140,
+          "end": 184
+        },
+        {
+          "id": "C2",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 282,
+          "end": 286
+        },
+        {
+          "id": "C3",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 390,
+          "end": 422
+        },
+        {
+          "id": "C4",
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 293,
+          "end": 310
+        },
+        {
+          "id": "C5",
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 11,
+          "end": 18
+        },
+        {
+          "id": "C6",
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 40,
+          "end": 54
+        },
+        {
+          "id": "C7",
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 43,
+          "end": 57
+        }
+      ],
+      "spec_refs": [
+        {
+          "id": "S1",
+          "file": "docs/product/产品需求细则.md",
+          "start": 254,
+          "end": 263
+        },
+        {
+          "id": "S2",
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 78,
+          "end": 81
+        }
+      ],
+      "counterevidence": [
+        "Normal detail routes to downloads; installed/ready selection and transfer identity come from observed repository records. This is not an all-entry-point failure. [C1,C2]",
+        "operationLock plus the unique owner index prevent a second live owner/resource. Ownership survives pause/failure/cancellation until cleanup/complete; conditional SQL fences executor updates. [C4–C6]",
+        "The dialog disables confirmation while working, and ViewModel actions are serialized/catch errors into notice. The problem survives a later deliberate repair reentry, without assuming simultaneous clicks. [C3,C7]"
+      ],
+      "limits": [
+        "Unverified by execution: exact dialog/notice presentation and focus. No device or UI probe was run.",
+        "Do not report duplicate task insertion, duplicate installed resources, or unsafe retargeting; the throw prevents those actions. [C4–C6]"
+      ],
+      "searches": [
+        {
+          "pattern": "suspend fun enqueue|enqueue\\(",
+          "scopes": [
+            "android/app/src/main/java (all *.kt)"
+          ],
+          "outcome": "One repository implementation and the shared dialog call were found; their ordinary-detail and repair callers were inspected. [C1–C4]"
+        }
+      ]
+    },
+    {
+      "local_id": "CAT-07-F2",
+      "disposition": "retain",
+      "reason": "The library cards receive GameRecord/current-install-derived labels but no pending TransferRecord. Detail separates an old-version continue action from a generic view-task action, without rendering the new task's stage/bytes there. The task centre renders actual progress but does not pair its release with the active installed version. [C1–C5] This leaves the subscribed pendingTask/progress and old/new presentation requirement unmet. [S1,S2]",
+      "narrowed_summary": "With R1 active/ready and a distinct R2 task queued/downloading/paused, library/detail do not show R2 progress alongside a clearly identified R1 continue action. Progress remains available in the task centre; this is a presentation gap. [C1–C5]",
+      "preconditions": [
+        "R1 is the active ready install; a same-game owned task targets R2; both records exist and policy/admission permit the relevant actions. [C1,C2,C6]",
+        "Scope is queued/downloading/paused coexistence before exclusive verifying/installing; preflight explicitly rejects those exclusive phases. [C6]"
+      ],
+      "code_refs": [
+        {
+          "id": "C1",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 231,
+          "end": 250
+        },
+        {
+          "id": "C2",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 270,
+          "end": 286
+        },
+        {
+          "id": "C3",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 503,
+          "end": 551
+        },
+        {
+          "id": "C4",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 589,
+          "end": 616
+        },
+        {
+          "id": "C5",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 633,
+          "end": 654
+        },
+        {
+          "id": "C6",
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 403,
+          "end": 421
+        },
+        {
+          "id": "C7",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 208,
+          "end": 216
+        },
+        {
+          "id": "C8",
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 35,
+          "end": 40
+        }
+      ],
+      "spec_refs": [
+        {
+          "id": "S1",
+          "file": "docs/product/产品需求细则.md",
+          "start": 262,
+          "end": 263
+        },
+        {
+          "id": "S2",
+          "file": "docs/engineering/02-android-client.md",
+          "start": 11,
+          "end": 18
+        },
+        {
+          "id": "S3",
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 291,
+          "end": 311
+        }
+      ],
+      "counterevidence": [
+        "Room flows already supply games, installs and transfers; installed readiness is based on the active-release install, not a UI-local installed Boolean. Activation updates the pointer inside a Room transaction. [C1,C7,C8]",
+        "The old continue and view-task actions are separate. Actual stage, bytes, ratio, speed and retry controls exist in TransferCard. Do not call progress absent everywhere. [C2,C4,C5]",
+        "CardSupport retains genre/support labels, checks known blocks and avoids borrowing newer-release support for an installed predecessor; ordinary detail also gates unsupported/blocked/update-required downloads. OPT-24/39/40 are credited. [C2,C3]",
+        "Preflight resolves game.activeRelease and its manifest, and blocks verifying/installing. Nothing here establishes a wrong-version launch or resource overwrite. [C6,C7]"
+      ],
+      "limits": [
+        "No synthetic UI state, device render, timing or interaction was executed; visual severity is unverified.",
+        "The retained claim concerns joining and labeling existing facts on cards/detail, not missing persistence, missing task-centre progress, or an unconditional requirement to disable old-version play during every download. [C1–C8,S1]"
+      ],
+      "searches": [
+        {
+          "pattern": "pendingTask|selectedTransfer|task\\.releaseId|activeRelease|TransferCard\\(",
+          "scopes": [
+            "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt"
+          ],
+          "outcome": "Read library/detail, Featured/CompactGame/GameRow/CardSupport, Downloads and TransferCard. No per-card pending-task progress or R1/R2 pairing appears in those complete bodies. [C1–C5]"
+        }
+      ]
+    },
+    {
+      "local_id": "DL-08-F1",
+      "disposition": "retain",
+      "reason": "The task cancellation helpers return Unit or throw, and persist abandonment/recovery text and retryable cancel intent rather than measured remaining file bytes. The pre-VERIFIED draft receipt stores reclaimed_bytes only after deletion succeeds; runner failure fallback stores pending/code. No other per-task residual-size writer was found in the bounded main-source search. [C1–C5] DL-08.03 requires residual size on failure. [S1,S2]",
+      "narrowed_summary": "If cancellation deletion partly fails, the task retains cleanup/retry state but no measured residual-file-byte record (or explicit unknown measurement). This is a cancellation-accounting gap; OPT-49 session-log accounting is already implemented. [C1–C7]",
+      "preconditions": [
+        "A cancelled task owns temporary download/staging data and its deletion or parent-directory sync fails. This is a source trigger, not an injected/reproduced filesystem fault. [C1–C3]",
+        "Count only owned cancellation leftovers; do not substitute downloaded verified bytes for actual archive/index/staging residual size. [C4,C8]"
+      ],
+      "code_refs": [
+        {
+          "id": "C1",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 24,
+          "end": 34
+        },
+        {
+          "id": "C2",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 66,
+          "end": 75
+        },
+        {
+          "id": "C3",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 247,
+          "end": 316
+        },
+        {
+          "id": "C4",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 51,
+          "end": 65
+        },
+        {
+          "id": "C5",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt",
+          "start": 20,
+          "end": 26
+        },
+        {
+          "id": "C6",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SessionLogRetention.kt",
+          "start": 6,
+          "end": 32
+        },
+        {
+          "id": "C7",
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 449,
+          "end": 463
+        },
+        {
+          "id": "C8",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+          "start": 52,
+          "end": 79
+        },
+        {
+          "id": "C9",
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 43,
+          "end": 56
+        },
+        {
+          "id": "C10",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt",
+          "start": 14,
+          "end": 29
+        }
+      ],
+      "spec_refs": [
+        {
+          "id": "S1",
+          "file": "docs/product/产品需求细则.md",
+          "start": 433,
+          "end": 442
+        },
+        {
+          "id": "S2",
+          "file": "docs/engineering/04-transfer-install-save.md",
+          "start": 90,
+          "end": 90
+        },
+        {
+          "id": "S3",
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 7,
+          "end": 7
+        }
+      ],
+      "counterevidence": [
+        "Deletion/barrier errors raise instead of claiming successful reclamation. Validated-journal cancellation records abandonment/recovery warnings, and its catch retains ownership while the known workspace/stage remains; maintenance retries pending cancels. [C1–C5,C9,C10]",
+        "reclaimDraft calculates a size and writes reclaimed_bytes only after its removal/barrier succeeds. This is a success receipt, not failure-residual measurement. [C3]",
+        "OPT-49 collectSessionLogs DOES remeasure remaining bytes and failed/expired files; trimSessionLogs persists actual deleted/remaining bytes, completion and bounded receipts. Its root is sessions, so it does not account for this transfer's leftovers. [C6,C7,S3]",
+        "Storage reconciliation records verified archive-chunk progress, not total residual temporary-tree size; that existing progress mechanism is not missing. [C8]"
+      ],
+      "limits": [
+        "No filesystem deletion/sync failure was injected. Actual leftover size and incident frequency are unverified.",
+        "Do not claim falsely reported freed space, missing log receipts, deleted installs/saves, or a blanket absence of cleanup/retry protection. [C1–C10]"
+      ],
+      "searches": [
+        {
+          "pattern": "remaining_bytes|remainingBytes|residual|reclaimed_bytes|deleted_bytes|cleanup.*pending",
+          "scopes": [
+            "android/app/src/main/java/org/nsa/hall (all *.kt)"
+          ],
+          "outcome": "Residual/deleted-byte records resolve to session-log collection; the task-side matches are successful draft reclamation or pending/code fallback. Cancellation/recovery/maintenance callers and helpers were read. [C1–C10]"
+        }
+      ]
+    },
+    {
+      "local_id": "DL-08-F2",
+      "disposition": "narrow",
+      "reason": "Fresh tasks are schema 2 and unique ownership plus leases reject a fresh-task collision. However migration explicitly retains legacy duplicate rows as ownerless cancel requests; recover skips a paused owner at VERIFIED but routes the other row into cancel→abandon, whose staging deletion does not compare other journals. The ownsPublication condition does not rescue an ownerless VERIFIED attempt while staging still exists and the active release differs. [C1–C7] This is not supported only by a private-helper fixture: the tracked schema-1 producer used per-task journals with one release stage, allowed a new attempt after a failed predecessor, and allowed retry/pause without owner fencing while warm initialize skipped recovery. [H1–H6]",
+      "narrowed_summary": "Conditional legacy-upgrade risk only: two same-manifest schema-1 journals alias a complete VERIFIED stage; A is the retained paused owner, B becomes an ownerless cancellation, and the old installed release is different. B's sequential cancellation can delete the stage A would otherwise recover. Fresh schema-2 collisions and installed/save loss are excluded. [C1–C7]",
+      "preconditions": [
+        "Both legacy journals and persisted task manifests pass current ID/digest validation; the shared stage passes the current full candidate checks and is still needed by paused A. Mere arbitrary JSON accepted by a private method is insufficient. [C1,C2]",
+        "A is the earliest nonterminal owner; B is the migration-retained duplicate cancel; A is paused at VERIFIED, staging exists, and the target is not already a valid published replacement. [C2–C5]",
+        "A static historical producer path exists at e6ee168: retain failed post-VERIFIED attempt A; repair/redownload creates B after A is failed; a further post-VERIFIED failure retains B; the old retry→queued→pause commands can leave A paused before upgrade. Warm recovery/maintenance must not first consume these journals. [H1–H6] Actual historical execution of this sequence is unverified.",
+        "Current startup/maintenance gets idle/exclusive recovery access and processes B while A is skipped. This is a sequential alias problem, not a reproduced concurrency race. [C3,C5–C7]"
+      ],
+      "code_refs": [
+        {
+          "id": "C1",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 48,
+          "end": 65
+        },
+        {
+          "id": "C2",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 126,
+          "end": 160
+        },
+        {
+          "id": "C3",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 218,
+          "end": 238
+        },
+        {
+          "id": "C4",
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 86,
+          "end": 93
+        },
+        {
+          "id": "C5",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 266,
+          "end": 316
+        },
+        {
+          "id": "C6",
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 99,
+          "end": 105
+        },
+        {
+          "id": "C7",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt",
+          "start": 14,
+          "end": 29
+        },
+        {
+          "id": "C8",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 247,
+          "end": 257
+        },
+        {
+          "id": "C9",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferQueue.kt",
+          "start": 11,
+          "end": 35
+        },
+        {
+          "id": "C10",
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 154,
+          "end": 164
+        },
+        {
+          "id": "C11",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt",
+          "start": 27,
+          "end": 37
+        },
+        {
+          "id": "H1",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 27,
+          "end": 100,
+          "revision": "e6ee168bd9f733023f3338949df9f283555120fb"
+        },
+        {
+          "id": "H2",
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 144,
+          "end": 175,
+          "revision": "e6ee168bd9f733023f3338949df9f283555120fb"
+        },
+        {
+          "id": "H3",
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 59,
+          "end": 88,
+          "revision": "e6ee168bd9f733023f3338949df9f283555120fb"
+        },
+        {
+          "id": "H4",
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "start": 32,
+          "end": 50,
+          "revision": "e6ee168bd9f733023f3338949df9f283555120fb"
+        },
+        {
+          "id": "H5",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 338,
+          "end": 363,
+          "revision": "e6ee168bd9f733023f3338949df9f283555120fb"
+        },
+        {
+          "id": "H6",
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 413,
+          "end": 458,
+          "revision": "e6ee168bd9f733023f3338949df9f283555120fb"
+        }
+      ],
+      "spec_refs": [
+        {
+          "id": "S1",
+          "file": "docs/product/产品需求细则.md",
+          "start": 433,
+          "end": 442
+        },
+        {
+          "id": "S2",
+          "file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md",
+          "start": 7,
+          "end": 11
+        },
+        {
+          "id": "S3",
+          "file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md",
+          "start": 23,
+          "end": 33
+        },
+        {
+          "id": "S4",
+          "file": "docs/engineering/04-transfer-install-save.md",
+          "start": 70,
+          "end": 70
+        }
+      ],
+      "counterevidence": [
+        "New journals have task-hashed staging/replaced paths; the owner index, generation checks, serial queue and kernel TransferLease rule out this claimed collision for ordinary fresh schema-2 tasks. No fresh-task finding is retained. [C2,C4,C9]",
+        "Migration does not create a second runnable owner: B becomes cancel, not run. That is credited; cleanup is nevertheless reachable because recover and maintenance expressly handle cancel rows, and the queue also admits ownerless pending cancellations. [C3–C7,C9]",
+        "Initialization is a material guard, not a bypass: it runs recovery before ready, and may publish/consume a runnable valid owner first. The narrowed case specifically requires paused A, which recover skips, and an existing shared stage, which defeats B's already-published completion branch. [C3,C5,C6,C10]",
+        "CREATED/EXTRACTED failed drafts are intentionally reclaimable and ordinary install retry already rebuilds them; deletion of such a draft alone does not establish the claimed extra recovery loss. Keep only a still-usable VERIFIED candidate. [C2,C8,C11]",
+        "Publication/sole-old-copy and installed-target protections remain. Neither abandon nor this reasoning establishes removal of active installed content or saves. [C5,S3]"
+      ],
+      "limits": [
+        "Unverified: occurrence in any actual old installation, shipment/upgrade population, exact disk state, frequency and user-visible re-extraction. No migration or filesystem probe was run.",
+        "Historical H references are tracked Git source at the explicit revision, not current-line claims and not old ignored probes. They establish producer/control-flow possibility, not a measured incident.",
+        "If actual legacy journals cannot satisfy the stated VERIFIED/paused/same-manifest/ordering conditions, reject this candidate for that installation; do not generalize a constructible compatibility input into a reproduced production defect."
+      ],
+      "searches": [
+        {
+          "pattern": "journal_schema|\"install-journals\"|\\.staging|restorePrevious|validateJournal|reclaimFailed|hasPending",
+          "scopes": [
+            "android/app/src/main/java/org/nsa/hall/transfer (all *.kt)"
+          ],
+          "outcome": "Read all current journal producers/path derivation, restore/validate/recover/cancel/reclaim calls and pending-operation guards; no cross-journal staging-reference check occurs in the deletion bodies. [C1–C8]"
+        },
+        {
+          "pattern": "git log --follow -- Installation.kt; git show e6ee168:<source path>",
+          "scopes": [
+            "tracked Installation.kt history; e6ee168 Installation.kt, HallRepository.kt, TransferWorker.kt, ui/HallApp.kt"
+          ],
+          "outcome": "Inspected the actual pre-schema-2 writer, enqueue/retry/pause, warm initialization, worker error handling and UI callers instead of assuming dual legacy journals from a private helper. [H1–H6]"
+        }
+      ]
+    }
+  ]
+}

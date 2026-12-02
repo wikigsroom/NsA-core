@@ -1,0 +1,229 @@
+{
+  "requirement_id": "APP-06",
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "statement": "简体中文、清晰文字和适配手机/平板；所有非游戏页面默认竖屏，包括游戏详情、下载和启动准备，手机四入口导航置底；关键触控目标必须不少于 48dp；下载进度与错误不能只靠颜色表达，基础流程可被读屏识别。",
+  "scope": "Only APP-06.01-.04, relevant finalized Obsidian components/pages, and actual hall UI/orientation callers at the fixed revision; source review, not APK or device acceptance.",
+  "rules": [
+    {
+      "rule_id": "APP-06.01",
+      "text": "按定稿令牌实现简体中文暗色界面，四个根入口顺序固定为发现、我的游戏、下载、设置。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "entry_points": ["MainActivity.onCreate", "HallApp root navigation", "HallTheme"],
+      "paths_walked": [
+        "MainActivity.onCreate:89-107 -> setContent HallApp -> HallTheme:77-82 -> unconditional dark Palette -> NavigationBar:190-195 -> root branches:216-259.",
+        "Frozen tokens.json:4-90 -> Palette:67-82 / frame:198 / PageHeading:448 / PrimaryButton:465 / SecondaryButton:466 / SettingRow:468.",
+        "library:231-251 -> Featured/CompactGame/GameRow:503-551 -> actual Chinese genre/support/install Text, crediting OPT-24."
+      ],
+      "searched": [
+        {"pattern": "^(class|data class|enum class|private (data class|enum class|fun)|fun |@Composable)|^object |fontScale|semantics|Screen|Root|SearchField|OutlinedTextField|clickable|size\\(|height\\(", "scope": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "result": "Located the sole HallApp/HallTheme and shared controls, then read the complete 1-809 file rather than rely on hits."},
+        {"pattern": "heading|liveRegion|stateDescription|semantics|contentDescription|LocalDensity|fontScale|CompositionLocalProvider|LocalMinimum|minimumInteractive", "scope": "android/app/src/main/java/org/nsa/hall/ui and MainActivity.kt", "result": "CompositionLocalProvider supplies cover/block state only. No alternate app theme or density/fontScale override was found in these read sources."}
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 89, "end": 107},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 67, "end": 82},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 190, "end": 207},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 216, "end": 259},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 448, "end": 468},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 503, "end": 555},
+        {"file": "android/app/src/main/res/values/styles.xml", "start": 2, "end": 9}
+      ],
+      "limits": [
+        "Source confirms the central palette, major dimensions, Chinese copy and root order. This is not full 32-page/73-state pixel, contrast or typography acceptance.",
+        "Frozen copy and the engineering document use 发现游戏 for the discovery root. This is the same fixed discovery entry, not an extra root or order change."
+      ],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "APP-06.02",
+      "text": "S00–S08、S12–S31 为竖屏；仅 S09–S11 表达游戏横屏边界，启动准备不提前旋转。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "entry_points": ["MainActivity portrait routes", "HallApp.startGame", "HallViewModel.launch", "GameActivity runtime/pause/exit"],
+      "paths_walked": [
+        "HallApp.startGame:156-159 / library:239 / detail:282 / install:295 -> HallViewModel.launch:69-72 -> SessionController.launch:157-175 -> beginLaunch:176-223 -> connect:106-137 -> GameProcessService.PREPARE:41-70 -> PreparedNativeLibrary.prepare:29-43 -> PREPARED -> prepared:240-251 -> startPreparedActivity:230-238 -> HallApp frame/cache handoff:111-116 -> completeHallHandoff:225-228 -> GameActivity.onCreate:45-68.",
+        "Preparation failure -> GameProcessService UNAVAILABLE:58-66 -> SessionController.unavailable:145-152 -> finish:315-349 -> portrait HallApp launch message:410.",
+        "HallApp launch cancel:404-408 -> controller.cancel:287-299 -> finish:315-349; epoch/reconnect/session guards reject stale cancellation/PREPARED rather than reopen runtime.",
+        "GameActivity.pauseMenu/exitConfirmation:102-119 -> CLOSED or exit_complete -> SessionController event dispatch:52-60/253-285 -> finish:315-349 -> retained MainActivity.",
+        "MainActivity.onResume:109-117 -> attach:224 -> startPreparedActivity; recover:62-104 -> reconnect -> prepared without enterGameRequested does not automatically enter game; connectionLost:139-143 protects or closes according to the runtime lease."
+      ],
+      "searched": [
+        {"pattern": "startActivity|GameActivity|landscape|portrait|Orientation|launching|cancel|restore|handoff|completeHall|fun launch|Protocol.PREPARED|Protocol.CLOSED|recover\\(", "scope": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "result": "Sole GameActivity start at line 236; read all controller branches and both runtime service/activity sources."},
+        {"pattern": "fontScale|Density\\(|LocalMinimum|minimumInteractive|setRequestedOrientation|screenOrientation|requestedOrientation|FlowRow|horizontalScroll", "scope": "android/app/src/main", "result": "Only MainActivity portrait and GameActivity sensorLandscape declare orientation. No hall browse/detail/download route requests landscape."}
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/AndroidManifest.xml", "start": 13, "end": 21},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 111, "end": 116},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 153, "end": 160},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 403, "end": 410},
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 69, "end": 72},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 52, "end": 156},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 157, "end": 251},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 253, "end": 349},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt", "start": 39, "end": 104},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/PreparedNativeLibrary.kt", "start": 12, "end": 43},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt", "start": 45, "end": 68},
+        {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt", "start": 102, "end": 135}
+      ],
+      "limits": [
+        "No physical orientation, cancel/return video, forced large-window or exact-APK check was executed.",
+        "S17's complete pause-to-settings feature and native Surface/HUD behavior belong to other RUN requirements; this review confirms the actual existing hall settings route is portrait, without claiming that full feature was implemented.",
+        "Repository preflight, save recovery and RuntimeLease internals were not re-audited for independent business guarantees. Read call sites establish that preparation runs before Activity handoff, not that all delegated subsystems are accepted."
+      ],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "APP-06.03",
+      "text": "主要触控区域至少 48dp，关键文本/进度/错误同时具备文字语义；覆盖 200% 系统字号。",
+      "verdict": "implemented",
+      "confidence": "high for inspected source controls; device behavior unverified",
+      "entry_points": ["HallApp shared controls", "SearchField discovery/library/search callers", "Downloads/TransferCard", "Welcome/ScrollPage", "FeedbackForm/UpdatePage/RollbackPage/OfflineNotices"],
+      "paths_walked": [
+        "PrimaryButton min56 / SecondaryButton min48 / SettingRow min64 / CheckRow min48 / SearchField min56 / directory FilterChip min48 at HallApp:465-477 -> actual route callers.",
+        "discovery:220 / library:237 / search:263 -> SearchField:475 with persistent label 搜索游戏, placeholder 输入名称或别名 and IME Search. rememberSaveable query:126-129 and restored catalogue query:168-170 retain the labeled field; OPT-54 is credited.",
+        "HallDao.transfers:37 -> HallViewModel.transfers:36 -> HallApp:90 -> Downloads:589-614 -> TransferCard:616-655 -> real stage/bytes/percent/unknown-total/error/blocker Text:635-647.",
+        "TransferCard commands:648-653 -> transferAction:160 -> cancel dialog:413 or HallViewModel.perform:57 -> HallRepository.transferAction:322-336 -> DAO command writes:45-48; notice returns through HallApp:402.",
+        "Welcome:449-463 / ScrollPage:447 -> full vertical scroll; library fontScale:233-245 -> 3/2/1 columns; Featured:518-529 -> vertically stacked operations for enlarged font/narrow width.",
+        "FeedbackForm:664-687 / UpdatePage:734-768 / RollbackPage:781-808 / OfflineNotices:21-49 -> actual auxiliary route labels, Text and scrolling inspected."
+      ],
+      "searched": [
+        {"pattern": "heading|liveRegion|stateDescription|semantics|contentDescription|LocalDensity|fontScale|CompositionLocalProvider|LocalMinimum|minimumInteractive", "scope": "android/app/src/main/java/org/nsa/hall/ui and MainActivity.kt", "result": "SwitchRow carries its title as contentDescription. Library and Featured read system fontScale; no app Density/fontScale replacement or minimum-interaction override found. Other names/state derive from Text/Material controls. No claim of actual TalkBack failure is inferred from absent custom heading/liveRegion code."},
+        {"pattern": "APP-06|SearchField|字体|缩放|200|48|宽|orientation|PORTRAIT|LANDSCAPE|semantics|Search|label", "scope": "android/app/src/test and android/app/src/androidTest", "result": "Located search-context restoration and Activity-recreation tests. No assertions for persistent SearchField label, 200% layout matrix or measured touch bounds were found. Tests were read, not rerun."}
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/data/Database.kt", "start": 37, "end": 50},
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 35, "end": 41},
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 57, "end": 73},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 126, "end": 129},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 168, "end": 170},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 220, "end": 245},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 261, "end": 268},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 447, "end": 477},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 518, "end": 529},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 589, "end": 655},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 322, "end": 336},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 664, "end": 687},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/OfflineNotices.kt", "start": 21, "end": 49}
+      ],
+      "limits": [
+        "Material3/Compose internal default hit targets and semantics were not executed or independently measured. Explicit wrapper limits and real labels are evidence, not a universal 48dp device certification.",
+        "TalkBack initial title focus, nav task-count wording, dialog focus restoration, nested CheckRow name/state association and progress announcement behavior remain unverified.",
+        "InfoRow:471 keeps weighted left/right columns; FeedbackForm:665 keeps one row and :676 fixes submission height at 56dp. These need the font matrix; no clipping/inaccessibility was established, so they are not promoted into confirmed runtime findings.",
+        "OPT-54's prior placeholder-only search finding is fixed at the current revision. Full 100/130/200% device acceptance remains deferred, without becoming a new code bug by itself."
+      ],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "APP-06.04",
+      "text": "安全区、输入法、平板和系统强制宽窗口使用响应布局；不能通过缩小字或关闭缩放完成验收。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": ["MainActivity edge-to-edge and adjustResize", "HallApp Scaffold/content frame", "discovery/search filters", "SearchField/FeedbackForm IME"],
+      "paths_walked": [
+        "MainActivity:89-107 + Manifest:13 -> HallApp.Scaffold:190-198 -> LazyColumn roots:217-251 / Downloads:600-614 / ScrollPage:447 / Welcome:449-463; real Scaffold padding, max520dp and 16/24dp gutters are applied.",
+        "discovery:222/226 -> CatalogueFilters/GenreChips:476-477; search:264-265 -> same helpers. Parent LazyColumn/ScrollPage scrolls vertically, and neither parent nor helper replaces their unconditionally horizontal Row with a wrapping layout.",
+        "SearchField:475 -> IME Search; MainActivity adjustResize/edge-to-edge -> ScrollPage -> FeedbackForm:664-676. This establishes requested adaptation, not measured IME visibility.",
+        "rememberSaveable route/tab/query state:121-138 -> SaveableStateProvider:215 -> actual pages; runtime return retains MainActivity source; no app density/fontScale replacement found."
+      ],
+      "searched": [
+        {"pattern": "fontScale|Density\\(|LocalMinimum|minimumInteractive|setRequestedOrientation|screenOrientation|requestedOrientation|FlowRow|horizontalScroll", "scope": "android/app/src/main", "result": "Only library/Featured fontScale branches, two manifest orientation declarations, and the two filter horizontalScroll helpers were found. No FlowRow or filter wrap/font breakpoint branch exists in the read source."},
+        {"pattern": "C06|label|search|wrap|selected|no.*scroll", "scope": "docs/design/obsidian-portrait/data/components.json and prototype/app.js", "result": "Machine design source C06:38-42 repeats selected semantics, wrapping labels, and no mandatory horizontal dragging. Current ADR0014:15 retains the frozen design; ADR0015 contains no exception for horizontal filter rows."}
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/AndroidManifest.xml", "start": 13, "end": 18},
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 89, "end": 107},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 121, "end": 138},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 190, "end": 198},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 217, "end": 245},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 261, "end": 268},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 447, "end": 477},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 600, "end": 614},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 664, "end": 676}
+      ],
+      "limits": [
+        "No current APK, IME/inset screenshots, tablet, split-screen, forced wide-window, TalkBack or font-matrix execution.",
+        "The specific candidate is a deterministic filter-layout contract divergence, not a claim that all wide-window/font operation fails.",
+        "Existing welcome scrolling and 520dp/16-24dp/multiline-navigation fixes are credited, and deferred physical gates are not new code findings."
+      ],
+      "finding_ids": ["APP-06-F1"]
+    }
+  ],
+  "findings": [
+    {
+      "local_id": "APP-06-F1",
+      "rule_ids": ["APP-06.04"],
+      "summary": "发现页和搜索页的共享筛选组始终横向滚动，未提供冻结 C06 要求的可换行布局。",
+      "category": "code_gap",
+      "consequence": "当五个类型或四个状态筛选的总宽度超过内容区时，触控用户需要横向移动筛选行寻找末尾选项；放大字号不改变单行结构。确定事实是不换行而仍横向滚动，不是已测得裁切、全部不可操作或 TalkBack 不可达。",
+      "preconditions": [
+        "Open discovery (HallApp root/discover) or the search route.",
+        "The filter row's cumulative option widths exceed available content width, as can occur in narrow windows or enlarged system text. No device failure threshold was measured."
+      ],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 222, "end": 226},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 261, "end": 265},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 476, "end": 477}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/data/requirements.json", "start": 223, "end": 224, "quote": "安全区、输入法、平板和系统强制宽窗口使用响应布局；不能通过缩小字或关闭缩放完成验收。"},
+        {"file": "docs/product/产品需求细则.md", "start": 5, "end": 5, "quote": "本文件与 [产品总纲](游戏大厅二次开发需求说明书.md)、[定稿设计](../design/obsidian-portrait/README.md)、[技术开发基线](../engineering/README.md) 共同约束后续实现。"},
+        {"file": "docs/design/obsidian-portrait/05-components-copy.md", "start": 14, "end": 14, "quote": "`selected` 语义，标签可换行，无横向强制拖动"},
+        {"file": "docs/design/obsidian-portrait/data/components.json", "start": 38, "end": 42, "quote": "`selected` 语义，标签可换行，无横向强制拖动"},
+        {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 15, "end": 15, "quote": "The frozen D Obsidian design remains authoritative: scrollable first use, 520dp content frame, 24dp tablet / 16dp phone gutters, scalable text and per-card genre/support labels."}
+      ],
+      "counterevidence": [
+        "Each FilterChip retains a visible Chinese label, selected argument and min48dp height. The horizontal container offers a scroll path; this is not complete loss of access.",
+        "The hall already has max520dp/16-24dp content framing, welcome scrolling, fontScale-aware library columns and Featured operation stacking. None changes these two unconditional horizontal Rows.",
+        "OPT-54 fixes the shared SearchField persistent label and keyboard action. That historical finding is not repeated.",
+        "Read current frozen component and ADR sources; no exception authorizing a forced horizontal filter layout was found. Independent refutation is still for the parent workflow."
+      ],
+      "suggested_fix": "Use a shared wrapping filter layout that preserves selected identity/callbacks, min48dp targets and spacing. After device acceptance is resumed, verify all options and keyboard/gamepad focus at 360/393/412/600dp and 100/130/200% text without reducing font size.",
+      "confidence": "high for source/layout contract divergence; practical device consequences unmeasured",
+      "probe_needed": "No execution is necessary to establish unconditional Row(horizontalScroll) versus the wrapping contract. A later authorized exact-APK font/window/interaction matrix is needed to measure practical impact; no probe was run here."
+    }
+  ],
+  "documents_read": [
+    {"file": "AGENTS.md", "scope": "Repository instructions; no virtualization/browser leftovers, fixed design baseline."},
+    {"file": "CLAUDE.md", "scope": "Repository review boundaries, private data and release scope; no publishing performed."},
+    {"file": "output/hall/review-v080-2026-12-02/REVIEW_TASK.md", "scope": "Entire delegated review task and output schema."},
+    {"file": "C:/Users/carzy/.codex/skills/spec-to-code-compliance/SKILL.md", "scope": "Entire skill; per-requirement delegated check, no further agents."},
+    {"file": "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/ANALYSIS_FORMAT.md", "scope": "Entire per-requirement analysis structure."},
+    {"file": "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/DOMAIN_NOTES.md", "scope": "Entire domain mapping."},
+    {"file": "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/DIVERGENCE_RUBRIC.md", "scope": "Entire divergence/consequence rubric."},
+    {"file": "docs/product/README.md", "scope": "Current implementation/deferred-gate context and baseline precedence."},
+    {"file": "docs/engineering/README.md", "scope": "Current ADR0013-0015 precedence, architecture and acceptance limits."},
+    {"file": "docs/product/data/requirements.json", "scope": "APP-06 statement/rules and related identities, lines205-240."},
+    {"file": "docs/product/产品需求细则.md", "scope": "Shared authority lines1-9 and APP-06 lines104-118."},
+    {"file": "docs/product/页面与交互验收规格.md", "scope": "Page/interaction contract, especially global direction, S00-S12, S17-S18 and relevant INT states; no full visual acceptance inferred."},
+    {"file": "docs/engineering/02-android-client.md", "scope": "Entire client design, direction, system and accessibility contract."},
+    {"file": "docs/design/obsidian-portrait/README.md", "scope": "Entire design scope, frozen choice and evidence boundaries."},
+    {"file": "docs/design/obsidian-portrait/01-navigation.md", "scope": "Entire navigation, direction state machine and journeys."},
+    {"file": "docs/design/obsidian-portrait/02-visual-system.md", "scope": "Entire palette/type/spacing/layout/icon design."},
+    {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "scope": "32-page orientation index, S00-S02, S07-S12 and S17-S18 in detail; other page orientation hits only."},
+    {"file": "docs/design/obsidian-portrait/05-components-copy.md", "scope": "Component/copy contract, especially C01-C26, common states and Chinese nav labels."},
+    {"file": "docs/design/obsidian-portrait/06-accessibility.md", "scope": "Entire touch/font/semantics/window and evidence constraints."},
+    {"file": "docs/design/obsidian-portrait/data/tokens.json", "scope": "Entire frozen token source, lines1-114."},
+    {"file": "docs/design/obsidian-portrait/data/components.json", "scope": "C05-C07, especially C06 lines38-42."},
+    {"file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "scope": "Entire current public two-original-game scope and acceptance boundaries."},
+    {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "scope": "Entire ADR; frozen design at line15 and deferred phone gates."},
+    {"file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md", "scope": "Entire ADR; current search label and cover-handoff decisions, deferred gates."},
+    {"file": "docs/hall/optimization-round-2026-12-02.zh-CN.md", "scope": "OPT-01-13/current scope search results; historical measurement not reused."},
+    {"file": "docs/hall/completion-round-2026-12-02.zh-CN.md", "scope": "OPT-14-31 table, especially existing OPT-24/25/26 and evidence limits."},
+    {"file": "docs/hall/completion-v0.8.0-2026-12-02.zh-CN.md", "scope": "OPT-32-56 table, especially OPT-51/54; source checked for actual fixes."},
+    {"file": "docs/hall/reviews/2026-12-02-post-v0.7.0/requirements/APP-06.md", "scope": "Historical source review to identify already-fixed search/welcome/frame findings, not current implementation proof."},
+    {"file": "docs/hall/data/requirement-acceptance.json", "scope": "APP-06 lines181-212 retains four unverified_current_candidate rules; read only."},
+    {"file": "android/app/src/androidTest/java/org/nsa/hall/NavigationRecoveryTest.kt", "scope": "Entire test; Activity/settings/coordinator recreation only, not rerun."},
+    {"file": "android/app/src/androidTest/java/org/nsa/hall/DeviceContractTest.kt", "scope": "Entire test; capability JSON types only, not rerun."},
+    {"file": "android/app/src/test/java/org/nsa/hall/DevelopmentRoundTest.kt", "scope": "Lines1-48; search restoration assertions at26-35, not rerun."},
+    {"file": "android/app/build.gradle.kts", "scope": "SDK/Compose/dependency declarations and source set configuration; no build executed."}
+  ],
+  "unread_or_unverified": [
+    "No test, build, application, browser/network, emulator, virtualization, USB/adb, signing or new/old probe execution. Only the two assigned review output files were written.",
+    "No exact-APK 360/393/412/600dp by 100/130/200% text matrix, physical orientation, IME/inset, tablet/split-screen/forced-width or TalkBack/Switch Access/keyboard/gamepad execution.",
+    "All HallApp/MainActivity/SessionController/GameProcessService/GameActivity/PreparedNativeLibrary/OfflineNotices source was read; other page design bodies outside the specified sections and all 32-page/73-state visual comparisons were not completed.",
+    "Read delegated preflight/save-recovery/session-reconciliation/runtime-lease and scheduling call sites, without re-auditing HallRepository preflight/installation/recovery, SaveManager, RuntimeLease or TransferScheduling internals for independent business requirements.",
+    "Material3/Compose implementation internals for default hit targets, semantic merging, progress announcements and focus were not traced or executed; custom CheckRow and title/nav/dialog behavior requires targeted future device validation.",
+    "Native Surface dimensions, HUD safe areas, game input/audio/runtime rendering, FPS/memory/ANR and durability are not established by this UI source review.",
+    "F1 has author self-counterevidence only at this stage; independent code/spec challenges are delegated later by the parent. The deferred phone/deployment gate remains unchanged, not an additional code bug."
+  ]
+}

@@ -1,0 +1,497 @@
+{
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "perspective": "specification",
+  "candidate_file": "output/hall/review-v080-2026-12-02/candidate-group-b.json",
+  "summary": "F1 retain; F2/F3/F4 narrow. Explicit NFKC and unfinished-local-task scope remain normative. Existing manual first-page refresh, all-state/all-genre controls and back navigation prevent claims of total recovery or clearing absence.",
+  "findings": [
+    {
+      "local_id": "CAT-02-F1",
+      "disposition": "retain",
+      "reason": "CAT-02.01明确要求“查询做 Unicode NFKC、首尾去空白和拉丁字符不区分大小写；中文别名显式维护。”主陈述同时承诺名称/英文名/中文别名搜索。CAT-02.03和S02把全目录/我的游戏区分为搜索范围，没有给予本地范围较弱的匹配语义；S07又明确其搜索仅本地库。在线strip/casefold及含aliases的投影/返回体是已有实现，但未实现明确NFKC；本地SearchField直接传原始query，谓词只name.contains(query,true)，没有trim或aliases。ADR0013–0015未取消该要求。",
+      "narrowed_summary": "保留：在线查询/搜索投影未执行明确要求的NFKC；我的游戏名称搜索未去首尾空白或匹配已登记别名。不是“完全没有别名维护/线上别名搜索”。",
+      "preconditions": [
+        "NFKC例：已登记ASCII名称，查询采用其不同的NFKC等价全角形式，且没有另一个别名直接命中；本次未读取实际内容数据证明该输入已发生。",
+        "本地例：有activeRelease且缓存名称/别名明确；只有去空白后或已登记别名的比较会命中，原始name.contains不会命中。"
+      ],
+      "code_refs": [
+        {
+          "file": "services/catalog/app.py",
+          "start": 224,
+          "end": 228
+        },
+        {
+          "file": "services/catalog/db.py",
+          "start": 130,
+          "end": 142
+        },
+        {
+          "file": "services/catalog/catalogue_query.py",
+          "start": 35,
+          "end": 41
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 171,
+          "end": 177
+        },
+        {
+          "file": "services/catalog/catalogue_query.py",
+          "start": 115,
+          "end": 123
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 231,
+          "end": 238
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 475,
+          "end": 475
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 208,
+          "end": 208
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 174,
+          "end": 183
+        },
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 363,
+          "end": 381
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 123,
+          "end": 125
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 297,
+          "end": 297
+        },
+        {
+          "file": "docs/engineering/06-services-api.md",
+          "start": 51,
+          "end": 53
+        },
+        {
+          "file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+          "start": 17,
+          "end": 17
+        }
+      ],
+      "counterevidence": [
+        "services/catalog/app.py225已strip/casefold，db.py140已连接name与显式aliases；不能写成全部搜索都缺少大小写/空白/别名支持。",
+        "app.py174和catalogue_query.py120在GameSummary返回aliases，HallRepository208缓存完整summary；本地别名缺口不能归因于规范禁止或服务根本不提供别名。",
+        "S07的页面关联表未重复CAT-02不构成豁免：CAT-02.03及S02明确规定我的游戏搜索范围，S07的实际searchLibrary正是本地搜索入口。",
+        "OPT-09投影/分页和OPT-54搜索字段标签/键盘动作已存在，二者不替代NFKC与匹配范围。"
+      ],
+      "limits": [
+        "这是规范适用性及直接源码核对，不是执行复现；没有验证当前公开两游戏内容的具体别名/查询样本。",
+        "不要求任意模糊搜索、拼音、机器翻译别名或任意新游戏支持；只保留规范写明的归一化及登记别名语义。",
+        "未重审所有管理元数据创建/更新流程；别名返回与缓存正证据已足以反驳“本地没有可用别名数据”的理由。"
+      ],
+      "searched": [
+        {
+          "pattern": "NFKC|nfkc",
+          "scope": "services/catalog and android/app/src/main; -g '*.py' -g '*.kt'",
+          "result": "0 hits; rg exit1."
+        },
+        {
+          "pattern": "NFKC|casefold|search_text|alias|aliases|normalize",
+          "scope": "services/catalog and android/app/src/main; Python/Kotlin",
+          "result": "查询app.py225、投影db.py140、SQL contains、summary aliases命中；其余normalize命中为归档路径NFC，未将其当搜索归一化。"
+        }
+      ]
+    },
+    {
+      "local_id": "CAT-02-F2",
+      "disposition": "narrow",
+      "reason": "CAT-02.03逐字要求“本地范围包含已安装和本人的未结束任务。”S02独立范围与S07本地搜索说明相容；S07主卡强调有效安装，不取消搜索集合中的未结束任务。实际library搜索集合只选activeRelease非空，task-only记录不会进入该谓词结果。但favorites另有独立、未按查询过滤的展示路径，且Downloads能显示任务，因此不能不加条件地说任何task-only游戏都完全不可见。",
+      "narrowed_summary": "保留本地搜索集合缺少未结束任务；若要断言该游戏在我的游戏页面完全无行，需补充它未收藏的条件。缺口是范围遗漏，不是任务数据丢失或整个App无法管理任务。",
+      "preconditions": [
+        "默认本地玩家有queued/paused等未结束任务，存在其匹配的缓存GameRecord名称，但activeRelease为空。",
+        "若断言页面完全看不到该游戏，应进一步要求favorite=false，且非另一个已安装的同game_id记录。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 231,
+          "end": 253
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 589,
+          "end": 607
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 35,
+          "end": 37
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 9,
+          "end": 18
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 30,
+          "end": 40
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 174,
+          "end": 183
+        },
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 375,
+          "end": 377
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 123,
+          "end": 125
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 293,
+          "end": 303
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 50,
+          "end": 55
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 120,
+          "end": 125
+        },
+        {
+          "file": "docs/engineering/05-data-state.md",
+          "start": 30,
+          "end": 37
+        }
+      ],
+      "counterevidence": [
+        "HallApp248-250仍展示favorite且无activeRelease的游戏，不受libraryQuery过滤；原候选的完全不可见结果需要排除此替代展示。",
+        "HallApp253及589-607保留独立下载中心与任务卡，不能声称任务丢失或没有继续/取消入口。",
+        "P0一个默认本地档案（05-data-state.md31）；没有多玩家owner字段不是本候选的新增缺陷。",
+        "规范允许已安装主卡只展示可用版；本发现不要求把下载中任务伪装为已安装或给普通继续按钮。"
+      ],
+      "limits": [
+        "未执行搜索或构造持久任务；具体任务/缓存/收藏状态为前提。",
+        "只核对本地搜索范围，不扩展成S07整页必须把每个排队任务显示为主卡，也不重审安装有效性判定。"
+      ],
+      "searched": [
+        {
+          "pattern": "CAT-02|未结束任务|本地.*搜索|搜索.*本地",
+          "scope": "docs/product requirements and docs/design/obsidian-portrait/03-screen-specs.md",
+          "result": "细则182/JSON377明确本地包含任务；设计123定义独立范围，297定义S07本地搜索；未发现页面豁免。"
+        },
+        {
+          "pattern": "玩家|player|scope",
+          "scope": "docs/engineering/05-data-state.md and related product/default context",
+          "result": "05-data-state31明确P0一个默认档案，未将多玩家作为必要前提。"
+        }
+      ]
+    },
+    {
+      "local_id": "CAT-02-F3",
+      "disposition": "narrow",
+      "reason": "CAT-02.04说“游标过期允许刷新首段并去重，保留查询与选择”，没有强制自动刷新、特定组件或单独按钮。S02的SearchField重新提交同一query/genre经HallViewModel.refresh默认more=false，HallRepository不用旧cursor请求并替换首段；这是实际已有恢复路径。保留的规范差异是S02不消费错误状态，违反S02“网络失败保留输入与旧结果，明确重试”以及CURSOR_EXPIRED“刷新结果”的恢复提示，不能说首段刷新能力不存在。",
+      "narrowed_summary": "仅保留S02分页失败不显示原因/刷新提示；游标过期后用户仍可通过重新提交同查询手动刷新首段。重复点击加载更多继续旧cursor是有限动作路径，不等于无法恢复。",
+      "preconditions": [
+        "S02保留非空旧结果与next cursor，在加载更多时该cursor/snapshot过期，且该请求仍为当前revision。",
+        "用户停留S02；对继续旧cursor的结论限定于再次按加载更多，而不是重新提交搜索。"
+      ],
+      "code_refs": [
+        {
+          "file": "services/catalog/app.py",
+          "start": 230,
+          "end": 255
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "start": 106,
+          "end": 111
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "start": 149,
+          "end": 153
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 169,
+          "end": 191
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 199,
+          "end": 218
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 57,
+          "end": 68
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 261,
+          "end": 269
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 475,
+          "end": 475
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 217,
+          "end": 229
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 382,
+          "end": 388
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 402,
+          "end": 402
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 125,
+          "end": 129
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 174,
+          "end": 183
+        },
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 380,
+          "end": 381
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 50,
+          "end": 55
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 125,
+          "end": 137
+        },
+        {
+          "file": "docs/engineering/contracts/errors.json",
+          "start": 33,
+          "end": 39
+        },
+        {
+          "file": "docs/engineering/06-services-api.md",
+          "start": 111,
+          "end": 111
+        },
+        {
+          "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+          "start": 21,
+          "end": 21
+        }
+      ],
+      "counterevidence": [
+        "HallApp263/475的搜索箭头和键盘Search都调用同一query/genre的model.refresh；MainActivity68默认more=false。",
+        "HallRepository172将requestCursor初始化null，仅在more分支180取旧cursor，190只在非null时发cursor；200在非more时替换首段，more才distinctBy去重。",
+        "同binding失败保留已有catalog和query/genre；HallApp125-129保留选择/搜索状态。未证明同一页重复或数据损坏。",
+        "发现页221/229与网络恢复页384-388已有明确重试/恢复；服务正确拒绝过期/错范围cursor，OPT-30的快照保护不能被误报为故障。",
+        "错误不进入全局操作提示：refresh独立调用repository.refresh，异常由repository218写catalogueError；全局AlertDialog402消费的是model.notice。"
+      ],
+      "limits": [
+        "未发送HTTP请求或执行过期时序；409及客户端路径是静态条件关系。",
+        "不要求自动翻页恢复，不要求固定文案的独立按钮，也不把所有失败重复加载路径表述为无限无解。",
+        "只保留错误呈现/引导缺口；服务器快照共享、范围绑定和生产并发不在本次反证重新验收。"
+      ],
+      "searched": [
+        {
+          "pattern": "networkError|catalogueError",
+          "scope": "HallApp.kt and HallRepository.kt",
+          "result": "HallApp93读取；221/223/229为discover，384为network-error；search261-269无消费者；repository218仅记字符串错误。"
+        },
+        {
+          "pattern": "CURSOR_EXPIRED|刷新结果|no.results|清除筛选",
+          "scope": "android main Kotlin, services/catalog Python, design state-contracts.json",
+          "result": "服务241/246抛CURSOR_EXPIRED，Android catalogue UI无对应恢复文案；S02有普通搜索提交和raw-empty清除。"
+        }
+      ]
+    },
+    {
+      "local_id": "CAT-02-F4",
+      "disposition": "narrow",
+      "reason": "CAT-02.04要求无结果可清筛选和返回，S02设计129/136及状态契约62要求表达“没有与当前条件相符的内容”。HallApp仅按raw catalogue为空决定Empty，visibleCatalogue为空而raw非空时缺少这一状态。可是全部状态/全部类型chips和全局返回均在S02保留，规范未要求专用固定文案按钮，因此不能把候选扩大为不能清除筛选、不能返回或无任何恢复路径。",
+      "narrowed_summary": "仅保留S02在已加载数据经筛选后无可见项时缺少对应空态说明/引导；手动选择全部状态、全部类型和返回来源的能力已经存在。",
+      "preconditions": [
+        "S02的catalogue非空而visibleCatalogue为空，loading=false。",
+        "确定无本地匹配的窄例：选择installed且本地没有任何activeRelease；若仅是当前分页未命中其他筛选，不推导全目录零结果。"
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 143,
+          "end": 150
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 261,
+          "end": 269
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 476,
+          "end": 477
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 153,
+          "end": 154
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 189,
+          "end": 200
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 224,
+          "end": 224
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 183,
+          "end": 183
+        },
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 380,
+          "end": 381
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 119,
+          "end": 137
+        },
+        {
+          "file": "docs/design/obsidian-portrait/data/state-contracts.json",
+          "start": 58,
+          "end": 72
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 50,
+          "end": 55
+        },
+        {
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 19,
+          "end": 19
+        }
+      ],
+      "counterevidence": [
+        "HallApp265/477可选全部状态，264/476可选全部类型；当原始结果存在时，这些手动恢复不依赖Empty分支。",
+        "HallApp189/200始终提供搜索页返回；原候选已经承认返回，不能再把其列为缺失。",
+        "raw catalogue为空时266已有“暂无搜索结果/清除筛选”；discover224也已处理raw非空而visible空，缺口限定于S02。",
+        "CAT-02.04不指定必须一键或标签恰好为“清除筛选”；不以缺少专用按钮本身定缺陷。"
+      ],
+      "limits": [
+        "没有执行界面或声称全站匹配总数为零；有后续页时只证明当前可见集合为空。",
+        "不扩展审查CAT-03服务端兼容筛选/分页正确性，不断言卡片丢失、查询无法完成或需要新增一级页面。",
+        "未把raw-empty清除按钮是否保留全部筛选/查询的其他细节新增为候选。"
+      ],
+      "searched": [
+        {
+          "pattern": "CAT-02|无结果|空状态|没有与当前条件相符",
+          "scope": "product rules, S02 design and state-contracts.json",
+          "result": "细则183/JSON381规定清除及返回；S02设计129/136及state-contracts62规定当前条件空态。"
+        },
+        {
+          "pattern": "CatalogueFilters|GenreChips|BackHandler|networkError|清除筛选",
+          "scope": "HallApp.kt",
+          "result": "S02持续保留chips264-265，raw-empty266，结果267，load-more268；back189/200和chips476-477已读作为现有恢复反证。"
+        }
+      ]
+    }
+  ],
+  "authority_review": [
+    {
+      "file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+      "start": 3,
+      "end": 21
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "start": 21,
+      "end": 21
+    },
+    {
+      "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+      "start": 17,
+      "end": 21
+    },
+    {
+      "file": "docs/engineering/decisions/0005-client-guardrails-and-cache.md",
+      "start": 1,
+      "end": 21
+    },
+    {
+      "file": "docs/hall/optimization-round-2026-12-02.zh-CN.md",
+      "start": 35,
+      "end": 46
+    },
+    {
+      "file": "docs/hall/completion-round-2026-12-02.zh-CN.md",
+      "start": 25,
+      "end": 28
+    },
+    {
+      "file": "docs/hall/completion-v0.8.0-2026-12-02.zh-CN.md",
+      "start": 33,
+      "end": 37
+    }
+  ],
+  "authority_searches": [
+    {
+      "pattern": "NFKC|本地.*搜索|搜索.*本地|未结束任务|游标|cursor|筛选.*为空|无结果|别名|alias|查询",
+      "scope": "docs/engineering/decisions, -g '*.md'",
+      "result": "0 hits; case-sensitive Chinese/lowercase query. Followed with case-insensitive English search rather than treating this as exhaustive absence."
+    },
+    {
+      "pattern": "NFKC|search|alias|query|cursor|empty|filter|unfinished|local",
+      "scope": "docs/engineering/decisions, rg -ni, -g '*.md'",
+      "result": "Relevant search hits include ADR0005 filters/revisions, ADR0012 readable empty/error, ADR0014 cursor/scope/shared snapshots and ADR0015 search labels. ADR0013 was also read directly for indexed projections/snapshots. No NFKC/task-search waiver found in the actual read ADR0013–0015."
+    }
+  ],
+  "limits": [
+    "Independent specification challenge only; no B-code or other challenge output read. The four candidates were authored by another reviewer.",
+    "Read-only source/specification review; only B-spec.md/json written. No APP-04 record, program, tests, norms, ledger, Git state or other output modified.",
+    "No tests, probes, build, network, browser, USB/adb, VM/WSL/Docker/emulator, keys, private game inputs or player data accessed.",
+    "Source comments and prior completion tables are context/credited controls, not device/deployment acceptance. User-deferred phone/deployment gates remain deferred.",
+    "Read directly cited search/UI/repository/API/projection branches needed to falsify claims; did not re-audit all server visibility/authentication, schema mutation, Compose internals or native runtime callees."
+  ]
+}

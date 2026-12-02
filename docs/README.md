@@ -1,12 +1,14 @@
 # NsA documentation
 
+Latest source review: the [post-v0.8.0 report](hall/post-release-review-v0.8.0-2026-12-02.md) deeply checks **24 requirements / 96 rules** and consolidates **35 follow-ups (OPT-57–91)** after independent code/specification challenges, with triggers, existing controls and acceptance conditions. The other 66 requirements / 264 rules are inventory-only. This review changes no program or acceptance ledger; phone/deployment acceptance remains deferred.
+
 Current source: [all 25 OPT-32–56 follow-ups](hall/completion-v0.8.0-2026-12-02.md), [bilingual operations](hall/operations-v0.8.0-2026-12-02.md), [0.8.0 notes](releases/v0.8.0.md) and [exact execution record](hall/verification/completion-v0.8.0-2026-12-02.json). Android 0.5.0 / code 5; older rounds below retain their own identities. Phone/deployment acceptance remains deferred.
 
 Previous implementation: [OPT-14–31 completion batch](hall/completion-round-2026-12-02.md), [bilingual operations/capture guide](hall/completion-operations-2026-12-02.md), [0.7.0 notes](releases/v0.7.0.md). Device/deployment acceptance remains deferred.
 
 Historical implementation and execution: the [OPT-01–13 batch](hall/optimization-round-2026-12-02.md) and [12-01 execution record](hall/development-round-2026-12-01.md) retain their identities. Actual acceptance status is in the [delivery ledger](hall/delivery-ledger.md).
 
-Latest review: [system review after v0.7.0](hall/post-release-review-v0.7.0-2026-12-02.md), covering 13 requirements / 52 rules, independent challenges and follow-ups continuing at OPT-32. The remaining 77 requirements / 308 rules have not received the same-depth review at that snapshot. The [previous review](hall/post-release-review-2026-12-02.md) and [original optimization review](hall/optimization-review-2026-12-02.md) retain their older scopes; the current candidate remains unaccepted.
+Previous review: [system review after v0.7.0](hall/post-release-review-v0.7.0-2026-12-02.md), covering 13 requirements / 52 rules, independent challenges and follow-ups continuing at OPT-32. The remaining 77 requirements / 308 rules have not received the same-depth review at that snapshot. The [previous review](hall/post-release-review-2026-12-02.md) and [original optimization review](hall/optimization-review-2026-12-02.md) retain their older scopes; the current candidate remains unaccepted.
 
 [简体中文](README.zh-CN.md) · [Project home](../README.md) · [Release notes](releases/v0.8.0.md)
 

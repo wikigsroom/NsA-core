@@ -1,0 +1,765 @@
+{
+  "requirement_id": "APP-03",
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "statement": "首次启动执行轻量能力采集并保留结果；昂贵图形探测以受控任务执行。主界面可先显示，不因探测长时间白屏。",
+  "overall_verdict": "partial",
+  "review_scope": "All four APP-03 rules; first-use collection, Vulkan scheduling, measurement persistence, compatibility invalidation and startup readiness across the UI, transfer and maintenance callers. Public scope is exactly the original MIT 2048/Fifteen modules; private BotW remains experimental.",
+  "rules": [
+    {
+      "rule_id": "APP-03.01",
+      "text": "基础采集只含 API、ABI、内存档位、GPU/驱动能力及页面大小，不收集 IMEI、通讯录或广告标识。",
+      "verdict": "implemented",
+      "confidence": "high",
+      "entry_points": [
+        "MainActivity.onCreate -> HallViewModel.initialize",
+        "HallRepository.capability",
+        "DeviceCapabilities.read",
+        "DeviceCapabilities.nativeProbe"
+      ],
+      "paths_walked": [
+        "HallApplication.repository is lazy; HallViewModel.perform executes repository.initialize on Dispatchers.IO, then initialize:117 calls capability -> DeviceCapabilities.read.",
+        "DeviceCapabilities.read constructs API, first ABI (unknown fallback), page size and RAM bytes; graphics supplies GPU, system-driver digest, Vulkan API and supported features.",
+        "nativeProbe opens only libvulkan.so, creates an instance, reads physical-device properties/features and destroys/closes it. It loads no game slot and creates no logical GPU device.",
+        "Driver digest hashes the driver marker with Build.FINGERPRINT, consistent with ADR 0003's system-driver identity. RAM bytes implement the later minimum-capability contract rather than an unrelated personal identifier.",
+        "S20 displays manufacturer/model and Android release separately; these are not added to the collection payload."
+      ],
+      "searched": [
+        {
+          "pattern": "IMEI|imei|TelephonyManager|READ_PHONE_STATE|READ_CONTACTS|ContactsContract|AdvertisingId|AD_ID",
+          "scope": "android/app/src/main",
+          "result": "0 hits (rg exit 1). The manifest's actual permissions and both Java/native collector bodies were also read."
+        },
+        {
+          "pattern": "DeviceCapabilities|nativeProbe|vkCreateInstance|vkEnumeratePhysicalDevices",
+          "scope": "android, excluding build/.gradle",
+          "result": "Only DeviceCapabilities.kt, bootstrap.c:121-163 and DeviceContractTest references; all relevant collector code read."
+        }
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "start": 11,
+          "end": 32
+        },
+        {
+          "file": "android/app/src/main/cpp/bootstrap.c",
+          "start": 120,
+          "end": 164
+        },
+        {
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "start": 2,
+          "end": 9
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 343,
+          "end": 348
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 43,
+          "end": 57
+        }
+      ],
+      "limits": [
+        "Static source review only at e0de62874c0b531a95901fbffb4ae9bc220d6264; no tests, builds, benchmarks, network calls, browser, emulator, virtualization or device operations were run.",
+        "An implemented verdict records the inspected source property, not accepted Android behavior or physical-device performance.",
+        "This checks the repository's collector and manifest, not independently audited Android/framework/Vulkan-driver internals. Native driver behavior and cost were not measured."
+      ],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "APP-03.02",
+      "text": "读不到某项时标记 unknown，正式兼容判定不把 unknown 当作满足。",
+      "verdict": "implemented",
+      "confidence": "medium",
+      "entry_points": [
+        "DeviceCapabilities.read/nativeProbe failure returns",
+        "HallRepository.localSupport",
+        "HallRepository.grant",
+        "HallRepository.preflightUnderOperationLock/validateInstalledUnderOperationLock",
+        "service evaluateCompatibility/createDownloadSession"
+      ],
+      "paths_walked": [
+        "Missing ABI is the literal unknown. Native library/probe failure returns an empty graphics object; GPU/driver/Vulkan/features remain absent, as permitted for optional fields in the Capability DTO.",
+        "Android meetsMinimum rejects missing or unequal declared page/GPU/driver requirements, missing/too-small RAM, invalid/unknown Vulkan versions and missing required feature members.",
+        "Browse/detail applies localSupport; transfer grants send the current capability context; both installed validation and launch preflight call the same minimum guard.",
+        "Service meets_minimum applies the corresponding checks. compatibility -> evidence_for requires exact APK/version/registry/slot/runtime/driver, nonmissing recorded core capability fields and equal capability scope; absence is not a wildcard.",
+        "createDownloadSession re-evaluates the bound capability context and requires verified status for formal content; internal experimental/unverified consent remains a separate authorized scope.",
+        "Read CapabilityTest, DeviceContractTest, test_capability.py and the exact-scope service test as coverage definitions only."
+      ],
+      "searched": [
+        {
+          "pattern": "\\.initialize\\(|fun initialize|DeviceCapabilities\\.read|fun capability|compatibilityContext\\(|meetsMinimum\\(",
+          "scope": "android/app/src/main/java (*.kt)",
+          "result": "initialize callers: HallViewModel at MainActivity.kt:45, TransferRunner.kt:33, MaintenanceWorker.kt:20; retry UI HallApp.kt:212. DeviceCapabilities.read is delegated through HallRepository.kt:288. Capability admission/context callers at HallRepository.kt:194,224,262,283,290,401,418."
+        },
+        {
+          "pattern": "meets_minimum|evidence_for|capability_scope|capability_context|DeviceCapability|class.*Capabilit",
+          "scope": "services/catalog; services/tests; contracts/openapi.json",
+          "result": "Actual service guard in capability.py:5-22; evidence matching in compatibility.py:12-17,49-72; compatibility/evaluation/download routes in app.py:151-169,266-296. Evidence lookup's related_rows and Record.data also read."
+        },
+        {
+          "pattern": "compatibilityCacheIdentity|invalidateCachedCompatibility|DeviceCapabilities|nativeProbe|probe_state|measured_at|capabilit",
+          "scope": "android/app/src/test; android/app/src/androidTest (*.kt)",
+          "result": "CapabilityTest covers missing/unknown measurements; DeviceContractTest covers packaged wire types; CompatibilityCacheTest covers changed identity/scope. No injected timeout/persistence tests found by these searches."
+        }
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "start": 13,
+          "end": 30
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Capability.kt",
+          "start": 5,
+          "end": 27
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 244,
+          "end": 264
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 283,
+          "end": 291
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 392,
+          "end": 418
+        },
+        {
+          "file": "services/catalog/capability.py",
+          "start": 5,
+          "end": 22
+        },
+        {
+          "file": "services/catalog/compatibility.py",
+          "start": 8,
+          "end": 17
+        },
+        {
+          "file": "services/catalog/compatibility.py",
+          "start": 49,
+          "end": 72
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 151,
+          "end": 169
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 266,
+          "end": 296
+        },
+        {
+          "file": "services/catalog/db.py",
+          "start": 40,
+          "end": 41
+        },
+        {
+          "file": "services/catalog/db.py",
+          "start": 123,
+          "end": 124
+        },
+        {
+          "file": "android/app/src/test/java/org/nsa/hall/CapabilityTest.kt",
+          "start": 8,
+          "end": 23
+        },
+        {
+          "file": "android/app/src/androidTest/java/org/nsa/hall/DeviceContractTest.kt",
+          "start": 11,
+          "end": 27
+        },
+        {
+          "file": "services/tests/test_capability.py",
+          "start": 5,
+          "end": 19
+        },
+        {
+          "file": "services/tests/test_consistent_recovery_round.py",
+          "start": 87,
+          "end": 124
+        }
+      ],
+      "limits": [
+        "Static source review only at e0de62874c0b531a95901fbffb4ae9bc220d6264; no tests, builds, benchmarks, network calls, browser, emulator, virtualization or device operations were run.",
+        "An implemented verdict records the inspected source property, not accepted Android behavior or physical-device performance.",
+        "The verdict treats omitted optional Capability DTO fields as unknown, consistent with the machine schema and ADR 0015's equally undeclared optional measurements. It does not assert that S20 visibly labels every missing GPU/driver field unknown: S20 currently does not show those fields.",
+        "No failure was injected into Os.sysconf/getMemoryInfo and no native fatal fault or indefinitely blocked JNI call was exercised. Those platform outcomes are not certified by the minimum-guard tests.",
+        "Collection persistence/probe-state metadata is separately incomplete under APP-03.04/F2; this verdict does not credit the ephemeral graphics cache as durable storage."
+      ],
+      "finding_ids": []
+    },
+    {
+      "rule_id": "APP-03.03",
+      "text": "耗时 Vulkan 探测在有截止时间的后台任务执行；界面先提供本地库及可操作入口。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": [
+        "MainActivity.onCreate -> HallViewModel.init/initialize/perform",
+        "TransferWorker.doWork -> TransferRunner.run",
+        "TransferJobService.onStartJob -> TransferRunner.run",
+        "MaintenanceWorker.doWork"
+      ],
+      "paths_walked": [
+        "HallViewModel init immediately schedules perform; perform uses Dispatchers.IO. HallRepository.initialize also uses IO and holds initializationLock/operationLock when capability first evaluates the synchronized graphics lazy.",
+        "DeviceCapabilities.read -> graphics -> System.loadLibrary + synchronous nativeProbe. Neither Kotlin collector nor JNI probe has a deadline, cooperative cancellation or a detached completion state.",
+        "initialize sets ready only at line 164, after capability at line 117 and subsequent recovery. HallApp gates bottom navigation, welcome and local-library pages behind ready, rendering a progress/recovery screen until then.",
+        "Ordinary probe failure returns {} and initialization may proceed. Initialization exceptions set initializationError and UI provides retry. A probe call that has not returned reaches neither branch, so it cannot expose a timeout/fallback or release the startup barrier.",
+        "TransferRunner and MaintenanceWorker also await the same initialize path on IO. TransferWorker/TransferJobService cancellation cleanup has a separate 2s timeout, but that cleanup is not a probe deadline and runs only after the awaited call unwinds.",
+        "The first-use UI can render because its thread is free; the issue is absent bounded probe completion and unavailable local actions, not proven main-thread ANR or blank-screen duration."
+      ],
+      "searched": [
+        {
+          "pattern": "withTimeout|withTimeoutOrNull|deadline|timeout|CoroutineScope|launch\\(",
+          "scope": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt; HallRepository.kt; MainActivity.kt; android/app/src/main/cpp/bootstrap.c",
+          "result": "4 hits, all unrelated MainActivity.kt lines 54, 63, 69, 71; no probe/startup deadline. Full bodies of DeviceCapabilities.read/nativeProbe, HallRepository.initialize and HallViewModel.perform were inspected."
+        },
+        {
+          "pattern": "\\.initialize\\(|fun initialize|DeviceCapabilities\\.read|fun capability|compatibilityContext\\(|meetsMinimum\\(",
+          "scope": "android/app/src/main/java (*.kt)",
+          "result": "initialize callers: HallViewModel at MainActivity.kt:45, TransferRunner.kt:33, MaintenanceWorker.kt:20; retry UI HallApp.kt:212. DeviceCapabilities.read is delegated through HallRepository.kt:288. Capability admission/context callers at HallRepository.kt:194,224,262,283,290,401,418."
+        },
+        {
+          "pattern": "DeviceCapabilities|nativeProbe|vkCreateInstance|vkEnumeratePhysicalDevices",
+          "scope": "android, excluding build/.gradle",
+          "result": "Only direct synchronous lazy collector/native path; no alternative capability worker/service or timeout was found."
+        }
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 43,
+          "end": 57
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 89,
+          "end": 107
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 99,
+          "end": 118
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 147,
+          "end": 168
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "start": 11,
+          "end": 31
+        },
+        {
+          "file": "android/app/src/main/cpp/bootstrap.c",
+          "start": 120,
+          "end": 164
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 190,
+          "end": 215
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 30,
+          "end": 41
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferWorker.kt",
+          "start": 15,
+          "end": 39
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt",
+          "start": 33,
+          "end": 66
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt",
+          "start": 14,
+          "end": 29
+        }
+      ],
+      "limits": [
+        "Static source review only at e0de62874c0b531a95901fbffb4ae9bc220d6264; no tests, builds, benchmarks, network calls, browser, emulator, virtualization or device operations were run.",
+        "An implemented verdict records the inspected source property, not accepted Android behavior or physical-device performance.",
+        "No slow or hung Vulkan driver was observed or simulated. The contingent user impact follows from the inspected ordering only; no actual startup seconds, ANR, memory, FPS or task-stop behavior is claimed.",
+        "Android/WorkManager scheduling limits are external and are not treated as an application-controlled deadline for the direct UI startup path."
+      ],
+      "finding_ids": [
+        "APP-03-F1"
+      ]
+    },
+    {
+      "rule_id": "APP-03.04",
+      "text": "记录采集时间和 App/系统版本；系统或驱动改变后重验对应结果，不继承旧可玩标签。",
+      "verdict": "partial",
+      "confidence": "high",
+      "entry_points": [
+        "HallRepository.initialize",
+        "DeviceCapabilities.read",
+        "compatibilityCacheIdentity/invalidateCachedCompatibility",
+        "compatibilityContext",
+        "S20 device page",
+        "opt-in diagnostic/usage consumers"
+      ],
+      "paths_walked": [
+        "Each process starts with an uninitialized graphics lazy; the first read measures GPU properties, while API/ABI/page/RAM are reconstructed on every call. No collector storage or measurement timestamp/version record exists.",
+        "initialize computes and stores only compatibility-cache-identity. When it differs, one Room transaction invalidates game summary/detail and catalogue/snapshot compatibility before restoring and exposing them.",
+        "Identity binds actual APK SHA-256, registry hash, capability values and execution driver bindings; the successful system GPU digest includes Build.FINGERPRINT. OPT-15/38/39 controls are present.",
+        "Service evidence matching also binds actual APK/version/registry/driver/runtime and exact capability scope; a changed measured driver cannot reuse old verified evidence. This review does not report an absence of invalidation.",
+        "Room exposes generic facts but has no capability entity; no app-source writer names measured_at/probe_state or a capability snapshot. Preferences contains only general settings, and S20 directly re-reads current values without capture time.",
+        "compatibilityContext includes app_version_code/app_build_id around a transient capability payload. A server capability record is created only on an online evaluate request and expires after an hour; this cannot preserve an offline first-use capture.",
+        "Opt-in diagnostic ZIPs contain current app version and capability, and opt-in observations store coarse device buckets plus event time. Neither is the default first-use capture record or a measurement timestamp."
+      ],
+      "searched": [
+        {
+          "pattern": "measured_at|probe_state|collected_at|device_capability|device-capability|capability-captured|capability-snapshot",
+          "scope": "android/app/src/main",
+          "result": "0 hits (rg exit 1). DeviceCapabilities.kt was then read in full; Database.kt and Preferences.kt were read, including generic Fact persistence and all preference fields."
+        },
+        {
+          "pattern": "DeviceCapability|DeviceCapabilities|captured_at|collected_at|measured_at|capture.*time|capability.*[Tt]ime|capability.*[Vv]ersion|gpu_driver_digest|gpu_family|nativeProbe|withTimeout|deadline",
+          "scope": "android/app/src/main; docs/engineering/05-data-state.md; contracts/domain.schema.json; contracts/local-records.schema.json; contracts/openapi.json",
+          "result": "Collector/native references, compatibility bindings, opt-in usage buckets, S20 and an opt-in diagnostic report found; the normative device_capability/measured_at/probe_state row exists only in 05-data-state.md:35. No startup measurement snapshot/time/state writer was found. A separate exact metadata search confirmed 0 app-source hits."
+        },
+        {
+          "pattern": "Build\\.VERSION|Build\\.FINGERPRINT|compatibility-cache-identity|\\.put\\(\"capability\"",
+          "scope": "android/app/src/main/java (*.kt)",
+          "result": "Build fingerprint used in driver/cache bindings; startup persists compatibility-cache-identity only. Versioned capability payloads found in compatibilityContext and opt-in diagnostic report, not a durable measurement snapshot."
+        },
+        {
+          "pattern": "compatibilityCacheIdentity|invalidateCachedCompatibility",
+          "scope": "android/app/src/test; android/app/src/androidTest (*.kt)",
+          "result": "CompatibilityCacheTest:15-38 exercises clearing evidence, APK/registry/driver/bindings and RAM/Vulkan/features changes, with order normalization. Read, not rerun."
+        }
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "start": 11,
+          "end": 32
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 116,
+          "end": 146
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 283,
+          "end": 288
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt",
+          "start": 6,
+          "end": 17
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "start": 89,
+          "end": 112
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 9,
+          "end": 26
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 73,
+          "end": 82
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Preferences.kt",
+          "start": 11,
+          "end": 18
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 343,
+          "end": 348
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 691,
+          "end": 700
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt",
+          "start": 49,
+          "end": 75
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 266,
+          "end": 276
+        },
+        {
+          "file": "services/catalog/compatibility.py",
+          "start": 49,
+          "end": 72
+        },
+        {
+          "file": "android/app/src/test/java/org/nsa/hall/CompatibilityCacheTest.kt",
+          "start": 12,
+          "end": 41
+        }
+      ],
+      "limits": [
+        "Static source review only at e0de62874c0b531a95901fbffb4ae9bc220d6264; no tests, builds, benchmarks, network calls, browser, emulator, virtualization or device operations were run.",
+        "An implemented verdict records the inspected source property, not accepted Android behavior or physical-device performance.",
+        "A missing measurement record is not evidence that changed measured GPU/driver conditions retain old playable labels. Source-level invalidation and exact evidence matching are credited.",
+        "No runtime database dump or physical App/OS/driver upgrade was performed. A same-process driver mutation and system changes with no successful GPU measurement were not proven and are not separate findings."
+      ],
+      "finding_ids": [
+        "APP-03-F2"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "local_id": "APP-03-F1",
+      "rule_ids": [
+        "APP-03.03"
+      ],
+      "summary": "Unbounded synchronous Vulkan probing remains on the shared startup-readiness path, so local navigation waits for the probe.",
+      "category": "code_gap",
+      "consequence": "Confirmed source behavior: ready cannot become true until JNI probe returns; local library, welcome entry and root navigation are gated by ready. Trigger: a cold-process Vulkan loader/instance/device-properties call returns slowly or stalls. The displayed recovery/progress screen then remains without local-library actions for that same interval. Actual delay/ANR/white-screen incidence was not measured.",
+      "preconditions": [
+        "Cold process (graphics lazy not yet initialized).",
+        "System Vulkan loader or one of its synchronous calls is slow or does not return; no assumption that ordinary supported devices exhibit this was made."
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "start": 11,
+          "end": 24
+        },
+        {
+          "file": "android/app/src/main/cpp/bootstrap.c",
+          "start": 124,
+          "end": 163
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 99,
+          "end": 118
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 163,
+          "end": 165
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 43,
+          "end": 57
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 190,
+          "end": 215
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 30,
+          "end": 41
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt",
+          "start": 14,
+          "end": 20
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 59,
+          "end": 68
+        },
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 87,
+          "end": 99
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 57,
+          "end": 63
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 302,
+          "end": 305
+        },
+        {
+          "file": "docs/engineering/05-data-state.md",
+          "start": 35,
+          "end": 35
+        }
+      ],
+      "counterevidence": [
+        "Main and repository initialization already use Dispatchers.IO; the UI can draw a progress/error screen. This is not evidence of synchronous UI-thread probing or an observed ANR.",
+        "The native probe avoids a logical GPU device and game runtime, destroys its Vulkan instance, closes the loader, and returns {} on ordinary initialization failure.",
+        "graphics lazy deduplicates the native probe within a process; startup exceptions have an explicit retry route.",
+        "The 2s limits in TransferWorker/TransferJobService apply to cancellation bookkeeping after unwind, not nativeProbe; no outer deadline exists on HallViewModel's direct initialization path.",
+        "OPT-25 welcome scrolling and OPT-50/51 runtime handoff improvements are separate controls and do not change this pre-ready dependency."
+      ],
+      "suggested_fix": "Separate inexpensive capability snapshot/local recovery from expensive graphics probing. Expose safe local browsing while graphics state is pending/unknown; schedule a deduplicated bounded probe, publish a timeout/failure state and retry action, then invalidate/re-evaluate compatibility when new measurements arrive. A deadline must stop waiting for a stuck native call; simply wrapping noncooperative JNI in withTimeout does not establish that property.",
+      "confidence": "high",
+      "probe_needed": "After independent challenge, a harmless injected probe that blocks/finishes late can establish the readiness/action behavior and deadline handling on host-controlled code. Real device startup and driver latency remain deferred; none was tested here."
+    },
+    {
+      "local_id": "APP-03-F2",
+      "rule_ids": [
+        "APP-03.04"
+      ],
+      "summary": "First-use collection has no durable measurement snapshot with capture time and App/OS versions; only an opaque compatibility hash is retained.",
+      "category": "code_gap",
+      "consequence": "Trigger: a fresh offline first launch completes initialization without voluntary diagnostics/usage. Source writes a compatibility hash but no capture data/time/version/probe-state record. On process restart, graphics is probed anew and basic values are reconstructed; S20 has no stored capture/age to show, and recovery cannot distinguish when or under which App/OS the last collection succeeded or failed. This is a metadata/recovery gap, not proof of stale verified admission.",
+      "preconditions": [
+        "Default first-use path, including offline use.",
+        "No voluntary diagnostic report or online service capability context is treated as a substitute for the required local collection record."
+      ],
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "start": 11,
+          "end": 32
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 116,
+          "end": 146
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 283,
+          "end": 288
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 9,
+          "end": 26
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 73,
+          "end": 82
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Preferences.kt",
+          "start": 11,
+          "end": 18
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 343,
+          "end": 348
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 691,
+          "end": 700
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt",
+          "start": 49,
+          "end": 75
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 266,
+          "end": 276
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 59,
+          "end": 68
+        },
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 87,
+          "end": 103
+        },
+        {
+          "file": "docs/engineering/05-data-state.md",
+          "start": 23,
+          "end": 35
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 302,
+          "end": 305
+        }
+      ],
+      "counterevidence": [
+        "The process-lifetime graphics lazy retains successful or empty graphics results in memory; it is not absent altogether.",
+        "The persisted compatibility-cache-identity already binds exact APK, registry, capabilities and driver bindings. Successful GPU digesting incorporates Android Build.FINGERPRINT; identity changes invalidate summaries/detail/catalogue contexts transactionally.",
+        "OPT-15/38 and ADR 0015 exact capability applicability are implemented and prevent a newly measured driver from borrowing old formal evidence. No absence-of-invalidation finding is made.",
+        "compatibilityContext sends App version/build with current measurements, an online service can store that request temporarily, and voluntary diagnostics include current App version/capabilities. These happen conditionally and contain no first-use measured_at/probe_state record."
+      ],
+      "suggested_fix": "Persist a bounded versioned local capability record during first-use collection, containing measured_at, App version/build, OS identity/version, individual known/unknown states and graphics probe state. Recover/display the latest capture, invalidate affected measured fields on App/OS/driver identity change, and retain the existing strict compatibility-cache/evidence invalidation. Keep historical capture metadata separate from permission to reuse playable labels.",
+      "confidence": "high",
+      "probe_needed": "After independent challenge, a focused harmless first-use/restart test can assert a durable record and metadata under offline/default settings, plus changed-identity and failed-probe states. No live player database or physical upgrade is needed for that source-level test."
+    }
+  ],
+  "documents_read": [
+    {
+      "file": "E:/dev/sandbox/游戏移植/AGENTS.md",
+      "sections": "full",
+      "purpose": "Workspace restrictions"
+    },
+    {
+      "file": "AGENTS.md",
+      "sections": "full",
+      "purpose": "Repository rules and hall baseline"
+    },
+    {
+      "file": "CLAUDE.md",
+      "sections": "full",
+      "purpose": "Inherited repository constraints"
+    },
+    {
+      "file": "output/hall/review-v080-2026-12-02/REVIEW_TASK.md",
+      "sections": "full",
+      "purpose": "Assigned read-only review scope"
+    },
+    {
+      "file": "C:/Users/carzy/.codex/skills/spec-to-code-compliance/SKILL.md",
+      "sections": "full",
+      "purpose": "Compliance workflow"
+    },
+    {
+      "file": "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/ANALYSIS_FORMAT.md",
+      "sections": "full",
+      "purpose": "Per-requirement record format"
+    },
+    {
+      "file": "C:/Users/carzy/.codex/skills/spec-to-code-compliance/resources/DOMAIN_NOTES.md",
+      "sections": "full",
+      "purpose": "C/service enforcement mapping"
+    },
+    {
+      "file": "docs/product/README.md",
+      "sections": "baseline/precedence and current scope",
+      "purpose": "Later-decision precedence"
+    },
+    {
+      "file": "docs/engineering/README.md",
+      "sections": "full",
+      "purpose": "Current/old baseline distinction"
+    },
+    {
+      "file": "docs/product/data/requirements.json",
+      "sections": "APP-03 object, lines 85-120",
+      "purpose": "Original statement and all four exact rules"
+    },
+    {
+      "file": "docs/product/产品需求细则.md",
+      "sections": "intro and APP-03, lines 1-70",
+      "purpose": "Normative quotation"
+    },
+    {
+      "file": "docs/product/页面与交互验收规格.md",
+      "sections": "S00 lines 16-27; S20 lines 296-307",
+      "purpose": "First-use and support behavior"
+    },
+    {
+      "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+      "sections": "S00 lines 43-72; S20 lines 695-724",
+      "purpose": "Design flow/error constraints"
+    },
+    {
+      "file": "docs/design/obsidian-portrait/data/state-contracts.json",
+      "sections": "S00 and S20 entries",
+      "purpose": "Page states"
+    },
+    {
+      "file": "docs/engineering/02-android-client.md",
+      "sections": "full",
+      "purpose": "Unknown values, actions, lifecycle/readiness"
+    },
+    {
+      "file": "docs/engineering/05-data-state.md",
+      "sections": "lines 1-55",
+      "purpose": "Capability capture storage/time contracts"
+    },
+    {
+      "file": "docs/engineering/contracts/domain.schema.json",
+      "sections": "Capability lines 454-506",
+      "purpose": "Optional missing measurement representation"
+    },
+    {
+      "file": "docs/engineering/contracts/local-records.schema.json",
+      "sections": "keyword search for capability/measured_at/probe_state only, 0 hits",
+      "purpose": "No alternative capability-record contract found"
+    },
+    {
+      "file": "docs/engineering/decisions/0003-windows-build-and-device-capabilities.md",
+      "sections": "full",
+      "purpose": "System-driver probe/minimum contract"
+    },
+    {
+      "file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+      "sections": "full",
+      "purpose": "Public two-game scope and deferred gates"
+    },
+    {
+      "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+      "sections": "full",
+      "purpose": "Exact APK/evidence and UI controls"
+    },
+    {
+      "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+      "sections": "full",
+      "purpose": "Latest exact capability/handoff rules"
+    },
+    {
+      "file": "docs/hall/optimization-round-2026-12-02.zh-CN.md",
+      "sections": "OPT-01-13 table, lines 24-40",
+      "purpose": "Credit existing repairs"
+    },
+    {
+      "file": "docs/hall/completion-round-2026-12-02.zh-CN.md",
+      "sections": "lines 1-33; related keyword matches",
+      "purpose": "Credit OPT-14-31 controls"
+    },
+    {
+      "file": "docs/hall/completion-v0.8.0-2026-12-02.zh-CN.md",
+      "sections": "lines 1-46; related keyword matches",
+      "purpose": "Credit OPT-32-56, especially 37-41/50-51"
+    },
+    {
+      "file": "docs/hall/requirement-coverage.md",
+      "sections": "APP-03 row line 21",
+      "purpose": "Existing coverage claim is wire types, not timing proof"
+    }
+  ],
+  "unread_or_unverified": [
+    "Static source review only at e0de62874c0b531a95901fbffb4ae9bc220d6264; no tests, builds, benchmarks, network calls, browser, emulator, virtualization or device operations were run.",
+    "An implemented verdict records the inspected source property, not accepted Android behavior or physical-device performance.",
+    "Android framework sysconf/ActivityManager implementations, system Vulkan loader and vendor ICD internals are not in this review; their latency/failure behavior is unverified.",
+    "Initialization's save/install/storage/policy/session recovery internals were not recursively re-audited beyond their call/order around capability/ready. They cannot supply a missing deadline or snapshot before the inspected capability call; their separate recovery correctness is out of APP-03 scope.",
+    "TransferRunner's downstream archive/range/install implementation after initialization was not re-audited; worker/job entry, initialization wait and cancellation wrappers were read.",
+    "The full HTTP framework/router/schema validator and other service endpoints were not re-audited. Actual compatibility/evaluation/download guards, evidence lookup query and payload reader were read.",
+    "No general claim of exhaustive SDK/dependency privacy audit or native memory-safety audit is made.",
+    "S20 explicit per-field unknown wording remains narrower than the machine unknown representation; no independent cosmetic-only finding was raised.",
+    "No ignored historical probes, private game material, player data, keys, acceptance ledgers or other agents' outputs were opened or changed.",
+    "Initial inventory searches used nonexistent app/ and literal Windows docs/hall/optimization* paths and returned path errors; these were corrected to android/ and explicit documentation paths. No absence conclusion rests on those failed searches.",
+    "No test was rerun. Inspected test definitions establish intended coverage only; real G0, new APK, phone timing/durability and deployment gates remain user-deferred."
+  ]
+}

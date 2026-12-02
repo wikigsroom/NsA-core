@@ -1,0 +1,3941 @@
+{
+  "review_schema": 1,
+  "review_date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "recorded_at_utc": "2026-12-02T13:59:53.756627+00:00",
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "review_scope": "90-requirement inventory;24 requirements/96 rules source-deep;66 requirements/264 rules inventory-only",
+  "selected_requirements": [
+    "APP-03",
+    "APP-04",
+    "APP-06",
+    "APP-08",
+    "CAT-02",
+    "CAT-07",
+    "DL-08",
+    "DL-11",
+    "PKG-05",
+    "PKG-09",
+    "RUN-03",
+    "RUN-04",
+    "RUN-09",
+    "SAVE-03",
+    "SAVE-05",
+    "SAVE-06",
+    "UPD-02",
+    "UPD-05",
+    "UPD-06",
+    "OPS-01",
+    "OPS-09",
+    "NFR-03",
+    "NFR-06",
+    "NFR-07"
+  ],
+  "not_deep_checked": [
+    "APP-01",
+    "APP-02",
+    "APP-05",
+    "APP-07",
+    "CAT-01",
+    "CAT-03",
+    "CAT-04",
+    "CAT-05",
+    "CAT-06",
+    "CAT-08",
+    "CAT-09",
+    "CAT-10",
+    "DL-01",
+    "DL-02",
+    "DL-03",
+    "DL-04",
+    "DL-05",
+    "DL-06",
+    "DL-07",
+    "DL-09",
+    "DL-10",
+    "DL-12",
+    "DL-13",
+    "DL-14",
+    "DL-15",
+    "PKG-01",
+    "PKG-02",
+    "PKG-03",
+    "PKG-04",
+    "PKG-06",
+    "PKG-07",
+    "PKG-08",
+    "RUN-01",
+    "RUN-02",
+    "RUN-05",
+    "RUN-06",
+    "RUN-07",
+    "RUN-08",
+    "RUN-10",
+    "RUN-11",
+    "RUN-12",
+    "SAVE-01",
+    "SAVE-02",
+    "SAVE-04",
+    "SAVE-07",
+    "SAVE-08",
+    "UPD-01",
+    "UPD-03",
+    "UPD-04",
+    "UPD-07",
+    "UPD-08",
+    "OPS-02",
+    "OPS-03",
+    "OPS-04",
+    "OPS-05",
+    "OPS-06",
+    "OPS-07",
+    "OPS-08",
+    "OPS-10",
+    "NFR-01",
+    "NFR-02",
+    "NFR-04",
+    "NFR-05",
+    "NFR-08",
+    "NFR-09",
+    "NFR-10"
+  ],
+  "raw_candidates": 46,
+  "consolidated_follow_ups": 35,
+  "priority_counts": {
+    "P1": 2,
+    "P2": 27,
+    "P3": 6
+  },
+  "category_counts": {
+    "code_gap": 24,
+    "conditional_risk": 8,
+    "optimization": 3
+  },
+  "items": [
+    {
+      "local_ids": [
+        "NFR-06-F1"
+      ],
+      "priority": "P1",
+      "category": "code_gap",
+      "zh": [
+        "阻断恢复必须使用阻断后新登记的适用证据",
+        "有权限的操作员可先取消选择旧证据，再阻断，随后把同一旧记录重新选作恢复证据；当前仅比较阻断时已关联的证据ID。",
+        "同时校验记录创建时间或阻断代次、适用身份与恢复审核；API和独立签名器采用同一规则。",
+        "以旧证据未关联/已关联、阻断前后登记、身份不匹配和独立审核构造回归；阻断前旧记录均不能满足新证据要求。",
+        "现有权限、独立审核、精确身份、内容权利和签名保护仍有效；未执行变更状态或签名实验，不是匿名发布漏洞。"
+      ],
+      "en": [
+        "Require newly recorded applicable evidence after a block",
+        "An authorized operator can deselect old evidence before blocking, then reselect the same old row for restoration; the current baseline compares only IDs linked at block time.",
+        "Check record creation or block generation as well as applicability and independent review, with the same rule in the API and signer.",
+        "Cover linked/unlinked old evidence, pre/post-block creation, identity mismatch and independent review; pre-block records must never satisfy the freshness rule.",
+        "Existing permissions, independent review, exact identity, rights and signing controls still apply. No state-changing or signing experiment ran; this is not anonymous publication."
+      ],
+      "id": "OPT-57",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "NFR-06-F1": [
+          {
+            "file": "C-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "C-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "services/catalog/app.py",
+          "start": 609,
+          "end": 626
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 637,
+          "end": 655
+        },
+        {
+          "file": "services/catalog/approvals.py",
+          "start": 43,
+          "end": 70
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 48,
+          "end": 61
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 5,
+          "end": 5
+        },
+        {
+          "file": "docs/hall/operations-v0.8.0-2026-12-02.md",
+          "start": 39,
+          "end": 44
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "UPD-06-F1"
+      ],
+      "priority": "P1",
+      "category": "code_gap",
+      "zh": [
+        "普通下架不得解除严重阻断",
+        "有游戏范围权限的oncall等角色可把blocked改为unlisted；新签名策略的更高代次可替换客户端阻断状态，让已安装可信内容恢复启动。",
+        "将严重阻断独立持久化，或使该转换执行同等的新证据/独立批准；API、策略签名器及客户端采用一致规则。",
+        "覆盖oncall/publisher下架已阻断发行、较高策略代次同步及已有安装启动；缺恢复批准时保持阻断，正常下架仍只影响规定范围。",
+        "需有效运营凭据、项目范围、当前修订、可信新策略同步及其他启动条件；新下载/清单仍受可见性和审批保护，未执行变更或签名实验。"
+      ],
+      "en": [
+        "Ordinary unlisting must not clear a severe block",
+        "A scoped oncall or other permitted operator can change blocked to unlisted; a higher signed policy epoch can replace the client block and allow already-installed trusted content to start.",
+        "Persist severe blocks separately or require the same fresh evidence/independent approval for this transition; align the API, policy signer and client.",
+        "Cover oncall/publisher unlisting a blocked release, higher-epoch sync and installed launch; keep blocking without restoration approval while preserving normal unlisting semantics.",
+        "Requires valid scoped credentials, current revision, trusted applicable policy sync and other launch conditions. New downloads/manifests remain gated; no mutation or signing experiment ran."
+      ],
+      "id": "OPT-58",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "UPD-06-F1": [
+          {
+            "file": "EI-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "EI-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "services/catalog/app.py",
+          "start": 637,
+          "end": 655
+        },
+        {
+          "file": "services/catalog/auth.py",
+          "start": 23,
+          "end": 29
+        },
+        {
+          "file": "services/catalog/db.py",
+          "start": 98,
+          "end": 108
+        },
+        {
+          "file": "services/signing/main.py",
+          "start": 143,
+          "end": 160
+        },
+        {
+          "file": "services/catalog/policy.py",
+          "start": 36,
+          "end": 62
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/PolicyState.kt",
+          "start": 22,
+          "end": 33
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 378,
+          "end": 389
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 1123,
+          "end": 1126
+        },
+        {
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 5,
+          "end": 5
+        },
+        {
+          "file": "docs/engineering/contracts/openapi.json",
+          "start": 1997,
+          "end": 2001
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "APP-03-F1"
+      ],
+      "priority": "P2",
+      "category": "conditional_risk",
+      "zh": [
+        "首启图形探测与本地入口等待解耦",
+        "冷进程首次Vulkan探测若迟迟不返回，全局ready持续等待，本地游戏库入口也需等待。",
+        "为能力探测增加可结束的等待状态、重试和降级展示，并与必须先完成的安装/存档/会话恢复门槛分开。",
+        "用受控慢探测和不返回探测替身验证本地入口及提示可操作；必要恢复未完成时仍禁止不安全动作。",
+        "探测已经在后台执行，主线程及进度界面存在；未测得ANR、白屏或实际探测延迟。"
+      ],
+      "en": [
+        "Separate slow startup capability probing from local navigation",
+        "If the first Vulkan probe in a cold process does not return, global readiness and local-library actions keep waiting.",
+        "Provide bounded wait, retry and degraded capability states while preserving mandatory installation, save and session recovery gates.",
+        "Use controlled slow/nonreturning probe substitutes to verify usable navigation and feedback; unsafe actions must remain blocked until required recovery completes.",
+        "The probe already runs off the main thread and progress UI exists. No ANR, blank screen or real probe latency was measured."
+      ],
+      "id": "OPT-59",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "APP-03-F1": [
+          {
+            "file": "A-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "A-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "start": 11,
+          "end": 24
+        },
+        {
+          "file": "android/app/src/main/cpp/bootstrap.c",
+          "start": 124,
+          "end": 163
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 99,
+          "end": 118
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 163,
+          "end": 165
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 43,
+          "end": 57
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 190,
+          "end": 215
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 30,
+          "end": 41
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/MaintenanceWorker.kt",
+          "start": 14,
+          "end": 20
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 59,
+          "end": 68
+        },
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 87,
+          "end": 99
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 57,
+          "end": 63
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 302,
+          "end": 305
+        },
+        {
+          "file": "docs/engineering/05-data-state.md",
+          "start": 35,
+          "end": 35
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "APP-03-F2"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "保存最小可恢复的能力探测记录",
+        "默认离线首启只保留不透明兼容性摘要，缺少最近采集时间、App/系统版本及探测状态的可恢复记录。",
+        "持久化最小能力摘要、身份和采集时间，设置页展示新旧与未知状态；保留现有精确匹配及失效规则。",
+        "离线首启、进程重建、App/系统变化及探测失败后能正确显示记录时间和未知状态。",
+        "不要求保存完整原始JNI数据；当前适配证据身份匹配及缓存失效机制已经存在。"
+      ],
+      "en": [
+        "Persist a minimal recoverable capability snapshot",
+        "Default offline first use retains an opaque compatibility digest without a recoverable capture time, App/OS identity and probe state.",
+        "Persist a minimal snapshot with identity and capture time, expose its age/unknown state, and preserve current exact matching and invalidation.",
+        "Verify offline first use, process recreation, App/OS changes and failed probes show the correct capture time and unknown state.",
+        "Full raw JNI output is not required; exact compatibility matching and invalidation already exist."
+      ],
+      "id": "OPT-60",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "APP-03-F2": [
+          {
+            "file": "A-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "A-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+          "start": 11,
+          "end": 32
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 116,
+          "end": 146
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 283,
+          "end": 288
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 9,
+          "end": 26
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 73,
+          "end": 82
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Preferences.kt",
+          "start": 11,
+          "end": 18
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 343,
+          "end": 348
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 691,
+          "end": 700
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt",
+          "start": 49,
+          "end": 75
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 266,
+          "end": 276
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 59,
+          "end": 68
+        },
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 87,
+          "end": 103
+        },
+        {
+          "file": "docs/engineering/05-data-state.md",
+          "start": 23,
+          "end": 35
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 302,
+          "end": 305
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "APP-04-F1",
+        "APP-04-F2"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "补全任务通知说明与真实状态",
+        "首次正常下载/更新确认缺少通知用途说明；S25在API31/32固定显示允许，全部版本未展示下载渠道状态。",
+        "在任务确认解释通知用途，按系统全局/权限与下载渠道实际状态展示并在返回设置后刷新。",
+        "覆盖API31/32全局关闭、API33+拒绝及渠道关闭；拒绝通知仍可下载。",
+        "API33+已读取真实运行权限；不能把自动弹出权限或强制授权作为下载前提。"
+      ],
+      "en": [
+        "Explain task notifications and report their actual availability",
+        "Normal first download/update confirmation omits notification purpose; S25 always reports allowed on API31/32 and omits the downloads channel on every supported version.",
+        "Explain purpose at task confirmation and display refreshed global/permission and downloads-channel facts.",
+        "Cover API31/32 global disable, API33+ denial and channel disable; downloads remain available after denial.",
+        "API33+ already reads its real runtime grant. Automatic prompting or mandatory consent is not the requirement."
+      ],
+      "id": "OPT-61",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "APP-04-F1": [
+          {
+            "file": "A-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "A-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ],
+        "APP-04-F2": [
+          {
+            "file": "A-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "A-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 283,
+          "end": 286
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 416,
+          "end": 422
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 293,
+          "end": 310
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 152,
+          "end": 152
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 338,
+          "end": 342
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 367,
+          "end": 372
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/HallApplication.kt",
+          "start": 16,
+          "end": 20
+        },
+        {
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "start": 6,
+          "end": 6
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 75,
+          "end": 84
+        },
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 123,
+          "end": 141
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 372,
+          "end": 375
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 84,
+          "end": 84
+        },
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 139,
+          "end": 141
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 864,
+          "end": 879
+        },
+        {
+          "file": "docs/engineering/02-android-client.md",
+          "start": 50,
+          "end": 52
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "CAT-02-F1"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "统一搜索归一化和别名匹配",
+        "查询及数据库搜索投影未做明确要求的NFKC，本地名称查询也不去首尾空白或匹配已登记别名。",
+        "共用NFKC/空白/大小写规则，更新在线查询、本地查询及持久化搜索投影，并安排投影重建或迁移。",
+        "全半角/兼容字符、别名、首尾空白及ASCII对照同时覆盖旧投影升级。",
+        "在线普通大小写及trim、别名维护已存在；只读投影样例确认归一化差异，未做端到端UI请求。"
+      ],
+      "en": [
+        "Unify search normalization and alias matching",
+        "Queries and stored search projections omit required NFKC; local name search also omits trimming and registered aliases.",
+        "Share NFKC/whitespace/case rules across online and local search, and rebuild or migrate stored projections.",
+        "Cover width/compatibility characters, aliases, surrounding whitespace, an ASCII control and projection upgrades.",
+        "Online ordinary case handling, trimming and alias maintenance already exist. Read-only projection samples confirm the mismatch, not end-to-end UI behavior."
+      ],
+      "id": "OPT-62",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "CAT-02-F1": [
+          {
+            "file": "B-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "B-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "services/catalog/app.py",
+          "start": 224,
+          "end": 228
+        },
+        {
+          "file": "services/catalog/db.py",
+          "start": 130,
+          "end": 142
+        },
+        {
+          "file": "services/catalog/catalogue_query.py",
+          "start": 40,
+          "end": 40
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 232,
+          "end": 238
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 368,
+          "end": 369
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 180,
+          "end": 180
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 123,
+          "end": 125
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "CAT-02-F2",
+        "CAT-07-F2",
+        "UPD-02-F1"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "统一本地版本、任务信息与入口",
+        "未安装且未收藏的未完成任务不在本地搜索集合；旧版可继续、新版正在准备时，卡片/详情缺少两者的分离呈现。 S26旧版继续缺少自身版本/大小，同名任务历史缺目标版本说明；任务字节本身已有真实绑定。",
+        "合并安装、收藏和未完成任务投影；分别展示旧版继续入口与新版真实进度，并指向已有任务。 从不可变清单明确旧版版本/大小及任务目标版本，保留现有真实进度。",
+        "离线重建后可搜排队/暂停/可恢复失败任务；旧新版共存时操作与进度绑定各自身份，且不创建重复任务。 更新页旧版事实及历史任务目标清楚，不要求重复全部历史归档成本。",
+        "下载中心和已有详情/收藏入口仍可管理任务；不表示数据丢失或旧版不能继续。"
+      ],
+      "en": [
+        "Unify local version/task facts and navigation",
+        "Uninstalled, unfavorited unfinished tasks are absent from local search; cards/detail do not fully separate an available old release from a new release being prepared. S26 omits the old continue target version/size; same-name task history omits target version labels, while actual task bytes remain correctly bound.",
+        "Merge installed, favorite and unfinished-task projections; show old-release continuation separately from actual new-task progress and link to the existing task. Label old version/size and task target version from immutable manifests, retaining actual task progress.",
+        "After offline recreation, search queued/paused/recoverable-failed tasks; old/new actions and progress retain their own identity without duplicate task creation. Old update facts and historical task targets are clear without duplicating every historical archive cost.",
+        "The download center and existing detail/favorite routes still manage tasks; this is not data loss or proof the old release cannot continue."
+      ],
+      "id": "OPT-63",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "CAT-02-F2": [
+          {
+            "file": "B-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "B-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ],
+        "CAT-07-F2": [
+          {
+            "file": "D-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "D-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ],
+        "UPD-02-F1": [
+          {
+            "file": "EI-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "EI-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 231,
+          "end": 253
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 35,
+          "end": 37
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 30,
+          "end": 40
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 231,
+          "end": 250
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 270,
+          "end": 286
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 589,
+          "end": 654
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 270,
+          "end": 304
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 589,
+          "end": 616
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 633,
+          "end": 653
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 376,
+          "end": 377
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 182,
+          "end": 182
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 123,
+          "end": 123
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 50,
+          "end": 53
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 262,
+          "end": 263
+        },
+        {
+          "file": "docs/engineering/02-android-client.md",
+          "start": 13,
+          "end": 18
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 291,
+          "end": 311
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 1062,
+          "end": 1062
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 894,
+          "end": 911
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "CAT-02-F3",
+        "CAT-02-F4"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "明确搜索错误和筛选空态",
+        "S02不展示分页错误/游标过期刷新提示；原始结果非空而当前筛选无匹配时缺少对应说明。",
+        "以当前可见结果呈现空态，展示分页错误和重新刷新入口，保留查询及筛选上下文。",
+        "覆盖过期游标、分页断网、全部结果被筛除；重试不混合快照或重复条目。",
+        "同查询重新提交已能刷新首段，全部状态/类型和返回均可用，不是无法恢复。"
+      ],
+      "en": [
+        "Make search errors and filtered-empty states explicit",
+        "S02 omits pagination/cursor-expiry feedback and an empty-state explanation when filtering hides all loaded results.",
+        "Render emptiness from visible results, show pagination errors and a fresh-query action, preserving query/filter context.",
+        "Cover expired cursors, pagination network failure and fully filtered results without mixing snapshots or duplicating rows.",
+        "Resubmitting the same query already refreshes page one; all-status/type and back controls remain available."
+      ],
+      "id": "OPT-64",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "CAT-02-F3": [
+          {
+            "file": "B-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "B-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ],
+        "CAT-02-F4": [
+          {
+            "file": "B-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "B-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "services/catalog/app.py",
+          "start": 230,
+          "end": 255
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "start": 106,
+          "end": 111
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "start": 149,
+          "end": 153
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 175,
+          "end": 218
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 261,
+          "end": 269
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 143,
+          "end": 150
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 476,
+          "end": 477
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 380,
+          "end": 381
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 183,
+          "end": 183
+        },
+        {
+          "file": "docs/engineering/contracts/errors.json",
+          "start": 33,
+          "end": 39
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 131,
+          "end": 137
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 129,
+          "end": 137
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "NFR-06-F2"
+      ],
+      "priority": "P2",
+      "category": "conditional_risk",
+      "zh": [
+        "角色管理支持不透明身份标识",
+        "身份提供方若签发含斜杠的subject，常规解码ASGI路径下现有单段角色路由无法表示它。",
+        "使用请求体或等价无损身份定位协议，并对真实身份提供方和入口代理验证；保持权限和审计。",
+        "覆盖含斜杠、冒号、大写及百分号的subject；鉴权/操作/审计均使用同一精确身份。",
+        "只读路由匹配确认斜杠条件；未请求管理端点，未验证实际提供方/代理，也不是权限提升。"
+      ],
+      "en": [
+        "Represent opaque identities in role management",
+        "If an issuer emits slash-bearing subjects, ordinary decoded ASGI paths cannot represent them through the current single-segment role routes.",
+        "Use a request body or equivalent lossless identity protocol and verify the actual issuer/ingress while preserving permissions and audit.",
+        "Cover slash, colon, uppercase and percent characters with one exact identity across authentication, management and audit.",
+        "Read-only route matching confirms the slash condition. No admin endpoint, real issuer or proxy was exercised; this is not privilege escalation."
+      ],
+      "id": "OPT-65",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "NFR-06-F2": [
+          {
+            "file": "C-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "C-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "services/catalog/auth.py",
+          "start": 73,
+          "end": 80
+        },
+        {
+          "file": "services/admin/app.js",
+          "start": 26,
+          "end": 26
+        },
+        {
+          "file": "services/admin/app.js",
+          "start": 53,
+          "end": 53
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 429,
+          "end": 444
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 793,
+          "end": 796
+        },
+        {
+          "file": "devtools/hall_ops.py",
+          "start": 76,
+          "end": 101
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/engineering/06-services-api.md",
+          "start": 22,
+          "end": 29
+        },
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "start": 9,
+          "end": 14
+        },
+        {
+          "file": "docs/engineering/contracts/extensions-v1.1.json",
+          "start": 183,
+          "end": 274
+        },
+        {
+          "file": "docs/engineering/contracts/openapi.json",
+          "start": 2139,
+          "end": 2184
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "SAVE-05-F1"
+      ],
+      "priority": "P2",
+      "category": "conditional_risk",
+      "zh": [
+        "回滚补偿后重新取得启动身份",
+        "已初始化进程若仍有特定残留回滚日志，本次成功补偿可能改变激活版本/存档组，但启动使用补偿前捕获的选择。",
+        "恢复完成后在同一受保护边界重新读取并核对激活版本、存档组和启动上下文；先验证残留故障的可达性。",
+        "受控构造可达的残留状态，确认补偿后会话身份与实际激活/存档组一致；失败时拒绝启动。",
+        "冷启动先恢复、普通路径及恢复失败阻断已存在；特定故障组合可达性、运行不兼容和数据损失未验证。"
+      ],
+      "en": [
+        "Refresh launch identity after rollback compensation",
+        "In a specific residual rollback state in an initialized process, successful compensation can change the active release/save group while launch retains the earlier selection.",
+        "After recovery, reread and validate active release, save group and launch context under the protected boundary; first establish fault-state reachability.",
+        "Construct a reachable controlled residual state and verify post-compensation session identity matches active resources/save group; fail closed otherwise.",
+        "Cold initialization recovers first, ordinary paths are protected and failed recovery blocks launch. Fault reachability, incompatibility and data loss remain unverified."
+      ],
+      "id": "OPT-66",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "SAVE-05-F1": [
+          {
+            "file": "C-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "C-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 178,
+          "end": 188
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 198,
+          "end": 215
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveSwap.kt",
+          "start": 51,
+          "end": 68
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "start": 29,
+          "end": 41
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 384,
+          "end": 390
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 977,
+          "end": 978
+        },
+        {
+          "file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md",
+          "start": 9,
+          "end": 9
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "CAT-07-F1"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "修复重入返回同一精确目标的既有任务",
+        "从修复页重复请求同一目标重新下载时返回通用已有任务错误，而未定位到原任务。",
+        "在同一游戏/发行/清单目标一致时复用并打开既有task_id；不同目标冲突保持拒绝。",
+        "对同一目标反复点修复/下载、重建页面后重入，始终取得同一任务；不同目标不覆盖原任务。",
+        "正常详情已能复用任务；唯一owner、代次和事务已防止重复资源写入。"
+      ],
+      "en": [
+        "Return the existing task on same-target repair reentry",
+        "Repeating redownload for the same exact target from repair returns a generic existing-task error instead of focusing the original task.",
+        "Reuse and open the existing task_id for the same game/release/manifest; retain rejection for conflicting targets.",
+        "Repeated repair/download and page recreation resolve to one task; a different target cannot overwrite it.",
+        "Normal detail already reuses tasks; owner uniqueness, generations and transactions prevent duplicate resource writes."
+      ],
+      "id": "OPT-67",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "CAT-07-F1": [
+          {
+            "file": "D-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "D-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 390,
+          "end": 396
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 416,
+          "end": 422
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 293,
+          "end": 310
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 261,
+          "end": 261
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 78,
+          "end": 81
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "DL-08-F1",
+        "SAVE-03-F2",
+        "SAVE-06-F2"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "统一清理容量预览与实际结果回执",
+        "取消/资源/存档清理失败缺少具体部分结果，五类维护缺按动作容量预览；S14忽略delete=false仍可报成功，旧cache目标不能当作当前交换/传输清理。",
+        "按受控对象生成可回收计划，执行时重查引用和租约，记录实际删除/残留及未知量并刷新可用空间；失败必须可见，保留受保护临时材料。",
+        "覆盖预览取消、部分删除/同步失败、重启重试及S14返回false；不虚报释放量，不清空save-exchange/transfers或仍有引用的日志/唯一旧副本。",
+        "已有真实StatFs、部分回收结果、取消意图、引用保护及OPT-49日志回执；资源/存档已检查返回值，不声称这些路径当前伪报成功或数字释放量。"
+      ],
+      "en": [
+        "Unify cleanup capacity previews and factual receipts",
+        "Cancellation/resource/save failures lack detailed partial results and five maintenance actions lack byte previews; S14 can report success after delete=false, and legacy cache targets are not current exchange/transfer cleanup.",
+        "Plan recyclable owned objects, recheck references/leases at execution and record actual deleted/residual/unknown amounts with refreshed capacity; expose failure and preserve protected temporary material.",
+        "Cover cancelled previews, partial deletion/sync failure, restart/retry and S14 false results; never claim unconfirmed freed space or clear save-exchange/transfers, referenced journals or unique old copies.",
+        "Real StatFs, some reclamation results, cancellation intent, reference guards and OPT-49 log receipts exist. Resource/save paths check deletion results; no current false-success or numeric-freed-total claim is made for those paths."
+      ],
+      "id": "OPT-68",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "DL-08-F1": [
+          {
+            "file": "D-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "D-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ],
+        "SAVE-03-F2": [
+          {
+            "file": "H-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "H-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ],
+        "SAVE-06-F2": [
+          {
+            "file": "H-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "H-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 247,
+          "end": 257
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 266,
+          "end": 316
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 63,
+          "end": 65
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 11,
+          "end": 18
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 429,
+          "end": 442
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 470,
+          "end": 479
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 57,
+          "end": 57
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 307,
+          "end": 312
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 414,
+          "end": 423
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 423,
+          "end": 478
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "start": 21,
+          "end": 22
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 441,
+          "end": 441
+        },
+        {
+          "file": "docs/engineering/04-transfer-install-save.md",
+          "start": 90,
+          "end": 90
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 947,
+          "end": 947
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 1034,
+          "end": 1034
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 993,
+          "end": 993
+        },
+        {
+          "file": "docs/engineering/05-data-state.md",
+          "start": 119,
+          "end": 123
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 1024,
+          "end": 1034
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "DL-08-F2"
+      ],
+      "priority": "P2",
+      "category": "conditional_risk",
+      "zh": [
+        "旧格式升级清理保护跨日志的目录引用",
+        "旧版双schema-1 VERIFIED日志共享完整候选目录；升级保留暂停owner并取消重复项时，后者可删除前者仍引用的候选。",
+        "迁移与取消对规范化暂存身份进行跨日志引用核对；有存续引用时保留目录，安全协调后才回收。",
+        "以已查到的旧版生产格式构造双日志升级夹具，验证暂停原任务可恢复、重复取消不删共享候选；新schema-2任务保持隔离。",
+        "只保留历史兼容条件风险；实际发生及公开双原创APK适用性未验证，不涉及已安装资源或存档丢失。"
+      ],
+      "en": [
+        "Protect cross-journal references during legacy cleanup",
+        "Two legacy schema-1 VERIFIED journals can share one complete candidate; upgrade keeps a paused owner but cancellation of the duplicate can delete its referenced stage.",
+        "Check cross-journal references to canonical stage identity during migration/cancellation; retain any live reference until safely coordinated.",
+        "Use the traced historical producer format for a dual-journal upgrade fixture; preserve paused-owner recovery and schema-2 isolation.",
+        "This is a legacy compatibility risk. Actual occurrence and public dual-original APK applicability remain unverified; no installed-resource or save loss is established."
+      ],
+      "id": "OPT-69",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "DL-08-F2": [
+          {
+            "file": "D-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "D-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 48,
+          "end": 62
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 230,
+          "end": 254
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 266,
+          "end": 274
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 88,
+          "end": 93
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 433,
+          "end": 440
+        },
+        {
+          "file": "docs/engineering/decisions/0008-transfer-ownership-and-install-recovery.md",
+          "start": 23,
+          "end": 23
+        },
+        {
+          "file": "docs/engineering/04-transfer-install-save.md",
+          "start": 70,
+          "end": 70
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "DL-11-F1"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "流量授权保留玩家主动暂停意图",
+        "暂停任务仍保留移动授权阻塞时，点击仅写为允许本任务使用移动网络的动作会同时把暂停改为排队。",
+        "分开授权与运行意图；保留暂停，或明确提供允许并继续的合并选择。",
+        "覆盖网络等待后暂停、重建、授权及后台通知旧动作；仅授权不自动清除暂停，明确继续才运行。",
+        "已有本次明确流量授权及持久任务；不是未授权流量泄露。"
+      ],
+      "en": [
+        "Preserve manual pause when granting cellular consent",
+        "For a paused task retaining a cellular blocker, the allow-cellular action also changes pause into queued execution.",
+        "Separate consent from run intent; preserve pause or explicitly offer a combined allow-and-resume choice.",
+        "Cover network wait followed by pause, recreation, consent and stale notification actions; consent alone preserves pause and explicit resume runs.",
+        "Task-specific explicit consent and durable tasks already exist; this is not unauthorized cellular traffic."
+      ],
+      "id": "OPT-70",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "DL-11-F1": [
+          {
+            "file": "EI-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "EI-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt",
+          "start": 103,
+          "end": 113
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+          "start": 97,
+          "end": 119
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+          "start": 45,
+          "end": 48
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 647,
+          "end": 650
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 322,
+          "end": 335
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 489,
+          "end": 489
+        },
+        {
+          "file": "docs/engineering/05-data-state.md",
+          "start": 99,
+          "end": 99
+        },
+        {
+          "file": "docs/engineering/contracts/state-machines.json",
+          "start": 424,
+          "end": 426
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "PKG-05-F1"
+      ],
+      "priority": "P2",
+      "category": "conditional_risk",
+      "zh": [
+        "提交前复核剩余空间预算",
+        "最后文件校验后或有效候选恢复提交前，若可用空间下降，提交路径未复核完整剩余开销和约定安全余量。",
+        "共用按阶段计算的提交前准入；扣除可信已分配归档/资源/索引，仅计算剩余工作、更新备份及余量，空间不足保留有效候选等待。",
+        "覆盖最后校验后空间下降、无存档/备份未变化及VERIFIED/DIRECTORY_PUBLISHED恢复；不重复计算已落盘资源。",
+        "已有64位预算、StatFs、逐文件检查、备份检查和失败恢复；未观察空间耗尽、部分激活或数据损失。"
+      ],
+      "en": [
+        "Recheck remaining storage budget before commit",
+        "If free space drops after the final entry check or before a valid candidate resumes commit, the commit path does not recheck all remaining overhead and required reserve.",
+        "Share phase-aware admission, credit trusted allocated archive/resources/indexes and count only remaining work, fresh backup and reserve; preserve valid candidates while waiting.",
+        "Cover a late capacity drop, absent/unchanged saves and VERIFIED/DIRECTORY_PUBLISHED recovery without recounting allocated data.",
+        "64-bit budgets, StatFs, per-entry/backup checks and failure recovery exist; no ENOSPC, partial activation or data loss was observed."
+      ],
+      "id": "OPT-71",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "PKG-05-F1": [
+          {
+            "file": "EI-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "EI-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 90,
+          "end": 113
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 167,
+          "end": 216
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt",
+          "start": 26,
+          "end": 48
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "start": 86,
+          "end": 96
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 1467,
+          "end": 1471
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 628,
+          "end": 634
+        },
+        {
+          "file": "docs/engineering/04-transfer-install-save.md",
+          "start": 36,
+          "end": 45
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "PKG-09-F1"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "启动快验覆盖2048关键规则配置",
+        "安装后2048的rules.tsv发生等长有效变更时，快验仍可通过，原创模块随后读取改变的规则。",
+        "校验已确认关键启动规则的签名索引摘要；其他模块按各自声明核对，大资源保留按需完整校验。",
+        "隔离副本等长更改2048规则，启动前拒绝并说明修复；合法规则正常启动。",
+        "只保留当前核对的2048规则资源，需要安装后本地损坏；完整安装/修复和运行库校验已存在，不是坏签名包获准安装。"
+      ],
+      "en": [
+        "Include critical 2048 rules in quick preflight",
+        "After installation, a same-size valid change to 2048 rules.tsv can pass quick checks and then change rules read by the module.",
+        "Hash the confirmed critical startup rules against signed indexes; assess other modules against their declarations and retain appropriate on-demand full checks for large assets.",
+        "Change 2048 rules to valid same-size content in an isolated copy; reject before launch with repair guidance while valid rules start.",
+        "Limited to the reviewed 2048 rule resource and post-install local corruption. Full install/repair and runtime-library checks exist; an invalid signed package is not admitted."
+      ],
+      "id": "OPT-72",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "PKG-09-F1": [
+          {
+            "file": "EI-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "EI-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+          "start": 28,
+          "end": 34
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 409,
+          "end": 421
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 232,
+          "end": 253
+        },
+        {
+          "file": "content_tools/package.py",
+          "start": 52,
+          "end": 63
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 692,
+          "end": 700
+        },
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 1635,
+          "end": 1640
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "PKG-09-F2"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "启动发现损坏后持久进入待修复状态",
+        "初始化之后关键文件或READY消失时，本次启动会拒绝，但安装仍显示ready并继续提供相同开始动作。",
+        "在操作锁内持久降级明确的完整性失败，并提供修复入口；网络、策略、空间和取消错误不得误标为损坏。",
+        "初始化后移走受控副本关键文件/标记，重复启动及重建后均呈现准确修复状态；其他拒绝原因保持原分类。",
+        "当前预检已阻止不完整启动；问题是状态和恢复动作，不是坏内容已经运行。"
+      ],
+      "en": [
+        "Persist repair-needed state after launch detects corruption",
+        "If a critical file or READY disappears after initialization, launch is refused but installation remains ready with the same start action.",
+        "Under the operation lock, persist confirmed integrity failures and provide repair; do not classify network, policy, capacity or cancellation errors as corruption.",
+        "Remove a controlled-copy critical file/marker after initialization; repeat launch/recreation retains accurate repair state while unrelated denials keep their category.",
+        "Preflight already blocks incomplete launch; this concerns state/recovery, not corrupted content already running."
+      ],
+      "id": "OPT-73",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "PKG-09-F2": [
+          {
+            "file": "EI-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "EI-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 404,
+          "end": 413
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 335,
+          "end": 348
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 239,
+          "end": 239
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 700,
+          "end": 700
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 330,
+          "end": 336
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "RUN-03-F1",
+        "RUN-03-F2",
+        "RUN-03-F3"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "收口真实启动阶段、接管事件与超时恢复",
+        "公开模块未完整产出/展示真实准备阶段；runtime_entered先于循环创建，横屏没有独立事件门槛；已有心跳不能替代阶段进展与预检超时。",
+        "绑定真实原生阶段，按当前窗口/循环接管语义发事件并统一方向边界，增加阶段等待提示与安全退出/重试；不伪造计时进度。",
+        "受控覆盖预检/加载/图形准备/接管的事件顺序、慢阶段、取消和迟到回调；方向不以首帧为前置，强制结束须保留明确确认。",
+        "专用GameActivity已是实际窗口handoff；身份/代次/nonce/序号、取消、心跳及断连检测已有。未证明可见提前旋转、卡死或ANR。"
+      ],
+      "en": [
+        "Align real launch phases, takeover events and timeout recovery",
+        "Public modules do not fully produce/project real preparation phases; runtime_entered precedes loop creation, orientation lacks an explicit event gate, and liveness heartbeats do not cover phase/preflight progress deadlines.",
+        "Bind real native phases, emit events at the defined window/loop takeover boundary, align orientation and add safe timeout/retry/exit choices without fabricated timed progress.",
+        "Cover ordered preflight/load/graphics/takeover events, slow phases, cancellation and late callbacks; do not gate orientation on first_frame and retain explicit force-exit confirmation.",
+        "The dedicated GameActivity is already a real window handoff. Identity/generation/nonce/sequence, cancellation, heartbeat and disconnect guards exist. Visible early rotation, a stall or ANR is unproved."
+      ],
+      "id": "OPT-74",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "RUN-03-F1": [
+          {
+            "file": "FG-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "FG-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ],
+        "RUN-03-F2": [
+          {
+            "file": "FG-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "FG-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ],
+        "RUN-03-F3": [
+          {
+            "file": "FG-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "FG-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 403,
+          "end": 408
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 173,
+          "end": 174
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 279,
+          "end": 282
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 249,
+          "end": 260
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 253,
+          "end": 264
+        },
+        {
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "start": 16,
+          "end": 19
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt",
+          "start": 48,
+          "end": 57
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 230,
+          "end": 251
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "start": 60,
+          "end": 65
+        },
+        {
+          "file": "android/app/src/main/cpp/bootstrap.c",
+          "start": 187,
+          "end": 196
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 260,
+          "end": 260
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 264,
+          "end": 264
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 128,
+          "end": 136
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 178,
+          "end": 220
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionWatchdog.kt",
+          "start": 3,
+          "end": 5
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt",
+          "start": 93,
+          "end": 95
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 403,
+          "end": 410
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 749,
+          "end": 749
+        },
+        {
+          "file": "docs/engineering/03-runtime-integration.md",
+          "start": 43,
+          "end": 55
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 750,
+          "end": 750
+        },
+        {
+          "file": "docs/engineering/03-runtime-integration.md",
+          "start": 44,
+          "end": 55
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 751,
+          "end": 751
+        },
+        {
+          "file": "docs/product/data/defaults.json",
+          "start": 60,
+          "end": 66
+        },
+        {
+          "file": "docs/engineering/03-runtime-integration.md",
+          "start": 84,
+          "end": 84
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "RUN-04-F2"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "让直触手势保持同一手指归属",
+        "A按下、B加入、A先抬起、B最后抬起时，可把B的抬起与A的起点配对；距离足够且方向合法时无实际滑动也可移动棋盘。",
+        "按pointer ID维护手势owner，owner抬起时结束/取消，其他手指不接续旧起点。",
+        "覆盖静止双指的两种抬起顺序、合法/非法方向、CANCEL与生命周期切换；只有有效同指手势移动。",
+        "现有CANCEL、输入epoch和legacy多指分发保护有效；本项只针对未中断的原作直触事件序列，未实测手机。"
+      ],
+      "en": [
+        "Keep direct-touch gestures owned by one pointer",
+        "A down, B joining, A lifting first and B lifting last can pair B up with A origin; sufficient separation in a legal direction can move the board without a real swipe.",
+        "Track gesture owner by pointer ID, finish/cancel when it lifts and never transfer the old origin to another finger.",
+        "Cover both stationary two-finger release orders, legal/illegal directions, CANCEL and lifecycle changes; only a valid same-pointer gesture moves.",
+        "CANCEL, input epochs and legacy multi-pointer dispatch guards exist. This concerns uninterrupted original-game events; no phone test ran."
+      ],
+      "id": "OPT-75",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "RUN-04-F2": [
+          {
+            "file": "FG-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "FG-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 191,
+          "end": 202
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 198,
+          "end": 210
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 766,
+          "end": 766
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "RUN-04-F3",
+        "RUN-04-F4"
+      ],
+      "priority": "P2",
+      "category": "conditional_risk",
+      "zh": [
+        "同步真实窗口命中几何与安全区域",
+        "原地缩放而无create/resume/dirty时，Fifteen点格和侧按钮可能仍用旧几何；实际窗口未裁剪且包含系统保留区域时，缺少系统派生的替代位置。",
+        "传递resize/config/content-rect及适用安全区域，渲染与命中共用新几何并在输入前刷新；编辑位置也按合法区域校验。",
+        "受控原地尺寸变化后首个点击与渲染一致；后续实机核对裁剪/导航/手势/刘海组合，不扩大为所有旋转或所有滑动。",
+        "已有create/resume刷新、归一化/密度和边缘约束；平台可能已裁剪窗口，未观察到实际遮挡或命中错位。"
+      ],
+      "en": [
+        "Synchronize window hit geometry and safe regions",
+        "An in-place resize without create/resume/dirty can leave Fifteen cell/side-button hit geometry stale; an uncropped window containing reserved system space has no system-derived replacement placement.",
+        "Propagate resize/config/content-rect and applicable safe bounds, share updated render/hit geometry before input and validate edited positions.",
+        "The first click after a controlled in-place resize matches rendering; later verify real crop/navigation/gesture/cutout combinations without generalizing to every rotation or swipe.",
+        "Create/resume invalidation, normalized/density geometry and edge clamps exist; the platform may crop the window. No actual overlap or hit mismatch was observed."
+      ],
+      "id": "OPT-76",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "RUN-04-F3": [
+          {
+            "file": "FG-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "FG-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ],
+        "RUN-04-F4": [
+          {
+            "file": "FG-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "FG-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/cpp/bootstrap.c",
+          "start": 96,
+          "end": 105
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 161,
+          "end": 177
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 204,
+          "end": 229
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 257,
+          "end": 258
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 168,
+          "end": 184
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 212,
+          "end": 237
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 261,
+          "end": 262
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt",
+          "start": 45,
+          "end": 69
+        },
+        {
+          "file": "android/app/src/main/cpp/bootstrap.c",
+          "start": 174,
+          "end": 178
+        },
+        {
+          "file": "nxnative/dm/android/overlay_layout.h",
+          "start": 42,
+          "end": 56
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 168,
+          "end": 182
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 766,
+          "end": 766
+        },
+        {
+          "file": "docs/engineering/02-android-client.md",
+          "start": 46,
+          "end": 48
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 766,
+          "end": 768
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 148,
+          "end": 150
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "RUN-04-F5"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "旧宿主布局保存失败保留草稿",
+        "使用legacy编辑器的模块保存设置失败时，草稿可能已提升到当前内存并关闭，日志仍称saved，重启却读取旧设置。",
+        "返回可检查的写入/关闭/替换结果，失败保留草稿与明确错误，持久提交成功后才提升并关闭。",
+        "隔离写入失败、短写、关闭/替换失败及成功路径；失败可重试/取消，重启读取与成功确认一致。",
+        "仅适用实际使用旧宿主编辑器的模块；独立草稿、放弃确认和临时替换已存在，不是公共原创的执行路径，也未做文件故障实验。"
+      ],
+      "en": [
+        "Keep the legacy layout draft after persistence failure",
+        "A module using the legacy editor can promote/close a draft and log saved after persistence failure, while restart loads the old settings.",
+        "Return checked write/close/replace results, retain an editable failed draft/error and promote/close only after successful persistence.",
+        "Use isolated write/short-write/close/replace failure and success cases; failed drafts can retry/cancel and restart matches confirmed success.",
+        "Limited to modules actually using the legacy host editor. Separate drafts, discard confirmation and temporary replacement exist; this is not a public-original path and no file-fault experiment ran."
+      ],
+      "id": "OPT-77",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "RUN-04-F5": [
+          {
+            "file": "FG-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "FG-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "nxnative/dm/android/front_android.c",
+          "start": 101,
+          "end": 110
+        },
+        {
+          "file": "nxnative/dm/android/front_android.c",
+          "start": 648,
+          "end": 665
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 767,
+          "end": 767
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 469,
+          "end": 469
+        },
+        {
+          "file": "docs/engineering/02-android-client.md",
+          "start": 54,
+          "end": 54
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "SAVE-03-F1",
+        "SAVE-06-F1"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "补全删除与清理的事前影响确认",
+        "删档确认缺少实际大小和最近提交；资源删除中的连带删档需完整披露存档/备份影响；缓存和临时清理按钮目前直接执行。",
+        "使用动作专属影响确认，固定游戏身份、当前档大小/提交及备份范围，保持默认保留；缓存/临时动作也先展示范围并允许取消。",
+        "所有入口取消均不删除；独立删档与取消保留分支显示一致的存档/备份事实，缓存/临时确认后才执行原定安全范围。",
+        "独立删档/资源/设置确认、默认保留、取消勾选警告与备份警告已经存在，不是无提示的一次点击删档。"
+      ],
+      "en": [
+        "Complete pre-action deletion and cleanup disclosures",
+        "Save confirmation omits size/latest commit; combined resource/save deletion needs complete save/backup disclosure, while cache/temporary buttons execute immediately.",
+        "Use action-specific impact confirmation with game identity, current-save size/commit and backup scope; preserve default keep-saves and allow cancellation before cache/temp work.",
+        "Cancellation from every route deletes nothing; separate/combined save deletion shows consistent facts, and cache/temp confirmation precedes only the intended safe scope.",
+        "Separate save/resource/settings confirmations, default preservation, opt-out and backup warnings already exist; this is not unwarned one-click save deletion."
+      ],
+      "id": "OPT-78",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "SAVE-03-F1": [
+          {
+            "file": "H-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "H-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ],
+        "SAVE-06-F1": [
+          {
+            "file": "H-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "H-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 314,
+          "end": 327
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 414,
+          "end": 423
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 436,
+          "end": 441
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 312,
+          "end": 312
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 395,
+          "end": 395
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 57,
+          "end": 58
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 945,
+          "end": 945
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 1028,
+          "end": 1028
+        },
+        {
+          "file": "docs/engineering/04-transfer-install-save.md",
+          "start": 86,
+          "end": 86
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 992,
+          "end": 992
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 472,
+          "end": 472
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "SAVE-03-F3"
+      ],
+      "priority": "P2",
+      "category": "conditional_risk",
+      "zh": [
+        "保留档重装也检查来源与兼容组",
+        "删除资源保留存档并清除active后，重装准入可跳过原存档组核对；需要已获授权且组不同的发行这一额外前提。",
+        "即使没有active资源，也从保留的可信save-index/来源建立兼容准入；不兼容时保留原档并给出明确恢复选择，启动再次核对。",
+        "先构造符合发布/模块/签名条件的异组重装夹具，验证同组正常重读、异组安全拒绝/选择且不改原档；不可达则记录对应保证。",
+        "签名、政策、slot及普通升级/导入/回退保护已有；当前固定公开模块格式不变，未证明实际不兼容或丢档。"
+      ],
+      "en": [
+        "Check retained-save identity on reinstallation",
+        "After resources are removed while saves remain and active is cleared, reinstall admission can skip the retained save group; this additionally requires an authorized differing-group release.",
+        "Use trusted retained save-index/source identity even without active resources; preserve incompatible saves with an explicit recovery choice and recheck before launch.",
+        "First construct a legal published/module/signed differing-group fixture; verify same-group reload and safe incompatible refusal/choice without changing old saves, or record an invariant proving it unreachable.",
+        "Signing, policy, slots and ordinary upgrade/import/rollback guards exist. Current fixed public module formats are unchanged; incompatibility or loss is unproved."
+      ],
+      "id": "OPT-79",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "SAVE-03-F3": [
+          {
+            "file": "H-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "H-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 423,
+          "end": 441
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+          "start": 90,
+          "end": 104
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 178,
+          "end": 215
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt",
+          "start": 116,
+          "end": 129
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 293,
+          "end": 305
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 403,
+          "end": 421
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 944,
+          "end": 944
+        },
+        {
+          "file": "docs/engineering/04-transfer-install-save.md",
+          "start": 80,
+          "end": 80
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "OPS-01-F1"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "封面与截图采用受控图片准入",
+        "有项目范围的编辑者可写任意匹配正则的内网HTTPS封面；cover上传仅核对实际大小/摘要，缺少图片专用格式及像素准入。",
+        "从受控图片对象生成引用，限制允许主机/重定向和图片格式、尺寸与预算；保留真实字节/摘要检查，不盲目抓取任意URL。",
+        "覆盖私有/非受控主机、非图片、超预算/超像素及有效图片，发布与玩家数据仅使用合规对象。",
+        "需要受权编辑及已有可见发行；HTTPS正则、对象范围、真实大小/摘要和Coil控制已存在，未证明服务端SSRF、内网读取或OOM。"
+      ],
+      "en": [
+        "Admit covers/screenshots through controlled image assets",
+        "A scoped editor can write regex-valid internal HTTPS covers; cover upload verifies actual size/digest but lacks image-specific format/pixel admission.",
+        "Generate references from controlled image objects, constrain allowed hosts/redirects and image format/dimensions/budgets, retaining actual byte/digest checks without blindly fetching arbitrary URLs.",
+        "Cover private/uncontrolled hosts, nonimages, excessive bytes/pixels and valid images; published/player metadata uses admitted objects.",
+        "Requires authorized editing and an already visible release. HTTPS regex, object scope, actual size/digest and Coil controls exist; server SSRF, private-network reads and OOM are unproved."
+      ],
+      "id": "OPT-80",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "OPS-01-F1": [
+          {
+            "file": "J-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "J-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "start": 1973,
+          "end": 1982
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 547,
+          "end": 552
+        },
+        {
+          "file": "services/catalog/artifact_access.py",
+          "start": 22,
+          "end": 35
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 604,
+          "end": 608
+        },
+        {
+          "file": "services/catalog/catalogue_query.py",
+          "start": 115,
+          "end": 123
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 478,
+          "end": 485
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 1175,
+          "end": 1175
+        },
+        {
+          "file": "docs/engineering/06-services-api.md",
+          "start": 69,
+          "end": 69
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "OPS-01-F2"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "审核区分未声明限制与明确无限制",
+        "候选审核没有要求限制声明完成，无法完整区分未声明与明确无已知限制；现有适用证据路径已能展示限制。",
+        "复用现有声明/证据入口，在审核契约记录完成事实并允许明确无已知限制；不限定唯一字段名，不重复开放原始证据。",
+        "未声明不能作为完整资料通过；明确无已知限制和具体限制均可按当前修订审核并在适用页面准确呈现。",
+        "版本、语言、输入、权利、包校验和独立精确批准已有；限制已有适用证据到玩家详情的完整展示路径，本项仅补审核完成门槛。"
+      ],
+      "en": [
+        "Distinguish undeclared limitations from an explicit none-known statement",
+        "Candidate review does not require a completed limitation declaration, leaving undeclared versus explicit none-known insufficiently distinguished; applicable evidence already presents limitations.",
+        "Reuse existing declaration/evidence paths, record completion in the review contract and allow explicit none-known without mandating a field name or exposing raw evidence.",
+        "Incomplete declarations cannot pass as complete metadata; explicit none-known and actual limits can be reviewed at the current revision and presented accurately.",
+        "Version/language/input, rights, package validation and independent exact approval exist. Limitations already have an applicable-evidence-to-player-detail presentation path; only declaration completion is missing."
+      ],
+      "id": "OPT-81",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "OPS-01-F2": [
+          {
+            "file": "J-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "J-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "start": 925,
+          "end": 1037
+        },
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "start": 1261,
+          "end": 1289
+        },
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "start": 1979,
+          "end": 1990
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 609,
+          "end": 626
+        },
+        {
+          "file": "services/catalog/approvals.py",
+          "start": 14,
+          "end": 40
+        },
+        {
+          "file": "services/tests/test_distribution.py",
+          "start": 40,
+          "end": 63
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 1168,
+          "end": 1168
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 1176,
+          "end": 1176
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "OPS-09-F1"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "反馈重试复用稳定提交身份",
+        "同一次反馈首请求已提交而成功响应丢失后，再提交会生成新幂等键，可能新增第二张工单。",
+        "为同一待定反馈保留稳定intent/key及对应内容修订，明确成功后才结束；内容变更/新反馈建立新身份，保持诊断同意与收据隐私。",
+        "受控模拟已提交但响应丢失、重建和重复点击，服务只保留同一工单并返回原收据；合法新反馈独立。",
+        "服务同键同体重放、24h加密收据、草稿保留和互斥锁已有；不是服务端无幂等，未发送实际反馈。"
+      ],
+      "en": [
+        "Reuse stable submission identity for feedback retries",
+        "When a feedback request commits but its success response is lost, retry generates a new idempotency key and can create a second ticket.",
+        "Retain stable pending intent/key with its content revision until definite success; changed/new feedback gets a new identity, preserving diagnostic consent and receipt privacy.",
+        "Simulate commit plus lost response, recreation and repeated submit; one ticket returns its original receipt while legitimate new feedback remains independent.",
+        "Same-key/body server replay, encrypted 24h receipts, retained drafts and exclusion exist; server idempotency is not absent and no real feedback was sent."
+      ],
+      "id": "OPT-82",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "OPS-09-F1": [
+          {
+            "file": "J-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "J-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 350,
+          "end": 356
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 670,
+          "end": 676
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 57,
+          "end": 57
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "start": 106,
+          "end": 110
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "start": 130,
+          "end": 139
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 334,
+          "end": 341
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 742,
+          "end": 774
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 1305,
+          "end": 1305
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 474,
+          "end": 474
+        },
+        {
+          "file": "docs/engineering/06-services-api.md",
+          "start": 99,
+          "end": 101
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "OPS-09-F2"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "统一反馈字符长度与字段错误恢复",
+        "五个补充平面字符可满足本地UTF-16长度10，却被服务按字符数拒绝，错误未回到描述字段。",
+        "按冻结契约统一字符计数/截取规则，避免拆分字符；服务字段错误回到对应输入并保留草稿。",
+        "覆盖BMP/ASCII、补充平面字符、混合和长度边界；不合法输入在字段处可修正，有效文本正常提交。",
+        "常用文字的trim/上下限、字数说明与草稿保留已有；这是静态口径差异，不是无校验、丢草稿或已执行网络失败。"
+      ],
+      "en": [
+        "Align feedback character length and field-error recovery",
+        "Five supplementary-plane characters satisfy local UTF-16 length 10 but fail server character-count validation, without field-local error recovery.",
+        "Use one contract-defined counting/truncation rule without splitting characters and map server field errors back to retained input.",
+        "Cover BMP/ASCII, supplementary characters, mixed text and length boundaries; invalid text is correctable at the field and valid text submits.",
+        "Ordinary trim/bounds, length guidance and draft retention exist. This is a static mismatch, not absent validation, draft loss or an executed network failure."
+      ],
+      "id": "OPT-83",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "OPS-09-F2": [
+          {
+            "file": "J-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "J-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 665,
+          "end": 676
+        },
+        {
+          "file": "docs/engineering/contracts/domain.schema.json",
+          "start": 798,
+          "end": 802
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 708,
+          "end": 710
+        },
+        {
+          "file": "services/catalog/app.py",
+          "start": 782,
+          "end": 788
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "start": 149,
+          "end": 154
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 402,
+          "end": 402
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 1302,
+          "end": 1302
+        },
+        {
+          "file": "docs/design/obsidian-portrait/03-screen-specs.md",
+          "start": 745,
+          "end": 752
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "NFR-07-F1"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "修正恢复正例夹具使目标断言可达",
+        "SaveRecoveryTest单一启动恢复正例缺少role等当前必需字段，严格索引消费者在首个正例断言前拒绝；后续同一方法的目标恢复断言无法覆盖。",
+        "用当前合法生产格式构造完整正例，先验证夹具自身；保留旧/坏格式负例，不放宽实际消费者来迁就测试。",
+        "夹具通过严格索引/身份/分块几何检查后再执行目标恢复断言；后续获准真机执行该方法并保持其他恢复测试独立有效。",
+        "legacyCanonical不豁免前面的字段/几何校验；本轮未执行androidTest，不等于全套恢复测试无效或生产校验应放松。"
+      ],
+      "en": [
+        "Make the recovery positive fixture reach its intended assertions",
+        "One startup-recovery positive fixture in SaveRecoveryTest lacks required role/other fields, so strict indexing rejects it before the first positive assertion; later assertions in that method do not cover their target path.",
+        "Build a complete valid current-format fixture and validate it first; retain old/bad-format negatives without relaxing production consumers to fit the test.",
+        "The fixture passes strict index/identity/chunk geometry checks before target recovery assertions; later run the method on an authorized phone while keeping other recovery tests independently valid.",
+        "legacyCanonical does not waive preceding field/geometry checks. androidTest was not executed here; this does not invalidate the entire recovery suite or justify weaker production checks."
+      ],
+      "id": "OPT-84",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "NFR-07-F1": [
+          {
+            "file": "J-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "J-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/androidTest/java/org/nsa/hall/SaveRecoveryTest.kt",
+          "start": 98,
+          "end": 125
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt",
+          "start": 162,
+          "end": 190
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt",
+          "start": 79,
+          "end": 94
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+          "start": 28,
+          "end": 50
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 1433,
+          "end": 1436
+        },
+        {
+          "file": "docs/engineering/08-quality-governance.md",
+          "start": 25,
+          "end": 56
+        },
+        {
+          "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+          "start": 13,
+          "end": 13
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "NFR-07-F2"
+      ],
+      "priority": "P2",
+      "category": "code_gap",
+      "zh": [
+        "迁移失败提供独立只读诊断与保全出口",
+        "数据库/迁移持续不可用时，ready=false页面只有重试；普通诊断需要DAO，存档导出入口依赖正常页面。",
+        "提供不依赖正常DAO的脱敏诊断，并将用户可控的存档保全备份与上传分开；只读检查归属/租约，不自动清库或触碰未知恢复材料。",
+        "受控迁移失败时可读脱敏原因并取消/导出允许保全的数据；排除凭据和原始密钥，运行占用/未知归属仍安全拒绝，原数据不变。",
+        "已有迁移、保留数据、重试和正常诊断/存档路径；问题是持续故障的独立入口，不是已观察到数据库损坏或丢档。"
+      ],
+      "en": [
+        "Provide independent read-only diagnostics/preservation after migration failure",
+        "Persistent database/migration failure leaves only retry on ready=false; ordinary diagnostics need DAO access and save export depends on the normal screen.",
+        "Offer redacted diagnostics independent of healthy DAO and separate user-controlled save preservation from upload; enforce read-only ownership/lease checks without clearing data or touching unknown recovery material.",
+        "During controlled migration failure, inspect redacted causes and cancel/export permitted preservation data; exclude credentials/raw keys, fail closed for running/unknown ownership and leave original data unchanged.",
+        "Migration, preservation, retry and normal diagnostic/save routes exist. This concerns an independent persistent-failure entry, not observed database corruption or save loss."
+      ],
+      "id": "OPT-85",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "NFR-07-F2": [
+          {
+            "file": "J-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "J-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 208,
+          "end": 215
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 691,
+          "end": 700
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "start": 85,
+          "end": 98
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt",
+          "start": 35,
+          "end": 40
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 1436,
+          "end": 1436
+        },
+        {
+          "file": "docs/engineering/05-data-state.md",
+          "start": 117,
+          "end": 117
+        },
+        {
+          "file": "docs/product/开发计划与验收矩阵.md",
+          "start": 261,
+          "end": 261
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "APP-06-F1"
+      ],
+      "priority": "P3",
+      "category": "code_gap",
+      "zh": [
+        "筛选选项按定稿要求换行",
+        "选项总宽超过内容区域时，发现/搜索仍依赖横向滚动。",
+        "按C06实现可换行筛选，核对大字体及窄屏的焦点顺序和触控范围。",
+        "多类型、窄宽和大字体下无需强制横向拖动即可找到全部选项。",
+        "当前宽度限制、边距、导航和Material触控默认值已存在；未实测截断或不可点击。"
+      ],
+      "en": [
+        "Wrap filters as required by the finalized design",
+        "Discovery/search filters use a horizontal scroller when their combined width exceeds the content frame.",
+        "Implement C06 wrapping and verify focus order and touch targets with narrow widths and larger text.",
+        "All options remain discoverable without mandatory horizontal dragging under many genres, narrow widths and larger text.",
+        "Width limits, gutters, navigation and Material touch defaults already exist. No clipping or untappable control was measured."
+      ],
+      "id": "OPT-86",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "APP-06-F1": [
+          {
+            "file": "A-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "A-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 222,
+          "end": 226
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 261,
+          "end": 265
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 476,
+          "end": 477
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 223,
+          "end": 224,
+          "quote": "安全区、输入法、平板和系统强制宽窗口使用响应布局；不能通过缩小字或关闭缩放完成验收。"
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 5,
+          "end": 5,
+          "quote": "本文件与 [产品总纲](游戏大厅二次开发需求说明书.md)、[定稿设计](../design/obsidian-portrait/README.md)、[技术开发基线](../engineering/README.md) 共同约束后续实现。"
+        },
+        {
+          "file": "docs/design/obsidian-portrait/05-components-copy.md",
+          "start": 14,
+          "end": 14,
+          "quote": "`selected` 语义，标签可换行，无横向强制拖动"
+        },
+        {
+          "file": "docs/design/obsidian-portrait/data/components.json",
+          "start": 38,
+          "end": 42,
+          "quote": "`selected` 语义，标签可换行，无横向强制拖动"
+        },
+        {
+          "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+          "start": 15,
+          "end": 15,
+          "quote": "The frozen D Obsidian design remains authoritative: scrollable first use, 520dp content frame, 24dp tablet / 16dp phone gutters, scalable text and per-card genre/support labels."
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "SAVE-05-F2"
+      ],
+      "priority": "P3",
+      "category": "optimization",
+      "zh": [
+        "降低旧版本与存档预览的重复I/O",
+        "S26首次打开或显式重检对资源及每版本最多200份备份做完整校验，并持有全局操作锁。",
+        "索引和分页备份元数据，复用可失效摘要并缩短预览占锁；确认执行仍做完整身份和内容校验。",
+        "以多版本/多备份受控数据比较读字节与占锁时间，确认篡改/过期索引不能通过最终确认。",
+        "这是源码成本优化，未测延迟、内存或ANR，也不要求削弱最终完整性校验。"
+      ],
+      "en": [
+        "Reduce repeated I/O in version/save previews",
+        "S26 initial open or explicit recheck fully validates resources and up to 200 backups per version while holding the global operation lock.",
+        "Index/page backup metadata, reuse invalidatable summaries and shorten preview lock occupancy; retain full identity/content checks at confirmation.",
+        "Compare bytes read and lock duration on controlled multi-version/backup data; tampered or stale indexes must not pass final confirmation.",
+        "This is a source-cost optimization, not measured latency, memory or ANR, and must not weaken final integrity checks."
+      ],
+      "id": "OPT-87",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "SAVE-05-F2": [
+          {
+            "file": "C-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "C-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt",
+          "start": 26,
+          "end": 50
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+          "start": 155,
+          "end": 181
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/security/StreamingHash.kt",
+          "start": 9,
+          "end": 14
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 978,
+          "end": 978
+        },
+        {
+          "file": "docs/hall/operations-v0.8.0-2026-12-02.md",
+          "start": 48,
+          "end": 52
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "RUN-04-F1"
+      ],
+      "priority": "P3",
+      "category": "code_gap",
+      "zh": [
+        "按游戏能力显示S17触控手柄选项",
+        "公开直触拼图显示没有消费者的屏幕手柄选项，修改不能影响它并未提供的虚拟手柄。",
+        "按所选模块声明展示设置；隐藏不适用选项或明确其状态，支持手柄的模块才连接相应消费者。",
+        "2048/Fifteen保留直触操作且不再展示无效手柄承诺；实际支持模块的设置可保存并生效。",
+        "两款原创的直接触屏已经实现；不要求给拼图新增虚拟摇杆或手柄布局编辑器。"
+      ],
+      "en": [
+        "Gate the S17 pad option by game capability",
+        "Public direct-touch puzzles expose a screen-pad option without a consumer for a virtual pad they do not provide.",
+        "Show settings according to the selected module capability; hide or clearly label inapplicable options and connect consumers only for supported pads.",
+        "2048/Fifteen retain direct touch without an inert pad promise; supported modules persist and apply their actual settings.",
+        "Both originals already support direct touch; puzzles do not need a new virtual joystick or controller layout editor."
+      ],
+      "id": "OPT-88",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "RUN-04-F1": [
+          {
+            "file": "FG-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "FG-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "start": 329,
+          "end": 336
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+          "start": 201,
+          "end": 215
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 249,
+          "end": 260
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 253,
+          "end": 264
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 759,
+          "end": 767
+        },
+        {
+          "file": "docs/product/页面与交互验收规格.md",
+          "start": 260,
+          "end": 263
+        },
+        {
+          "file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md",
+          "start": 5,
+          "end": 9
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "RUN-09-F1"
+      ],
+      "priority": "P3",
+      "category": "optimization",
+      "zh": [
+        "减少暂停游戏的轮询和静音流维护",
+        "仍存活的暂停原创模块仍用16ms超时轮询，音频开启时仍维护零输出音轨，包含暂停时重新打开/启动的路径。",
+        "评估事件唤醒的暂停循环和控制线程停止/恢复音频，保留队列/窗口/路由/退出唤醒。",
+        "在精确APK测暂停活动与收益，并覆盖恢复、切输出、无窗口及退出；先验证正确性再评价功耗。",
+        "渲染/输入已暂停，输出是静音；不要求一定销毁音轨，未测CPU、功耗、温度或有声泄露。"
+      ],
+      "en": [
+        "Reduce paused-game polling and silent-stream maintenance",
+        "Alive paused original modules poll with a 16ms timeout and maintain zero-output audio when enabled, including reopen/start while paused.",
+        "Evaluate event-woken pause loops and control-thread audio suspension/resume, preserving queue/window/route/shutdown wakeups.",
+        "Measure paused activity/benefit on the exact APK and cover resume, route changes, absent windows and shutdown; establish correctness before power claims.",
+        "Render/input are gated and output is silent. Stream destruction is not mandatory; CPU, power, thermal impact and audible leakage were not measured."
+      ],
+      "id": "OPT-89",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "RUN-09-F1": [
+          {
+            "file": "FG-code.json",
+            "perspective": "code",
+            "disposition": "retain"
+          },
+          {
+            "file": "FG-spec.json",
+            "perspective": "specification",
+            "disposition": "retain"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 106,
+          "end": 150
+        },
+        {
+          "file": "android/native-games/2048/game.c",
+          "start": 204,
+          "end": 216
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 113,
+          "end": 157
+        },
+        {
+          "file": "android/native-games/fifteen/game.c",
+          "start": 212,
+          "end": 224
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 839,
+          "end": 845
+        },
+        {
+          "file": "docs/engineering/03-runtime-integration.md",
+          "start": 76,
+          "end": 78
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "SAVE-06-F3"
+      ],
+      "priority": "P3",
+      "category": "conditional_risk",
+      "zh": [
+        "统一手动删除的无链接归属检查",
+        "手动私有目录删除未复用显式拒绝链接的归属校验；仅在目录已出现异常链接这一额外前提下构成防御一致性缺口。",
+        "共用固定锚点、归属和无链接删除入口，遇异常先拒绝/隔离，保留锁、恢复日志及活引用保护。",
+        "用隔离无敏感目标验证正常树、异常链接和引用保护；平台行为未确认前不声称跨目录删除已经成立。",
+        "需已有私有树写能力或异常残留；Kotlin遍历字节码已读，Android libcore内部未核验，不是普通玩家逃逸、实际越界删除或丢档结论。"
+      ],
+      "en": [
+        "Unify no-link ownership checks for manual deletion",
+        "Manual private-tree deletion does not reuse explicit no-link ownership checks; the defensive consistency gap requires an already unexpected private-tree link.",
+        "Share fixed-anchor ownership/no-link deletion, reject/quarantine anomalies and retain locks, recovery journals and live-reference guards.",
+        "Use isolated nonsensitive targets for normal trees, unexpected links and references; do not claim cross-tree deletion before confirming platform behavior.",
+        "Requires prior private-tree write capability or anomalous residue. Kotlin traversal bytecode was read, Android libcore internals were not; no ordinary-player escape, actual traversal deletion or loss is established."
+      ],
+      "id": "OPT-90",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "SAVE-06-F3": [
+          {
+            "file": "H-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "H-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+          "start": 423,
+          "end": 478
+        },
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt",
+          "start": 20,
+          "end": 26
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 995,
+          "end": 995
+        },
+        {
+          "file": "docs/engineering/05-data-state.md",
+          "start": 107,
+          "end": 107
+        }
+      ]
+    },
+    {
+      "local_ids": [
+        "NFR-03-F1"
+      ],
+      "priority": "P3",
+      "category": "optimization",
+      "zh": [
+        "可选补充脱敏探针失败层级",
+        "内置固定对象探针把DNS/TLS、HTTP/摘要和Range失败折叠为同一结果，故障定位粒度有限。",
+        "为工具增加安全有限的失败阶段，或明确绑定外部分层监控；不记录敏感地址、令牌或原始异常。",
+        "受控失败能区分需要的层级，或外部方案有对应映射；不以本项推算月度可用率。",
+        "已有独立API/对象/signer状态、授权计数、预算、时刻/时长和持久告警；外部监控可满足规范，本项是可选优化，不是已确认规范缺陷或生产可用率失败。"
+      ],
+      "en": [
+        "Optionally classify redacted probe failure stages",
+        "The built-in fixed-object probe combines DNS/TLS, HTTP/digest and Range failures into one result, limiting diagnosis granularity.",
+        "Add bounded safe failure stages or explicitly bind external layered monitoring, without sensitive URLs/tokens/raw errors.",
+        "Controlled failures distinguish required layers or map to the external solution; do not infer monthly availability from this item.",
+        "Independent API/object/signer status, authorization counters, budgets, timestamps/durations and durable alerts exist. External monitoring can satisfy the requirement; this is optional, not a confirmed specification defect or production SLO failure."
+      ],
+      "id": "OPT-91",
+      "status": "follow_up_not_implemented_in_this_review",
+      "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+      "independent_challenges": {
+        "NFR-03-F1": [
+          {
+            "file": "J-code.json",
+            "perspective": "code",
+            "disposition": "narrow"
+          },
+          {
+            "file": "J-spec.json",
+            "perspective": "specification",
+            "disposition": "narrow"
+          }
+        ]
+      },
+      "code_refs": [
+        {
+          "file": "services/catalog/operations_health.py",
+          "start": 16,
+          "end": 20
+        },
+        {
+          "file": "services/catalog/operations_health.py",
+          "start": 32,
+          "end": 57
+        },
+        {
+          "file": "services/catalog/operations_health.py",
+          "start": 75,
+          "end": 91
+        }
+      ],
+      "spec_refs": [
+        {
+          "file": "docs/product/data/requirements.json",
+          "start": 3265,
+          "end": 3266
+        },
+        {
+          "file": "docs/product/产品需求细则.md",
+          "start": 1369,
+          "end": 1372
+        },
+        {
+          "file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md",
+          "start": 19,
+          "end": 19
+        }
+      ]
+    }
+  ],
+  "dropped": {
+    "PKG-09-F3": {
+      "zh": "规范未要求修复必须保持同一发行；现有完整重下确认及模块/存档守卫可采用兼容新版。删除“同版本修复缺失即缺陷”结论，不推断静默覆写或丢档。",
+      "en": "The specification does not require repair to keep the same release; existing full-redownload confirmation and module/save guards permit a compatible newer target. Drop the same-release-mandatory defect claim; no silent overwrite or save loss is inferred."
+    }
+  },
+  "independent_challenges": [
+    {
+      "file": "A-code.json",
+      "perspective": "code",
+      "findings": [
+        {
+          "local_id": "APP-03-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "APP-03-F2",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "APP-04-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "APP-04-F2",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "APP-06-F1",
+          "disposition": "retain"
+        }
+      ]
+    },
+    {
+      "file": "A-spec.json",
+      "perspective": "specification",
+      "findings": [
+        {
+          "local_id": "APP-03-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "APP-03-F2",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "APP-04-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "APP-04-F2",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "APP-06-F1",
+          "disposition": "retain"
+        }
+      ]
+    },
+    {
+      "file": "B-code.json",
+      "perspective": "code",
+      "findings": [
+        {
+          "local_id": "CAT-02-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "CAT-02-F2",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "CAT-02-F3",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "CAT-02-F4",
+          "disposition": "narrow"
+        }
+      ]
+    },
+    {
+      "file": "B-spec.json",
+      "perspective": "specification",
+      "findings": [
+        {
+          "local_id": "CAT-02-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "CAT-02-F2",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "CAT-02-F3",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "CAT-02-F4",
+          "disposition": "narrow"
+        }
+      ]
+    },
+    {
+      "file": "C-code.json",
+      "perspective": "code",
+      "findings": [
+        {
+          "local_id": "NFR-06-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "NFR-06-F2",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "SAVE-05-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "SAVE-05-F2",
+          "disposition": "retain"
+        }
+      ]
+    },
+    {
+      "file": "C-spec.json",
+      "perspective": "specification",
+      "findings": [
+        {
+          "local_id": "NFR-06-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "NFR-06-F2",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "SAVE-05-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "SAVE-05-F2",
+          "disposition": "narrow"
+        }
+      ]
+    },
+    {
+      "file": "D-code.json",
+      "perspective": "code",
+      "findings": [
+        {
+          "local_id": "CAT-07-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "CAT-07-F2",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "DL-08-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "DL-08-F2",
+          "disposition": "narrow"
+        }
+      ]
+    },
+    {
+      "file": "D-spec.json",
+      "perspective": "specification",
+      "findings": [
+        {
+          "local_id": "CAT-07-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "CAT-07-F2",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "DL-08-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "DL-08-F2",
+          "disposition": "narrow"
+        }
+      ]
+    },
+    {
+      "file": "EI-code.json",
+      "perspective": "code",
+      "findings": [
+        {
+          "local_id": "DL-11-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "PKG-05-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "PKG-09-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "PKG-09-F2",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "PKG-09-F3",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "UPD-02-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "UPD-06-F1",
+          "disposition": "retain"
+        }
+      ]
+    },
+    {
+      "file": "EI-spec.json",
+      "perspective": "specification",
+      "findings": [
+        {
+          "local_id": "DL-11-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "PKG-05-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "PKG-09-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "PKG-09-F2",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "PKG-09-F3",
+          "disposition": "reject"
+        },
+        {
+          "local_id": "UPD-02-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "UPD-06-F1",
+          "disposition": "retain"
+        }
+      ]
+    },
+    {
+      "file": "FG-code.json",
+      "perspective": "code",
+      "findings": [
+        {
+          "local_id": "RUN-03-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "RUN-03-F2",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "RUN-03-F3",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "RUN-04-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "RUN-04-F2",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "RUN-04-F3",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "RUN-04-F4",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "RUN-04-F5",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "RUN-09-F1",
+          "disposition": "retain"
+        }
+      ]
+    },
+    {
+      "file": "FG-spec.json",
+      "perspective": "specification",
+      "findings": [
+        {
+          "local_id": "RUN-03-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "RUN-03-F2",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "RUN-03-F3",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "RUN-04-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "RUN-04-F2",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "RUN-04-F3",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "RUN-04-F4",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "RUN-04-F5",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "RUN-09-F1",
+          "disposition": "retain"
+        }
+      ]
+    },
+    {
+      "file": "H-code.json",
+      "perspective": "code",
+      "findings": [
+        {
+          "local_id": "SAVE-03-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "SAVE-03-F2",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "SAVE-03-F3",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "SAVE-06-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "SAVE-06-F2",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "SAVE-06-F3",
+          "disposition": "narrow"
+        }
+      ]
+    },
+    {
+      "file": "H-spec.json",
+      "perspective": "specification",
+      "findings": [
+        {
+          "local_id": "SAVE-03-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "SAVE-03-F2",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "SAVE-03-F3",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "SAVE-06-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "SAVE-06-F2",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "SAVE-06-F3",
+          "disposition": "narrow"
+        }
+      ]
+    },
+    {
+      "file": "J-code.json",
+      "perspective": "code",
+      "findings": [
+        {
+          "local_id": "OPS-01-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "OPS-01-F2",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "OPS-09-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "OPS-09-F2",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "NFR-03-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "NFR-07-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "NFR-07-F2",
+          "disposition": "retain"
+        }
+      ]
+    },
+    {
+      "file": "J-spec.json",
+      "perspective": "specification",
+      "findings": [
+        {
+          "local_id": "OPS-01-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "OPS-01-F2",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "OPS-09-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "OPS-09-F2",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "NFR-03-F1",
+          "disposition": "narrow"
+        },
+        {
+          "local_id": "NFR-07-F1",
+          "disposition": "retain"
+        },
+        {
+          "local_id": "NFR-07-F2",
+          "disposition": "narrow"
+        }
+      ]
+    }
+  ],
+  "acceptance_unchanged": {
+    "delivery_items": 75,
+    "accepted": 2,
+    "pending": 12,
+    "deferred_by_user": 61,
+    "candidate_rule_ledgers": 3,
+    "rules_per_candidate": 360,
+    "current_candidate_status": "unverified_current_candidate"
+  },
+  "program_modified": false,
+  "program_tests_rerun": false,
+  "new_apk_or_release": false,
+  "browser_used": false,
+  "device_used": false,
+  "virtualization_used": false,
+  "physical_acceptance": "deferred_by_user",
+  "deployment": "deferred_by_user",
+  "release_identity": {
+    "tag": "v0.8.0",
+    "source_revision": "bbd2b6859cb350488a041892ae269958fa32a781",
+    "android_version": "0.5.0",
+    "android_version_code": 5,
+    "candidate_build_revision": "4dc837cc5cdf3644d05a9feb4e2e963b85c083f7",
+    "source_desktop_version": "0.8.0"
+  },
+  "read_only_probes": {
+    "probe_schema": 1,
+    "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+    "checked_at_utc": "2026-12-02T12:57:53.171074+00:00",
+    "kind": "read_only_pure_projection_and_framework_route_matching",
+    "database_engine_created": false,
+    "database_mutation": false,
+    "service_started": false,
+    "keys_loaded_or_created": false,
+    "signatures_requested": false,
+    "network_or_device_used": false,
+    "projection": [
+      {
+        "synthetic_input": {
+          "name": "FOO",
+          "aliases": [
+            "BAR"
+          ]
+        },
+        "actual_production_search_text": "foo bar",
+        "required_nfkc_text": "foo bar",
+        "equal": true
+      },
+      {
+        "synthetic_input": {
+          "name": "ＦＯＯ",
+          "aliases": [
+            "ＢＡＲ"
+          ]
+        },
+        "actual_production_search_text": "ｆｏｏ ｂａｒ",
+        "required_nfkc_text": "foo bar",
+        "equal": false
+      },
+      {
+        "synthetic_input": {
+          "name": "Example",
+          "aliases": [
+            "ＡＬＩＡＳ"
+          ]
+        },
+        "actual_production_search_text": "example ａｌｉａｓ",
+        "required_nfkc_text": "example alias",
+        "equal": false
+      },
+      {
+        "synthetic_input": {
+          "name": "Café",
+          "aliases": []
+        },
+        "actual_production_search_text": "café",
+        "required_nfkc_text": "café",
+        "equal": false
+      }
+    ],
+    "route_matching": [
+      {
+        "path": "/admin/v1/principals/{principal_id}/roles",
+        "synthetic_subject": "staff-demo",
+        "encoded_path": "/admin/v1/principals/staff-demo/roles",
+        "decoded_asgi_path": "/admin/v1/principals/staff-demo/roles",
+        "match": "FULL",
+        "handler_invoked": false
+      },
+      {
+        "path": "/admin/v1/principals/{principal_id}/roles",
+        "synthetic_subject": "URN:Reviewer-A",
+        "encoded_path": "/admin/v1/principals/URN%3AReviewer-A/roles",
+        "decoded_asgi_path": "/admin/v1/principals/URN:Reviewer-A/roles",
+        "match": "FULL",
+        "handler_invoked": false
+      },
+      {
+        "path": "/admin/v1/principals/{principal_id}/roles",
+        "synthetic_subject": "issuer/team-a",
+        "encoded_path": "/admin/v1/principals/issuer%2Fteam-a/roles",
+        "decoded_asgi_path": "/admin/v1/principals/issuer/team-a/roles",
+        "match": "NONE",
+        "handler_invoked": false
+      },
+      {
+        "path": "/admin/v1/principals/{principal_id}/roles",
+        "synthetic_subject": "auth0|abc",
+        "encoded_path": "/admin/v1/principals/auth0%7Cabc/roles",
+        "decoded_asgi_path": "/admin/v1/principals/auth0|abc/roles",
+        "match": "FULL",
+        "handler_invoked": false
+      },
+      {
+        "path": "/admin/v1/roles/{subject_id}",
+        "synthetic_subject": "staff-demo",
+        "encoded_path": "/admin/v1/roles/staff-demo",
+        "decoded_asgi_path": "/admin/v1/roles/staff-demo",
+        "match": "FULL",
+        "handler_invoked": false
+      },
+      {
+        "path": "/admin/v1/roles/{subject_id}",
+        "synthetic_subject": "URN:Reviewer-A",
+        "encoded_path": "/admin/v1/roles/URN%3AReviewer-A",
+        "decoded_asgi_path": "/admin/v1/roles/URN:Reviewer-A",
+        "match": "FULL",
+        "handler_invoked": false
+      },
+      {
+        "path": "/admin/v1/roles/{subject_id}",
+        "synthetic_subject": "issuer/team-a",
+        "encoded_path": "/admin/v1/roles/issuer%2Fteam-a",
+        "decoded_asgi_path": "/admin/v1/roles/issuer/team-a",
+        "match": "NONE",
+        "handler_invoked": false
+      },
+      {
+        "path": "/admin/v1/roles/{subject_id}",
+        "synthetic_subject": "auth0|abc",
+        "encoded_path": "/admin/v1/roles/auth0%7Cabc",
+        "decoded_asgi_path": "/admin/v1/roles/auth0|abc",
+        "match": "FULL",
+        "handler_invoked": false
+      }
+    ],
+    "initial_harness_correction": "The first harness selected only paths ending in /roles and omitted the legacy /roles/{subject_id} route; its own route-count assertion failed. The selector now uses both actual OpenAPI paths. No endpoint was invoked in either attempt.",
+    "limits": [
+      "Projection calls actual production projection(), not the complete SQL catalogue or Android search.",
+      "Route patterns come from merged current OpenAPI and use the pinned Starlette router against an explicitly decoded ASGI path.",
+      "No real endpoint, request validation, authentication, authorization, proxy or production route was executed.",
+      "Passing safe-subject route matching does not prove a complete administrative request is accepted.",
+      "These probes are not phone, deployment or gameplay acceptance."
+    ],
+    "probe_source_sha256": "672454c70dc91932c7e2fd5d8573e1d179857dfe296527a5e7415de240b4154f"
+  },
+  "historical_results_not_rerun": "174 service,50 JVM,148 core with5 local POSIX skips covered by native Linux CI;8 contract groups;lint0errors/23warnings;androidTest compiled only. Final-source platform/unified workflows and four-asset public readback retained at their recorded identities.",
+  "protected_files": 2105
+}

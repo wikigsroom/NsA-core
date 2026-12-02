@@ -1,5 +1,7 @@
 # NsA Core
 
+Latest source review: the [post-v0.8.0 report](docs/hall/post-release-review-v0.8.0-2026-12-02.md) deeply checks **24 requirements / 96 rules** and consolidates **35 follow-ups (OPT-57–91)** after independent code/specification challenges, with triggers, existing controls and acceptance conditions. The other 66 requirements / 264 rules are inventory-only. This review changes no program or acceptance ledger; phone/deployment acceptance remains deferred.
+
 [简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.8.0 version notes](docs/releases/v0.8.0.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
 
 **One Android app: discover a supported game, download its resources, and play locally.** NsA adds a portrait game hall, content delivery, installation, saves and operations services to the native nx2android/nxnative runtime.

@@ -1,0 +1,251 @@
+{
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "perspective": "code",
+  "independence": "All seven EI candidates have different authors. Read CHALLENGE_TASK and candidate-group-ei.json, actual callers/callees and relevant specifications. Did not read EI-spec or other authors' refutations.",
+  "findings": [
+    {
+      "local_id": "DL-11-F1",
+      "disposition": "narrow",
+      "reason": "The production consent control is labeled only 允许此任务使用移动网络 and separately renders Continue; no explicit combined unpause choice was found. approveCellular changes consent plus intent/state/generation, and transferAction subsequently submits it. Ordinary execution/recovery still respects pause. The no-mutation route to paused+cellular_consent depends on notification Pause being processed after a wait checkpoint; notification removal bounds that unmeasured ordering window.",
+      "narrowed_summary": "特定保留 cellular_consent 的已暂停任务，在用户明确同意移动网络后同时清掉用户暂停；只论独立暂停意图，不称未经授权耗流量或普通网络恢复自动续传。",
+      "preconditions": [
+        "Owned nonterminal task has wifiOnly true, cellularApproved false and a persisted cellular_consent blocker.",
+        "A notification Pause command is processed after the wait checkpoint, leaving intent=pause and the old blocker; no later resume has occurred.",
+        "The user explicitly taps the displayed task cellular-consent action. Other network, space, runtime and scheduler guards still apply."
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":647,"end":650},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/Database.kt","start":43,"end":55},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":322,"end":336},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":103,"end":123},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt","start":30,"end":66},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt","start":91,"end":119},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt","start":24,"end":55},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferQueue.kt","start":11,"end":18}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":487,"end":490},
+        {"file":"docs/engineering/05-data-state.md","start":99,"end":99},
+        {"file":"docs/engineering/contracts/state-machines.json","start":424,"end":426}
+      ],
+      "counterevidence": [
+        "Consent is a deliberate tap, not a hidden switch to cellular data. Waiting/paused controls retain visible state and a distinct Continue operation.",
+        "Queue selection, UIDT submission and runner checkpoints reject non-run or old-generation work; cold/system pause writes are generation/intent guarded. This does not establish a general recovery bypass.",
+        "Waiting cards do not themselves expose Pause. JobScheduler removes the notification on completion; source permits the delayed notification command ordering but does not measure its practical frequency."
+      ],
+      "searched": [{"pattern":"cellular|移动网络|允许.*继续|继续.*允许","scope":"HallApp.kt, Database.kt, HallRepository.kt","result":"Found the task allow-cellular label and approveCellular writer; no explicit combined allow-and-unpause wording on that control. Read notification receiver and both scheduler paths."}],
+      "limits": ["No task/notification/race or network change was executed. The consequence is an explicit-consent command's pause-state overwrite, not reproduced unauthorized traffic."]
+    },
+    {
+      "local_id": "PKG-05-F1",
+      "disposition": "narrow",
+      "reason": "Read the runner space/checkpoint separation and normal/recovered commit callbacks. Extraction checks remaining allocation per file, then writes the final index/READY and commits without a fresh content-budget comparison. The callback used at the final checkpoint checks intent/network blockers, not space. Backup admission is narrower and can be skipped. However, all large candidate resources may already be allocated, so a final check must credit archive/expanded/index bytes rather than demand a second complete package budget.",
+      "narrowed_summary": "提交及 VERIFIED/DIRECTORY_PUBLISHED 恢复激活前缺少当前空闲与剩余工作/元数据开销/余量的复核；不重新全额计算已分配归档、展开目录、最终索引或旧版。",
+      "preconditions": [
+        "A valid complete candidate reaches the last extraction guard or a recoverable VERIFIED/DIRECTORY_PUBLISHED phase.",
+        "Free space subsequently decreases, while the remaining small commit writes can still succeed; activation is allowed and other validity/ownership guards pass.",
+        "No new backup is needed, an unchanged backup is reused, or its separate save-byte+64MiB admission passes without establishing the content reserve."
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/StorageBudget.kt","start":4,"end":10},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":103,"end":123},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt","start":246,"end":255},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":77,"end":123},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":167,"end":235},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt","start":26,"end":58},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt","start":86,"end":96},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt","start":130,"end":140},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":248,"end":264}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/data/requirements.json","start":1467,"end":1483},
+        {"file":"docs/engineering/04-transfer-install-save.md","start":36,"end":45}
+      ],
+      "counterevidence": [
+        "remainingStorageBudget subtracts trusted downloaded/installed/index allocations and retains max(2GiB,5%) reserve. Old installed content is already reflected in platform free space, not charged twice.",
+        "Per-file admission reserves the final index copy before it is written; same-volume rename does not require another entire content allocation. Backups are moved rather than copied a second time.",
+        "Full candidate validation, owned journals/replaced-copy protection, actual commit-failure propagation (OPT-33) and refreshed save fingerprints (OPT-35) are present. Verified candidates are outside pre-VERIFIED draft reclamation.",
+        "No final recheck can guarantee another app will not consume space afterward. Missing checkpoint does not establish ENOSPC, corruption, data loss or leaked content."
+      ],
+      "searched": [{"pattern":"availableBytes|additionalBytes|prepareActivation|committer|activate|finish","scope":"Installation.kt, InstallCommit.kt, StorageBudget.kt, SaveManager.kt","result":"Read all commit/activation delegates and save backup admission. Content remaining-budget comparison occurs in extraction, not finish/committer/activate; the separate backup check is not a full content-reserve check."}],
+      "limits": ["No free-space injection, recovery execution or write failure was performed. The source gap is a phase checkpoint, with no measured practical failure."]
+    },
+    {
+      "local_id": "PKG-09-F1",
+      "disposition": "retain",
+      "reason": "Quick reconciliation authenticates index identity and file metadata but hashes indexed file contents only when full=true. Actual startup uses quick mode. The bundled 2048 parser accepts a valid spawn_four_percent within 0..100 and uses it in spawn, without checking that downloaded rule file's signed digest. Same-length, still-valid private post-install changes therefore remain a conditional integrity gap, despite effective initial/full validation and pinned native library checks.",
+      "narrowed_summary": "保留安装后私有关键规则文件等长损坏的快验缺口；仅限规则资源完整性，不是内置程序替换、任意游戏或远程代码执行。",
+      "preconditions": [
+        "A previously verified 2048 install remains recorded ready, with unchanged trusted manifest/index/READY and supported bundled slot.",
+        "After installation, its private rules.tsv changes at equal length to another parser-valid value, such as 10 to 90; no full repair check has run.",
+        "Other policy, idle, capability, library, metadata and runtime-space checks pass. No remote or ordinary player write primitive is established."
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt","start":18,"end":47},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt","start":79,"end":80},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt","start":118,"end":191},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":404,"end":421},
+        {"file":"android/app/src/main/java/org/nsa/hall/security/Trust.kt","start":116,"end":128},
+        {"file":"android/native-games/2048/game.c","start":87,"end":87},
+        {"file":"android/native-games/2048/game.c","start":232,"end":260},
+        {"file":"content_tools/package.py","start":52,"end":63},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":174,"end":196},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":321,"end":332}
+      ],
+      "spec_refs": [{"file":"docs/product/产品需求细则.md","start":692,"end":701}],
+      "counterevidence": [
+        "Initial extraction and full repair validate file hashes; quick checking still rejects missing files, changed sizes, unsafe paths, index/READY damage and invalid identities.",
+        "The actual bundled native library/profile/module/driver binding is separately validated. Missing or syntactically invalid 2048 rules are rejected by the game parser.",
+        "The package builder labels RomFS text as resource, so merely enabling checks for configuration-role files would not cover this concrete key rules file. The problem is not a missing role enum or an unauthenticated install path."
+      ],
+      "searched": [{"pattern":"checkFiles|data class IndexedFile|data class FileEntry|suspend fun open|fun open|legacyCanonical|sha256","scope":"android/app/src/main/java/org/nsa/hall/transfer/IndexStore.kt","result":"Read file-index identity validation and checkFiles; neither hashes installed rule resources on the quick path."},{"pattern":"spawn_four_percent|rules.tsv|levels.txt","scope":"content_tools and android/native-games, *.py/*.c/*.tsv/*.txt","result":"Located the 2048 rule consumer and probability use; read the complete parser/start section. Fifteen also has a downloaded text input, but this finding's proof remains the 2048 case."}],
+      "limits": ["No private installation was opened or modified, and no game/device/probe was run. A post-install private-file fault is a required condition, not a demonstrated remote attack or measured gameplay result."]
+    },
+    {
+      "local_id": "PKG-09-F2",
+      "disposition": "narrow",
+      "reason": "The late missing-file/READY condition fails preflight before createSession. installationProblem returns a reason without updating the install, and failure finish records session/diagnostic state rather than writing repair_required. Cold reconciliation or explicit S31 repair does persist the downgrade. Thus stale ready/UI state survives this attempt, while native/session entry is effectively blocked. Normal in-app resource deletion already downgrades before removing files.",
+      "narrowed_summary": "初始化之后新发现私有安装缺失时，启动拒绝有效，但安装仍可能保持 ready、继续显示普通开始；缺口限持久降级/修复引导。",
+      "preconditions": [
+        "Initialization completed and an install was ready.",
+        "A private installed file or READY becomes missing afterward, before cold reconciliation or manual S31 validation; ordinary protected resource deletion is not this trigger.",
+        "The player tries the normal library/detail start and no other earlier guard prevents reaching the resource check."
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt","start":18,"end":54},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":107,"end":115},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":404,"end":421},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":423,"end":435},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","start":176,"end":187},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","start":315,"end":348},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":156,"end":159},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":239,"end":239},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":321,"end":332}
+      ],
+      "spec_refs": [{"file":"docs/product/产品需求细则.md","start":699,"end":700},{"file":"docs/design/obsidian-portrait/03-screen-specs.md","start":330,"end":336}],
+      "counterevidence": [
+        "No new session is claimed after the failing preflight, so this is not damaged-content execution or a bypass of launch integrity checks.",
+        "The error already tells the player resources need repair, and S31/cold reconciliation have real repair_required writers. Current candidate is narrower than absent repair detection.",
+        "Normal deleteResources writes repair_required before deleting and then removes the install/active pointer. An out-of-band late private-data fault must be stated rather than implied to be ordinary UI behavior."
+      ],
+      "searched": [{"pattern":"repair_required|putInstall|preflight|installationProblem","scope":"HallRepository.kt, SessionController.kt, StorageReconciliation.kt, Installation.kt","result":"Read actual preflight/failure and downgrade writers. Preflight/finish contain no install downgrade; reconciliation, explicit repair and guarded resource deletion do."}],
+      "limits": ["No file was removed or launch attempted. Fault frequency and current APK presentation were not measured; no new session/native-entry failure was executed."]
+    },
+    {
+      "local_id": "PKG-09-F3",
+      "disposition": "narrow",
+      "reason": "S31 checks the active installation but its redownload action reopens game detail by game_id; the online service selects the latest visible release. It does not carry the checked release/manifest as a repair plan. Yet network cache fallback can retain A, same-version/latest-A cases have no divergence, existing unfinished A tasks provide retry routes, and confirmation/slot/grant/save guards prevent a silent or unauthorized replacement.",
+      "narrowed_summary": "在线详情选中 B 时，S31 对 A 的检查与重下目标可能不同；仅在 A 仍可合法重取且没有 A 任务重试路径等条件下，缺少从该入口选择 A 的同版修复计划。",
+      "preconditions": [
+        "Damaged A is the active install; a successful online getGameDetail selects a different, later visible B.",
+        "A itself remains published/visible with current approval and authorization needed for a new grant; no available unfinished A task offers the existing retry route.",
+        "B cannot fulfill the player's repair intent because of current slot/save constraints or the user wants only A. A legitimate latest-version repair/update may otherwise satisfy the flow."
+      ],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":153,"end":155},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":182,"end":185},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":390,"end":396},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":416,"end":422},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":220,"end":241},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":293,"end":309},
+        {"file":"services/catalog/app.py","start":142,"end":149},
+        {"file":"services/catalog/app.py","start":256,"end":296},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":90,"end":103},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/Installation.kt","start":321,"end":332},
+        {"file":"android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt","start":31,"end":58}
+      ],
+      "spec_refs": [{"file":"docs/product/产品需求细则.md","start":692,"end":701},{"file":"docs/design/obsidian-portrait/03-screen-specs.md","start":1056,"end":1066}],
+      "counterevidence": [
+        "The player still confirms a download and sees actual target download/expanded bytes. This is not automatic silent installation.",
+        "enqueue rejects an unsupported slot or invalid authorization before task creation. Activation checks declared save compatibility and backs up current committed progress; publication retains valid old copies.",
+        "When detail cache falls back to A, catalogue latest remains A, or a usable A unfinished task exists, the stated obstruction need not arise. Unlisted/blocked A cannot be assumed to be legally redownloadable merely because it is installed.",
+        "Whether repair is normatively required to select the same version rather than a compatible latest version is left to the separate specification challenge."
+      ],
+      "searched": [{"pattern":"\"repair\"|repair\\(|重新下载|openGame\\(selected|selectedTransfer","scope":"HallApp.kt, HallRepository.kt, Installation.kt","result":"Traced active-release repair, redownload reopening current detail, selected-transfer routing, confirmation and exact enqueue. No checked-release-bound S31 redownload command on this route."}],
+      "limits": ["No A/B state, service request, download, backup or repair was executed. Missing selection path is source-derived; data loss and universal inability to repair are not established."]
+    },
+    {
+      "local_id": "UPD-02-F1",
+      "disposition": "narrow",
+      "reason": "S26 uses catalogue detail version/sizes while offering the existing active-install Continue; TransferCard displays its own bytes/stage without a target version label. However, selectedInstall/startGame/preflight bind the active ready install, and existing transfers route to Downloads with task-specific IDs/bytes. The evidence is presentation ambiguity, not old-play execution against a partial new install or corruption of task identity/counters.",
+      "narrowed_summary": "S26 与同名任务卡缺少清楚并列的新旧版本/目标版本说明；已有活动版启动、原任务入口和按任务绑定的字节事实保持独立。",
+      "preconditions": ["Active installation differs from the currently displayed catalogue release, or same-game transfer/history entries represent distinct releases."],
+      "code_refs": [
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":140,"end":158},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":270,"end":300},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":546,"end":551},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":589,"end":616},
+        {"file":"android/app/src/main/java/org/nsa/hall/ui/HallApp.kt","start":633,"end":653},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":404,"end":421}
+      ],
+      "spec_refs": [{"file":"docs/product/产品需求细则.md","start":1059,"end":1062},{"file":"docs/design/obsidian-portrait/03-screen-specs.md","start":894,"end":911}],
+      "counterevidence": [
+        "Continue uses selectedRecord.activeRelease and the matching ready installation; it does not choose the catalogue release or an incomplete transfer as runtime input.",
+        "The existing-transfer action reaches Downloads. Pause/resume/cancel controls on its card keep task.id and task.total; absence of a visible version label is not absence of persisted identity or correct per-task size.",
+        "OPT-40/CardSupport already separates installed-release support/block state from catalogue support. The remaining issue is visible version/size explanation, not complete absence of the old-release distinction."
+      ],
+      "searched": [{"pattern":"game_version|releaseId|release_id|task\\.manifest","scope":"HallApp.kt","result":"Read S26/detail, installed selection, card support and complete TransferCard. The visible version header derives from detail; TransferCard renders its own total but no target release/version label."}],
+      "limits": ["No r0/r1 UI/device case was executed. Do not enlarge this candidate into partial-package execution, loss of the existing task entry or merged byte counters."]
+    },
+    {
+      "local_id": "UPD-06-F1",
+      "disposition": "retain",
+      "reason": "Independently followed actual HTTP role/scope/CAS/idempotency/audit, the production RemoteSigner policy endpoint and database snapshot sequence, then client signature/scope/epoch merge and both launch checks. unlist accepts a blocked row without the publication/restoration approval resolver. Independent policy signing resolves the new unlisted state without preserving blocked_revision as a block; a higher applicable epoch replaces the client blocked record. Both client launch gates reject only blocked. The existing installed payload/slot/integrity checks do not restore that policy block.",
+      "narrowed_summary": "保留有权限运营者经 blocked→unlisted、新独立签名策略及更高 epoch 解除已有可信安装的新启动阻断的路径；不归类为匿名访问、伪造签名或新安装授权旁路。",
+      "preconditions": [
+        "An actual operator has unlist permission plus access to the target game's record (e.g. scoped oncall/publisher/admin), a current expected_revision, valid reason and a new idempotency key.",
+        "The device already has a ready installation, matching historic trusted manifest/index/resources and a previously accepted blocked policy entry for that release.",
+        "Unlist remains the current committed state with no intervening re-block. A trusted policy signer is available and the higher-epoch snapshot includes the same release in a visibility scope the client can receive at the same endpoint.",
+        "The client successfully accepts the signed policy and the player explicitly starts the game; idle, resource, slot/library, capability and runtime-space conditions independently pass."
+      ],
+      "code_refs": [
+        {"file":"services/catalog/auth.py","start":23,"end":44},
+        {"file":"services/catalog/auth.py","start":51,"end":85},
+        {"file":"services/catalog/record_access.py","start":20,"end":39},
+        {"file":"services/catalog/app.py","start":637,"end":659},
+        {"file":"services/catalog/app.py","start":700,"end":774},
+        {"file":"services/catalog/db.py","start":98,"end":108},
+        {"file":"services/catalog/approvals.py","start":31,"end":70},
+        {"file":"services/catalog/remote_signer.py","start":55,"end":69},
+        {"file":"services/signing/main.py","start":48,"end":61},
+        {"file":"services/signing/main.py","start":81,"end":87},
+        {"file":"services/signing/main.py","start":143,"end":164},
+        {"file":"services/catalog/policy.py","start":25,"end":62},
+        {"file":"services/catalog/crypto.py","start":31,"end":39},
+        {"file":"android/app/src/main/java/org/nsa/hall/security/Trust.kt","start":69,"end":82},
+        {"file":"android/app/src/main/java/org/nsa/hall/security/PolicyState.kt","start":7,"end":33},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":266,"end":281},
+        {"file":"android/app/src/main/java/org/nsa/hall/data/HallRepository.kt","start":352,"end":421},
+        {"file":"android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt","start":176,"end":187},
+        {"file":"services/catalog/app.py","start":142,"end":149},
+        {"file":"services/catalog/app.py","start":277,"end":296}
+      ],
+      "spec_refs": [
+        {"file":"docs/product/产品需求细则.md","start":1117,"end":1126},
+        {"file":"docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md","start":5,"end":5},
+        {"file":"docs/engineering/contracts/openapi.json","start":1936,"end":2001},
+        {"file":"docs/engineering/contracts/openapi.json","start":2133,"end":2135},
+        {"file":"docs/engineering/contracts/domain.schema.json","start":1080,"end":1097},
+        {"file":"docs/engineering/contracts/policy.schema.json","start":30,"end":36}
+      ],
+      "counterevidence": [
+        "Authentication, assigned game scope, method-role gates, serialized write fence, CAS, idempotency and audit are real. In particular oncall may unlist but cannot use the normal unblock operation; no anonymous or arbitrary-record mutation is implied.",
+        "OPT-32's normal block clears approval; review/unblock require current exact facts, fresh applicable evidence and reviewer separation. These checks protect publication/restoration but are not called for unlist.",
+        "The production signer independently authenticates a purpose-limited service client and resolves policy from committed database state under its own sequence lock. Its release-signing approval guard is not reused by policy generation. This is a valid signed semantic transition, not a forged-policy or key-isolation defect.",
+        "Global epoch monotonicity and equal-epoch consistency are enforced. The client keeps missing entries from narrower scopes, so a snapshot omitting the release does not trigger this result; the candidate needs an explicit newer unlisted item.",
+        "New release envelopes still require approval and a new download session still requires published/visible release authorization. The demonstrated scope is existing trusted installs; additional consequences for held download grants are not claimed.",
+        "Client still checks historic manifest signature/hash, READY/index/resources, actual bundled slot and capability, then rechecks policy under the final session-claim lock. These remaining gates must pass; they do not independently treat unlisted as blocked."
+      ],
+      "searched": [{"pattern":"state.*blocked|unlisted|approval","scope":"services/catalog/policy.py, services/signing/main.py, services/catalog/approvals.py","result":"Read all policy generation/signing and normal approval branches. Policy payload emits current state, not blocked_revision/history; approval checks are purpose-specific and do not guard unlist policy snapshots."},{"pattern":"blockedVersions|blockedReleases|repair_required|StorageReconciliation\\(.*\\)\\.reconcile|suspend fun repair|spawn_four_percent","scope":"android/app/src/main/java/org/nsa/hall and android/native-games/2048/game.c","result":"Located and read the blocked-state projection, policy merge, preflight and final createSession check. Blocked set is rebuilt from current state==blocked; no separate persistent severe-block predicate was found on this path."}],
+      "limits": [
+        "No operation, HTTP request, signature, policy sync, key access or launch was executed. This is independent source tracing, not a reproduced exploit or device acceptance.",
+        "Requires an already authorized operator and exact client/server preconditions. Production-specific external database triggers or additional deployment controls were not measured; no such extra semantic guard was found in this source chain."
+      ]
+    }
+  ],
+  "limits": [
+    "Read-only source/specification challenge only. Wrote EI-code.md/json and did not edit candidates, APP-06/B-code records, application, tests, specifications, ledgers or Git state.",
+    "No tests/probes, state changes/signing, browser/network, device/USB/adb, Docker/WSL/VM/emulator, private game/player data or keys, and no further delegation.",
+    "Conditional ordering, actual free-space behavior, private corruption frequency, A/B UI behavior and production/device results remain unmeasured. This review changes no deferred acceptance gate."
+  ]
+}

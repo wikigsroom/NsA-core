@@ -1,0 +1,146 @@
+{
+  "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+  "perspective": "specification",
+  "findings": [
+    {
+      "local_id": "SAVE-03-F1",
+      "disposition": "narrow",
+      "reason": "SAVE-03.02/INT-02 explicitly require size/latest commit. Existing standalone entry and confirm already provide game name, irreversible/current-save/local-backup effect and a second click. Resource deletion defaults to preservation and warns after deliberate opt-out; it is not silent. Preserve the disclosure gap without claiming all confirmation is absent or mandating a third click.",
+      "narrowed_summary": "Delete-save confirmation omits size/latest commit; opt-in combined deletion needs equally complete save-specific disclosure, while existing confirmations and backup warnings are credited.",
+      "preconditions": ["Player opens standalone save deletion or deliberately opts out of preservation in resource deletion."],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 304, "end": 304},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 327, "end": 327},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 414, "end": 414},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 423, "end": 423},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 436, "end": 441}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 944, "end": 947},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 470, "end": 470},
+        {"file": "docs/engineering/04-transfer-install-save.md", "start": 86, "end": 86}
+      ],
+      "counterevidence": ["The save button names saves plus local backups; confirmation preserves external exports. A separate save dialog exists. Combined deletion requires changing the default checkbox and confirming after its warning."],
+      "limits": ["A separate third-click dialog is an implementation proposal, not the only permitted way to meet independent destructive-action semantics. No UI execution or actual deletion occurred."]
+    },
+    {
+      "local_id": "SAVE-03-F2",
+      "disposition": "narrow",
+      "reason": "Residual reporting is mandatory; S30 expressly requires actual freed space after failure. Result checks/repair_required/error propagation already avoid an unconditional success. Retain partial-result accounting, but distinguish S30's quantitative requirement from a requirement to enumerate every residual file for independent save errors.",
+      "narrowed_summary": "Manual resource/save failure messages lack factual partial-result accounting; actual freed space is explicitly required for resource deletion. Do not claim current numeric false-release reporting.",
+      "preconditions": ["Deletion partially succeeds and a later delete returns false or throws."],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 429, "end": 442},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 449, "end": 478},
+        {"file": "android/app/src/main/java/org/nsa/hall/MainActivity.kt", "start": 57, "end": 57}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 947, "end": 947},
+        {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 1034, "end": 1034},
+        {"file": "docs/engineering/04-transfer-install-save.md", "start": 90, "end": 90},
+        {"file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md", "start": 7, "end": 7}
+      ],
+      "counterevidence": ["Failed resource removal leaves a repair_required record; save indexes are removed only after both save and local-backup deletion succeed. perform reports thrown errors. OPT-49 log completion/deleted/residual receipts already exist."],
+      "limits": ["No partial failure was induced. The precise residual representation is not prescribed; this finding overlaps SAVE-06-F2 accounting and should not be double-counted."]
+    },
+    {
+      "local_id": "SAVE-03-F3",
+      "disposition": "narrow",
+      "reason": "Engineering includes compatibility_group in saved identity; empty-active activation bypasses comparison despite retained bytes. The schema and inspected verify/approval/publication path do not show a cross-release group invariant. But authorized exact-fact approval and pinned native modules remain mandatory, normal generated content uses fixed groups, and both current modules read their unchanged v1 format. Metadata difference alone proves no unreadable progress.",
+      "narrowed_summary": "Conditional retained-save identity admission gap for an authorized differing-group reinstall; incompatible current-module behavior or data loss is unproved.",
+      "preconditions": ["Retained committed save with empty activeRelease after resource removal", "New same-game release passes signing/policy/approval/slot checks but declares a different group without prior compatibility", "A consequence beyond metadata mismatch additionally requires an actually incompatible permitted module/content; not established here"],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt", "start": 90, "end": 104},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 423, "end": 441},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "start": 116, "end": 128},
+        {"file": "devtools/hall_local.py", "start": 137, "end": 147},
+        {"file": "services/worker/main.py", "start": 69, "end": 102},
+        {"file": "services/catalog/approvals.py", "start": 43, "end": 60},
+        {"file": "services/catalog/app.py", "start": 637, "end": 651},
+        {"file": "android/native-games/2048/game.c", "start": 249, "end": 256},
+        {"file": "android/native-games/fifteen/game.c", "start": 253, "end": 260}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 944, "end": 944},
+        {"file": "docs/engineering/04-transfer-install-save.md", "start": 80, "end": 80},
+        {"file": "docs/engineering/contracts/release-manifest.schema.json", "start": 103, "end": 125},
+        {"file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "start": 5, "end": 9},
+        {"file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md", "start": 9, "end": 11}
+      ],
+      "counterevidence": ["Current normal manifests use game-save-v1. Fixed original modules load state.dat v1; content metadata alone cannot replace their executables. Trust.slot checks exact runtime/profile/module/driver identity. New publications require affirmative independent review of exact facts and applicable evidence."],
+      "limits": ["No authorized differing-group publication fixture or incompatible module was created. Generic schema allowance does not prove production approval, actual loss or arbitrary new-game execution. Full downstream archive verifier/signing-provider internals were not recursively audited."]
+    },
+    {
+      "local_id": "SAVE-06-F1",
+      "disposition": "retain",
+      "reason": "SAVE-06.01 requires distinct command/confirmation wording; INT-04 expressly requires separate cache/temp impact confirmation. Both cited buttons directly execute cleanup. Existing save/settings/resource dialogs do not provide confirmation for these actions; current ADR decisions do not waive it.",
+      "narrowed_summary": "Cache and temporary-cleanup buttons execute before the explicitly required impact confirmation.",
+      "preconditions": ["Player activates cache or temporary cleanup; no failure or privileged input required."],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 312, "end": 312},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 395, "end": 395},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 414, "end": 423}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 992, "end": 992},
+        {"file": "docs/product/页面与交互验收规格.md", "start": 472, "end": 472},
+        {"file": "docs/design/obsidian-portrait/03-screen-specs.md", "start": 518, "end": 524}
+      ],
+      "counterevidence": ["Action labels distinguish cleanup verbs; destructive resource/save/settings confirmation dialogs are implemented. The retained gap is cache/temp confirmation only."],
+      "limits": ["Source interaction claim only; no UI execution or irreversible save-loss claim."]
+    },
+    {
+      "local_id": "SAVE-06-F2",
+      "disposition": "narrow",
+      "reason": "Per-action scope/releasable amounts are explicit. S14 also ignores both delete results before a success notice. But current free-space display, old-version byte results and OPT-49 log receipts/retries already exist. No rule demands identical durable receipt UI for all five verbs or wholesale removal of current workspace roots.",
+      "narrowed_summary": "Missing per-action byte previews and S14 delete=false success handling; preserve existing real-space/results/log receipts and protected current temporary workspaces.",
+      "preconditions": ["User requests a maintenance action; false-success branch specifically needs deleteRecursively returning false rather than throwing."],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 302, "end": 312},
+        {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 414, "end": 423},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 449, "end": 478},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/ContentHealth.kt", "start": 123, "end": 133},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt", "start": 21, "end": 22},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt", "start": 114, "end": 141}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 986, "end": 995},
+        {"file": "docs/engineering/05-data-state.md", "start": 121, "end": 123},
+        {"file": "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md", "start": 13, "end": 13},
+        {"file": "docs/engineering/decisions/0014-health-admission-signing-and-operations.md", "start": 5, "end": 5},
+        {"file": "docs/engineering/decisions/0015-recovery-approval-and-evidence-consistency.md", "start": 7, "end": 7}
+      ],
+      "counterevidence": ["Log receipts include actual deleted/residual bytes, completion and failed files. Old-version collection returns bytes. S14 reads real free space. Pending save exchange files and recovery candidates have independent lifetime/ownership protection."],
+      "limits": ["No delete=false probe or capacity-refresh timing test. The S14 legacy targets are cache/exports and cache/save-import; they must not be automatically replaced with whole save-exchange/transfers deletion. Any current temporary cleanup must select owned, unreferenced eligible objects."]
+    },
+    {
+      "local_id": "SAVE-06-F3",
+      "disposition": "narrow",
+      "reason": "The always-validate ownership rule and symlink quarantine wording do not exempt manual cleanup. Manual ID-derived private-root deletion does not call the existing no-link helper. However, no ordinary-player link creation, traversal outcome or data loss is shown, and private-tree write access is a strong extra premise.",
+      "narrowed_summary": "Conditional defensive consistency gap: manual cleanup lacks explicit no-link ownership rejection; no ordinary-user exploit or data-loss conclusion.",
+      "preconditions": ["Unexpected symlink/corruption/migration residue exists within a targeted private root", "Any adversarial trigger requires private-tree write capability not established for public players", "Manual cleanup is then invoked"],
+      "code_refs": [
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 423, "end": 478},
+        {"file": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt", "start": 375, "end": 376},
+        {"file": "android/app/src/main/java/org/nsa/hall/security/Trust.kt", "start": 52, "end": 65},
+        {"file": "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt", "start": 20, "end": 26}
+      ],
+      "spec_refs": [
+        {"file": "docs/product/产品需求细则.md", "start": 995, "end": 995},
+        {"file": "docs/engineering/05-data-state.md", "start": 107, "end": 107},
+        {"file": "docs/engineering/04-transfer-install-save.md", "start": 90, "end": 90}
+      ],
+      "counterevidence": ["safeId and fixed private roots reject lexical traversal; operation/runtime exclusion and pending-save/install/transfer guards protect ordinary ownership. A shared rejecting helper already exists for other cleanup paths."],
+      "limits": ["No link probe, platform recursive-delete traversal proof, public input path or security-impact measurement. Do not equate an actor able to modify the entire private tree with an ordinary player."]
+    }
+  ],
+  "searches": [
+    {"pattern": "compatibility_group|compatible_previous_releases", "scope": "services/catalog, services/worker, content_tools; *.py", "result": "No direct matches. Read manifest schema, worker verify, exact-fact approvals and publication to assess a hidden cross-release invariant; no such invariant identified in those inspected paths."},
+    {"pattern": "deletePrivateTree|isSymbolicLink|walkTopDown|deleteRecursively", "scope": "HallRepository.kt, HallApp.kt, DurableDirectories.kt", "result": "Manual recursive deletion and the separate no-link helper located; no helper call in inspected manual verbs."}
+  ],
+  "limits": [
+    "Independent specification perspective; H-code not read, H candidates not authored here. No program/spec/ledger/Git changes, tests/probes/network/browser/device/VM/signing or private files.",
+    "ADR 0013-0015 and existing OPT-49/rollback/recovery controls retain authority; no phone/production acceptance or historical evidence changes.",
+    "Initial nonexistent services/app, catalog/worker.py and security/Paths.kt scopes were corrected to services/catalog, services/worker/main.py and security/Trust.kt. No absence conclusion rests on failed scopes."
+  ]
+}

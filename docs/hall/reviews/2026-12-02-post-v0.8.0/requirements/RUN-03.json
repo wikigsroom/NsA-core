@@ -1,0 +1,252 @@
+{
+ "requirement_id": "RUN-03",
+ "source_revision": "e0de62874c0b531a95901fbffb4ae9bc220d6264",
+ "rules": [
+  {
+   "rule_id": "RUN-03.01",
+   "text": "竖屏启动检查依次显示检查、模块加载和图形准备；原生事件需带会话与顺序号。",
+   "verdict": "partial",
+   "confidence": "high",
+   "entry_points": [
+    "HallApp.startGame -> HallViewModel.launch -> SessionController.launch"
+   ],
+   "paths_walked": [
+    "beginLaunch/preflight/session -> library PREPARED -> Activity/bootstrap/original start -> event/session/diagnostic; launch UI stays generic."
+   ],
+   "searched": [
+    {
+     "pattern": "event\\(\"(loading_modules|preparing_graphics)\"",
+     "scope": "android/native-games",
+     "result": "0 hits"
+    },
+    {
+     "pattern": "preparing_graphics",
+     "scope": "android/app/src/main android/native-games nxnative/dm/android",
+     "result": "3 enum/whitelist/order hits only; no producer"
+    }
+   ],
+   "code_refs": [
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 403, "end": 408},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 253, "end": 282}
+   ],
+   "limits": [
+    "Identity/seq guards exist; phase names do not prove completion or physical timing."
+   ],
+   "finding_ids": [
+    "RUN-03-F1"
+   ]
+  },
+  {
+   "rule_id": "RUN-03.02",
+   "text": "运行界面接管后才切横屏；first_frame 与 interactive 分开，不能把首帧当已可操作。",
+   "verdict": "partial",
+   "confidence": "high",
+   "entry_points": [
+    "PREPARED -> startPreparedActivity -> GameActivity.onCreate -> bootstrap/start"
+   ],
+   "paths_walked": [
+    "Library PREPARED -> sensorLandscape Activity -> dlopen/start. Originals emit separate buffer-post first_frame and valid-move interactive; health additionally requires player confirmation."
+   ],
+   "searched": [
+    {
+     "pattern": "requestedOrientation|setRequestedOrientation|SCREEN_ORIENTATION|runtime_entered",
+     "scope": "android/app/src/main/java android/app/src/main/AndroidManifest.xml",
+     "result": "No dynamic direction setting; runtime_entered appears only in event handling/diagnostics. Manifest sets sensorLandscape."
+    }
+   ],
+   "code_refs": [
+    {"file": "android/app/src/main/AndroidManifest.xml", "start": 13, "end": 20},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 230, "end": 251},
+    {"file": "android/app/src/main/cpp/bootstrap.c", "start": 166, "end": 196}
+   ],
+   "limits": [
+    "Actual OS rotation/display presentation unmeasured; buffer post is not display acceptance. Equivalent Fifteen sites read at 95-104,184-185,253-264."
+   ],
+   "finding_ids": [
+    "RUN-03-F2"
+   ]
+  },
+  {
+   "rule_id": "RUN-03.03",
+   "text": "阶段超时给继续等待/取消/帮助，取消后迟到事件不得重新拉起游戏。",
+   "verdict": "partial",
+   "confidence": "high",
+   "entry_points": [
+    "launch/beginLaunch; connect watchdog; frozen launch-dialog cancel callback"
+   ],
+   "paths_walked": [
+    "Cancel authority binds connection epoch/reconnect state; connection/start/PREPARED/event guards bind token/cancel/session/generation/nonce/seq. finish persists terminal state after lease release."
+   ],
+   "searched": [
+    {
+     "pattern": "withTimeout|deadline|15_000|120_000|600_000|15000|120000|600000",
+     "scope": "android/app/src/main/java/org/nsa/hall/runtime",
+     "result": "0 hits"
+    },
+    {
+     "pattern": "timeout|继续等待|取消启动|帮助",
+     "scope": "android/app/src/main/java/org/nsa/hall/runtime and ui/HallApp.kt",
+     "result": "Only liveness job, ordinary cancel, normal-exit wait and general help."
+    }
+   ],
+   "code_refs": [
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 230, "end": 264},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 287, "end": 299},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 315, "end": 349}
+   ],
+   "limits": [
+    "No race/stalled-stage experiment; existing liveness watchdog credited."
+   ],
+   "finding_ids": [
+    "RUN-03-F3"
+   ]
+  },
+  {
+   "rule_id": "RUN-03.04",
+   "text": "正常退出、启动失败与崩溃回到竖屏来源，恢复任务和页面，不无限旋转或转圈。",
+   "verdict": "implemented",
+   "confidence": "medium",
+   "entry_points": [
+    "exit_complete/CLOSED/fatal_error; Binder death; beginLaunch exceptions; cold initialization/recover"
+   ],
+   "paths_walked": [
+    "Exit/error/Binder death -> finish -> release verification -> terminal row/context deletion -> scheduleDownloads; unknown owner stays protected.",
+    "Portrait MainActivity/source route retained by saved state; recover closes stale rows under kernel lease."
+   ],
+   "searched": [
+    {
+     "pattern": "onServiceDisconnected|onBindingDied|linkToDeath|fatal_error|exit_complete|CLOSED",
+     "scope": "android/app/src/main/java/org/nsa/hall/runtime",
+     "result": "Read event/death/Activity routes to finish and original loop exit."
+    },
+    {
+     "pattern": "rememberSaveable|SaveableStateProvider",
+     "scope": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+     "result": "Source tab/route/selection/query/back-stack and page state retained"
+    }
+   ],
+   "code_refs": [
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 315, "end": 349},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionRecovery.kt", "start": 14, "end": 33},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 121, "end": 129},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 215, "end": 215}
+   ],
+   "limits": [
+    "Source path only, not acceptance. OS task-stack/SavedState and actual scheduler execution unverified; F3 separately covers no-progress startup."
+   ],
+   "finding_ids": []
+  }
+ ],
+ "findings": [
+  {
+   "local_id": "RUN-03-F1",
+   "rule_ids": [
+    "RUN-03.01"
+   ],
+   "summary": "Launch progress is generic; public modules omit loading_modules/preparing_graphics.",
+   "category": "code_gap",
+   "consequence": "Manual launch cannot show the three real sequential S08 preparation stages.",
+   "preconditions": [
+    "Normal manual launch of 2048 or Fifteen."
+   ],
+   "code_refs": [
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 403, "end": 408},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 173, "end": 174},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 279, "end": 282},
+    {"file": "android/native-games/2048/game.c", "start": 249, "end": 260},
+    {"file": "android/native-games/fifteen/game.c", "start": 253, "end": 264}
+   ],
+   "spec_refs": [
+    {"file": "docs/product/产品需求细则.md", "start": 749, "end": 749},
+    {"file": "docs/engineering/03-runtime-integration.md", "start": 43, "end": 55}
+   ],
+   "counterevidence": [
+    "Producers carry session/generation/seq; receiver supports phases. Private adapter's loading_modules does not supply public producers or UI binding."
+   ],
+   "suggested_fix": "Bind S08 to authenticated actual work phases; preserve cancellation and truthful progress.",
+   "confidence": "high",
+   "probe_needed": "Source omission established; future UI regression only."
+  },
+  {
+   "local_id": "RUN-03-F2",
+   "rule_ids": [
+    "RUN-03.02"
+   ],
+   "summary": "Landscape is requested for GameActivity before actual module/window/loop takeover.",
+   "category": "code_gap",
+   "consequence": "Library PREPARED can enter landscape with dlopen/start work remaining; no takeover orientation gate.",
+   "preconditions": [
+    "OS honors screenOrientation. Boundary means actual window/execution-loop takeover (runtime integration:55); ADR0015:17 does not explicitly redefine it."
+   ],
+   "code_refs": [
+    {"file": "android/app/src/main/AndroidManifest.xml", "start": 16, "end": 19},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt", "start": 48, "end": 57},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 230, "end": 251},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt", "start": 60, "end": 65},
+    {"file": "android/app/src/main/cpp/bootstrap.c", "start": 187, "end": 196},
+    {"file": "android/native-games/2048/game.c", "start": 260, "end": 260},
+    {"file": "android/native-games/fifteen/game.c", "start": 264, "end": 264}
+   ],
+   "spec_refs": [
+    {"file": "docs/product/产品需求细则.md", "start": 750, "end": 750},
+    {"file": "docs/engineering/03-runtime-integration.md", "start": 44, "end": 55}
+   ],
+   "counterevidence": [
+    "Hall/hash/cover disposal remain portrait; OPT-50/51 are implemented; first_frame and interactive are separate.",
+    "runtime_entered precedes pthread_create in both originals, so its name cannot prove takeover. Latest ADR optimizes handoff but states no portrait-rule waiver."
+   ],
+   "suggested_fix": "Retain portrait preparation until current session window/loop takeover, then request landscape.",
+   "confidence": "high",
+   "probe_needed": "Independent boundary interpretation challenge; device rotation interval unmeasured."
+  },
+  {
+   "local_id": "RUN-03-F3",
+   "rule_ids": [
+    "RUN-03.03"
+   ],
+   "summary": "No preflight/phase deadline or stage-timeout Help; only a no-heartbeat watchdog.",
+   "category": "code_gap",
+   "consequence": "Long preflight or unchanged native phase with live service heartbeats receives no phase deadline or wait/cancel/help response.",
+   "preconditions": [
+    "Preflight exceeds 15s, or phase stops advancing while service context/main handler stay responsive."
+   ],
+   "code_refs": [
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 128, "end": 136},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt", "start": 178, "end": 220},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/SessionWatchdog.kt", "start": 3, "end": 5},
+    {"file": "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt", "start": 93, "end": 95},
+    {"file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt", "start": 403, "end": 410}
+   ],
+   "spec_refs": [
+    {"file": "docs/product/产品需求细则.md", "start": 751, "end": 751},
+    {"file": "docs/product/data/defaults.json", "start": 60, "end": 66},
+    {"file": "docs/engineering/03-runtime-integration.md", "start": 84, "end": 84}
+   ],
+   "counterevidence": [
+    "No-PREPARED/no-heartbeat warning, ordinary cancel/reconnect/force-exit and 10s normal-exit wait exist.",
+    "Nonce/generation/seq and cancellation epoch protect late callbacks; not historically absent."
+   ],
+   "suggested_fix": "Track monotonic phase deadlines/progress independently of liveness; expose wait/cancel/help without weakening ownership guards.",
+   "confidence": "high",
+   "probe_needed": "No observed hang claimed; later coordinated stalled-phase UI case."
+  }
+ ],
+ "documents_read": [
+  "AGENTS.md; ../AGENTS.md; CLAUDE.md; nxnative/AGENTS.md",
+  "C:/Users/carzy/.codex/skills/spec-to-code-compliance/{SKILL.md,resources/ANALYSIS_FORMAT.md}",
+  "docs/product/{README.md,data/requirements.json RUN-03,产品需求细则.md:740-754,页面与交互验收规格.md:128-196,473-478,data/defaults.json:60-66}",
+  "docs/design/obsidian-portrait/{01-navigation.md:56-98,03-screen-specs.md:316-377}",
+  "docs/engineering/{README.md,02-android-client.md:34-49,03-runtime-integration.md}",
+  "docs/engineering/decisions/0013-scoped-public-delivery-and-bounded-io.md; 0014-health-admission-signing-and-operations.md; 0015-recovery-approval-and-evidence-consistency.md",
+  "docs/engineering/contracts/{runtime-event.schema.json,runtime-api-v1.h:57-72,111-125,state-machines.json:412-429}",
+  "docs/hall/{completion-v0.8.0-2026-12-02.zh-CN.md:30-37,62,operations-v0.8.0-2026-12-02.md:80}",
+  "Coverage only, not rerun: Android DevelopmentRoundTest:37-40; RecoveryResourceBoundaryTest:61-70; NavigationRecoveryTest:17-29; SessionRecoveryTest:107-179"
+ ],
+ "unread_or_unverified": [
+  "No tests/probes/builds/network/browser/device/USB/adb/virtualization; deferred gates unchanged.",
+  "Actual rotation/presentation/duration/operability unmeasured; names and buffer handoff are not acceptance.",
+  "Platform NativeActivity/Surface/AAudio internals and private dm_front_hall_on_create downstream graphics/guest paths unread.",
+  "Trust/StorageReconciliation/SaveManager/full scheduler internals are delegated call boundaries, not recursive audits.",
+  "Full process-death task-stack/SavedState/download resumption unverified; candidates await independent challenge."
+ ]
+}

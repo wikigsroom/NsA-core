@@ -1,0 +1,279 @@
+{
+  "scope": "Read-back of the retained v0.8.0/code-5 host lint report; lint was not rerun for this documentation review.",
+  "report_sha256": "68cc094b2fab41704852aac39500bd920ba6ed612ca1b0914bdac5b3e39df0bc",
+  "recorded_at_utc": "2026-12-02T11:21:50.249451+00:00",
+  "counts": {
+    "UnusedAttribute": 1,
+    "SpecifyJobSchedulerIdRange": 1,
+    "LockedOrientationActivity": 1,
+    "NewerVersionAvailable": 3,
+    "ConfigurationScreenWidthHeight": 1,
+    "MutableCollectionMutableState": 1,
+    "DiscouragedApi": 2,
+    "ChromeOsAbiSupport": 1,
+    "KaptUsageInsteadOfKsp": 1,
+    "RedundantNamespace": 1,
+    "UseKtx": 10
+  },
+  "interpretation_limits": [
+    "Warnings are not reproduced defects.",
+    "Orientation/ABI/KAPT decisions must be compared with explicit product and engineering scope.",
+    "NewerVersionAvailable is historical tool output, not a current update recommendation or vulnerability finding.",
+    "UI-state and scheduler warnings need source/caller validation before being reported as behavior."
+  ],
+  "issues": [
+    {
+      "id": "UnusedAttribute",
+      "severity": "Warning",
+      "message": "Attribute `enableOnBackInvokedCallback` is only used in API level 33 and higher (current min is 31)",
+      "locations": [
+        {
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "line": 12
+        }
+      ]
+    },
+    {
+      "id": "SpecifyJobSchedulerIdRange",
+      "severity": "Warning",
+      "message": "Specify a valid range of job id's for `WorkManager` to use.",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferJobService.kt",
+          "line": 12
+        }
+      ]
+    },
+    {
+      "id": "LockedOrientationActivity",
+      "severity": "Warning",
+      "message": "Expecting `android:screenOrientation=\"unspecified\"` or `\"fullSensor\"` for this activity so the user can use the application in any orientation and provide a great experience on Chrome OS devices",
+      "locations": [
+        {
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "severity": "Warning",
+      "message": "A newer version of com.squareup.okhttp3:okhttp than 4.12.0 is available: 5.5.1",
+      "locations": [
+        {
+          "file": "android/app/build.gradle.kts",
+          "line": 94
+        }
+      ]
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "severity": "Warning",
+      "message": "A newer version of org.bouncycastle:bcprov-jdk18on than 1.86 is available: 1.87",
+      "locations": [
+        {
+          "file": "android/app/build.gradle.kts",
+          "line": 96
+        }
+      ]
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "severity": "Warning",
+      "message": "A newer version of org.json:json than 20250517 is available: 20260814",
+      "locations": [
+        {
+          "file": "android/app/build.gradle.kts",
+          "line": 99
+        }
+      ]
+    },
+    {
+      "id": "ConfigurationScreenWidthHeight",
+      "severity": "Warning",
+      "message": "Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line": 198
+        }
+      ]
+    },
+    {
+      "id": "MutableCollectionMutableState",
+      "severity": "Warning",
+      "message": "Creating a MutableState object with a mutable collection type",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line": 123
+        }
+      ]
+    },
+    {
+      "id": "DiscouragedApi",
+      "severity": "Warning",
+      "message": "Fixed screen orientations will be ignored in most cases, starting from Android 16. Android is moving toward a model where apps are expected to adapt to various orientations, display sizes, and aspect ratios.",
+      "locations": [
+        {
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "DiscouragedApi",
+      "severity": "Warning",
+      "message": "Fixed screen orientations will be ignored in most cases, starting from Android 16. Android is moving toward a model where apps are expected to adapt to various orientations, display sizes, and aspect ratios.",
+      "locations": [
+        {
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "ChromeOsAbiSupport",
+      "severity": "Warning",
+      "message": "Missing x86_64 ABI support for ChromeOS",
+      "locations": [
+        {
+          "file": "android/app/build.gradle.kts",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "id": "KaptUsageInsteadOfKsp",
+      "severity": "Warning",
+      "message": "This library supports using KSP instead of kapt, which greatly improves performance. Learn more: https://developer.android.com/studio/build/migrate-to-ksp",
+      "locations": [
+        {
+          "file": "android/app/build.gradle.kts",
+          "line": 91
+        }
+      ]
+    },
+    {
+      "id": "RedundantNamespace",
+      "severity": "Warning",
+      "message": "This namespace declaration is redundant",
+      "locations": [
+        {
+          "file": "android/app/src/main/AndroidManifest.xml",
+          "line": 24
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "line": 44
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/data/Api.kt",
+          "line": 46
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line": 371
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+          "line": 379
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/SaveExchange.kt",
+          "line": 77
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+          "line": 92
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+          "line": 99
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/org/nsa/hall/transfer/TransferScheduling.kt",
+          "line": 102
+        }
+      ]
+    }
+  ]
+}

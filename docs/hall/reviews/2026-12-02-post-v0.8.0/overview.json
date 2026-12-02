@@ -1,0 +1,116 @@
+{
+  "families": [
+    {
+      "family": "APP",
+      "requirements": 8,
+      "rules": 32,
+      "selected_deep_requirements": [
+        "APP-03",
+        "APP-04",
+        "APP-06",
+        "APP-08"
+      ],
+      "selected_deep_rules": 16,
+      "scope_limit": "Unselected rows are inventory only, not a fresh enforcement review."
+    },
+    {
+      "family": "CAT",
+      "requirements": 10,
+      "rules": 40,
+      "selected_deep_requirements": [
+        "CAT-02",
+        "CAT-07"
+      ],
+      "selected_deep_rules": 8,
+      "scope_limit": "Unselected rows are inventory only, not a fresh enforcement review."
+    },
+    {
+      "family": "DL",
+      "requirements": 15,
+      "rules": 60,
+      "selected_deep_requirements": [
+        "DL-08",
+        "DL-11"
+      ],
+      "selected_deep_rules": 8,
+      "scope_limit": "Unselected rows are inventory only, not a fresh enforcement review."
+    },
+    {
+      "family": "PKG",
+      "requirements": 9,
+      "rules": 36,
+      "selected_deep_requirements": [
+        "PKG-05",
+        "PKG-09"
+      ],
+      "selected_deep_rules": 8,
+      "scope_limit": "Unselected rows are inventory only, not a fresh enforcement review."
+    },
+    {
+      "family": "RUN",
+      "requirements": 12,
+      "rules": 48,
+      "selected_deep_requirements": [
+        "RUN-03",
+        "RUN-04",
+        "RUN-09"
+      ],
+      "selected_deep_rules": 12,
+      "scope_limit": "Unselected rows are inventory only, not a fresh enforcement review."
+    },
+    {
+      "family": "SAVE",
+      "requirements": 8,
+      "rules": 32,
+      "selected_deep_requirements": [
+        "SAVE-03",
+        "SAVE-05",
+        "SAVE-06"
+      ],
+      "selected_deep_rules": 12,
+      "scope_limit": "Unselected rows are inventory only, not a fresh enforcement review."
+    },
+    {
+      "family": "UPD",
+      "requirements": 8,
+      "rules": 32,
+      "selected_deep_requirements": [
+        "UPD-02",
+        "UPD-05",
+        "UPD-06"
+      ],
+      "selected_deep_rules": 12,
+      "scope_limit": "Unselected rows are inventory only, not a fresh enforcement review."
+    },
+    {
+      "family": "OPS",
+      "requirements": 10,
+      "rules": 40,
+      "selected_deep_requirements": [
+        "OPS-01",
+        "OPS-09"
+      ],
+      "selected_deep_rules": 8,
+      "scope_limit": "Unselected rows are inventory only, not a fresh enforcement review."
+    },
+    {
+      "family": "NFR",
+      "requirements": 10,
+      "rules": 40,
+      "selected_deep_requirements": [
+        "NFR-03",
+        "NFR-06",
+        "NFR-07"
+      ],
+      "selected_deep_rules": 12,
+      "scope_limit": "Unselected rows are inventory only, not a fresh enforcement review."
+    }
+  ],
+  "ledger_counts": {
+    "pending": 12,
+    "deferred_by_user": 61,
+    "accepted": 2
+  },
+  "inventory_is_acceptance": false,
+  "source_tests_are_acceptance": false
+}

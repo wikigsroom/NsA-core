@@ -1,0 +1,27 @@
+{
+  "scope": "Review harness and citation corrections; no production failures or application changes",
+  "corrections": [
+    {
+      "record": "NFR-06 first-pass JSON",
+      "issue": "An initial set of six specification citations used strings rather than the required structured reference objects.",
+      "resolution": "The author converted them to file/start/end objects before final validation and challenge dispatch."
+    },
+    {
+      "record": "Read-only route-matching harness",
+      "issue": "The initial selector omitted the legacy role path and failed its own route-count assertion.",
+      "resolution": "The selector was corrected to use both merged OpenAPI role paths. Final projection/route samples passed without invoking endpoints, an engine, signing, network or devices. Repository discovery was then made portable and the final script/result hash retained."
+    },
+    {
+      "record": "FG-spec JSON citation",
+      "issue": "A citation ended at line 17 in a 15-line playback_state.h file.",
+      "resolution": "The independent author reread it and corrected the range to lines 2–15. Final reference validation uses the corrected record."
+    },
+    {
+      "record": "Staged review text formatting",
+      "issue": "The whitespace check flagged extra terminal blank lines in several first-pass/challenge records.",
+      "resolution": "Normalized terminal newlines only, retained all structured findings, and refreshed exported Markdown hashes before repeating checks."
+    }
+  ],
+  "in_progress_records": "Intermediate validation can see a JSON before its matching Markdown has been written; only complete final pairs are exported.",
+  "interpretation": "Final document/record checks validate completed records. They do not imply that application tests ran or that any phone/deployment gate passed."
+}
