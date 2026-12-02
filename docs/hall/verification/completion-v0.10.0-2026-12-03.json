@@ -30,7 +30,7 @@
   "catalogue_projection_schema": 4,
   "http_extensions": "1.6.0",
   "runtime_abi": 1,
-  "source_status": "all_18_source_contract_regression_and_documentation_items_implemented;host_checks_passed;device_acceptance_not_executed",
+  "source_status": "all_18_source_contract_regression_and_documentation_items_implemented;host_and_source_release_CI_passed;private_candidates_verified;normal_source_tool_release_public_readback_passed;device_acceptance_not_executed",
   "checks": {
     "service": {
       "tests": 202,
@@ -427,16 +427,16 @@
       "id": 46961727088,
       "name": "Android hall build",
       "head_sha": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46961727088"
     },
     {
       "id": 46961727078,
       "name": "macOS release",
       "head_sha": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46961727078"
     },
     {
@@ -461,5 +461,123 @@
     "cached": 0,
     "failed": 0,
     "source_revision": "912ae8453fab5b2fba77aeb7d57ec3af8b246976"
-  }
+  },
+  "feature_ci": [
+    {
+      "id": 46961727088,
+      "name": "Android hall build",
+      "head_sha": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46961727088"
+    },
+    {
+      "id": 46961727078,
+      "name": "macOS release",
+      "head_sha": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46961727078"
+    },
+    {
+      "id": 46961727052,
+      "name": "POSIX core verification",
+      "head_sha": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46961727052"
+    },
+    {
+      "id": 46961726882,
+      "name": "Windows release",
+      "head_sha": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46961726882"
+    }
+  ],
+  "release_ci": [
+    {
+      "id": 46962941078,
+      "name": "Windows release",
+      "head_sha": "858c7aab77348e72809ad46f22ee8f87cc5bd47d",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46962941078"
+    },
+    {
+      "id": 46962940967,
+      "name": "macOS release",
+      "head_sha": "858c7aab77348e72809ad46f22ee8f87cc5bd47d",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46962940967"
+    },
+    {
+      "id": 46962940951,
+      "name": "POSIX core verification",
+      "head_sha": "858c7aab77348e72809ad46f22ee8f87cc5bd47d",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46962940951"
+    },
+    {
+      "id": 46962940925,
+      "name": "NsA release",
+      "head_sha": "858c7aab77348e72809ad46f22ee8f87cc5bd47d",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46962940925"
+    }
+  ],
+  "source_tool_release": {
+    "tag": "v0.10.0",
+    "source_revision": "858c7aab77348e72809ad46f22ee8f87cc5bd47d",
+    "normal_release": true,
+    "release_url": "https://github.com/wikigsroom/NsA-core/releases/tag/v0.10.0",
+    "public_assets": [
+      {
+        "name": "nx2android-v0.10.0-macos-x64.zip",
+        "bytes": 166903102,
+        "sha256": "edf7ae19140fba9eafbfd8743746908a9a95db3a33578d75dd9546e92d652369",
+        "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.10.0/nx2android-v0.10.0-macos-x64.zip"
+      },
+      {
+        "name": "nx2android-v0.10.0-windows-x64.zip",
+        "bytes": 181448416,
+        "sha256": "c65ce87d6a9463237184428a383481de9ed68f8cb3e1a8db8e9c45a1ee41596e",
+        "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.10.0/nx2android-v0.10.0-windows-x64.zip"
+      },
+      {
+        "name": "release-manifest.json",
+        "bytes": 591,
+        "sha256": "b797520a9e43d0ae7257c0dfd5788c53848eef327ae616494758b9a559a8ba92",
+        "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.10.0/release-manifest.json"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "bytes": 288,
+        "sha256": "ff7d67d0a56a9a9895b149c6933a6f8a092eef3dee56f19975d22579d77e3e0e",
+        "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.10.0/SHA256SUMS.txt"
+      }
+    ],
+    "readback": "release-v0.10.0.json",
+    "tagged_document_media_audits": [
+      {
+        "archive": "nx2android-v0.10.0-macos-x64.zip",
+        "files": 752,
+        "bytes": "exact tagged Git blobs",
+        "utf8_paths": "verified",
+        "dependencies_sbom_lock": "verified"
+      },
+      {
+        "archive": "nx2android-v0.10.0-windows-x64.zip",
+        "files": 752,
+        "bytes": "exact tagged Git blobs",
+        "utf8_paths": "verified",
+        "dependencies_sbom_lock": "verified"
+      }
+    ]
+  },
+  "publication_checked_at_utc": "2026-12-02T20:34:07.993662+00:00"
 }

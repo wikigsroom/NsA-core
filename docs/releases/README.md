@@ -1,6 +1,8 @@
 # Release process / 版本发布流程
 
-2026-12-03 current / 当前正式版：[v0.9.1](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1)，tag `4ec747f`。Windows/macOS/POSIX/Android checks and unified publication passed; four public assets, exact VERSION/hashes/CRC/dependencies/SBOM and 668 tagged docs/media per archive independently verified. [Read-back / 回验](../hall/verification/release-v0.9.1.json) · [Policy migration / 签名权限迁移](../hall/operations-v0.9.1-2026-12-03.md). Android 0.6/code6 private candidates retain actual source 89ea2af; phone/deployment gates remain user-deferred.
+2026-12-03 current / 当前正式版：[v0.10.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.10.0), tag `858c7aa`. Complete OPT-92–109 implementation, validated Android 0.7.0/code 7 private candidates at `912ae84`, and required source/release CI succeeded. Four public assets and **752 exact tagged docs/media per archive** independently read back. [Receipt / 回验](../hall/verification/release-v0.10.0.json) · [Bilingual notes / 双语说明](v0.10.0.md) · [Migration / 迁移](../hall/operations-v0.10.0-2026-12-03.md). No public APK or promotion of deferred phone/deployment acceptance.
+
+2026-12-03 historical / 上一正式版：[v0.9.1](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1)，tag `4ec747f`。Windows/macOS/POSIX/Android checks and unified publication passed; four public assets, exact VERSION/hashes/CRC/dependencies/SBOM and 668 tagged docs/media per archive independently verified. [Read-back / 回验](../hall/verification/release-v0.9.1.json) · [Policy migration / 签名权限迁移](../hall/operations-v0.9.1-2026-12-03.md). Android 0.6/code6 private candidates retain actual source 89ea2af; phone/deployment gates remain user-deferred.
 
 2026-12-03 earlier / 前一版本：[v0.9.0](v0.9.0.md), tag `08d662a`, retains its immutable [public receipt](../hall/verification/release-v0.9.0.json). v0.9.1 completes the signer game-declaration read scope without changing Android program behavior.
 

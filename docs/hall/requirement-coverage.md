@@ -1,5 +1,7 @@
 # Requirement implementation map / 需求实现对照
 
+2026-12-03 当前实施：[OPT-92～109 全部 18 项](completion-v0.10.0-2026-12-03.zh-CN.md)与[实际执行](verification/completion-v0.10.0-2026-12-03.json)。服务 202 / JVM 68 / 核心 149（本机 5 项 POSIX 由必需 Linux CI 执行）/ 契约 8 组通过；双私有 0.7.0/code 7 候选及正式源码/工具 v0.10.0 四工件回验完成。此实现对照保持原需求/规则编号；75 项交付及三份 360 规则账本无提升，真机与部署按用户要求暂缓。
+
 [后续 OPT-01～13 实现见本轮文档；此需求对照和历史源码检查不等同新 APK 验收](optimization-round-2026-12-02.zh-CN.md).
 
 Current source changes and open acceptance: [2026-12-01 batch](development-round-2026-12-01.md), [stable U ledger](delivery-ledger.md). Requirements and old tests retain their identities; device/deployment evidence is not inferred from this map.

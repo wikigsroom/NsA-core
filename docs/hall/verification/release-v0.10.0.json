@@ -1,0 +1,56 @@
+{
+  "public_readback_schema": 1,
+  "tag": "v0.10.0",
+  "source_revision": "858c7aab77348e72809ad46f22ee8f87cc5bd47d",
+  "release_url": "https://github.com/wikigsroom/NsA-core/releases/tag/v0.10.0",
+  "draft": false,
+  "prerelease": false,
+  "authenticated": false,
+  "download_transport": "GitHub public release asset API with application/octet-stream",
+  "assets": [
+    {
+      "name": "nx2android-v0.10.0-macos-x64.zip",
+      "bytes": 166903102,
+      "sha256": "edf7ae19140fba9eafbfd8743746908a9a95db3a33578d75dd9546e92d652369",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.10.0/nx2android-v0.10.0-macos-x64.zip"
+    },
+    {
+      "name": "nx2android-v0.10.0-windows-x64.zip",
+      "bytes": 181448416,
+      "sha256": "c65ce87d6a9463237184428a383481de9ed68f8cb3e1a8db8e9c45a1ee41596e",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.10.0/nx2android-v0.10.0-windows-x64.zip"
+    },
+    {
+      "name": "release-manifest.json",
+      "bytes": 591,
+      "sha256": "b797520a9e43d0ae7257c0dfd5788c53848eef327ae616494758b9a559a8ba92",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.10.0/release-manifest.json"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 288,
+      "sha256": "ff7d67d0a56a9a9895b149c6933a6f8a092eef3dee56f19975d22579d77e3e0e",
+      "url": "https://github.com/wikigsroom/NsA-core/releases/download/v0.10.0/SHA256SUMS.txt"
+    }
+  ],
+  "bundle_crc_version_documentation_exclusions": "passed",
+  "tracked_document_media_audits": [
+    {
+      "archive": "nx2android-v0.10.0-macos-x64.zip",
+      "files": 752,
+      "bytes": "exact tagged Git blobs",
+      "utf8_paths": "verified",
+      "dependencies_sbom_lock": "verified"
+    },
+    {
+      "archive": "nx2android-v0.10.0-windows-x64.zip",
+      "files": 752,
+      "bytes": "exact tagged Git blobs",
+      "utf8_paths": "verified",
+      "dependencies_sbom_lock": "verified"
+    }
+  ],
+  "checked_at_utc": "2026-12-02T20:32:44.828814+00:00",
+  "published_at_utc": "2026-12-02T20:29:41Z",
+  "scope": "Source and Windows/macOS x64 companion tools. Android candidates remain private; phone/deployment acceptance remains deferred."
+}

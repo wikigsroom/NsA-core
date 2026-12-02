@@ -1,5 +1,7 @@
 # NsA 玩家与操作手册
 
+正式源码与桌面配套工具 **[v0.10.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.10.0)** 已发布，tag `858c7aa`。Windows/macOS/Linux 发行检查及 Android 源码工作流全部通过；四份公开工件已独立下载回验，哈希、CRC、精确 VERSION、依赖/SBOM 及每包 **752 份标签文档/媒体**一致。见[发行回验](verification/release-v0.10.0.json)、[18 项完整实施](completion-v0.10.0-2026-12-03.zh-CN.md)。Android 0.7.0/code 7 两份候选仍为私有，源码身份 `912ae84`；真机与部署继续按用户要求暂缓。
+
 当前开发批次已补齐 **OPT-92～109 共 18 项源码工作**，目标 Android **0.7.0/code 7**、HTTP 扩展 **1.6.0**。包括暂存上传封存、暂停设置原会话返回、输入切换复位、真实缓存状态、终态通知、旧版本清理预览及反馈草稿修订保护。见[完整实施](completion-v0.10.0-2026-12-03.zh-CN.md)、[中英使用与迁移](operations-v0.10.0-2026-12-03.md)、[实际执行与候选身份](verification/completion-v0.10.0-2026-12-03.json)。本批电脑检查通过：**服务 202、JVM 68、核心 149 项（5 项本机 POSIX 跳过由必需 Linux CI 执行）、契约 8 组、原生语法 9 个入口**；lint 0 错误/29 警告，instrumentation 仅编译。两份私有 Android 0.7.0/code 7 候选已从 `912ae84` 全新编译并完成 APK/实际 ELF 可选导出校验，内部 BotW 共享原生层 145 个源文件全部重编译。源码/桌面工具由 Windows/macOS/Linux 发行工作流及上传字节回验后发布。真机验收和部署继续按用户要求暂缓，下方旧版本及媒体记录保留历史范围。
 
 上一正式源码/桌面配套工具版 **v0.9.1** 已发布并完成四工件回验；每份压缩包的 668 份标签文档/媒体一致。[Release](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1) · [Read-back / 回验](verification/release-v0.9.1.json) · [RLS migration / 权限迁移](operations-v0.9.1-2026-12-03.md). Android 0.6.0/code 6 candidates retain source 89ea2af; phone/deployment acceptance remains deferred.
