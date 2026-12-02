@@ -1,5 +1,7 @@
 # NsA 玩家与操作手册
 
+当前源码/桌面配套工具正式版 **v0.9.1** 已发布并完成四工件回验；每份压缩包的 668 份标签文档/媒体一致。[Release](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1) · [Read-back / 回验](verification/release-v0.9.1.json) · [RLS migration / 权限迁移](operations-v0.9.1-2026-12-03.md). Android 0.6.0/code 6 candidates retain source 89ea2af; phone/deployment acceptance remains deferred.
+
 当前源码已补齐 OPT-57～91 的 35 项开发。Android 0.6.0/code 6；投影 4、HTTP 扩展 1.5.0、Room 4、ABI 1。[Implementation / 实施对照](completion-v0.9.0-2026-12-02.zh-CN.md) · [Operations / 中英操作](operations-v0.9.0-2026-12-02.md) · [Verification / 实际记录](verification/completion-v0.9.0-2026-12-02.json). Phone/deployment acceptance remains user-deferred; older release and media identities below remain historical.
 
 前一版 Android **0.5.0 / code 5**：[25 项实施对照](completion-v0.8.0-2026-12-02.zh-CN.md)、[完整操作与迁移](operations-v0.8.0-2026-12-02.md)、[执行记录](verification/completion-v0.8.0-2026-12-02.json)。管理游戏中明确选择旧版本和存档，详情可展开脱敏证据，更新结果区分历史目标，可选统计默认关闭且撤回取消登记请求。下列 0.4.0 与发布/实拍记录为历史范围。

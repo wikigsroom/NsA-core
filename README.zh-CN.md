@@ -1,8 +1,10 @@
 # NsA Core
 
+当前源码与桌面工具正式版 **v0.9.1**：[下载与说明](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1)。公开工件回验和全部发行/Android 工作流通过；Android 真机与部署保持暂缓。
+
 修正版 **v0.9.1** 补齐独立 signer 对新增游戏限制声明的只读权限，提供增量 RLS 脚本；声明不可见或类型不明确时拒绝签发。详细见[迁移说明](docs/hall/operations-v0.9.1-2026-12-03.md)和[修正版执行记录](docs/hall/verification/completion-v0.9.1-2026-12-03.json)。Android 程序及私有候选编译身份保持不变。 修正版服务 **192 项测试通过**，契约 **8 组通过**；实际 PostgreSQL 策略与真机部署未执行。
 
-当前开发批次已补齐 **OPT-57～91 全部 35 项源码工作**，面向 **Android 0.6.0/code 6**。主要包括严重阻断恢复、竖屏准备与可取消后台装载、任务/版本事实、空间提交复核、清理预览/回执、存档兼容、受控图片、反馈重试和本地恢复保全。见 [35 项实施对照](docs/hall/completion-v0.9.0-2026-12-02.zh-CN.md)、[中英使用/迁移手册](docs/hall/operations-v0.9.0-2026-12-02.md)、[ADR 0016](docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md)及[实际验证记录](docs/hall/verification/completion-v0.9.0-2026-12-02.json)。集中检查结果按记录更新；真机与实际部署继续暂缓。下方 v0.8.0 发行与旧实拍均保留原身份。
+当前开发批次已补齐 **OPT-57～91 全部 35 项源码工作**，面向 **Android 0.6.0/code 6**。主要包括严重阻断恢复、竖屏准备与可取消后台装载、任务/版本事实、空间提交复核、清理预览/回执、存档兼容、受控图片、反馈重试和本地恢复保全。见 [35 项实施对照](docs/hall/completion-v0.9.0-2026-12-02.zh-CN.md)、[中英使用/迁移手册](docs/hall/operations-v0.9.0-2026-12-02.md)、[ADR 0016](docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md)及[实际验证记录](docs/hall/verification/completion-v0.9.0-2026-12-02.json)。集中检查与发行回验已登记；真机与实际部署继续暂缓，旧实拍保留其原有身份。
 
 [English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.9.1 版本说明](docs/releases/v0.9.1.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
 
@@ -10,17 +12,9 @@
 
 界面采用已定稿的 **Obsidian · 曜黑极简**：暗色背景、克制的强调色、默认竖屏导航。仅在具体游戏接管运行窗口后切换横屏；退出游戏后恢复竖屏大厅。
 
-本批电脑验证：**186 项服务、55 项 JVM、149 项核心（5 项本地 POSIX 跳过交由 Linux CI）、8 组契约**通过；Lint 0 错误/29 警告，仪器测试包仅编译。两份 Android 0.6.0/code 6 私有候选已从 `89ea2afb` 编译并完整核验，BotW 仍为实验内容。新候选真机、实际部署和新实拍继续暂缓。源码/配套工具 0.9.0 的正式构建与回验将单独记录。
+最终电脑验证：**192 项服务、55 项 JVM、149 项核心（5 项本地 POSIX 跳过交由 Linux CI）、8 组契约**通过；Lint 0 错误/29 警告，仪器测试包仅编译。两份 Android 0.6.0/code 6 私有候选已从 `89ea2afb` 编译并完整核验，BotW 仍为实验内容。新候选真机、实际部署和新实拍继续暂缓。源码/配套工具的发行与公开回验已完成，详见下方下载和执行记录。
 
-## 前一正式发行 v0.8.0
-
-前一发行源码面向 **Android 0.5.0 / code 5**、**0.8.0 源码／桌面配套工具**；公开参考模块继续为原创 MIT **2048 + Fifteen 滑块拼图**。本批实现 **OPT-32～56 全部 25 项开发工作**：API／signer 精确事实审批、新证据恢复阻断、明确选择旧版本与存档、按实际文件刷新备份、完整兼容范围、脱敏证据、更新撤销处理、统计同意代次、可信指标／审计、清理回执、后台原生完整性检查与大厅封面内存释放。
-
-完整方案见[实施对照](docs/hall/completion-v0.8.0-2026-12-02.zh-CN.md)、[中英操作手册](docs/hall/operations-v0.8.0-2026-12-02.md)、[0.8.0 版本说明](docs/releases/v0.8.0.md)和[执行记录](docs/hall/verification/completion-v0.8.0-2026-12-02.json)。整批源码、契约、文档、回归定义完成后集中验证，写完程序不等于真机验收。[v0.8.0 已正式发布](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0)，统一构建与[独立公开回验](docs/hall/verification/release-v0.8.0.json)均通过。v0.7.0 的历史身份保留。
-
-真机验收和实际部署按你的安排暂缓。两款公开游戏必须在同一精确 APK 完成自身 G0，BotW 另保留实验目标；[75 项账本](docs/hall/delivery-ledger.md)和 90 项需求／360 条规则不会因代码或电脑测试自动通过。下方实拍来自 2026-11-07 旧包，不能作为新候选验收。
-
-[v0.7.0 后续复查](docs/hall/post-release-review-v0.7.0-2026-12-02.zh-CN.md)覆盖 13 项／52 条，本批补全其 25 项后续开发；其余 77 项／308 条未在该快照完成同等深度复查。历史报告和媒体保持原身份，新候选实拍截图、GIF 与录屏需等实际测试。
+本批完成已列的 35 项开发工作；90 项需求/360 条细则和 75 项交付账本继续按实际工件与证据验收。下方实拍来自 2026-11-07 旧包，保留其实际身份。
 
 ## 实机游戏画面
 
@@ -43,11 +37,11 @@
 
 ## 发行准备与实际交付范围
 
-**[v0.8.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0) 已作为源码与 Windows/macOS x64 配套制作工具正式发布。** 标签源码 `bbd2b685`；统一发行以及 Windows、macOS、原生 Linux、Android 工作流均通过。[独立公开回验](docs/hall/verification/release-v0.8.0.json)确认 4 个附件、摘要、版本、CRC、依赖/SBOM，以及每份压缩包全部 561 个标签文档/媒体文件。
+**[v0.9.1 已正式发布](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1)**，包含源码与 Windows/macOS x64 桌面配套工具，标签提交 `4ec747f`。[独立公开回验](docs/hall/verification/release-v0.9.1.json)核对四个工件、版本、SHA-256、CRC、依赖/SBOM及每份压缩包内 668 份标签文档与媒体；Windows/macOS/POSIX/Android 工作流均通过。
 
-[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/nx2android-v0.8.0-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/nx2android-v0.8.0-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/SHA256SUMS.txt) · [发行清单](https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/release-manifest.json)
+[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.9.1/nx2android-v0.9.1-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.9.1/nx2android-v0.9.1-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.9.1/SHA256SUMS.txt) · [Release manifest](https://github.com/wikigsroom/NsA-core/releases/download/v0.9.1/release-manifest.json)
 
-Android 两份私有 0.5.0 / code 5 候选的真实编译提交为 `4dc837cc`，与工具标签身份分别记录。完整[主机/候选/工作流结果](docs/hall/verification/completion-v0.8.0-2026-12-02.json)保留初次失败与修正；真机和部署继续暂缓。工具包保留打标签时的文档，随后完成的公开回验在当前 main。前一版 [v0.7.0 回验](docs/hall/verification/release-v0.7.0.json)保持原记录。
+Android **0.6.0/code 6** 两份私有候选仍对应实际编译提交 `89ea2af`，与桌面工具标签分开。当前候选、源代码检查和留存目录见[完整执行记录](docs/hall/verification/completion-v0.9.0-2026-12-02.json)及[签名修正版记录](docs/hall/verification/completion-v0.9.1-2026-12-03.json)。真机、实际 PostgreSQL 角色、G0、性能、部署和新实拍按安排继续暂缓。旧版历史保留在[发行索引](docs/releases/README.md)。
 
 | 交付内容 | 用途 | 使用前提 |
 |---|---|---|

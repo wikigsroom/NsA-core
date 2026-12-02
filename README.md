@@ -1,8 +1,10 @@
 # NsA Core
 
+Current source/desktop companion release **v0.9.1**: [downloads and notes](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1). Public read-back and all release/Android workflows passed; phone and deployment acceptance remain deferred.
+
 Patch **v0.9.1** completes the isolated signer's read scope for game limitations declarations, adds an incremental RLS migration and rejects unavailable/non-boolean declarations. See the [migration guide](docs/hall/operations-v0.9.1-2026-12-03.md) and [patch execution record](docs/hall/verification/completion-v0.9.1-2026-12-03.json). Android program and private candidate compilation identities remain unchanged. Patch validation: **192 service tests and eight contract groups passed**; no actual PostgreSQL policy deployment or phone acceptance was executed.
 
-The current development batch implements **all 35 OPT-57–91 source follow-ups** for **Android 0.6.0/code 6**: serious-block restoration, cancellable portrait preparation/background loading, task/version facts, commit space admission, measured cleanup, save compatibility, controlled images, feedback retry and local recovery preservation. See the [35-item implementation map](docs/hall/completion-v0.9.0-2026-12-02.md), [bilingual use/migration guide](docs/hall/operations-v0.9.0-2026-12-02.md), [ADR 0016](docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md) and [actual verification record](docs/hall/verification/completion-v0.9.0-2026-12-02.json). Consolidated outcomes are recorded there; phone/deployment acceptance remains deferred. The v0.8.0 release and older media below retain their original identities.
+The current development batch implements **all 35 OPT-57–91 source follow-ups** for **Android 0.6.0/code 6**: serious-block restoration, cancellable portrait preparation/background loading, task/version facts, commit space admission, measured cleanup, save compatibility, controlled images, feedback retry and local recovery preservation. See the [35-item implementation map](docs/hall/completion-v0.9.0-2026-12-02.md), [bilingual use/migration guide](docs/hall/operations-v0.9.0-2026-12-02.md), [ADR 0016](docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md) and [actual verification record](docs/hall/verification/completion-v0.9.0-2026-12-02.json). Consolidated checks and publication read-back are recorded; phone/deployment acceptance remains deferred. Historical media retains its actual APK identity.
 
 [简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.9.1 version notes](docs/releases/v0.9.1.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
 
@@ -10,17 +12,9 @@ The current development batch implements **all 35 OPT-57–91 source follow-ups*
 
 The interface follows the finalized **Obsidian** design: dark surfaces, restrained accents and portrait navigation. A game switches to landscape only when its runtime takes over; leaving it restores the portrait hall.
 
-Host validation: **186 service, 55 JVM, 149 core cases (five local POSIX skips assigned to Linux CI), eight contract groups**, lint zero errors/29 warnings; instrumentation compiled only. Both private Android 0.6.0/code 6 candidates were compiled and fully verified at `89ea2afb`; BotW remains experimental. New-candidate phone/deployment/media acceptance remains deferred. Source/companion 0.9.0 publication and public read-back are recorded separately.
+Final host validation: **192 service, 55 JVM, 149 core cases (five local POSIX skips assigned to Linux CI), eight contract groups**, lint zero errors/29 warnings; instrumentation compiled only. Both private Android 0.6.0/code 6 candidates were compiled and fully verified at `89ea2afb`; BotW remains experimental. New-candidate phone/deployment/media acceptance remains deferred. Source/companion publication and public read-back are complete; see the download and verification records below.
 
-## Previous formal release v0.8.0
-
-The previous release targets **Android 0.5.0 / code 5** and **0.8.0 source/desktop companions**, retaining original MIT **2048 + Fifteen** as the public reference modules. This batch implements all **25 OPT-32–56** follow-ups: exact-fact API/signer approval, fresh-evidence restoration, explicit version/save recovery, actual-save backup freshness, complete compatibility scope, redacted evidence, update/revocation handling, consent generations, trusted metrics/audits, cleanup receipts, background native integrity and released hall cover memory.
-
-Read the [implementation matrix](docs/hall/completion-v0.8.0-2026-12-02.md), [bilingual operating guide](docs/hall/operations-v0.8.0-2026-12-02.md), [0.8.0 notes](docs/releases/v0.8.0.md) and [execution record](docs/hall/verification/completion-v0.8.0-2026-12-02.json). The full source/contracts/docs/regression batch precedes consolidated testing. Source implementation does not establish device acceptance. [v0.8.0 is published normally](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0), following the unified workflow and [independent public read-back](docs/hall/verification/release-v0.8.0.json). Prior v0.7.0 identities remain historical.
-
-Phone acceptance and actual deployment remain deferred by the user. Both public games need their own G0 in the same exact APK; BotW retains a separate experimental target. The [75-item ledger](docs/hall/delivery-ledger.md) and 90 requirements / 360 rules do not become accepted through source or host checks. Media below belongs to the historical 2026-11-07 APK and cannot accept a new candidate.
-
-The [post-v0.7.0 review](docs/hall/post-release-review-v0.7.0-2026-12-02.md) covers 13 requirements / 52 rules; this batch addresses its 25 follow-ups. The remaining 77 requirements / 308 rules have not received the same-depth review at that snapshot. Previous reviews and evidence remain immutable; new screenshots/GIF/video require actual new-candidate testing.
+This batch completes the listed 35 source follow-ups. The 90 requirements/360 rules and 75-item delivery ledger retain evidence-based acceptance. Media below retains its actual 2026-11-07 APK identity.
 
 ## Actual gameplay on a physical phone
 
@@ -43,11 +37,11 @@ These are real USB captures from a Motorola edge plus, Android 12, Snapdragon 86
 
 ## Distribution preparation and deliverables
 
-**[v0.8.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0) is a normal published source and Windows/macOS x64 companion release**, tagged at `bbd2b685`. Unified publication and Windows/macOS/native Linux/Android workflows all succeeded. [Independent public read-back](docs/hall/verification/release-v0.8.0.json) verified four assets, hashes, exact version, CRC, dependencies/SBOM and all 561 tagged documentation/media files in each archive.
+**[v0.9.1 is published normally](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1)**: source and Windows/macOS x64 desktop companions at tag commit `4ec747f`. [Independent public read-back](docs/hall/verification/release-v0.9.1.json) verifies four assets, VERSION, SHA-256, CRC, dependencies/SBOM and 668 exact tagged docs/media per archive. Windows/macOS/POSIX/Android workflows passed.
 
-[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/nx2android-v0.8.0-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/nx2android-v0.8.0-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/SHA256SUMS.txt) · [Release manifest](https://github.com/wikigsroom/NsA-core/releases/download/v0.8.0/release-manifest.json)
+[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.9.1/nx2android-v0.9.1-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.9.1/nx2android-v0.9.1-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.9.1/SHA256SUMS.txt) · [Release manifest](https://github.com/wikigsroom/NsA-core/releases/download/v0.9.1/release-manifest.json)
 
-Both private Android 0.5.0 / code 5 candidates retain actual compilation source `4dc837cc`, separately from the tool tag. The [complete host/candidate/workflow record](docs/hall/verification/completion-v0.8.0-2026-12-02.json) preserves failures/corrections. Phone and deployment acceptance remain deferred. Bundles contain tagged documentation; the later public read-back is recorded on current main. [v0.7.0 read-back](docs/hall/verification/release-v0.7.0.json) retains its historical identity.
+Both private Android **0.6.0/code 6** candidates retain their actual `89ea2af` compilation identity, separate from the desktop tag. See the [full candidate/source record](docs/hall/verification/completion-v0.9.0-2026-12-02.json) and [signer patch record](docs/hall/verification/completion-v0.9.1-2026-12-03.json) for scope and retained directories. Phone, actual PostgreSQL role, G0, performance, deployment and new-media acceptance remain user-deferred. Older versions retain their identities in the [release index](docs/releases/README.md).
 
 | Deliverable | Purpose | Prerequisites |
 |---|---|---|

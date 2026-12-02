@@ -1,6 +1,10 @@
 # Release process / 版本发布流程
 
-2026-12-02 current / 当前正式版：[v0.8.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0). Exact-tag unified Windows/macOS/POSIX publication and Android CI succeeded. Four public assets independently read back; exact VERSION, hashes, CRC, dependencies/SBOM and all 561 tagged docs/media per archive passed. [Receipt / 回验](../hall/verification/release-v0.8.0.json). Private Android candidates and deferred phone/deployment gates remain separate.
+2026-12-03 current / 当前正式版：[v0.9.1](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1)，tag `4ec747f`。Windows/macOS/POSIX/Android checks and unified publication passed; four public assets, exact VERSION/hashes/CRC/dependencies/SBOM and 668 tagged docs/media per archive independently verified. [Read-back / 回验](../hall/verification/release-v0.9.1.json) · [Policy migration / 签名权限迁移](../hall/operations-v0.9.1-2026-12-03.md). Android 0.6/code6 private candidates retain actual source 89ea2af; phone/deployment gates remain user-deferred.
+
+2026-12-03 earlier / 前一版本：[v0.9.0](v0.9.0.md), tag `08d662a`, retains its immutable [public receipt](../hall/verification/release-v0.9.0.json). v0.9.1 completes the signer game-declaration read scope without changing Android program behavior.
+
+2026-12-02 historical / 历史正式版：[v0.8.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0). Exact-tag unified Windows/macOS/POSIX publication and Android CI succeeded. Four public assets independently read back; exact VERSION, hashes, CRC, dependencies/SBOM and all 561 tagged docs/media per archive passed. [Receipt / 回验](../hall/verification/release-v0.8.0.json). Private Android candidates and deferred phone/deployment gates remain separate.
 
 
 2026-12-02 previous / 前一正式版：[v0.7.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.7.0). Exact-tag Windows/macOS/POSIX jobs and the unified publisher succeeded. Four public assets independently read back; hashes, CRC, exact VERSION, dependency inventory/SBOM and all 493 tagged documentation/media files per archive passed. [Receipt / 回验记录](../hall/verification/release-v0.7.0.json). Android candidates remain private; phone/deployment gates stay user-deferred.

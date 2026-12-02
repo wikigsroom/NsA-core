@@ -57,5 +57,143 @@
     "services/signing/postgresql-boundary.sql": "73ad238d3625d713dadb39452a86219ad7230ef946808dfb1748bd80f9751cf6",
     "services/signing/migrations/0001-game-declaration-read.sql": "ecb79e0be2217eae372959bb292254ffcb49b396f71d3304bec8175c7c4b2c25",
     "services/tests/test_review_followups_round.py": "dc5075e2d284aa124bc05521342acab71cbe44f42a954ab8e4798bad7c910bc2"
+  },
+  "publication": {
+    "status": "published_and_independently_verified",
+    "tag": "v0.9.1",
+    "annotated_tag_object": "b177f43cfc20e811f3db0c97391d67653ced970f",
+    "source_revision": "4ec747fa8ee412efe27c2185893e7029798382de",
+    "release_url": "https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1",
+    "latest_release_confirmed": true,
+    "assets": 4,
+    "exact_tag_document_media_files_per_archive": 668,
+    "public_readback": "release-v0.9.1.json",
+    "workflows": [
+      {
+        "id": 46923023060,
+        "name": "Windows release",
+        "head_sha": "4ec747fa8ee412efe27c2185893e7029798382de",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46923023060"
+      },
+      {
+        "id": 46923022968,
+        "name": "macOS release",
+        "head_sha": "4ec747fa8ee412efe27c2185893e7029798382de",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46923022968"
+      },
+      {
+        "id": 46923022928,
+        "name": "POSIX core verification",
+        "head_sha": "4ec747fa8ee412efe27c2185893e7029798382de",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46923022928"
+      },
+      {
+        "id": 46923022913,
+        "name": "Android hall build",
+        "head_sha": "4ec747fa8ee412efe27c2185893e7029798382de",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46923022913"
+      },
+      {
+        "id": 46923022879,
+        "name": "NsA release",
+        "head_sha": "4ec747fa8ee412efe27c2185893e7029798382de",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46923022879"
+      }
+    ],
+    "checked_at_utc": "2026-12-02T16:26:16.179188+00:00"
+  },
+  "retained_local_directories": [
+    {
+      "path": ".gamedump/Hall/build/50b6f269a577fd28da4e084b32545ea4be2d93f2",
+      "reason": "Superseded initial native build and dependency stamps for provenance."
+    },
+    {
+      "path": ".gamedump/Hall/build/89ea2afb3a251adf0ce888149edd7b53a7a86e80",
+      "reason": "Final native module objects/identities for reproduction."
+    },
+    {
+      "path": ".gamedump/Hall/candidates/completion-v090-2026-12-02",
+      "reason": "Current and explicitly superseded private APK/input snapshots; use 89ea2af for future device acceptance."
+    },
+    {
+      "path": ".gamedump/Hall/releases/v0.9.0/public-readback",
+      "reason": "Independently downloaded immutable v0.9.0 public assets and checksums."
+    },
+    {
+      "path": ".gamedump/Hall/releases/v0.9.1/public-readback",
+      "reason": "Independently downloaded current public assets and checksums for reproduction."
+    },
+    {
+      "path": "output/hall/completion-v090-2026-12-02",
+      "reason": "Initial/final host logs, synthetic fixtures and release/candidate receipts."
+    },
+    {
+      "path": "android/app/build",
+      "reason": "Generated APKs, instrumentation/JVM/lint reports and reusable intermediates."
+    },
+    {
+      "path": "tools/hall",
+      "reason": "Reused native build toolchains, caches and task-local temporary files."
+    }
+  ],
+  "repository_root": "E:/dev/sandbox/游戏移植/nx2android",
+  "state_promotion": false,
+  "retained_storage_observation": {
+    "observed_at_utc": "2026-12-02T16:24:32.040832+00:00",
+    "measurement": "Regular file logical sizes; reused/hardlinked bytes may be counted more than once. Not an estimate of new physical disk allocation.",
+    "rows": [
+      {
+        "path": ".gamedump/Hall/build/50b6f269a577fd28da4e084b32545ea4be2d93f2",
+        "regular_files": 319,
+        "logical_file_bytes": 39520454
+      },
+      {
+        "path": ".gamedump/Hall/build/89ea2afb3a251adf0ce888149edd7b53a7a86e80",
+        "regular_files": 319,
+        "logical_file_bytes": 39518814
+      },
+      {
+        "path": ".gamedump/Hall/candidates/completion-v090-2026-12-02",
+        "regular_files": 116,
+        "logical_file_bytes": 353709112
+      },
+      {
+        "path": ".gamedump/Hall/releases/v0.9.0/public-readback",
+        "regular_files": 4,
+        "logical_file_bytes": 347587701
+      },
+      {
+        "path": ".gamedump/Hall/releases/v0.9.1/public-readback",
+        "regular_files": 4,
+        "logical_file_bytes": 347606369
+      },
+      {
+        "path": "output/hall/completion-v090-2026-12-02",
+        "regular_files": 2498,
+        "logical_file_bytes": 186435014
+      },
+      {
+        "path": "android/app/build",
+        "regular_files": 4338,
+        "logical_file_bytes": 542720272
+      }
+    ],
+    "current_volume_free_bytes": 94504091648,
+    "reused_tools_cache": "tools/hall retained; not charged as newly downloaded toolchains."
+  },
+  "post_publication_documentation": {
+    "passed": true,
+    "groups": 8,
+    "scope": "Bilingual README/manual/release receipt and retained-directory updates on main after the immutable tag; program and acceptance-ledger bytes unchanged."
   }
 }

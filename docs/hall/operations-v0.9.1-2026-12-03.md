@@ -20,3 +20,6 @@ COMMIT;
 ```
 
 回归直接使用真实 SQL 中的允许记录类型，运行同一个签发审批解析器，并检查有/无 `game` 可见性和旧声明类型；这是主机契约检查，不能冒充 PostgreSQL 实际角色验收。实际结果见[修正版验证记录](verification/completion-v0.9.1-2026-12-03.json)。真机、G0、性能、实际部署及新截图继续按用户安排暂缓，既有验收账本保持不变。已有两份私有 APK 的 Android 程序没有因为服务器权限修正而改变，仍明确记录编译提交 `89ea2af`；不将它们重新标注为新标签编译。
+
+
+[Published release / 正式发行](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1) · [Public read-back / 公开回验](verification/release-v0.9.1.json). 发布和电脑回验均已完成；实际数据库角色与真机/部署继续按安排暂缓。

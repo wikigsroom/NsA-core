@@ -1,5 +1,7 @@
 # NsA 完整文档索引
 
+当前源码/桌面配套工具正式版 **v0.9.1** 已发布并完成四工件回验；每份压缩包的 668 份标签文档/媒体一致。[Release](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1) · [Read-back / 回验](hall/verification/release-v0.9.1.json) · [RLS migration / 权限迁移](hall/operations-v0.9.1-2026-12-03.md). Android 0.6.0/code 6 candidates retain source 89ea2af; phone/deployment acceptance remains deferred.
+
 当前源码已补齐 OPT-57～91 的 35 项开发。Android 0.6.0/code 6；投影 4、HTTP 扩展 1.5.0、Room 4、ABI 1。[Implementation / 实施对照](hall/completion-v0.9.0-2026-12-02.zh-CN.md) · [Operations / 中英操作](hall/operations-v0.9.0-2026-12-02.md) · [Verification / 实际记录](hall/verification/completion-v0.9.0-2026-12-02.json). Phone/deployment acceptance remains user-deferred; older release and media identities below remain historical.
 
 前一版源码：[OPT-32～56 全部 25 项实施](hall/completion-v0.8.0-2026-12-02.zh-CN.md)、[中英操作手册](hall/operations-v0.8.0-2026-12-02.md)、[0.8.0 说明](releases/v0.8.0.md)、[准确执行记录](hall/verification/completion-v0.8.0-2026-12-02.json)。Android 0.5.0 / code 5；下列旧轮次保留原身份，真机与部署继续暂缓。
