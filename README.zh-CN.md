@@ -2,11 +2,13 @@
 
 当前开发批次已补齐 **OPT-57～91 全部 35 项源码工作**，面向 **Android 0.6.0/code 6**。主要包括严重阻断恢复、竖屏准备与可取消后台装载、任务/版本事实、空间提交复核、清理预览/回执、存档兼容、受控图片、反馈重试和本地恢复保全。见 [35 项实施对照](docs/hall/completion-v0.9.0-2026-12-02.zh-CN.md)、[中英使用/迁移手册](docs/hall/operations-v0.9.0-2026-12-02.md)、[ADR 0016](docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md)及[实际验证记录](docs/hall/verification/completion-v0.9.0-2026-12-02.json)。集中检查结果按记录更新；真机与实际部署继续暂缓。下方 v0.8.0 发行与旧实拍均保留原身份。
 
-[English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.8.0 版本说明](docs/releases/v0.8.0.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
+[English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.9.0 版本说明](docs/releases/v0.9.0.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
 
 **一个 Android App：找到支持的游戏，下载资源，然后直接在本机游玩。** NsA 基于 nx2android/nxnative 原生运行能力，补齐竖屏大厅、内容交付、安装、存档与运营后台。
 
 界面采用已定稿的 **Obsidian · 曜黑极简**：暗色背景、克制的强调色、默认竖屏导航。仅在具体游戏接管运行窗口后切换横屏；退出游戏后恢复竖屏大厅。
+
+本批电脑验证：**186 项服务、55 项 JVM、149 项核心（5 项本地 POSIX 跳过交由 Linux CI）、8 组契约**通过；Lint 0 错误/29 警告，仪器测试包仅编译。两份 Android 0.6.0/code 6 私有候选已从 `89ea2afb` 编译并完整核验，BotW 仍为实验内容。新候选真机、实际部署和新实拍继续暂缓。源码/配套工具 0.9.0 的正式构建与回验将单独记录。
 
 ## 前一正式发行 v0.8.0
 

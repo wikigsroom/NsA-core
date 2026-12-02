@@ -55,3 +55,6 @@
 
 
 Final layout boundary: cancellation after an uncertain rename now restores/syncs the committed layout; a failed restoration retains the draft and reports failure. Six native sources and the actual geometry regression passed again. 保存替换结果不确定时，取消须先恢复并确认原布局；恢复失败继续保留草稿。私有候选将按这次修正后的提交重新构建，不沿用初次候选身份。
+
+
+Both current private 0.6.0-candidate/code 6 APKs compiled and verified at source `89ea2afb`: originals 70926530 bytes (`7c8eda5be0c6…`), with experimental BotW 78396901 bytes (`5641d7ec5a3b…`). All 145 legacy native sources rebuilt, zero cached/failed. Exact identities/paths are in the execution record; neither APK was uploaded or run on a phone. 初次 `50b6f26` 候选已被本次布局取消边界修正后的候选取代；源码/桌面工具标签与 Android 编译提交分别记录。

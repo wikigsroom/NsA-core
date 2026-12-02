@@ -2,11 +2,13 @@
 
 The current development batch implements **all 35 OPT-57–91 source follow-ups** for **Android 0.6.0/code 6**: serious-block restoration, cancellable portrait preparation/background loading, task/version facts, commit space admission, measured cleanup, save compatibility, controlled images, feedback retry and local recovery preservation. See the [35-item implementation map](docs/hall/completion-v0.9.0-2026-12-02.md), [bilingual use/migration guide](docs/hall/operations-v0.9.0-2026-12-02.md), [ADR 0016](docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md) and [actual verification record](docs/hall/verification/completion-v0.9.0-2026-12-02.json). Consolidated outcomes are recorded there; phone/deployment acceptance remains deferred. The v0.8.0 release and older media below retain their original identities.
 
-[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.8.0 version notes](docs/releases/v0.8.0.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
+[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.9.0 version notes](docs/releases/v0.9.0.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
 
 **One Android app: discover a supported game, download its resources, and play locally.** NsA adds a portrait game hall, content delivery, installation, saves and operations services to the native nx2android/nxnative runtime.
 
 The interface follows the finalized **Obsidian** design: dark surfaces, restrained accents and portrait navigation. A game switches to landscape only when its runtime takes over; leaving it restores the portrait hall.
+
+Host validation: **186 service, 55 JVM, 149 core cases (five local POSIX skips assigned to Linux CI), eight contract groups**, lint zero errors/29 warnings; instrumentation compiled only. Both private Android 0.6.0/code 6 candidates were compiled and fully verified at `89ea2afb`; BotW remains experimental. New-candidate phone/deployment/media acceptance remains deferred. Source/companion 0.9.0 publication and public read-back are recorded separately.
 
 ## Previous formal release v0.8.0
 
@@ -187,7 +189,7 @@ A GitHub release records a software version; the open gameplay and production ga
 | [Development guide](docs/development.md) | Build, service startup, content preparation, testing and adding games |
 | [Deployment guide](docs/deployment.md) | Production configuration, signing/trust, identity, storage and maintenance |
 | [Media index](docs/media/README.md) | Real phone screenshots, game GIF/MP4, desktop captures and provenance |
-| [v0.8.0 version notes](docs/releases/v0.8.0.md) | Contents, changes, upgrade path, validation and limits |
+| [v0.9.0 version notes](docs/releases/v0.9.0.md) | Contents, changes, upgrade path, validation and limits |
 | [Product baseline](docs/product/README.md) | 90 requirements, 360 detailed rules and page/acceptance definitions |
 | [Engineering constraints](docs/engineering/README.md) | Architecture, contracts, runtime/install/save/release rules |
 | [Finalized design](docs/design/obsidian-portrait/README.md) | Portrait Obsidian design, screens, components and prototype |
