@@ -121,7 +121,233 @@
     },
     "instrumentation": "assembleDebugAndroidTest passed; compilation only, not executed"
   },
-  "candidate_builds": [],
+  "candidate_builds": [
+    {
+      "name": "originals",
+      "source_revision": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+      "apk_bytes": 71049914,
+      "apk_sha256": "c405a05fcf45ef8204483fa2de0c8625b982c9a3ba42f913cbc8440ee3e03043",
+      "application_id": "org.nsa.hall.candidate",
+      "android_version_name": "0.7.0-candidate",
+      "android_version_code": 7,
+      "private_apk": ".gamedump/Hall/candidates/completion-v0100-2026-12-03/912ae8453fab5b2fba77aeb7d57ec3af8b246976/originals/app-candidate.apk",
+      "runtime_slots": [
+        {
+          "approved_driver_ids": [
+            "system"
+          ],
+          "cache_observations": true,
+          "core_revision": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+          "critical_startup_paths": [
+            "RomFS/rules.tsv"
+          ],
+          "library_name": "libnsa_2048.so",
+          "live_settings": true,
+          "performance_overlay": false,
+          "profile_digest": "14a2641d56fb72606e857d70c0b6cd5f177a369980e13ad5341a88535905372f",
+          "runtime_api_version": 1,
+          "runtime_slot_id": "nsa-2048-v1",
+          "settings_schema_version": 1,
+          "shader_bundle_versions": [
+            1
+          ],
+          "shader_chain_id": "software-rgba-v1",
+          "supported_module_build_ids": [
+            "14a2641d56fb72606e857d70c0b6cd5f177a369980e13ad5341a88535905372f"
+          ],
+          "touch_pad": false,
+          "library_sha256": "1c02b1794fd9839149ae4855abd27100e3627db0d9c5ba244c3349506003d430"
+        },
+        {
+          "approved_driver_ids": [
+            "system"
+          ],
+          "cache_observations": true,
+          "core_revision": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+          "critical_startup_paths": [
+            "RomFS/levels.txt"
+          ],
+          "library_name": "libnsa_fifteen.so",
+          "live_settings": true,
+          "performance_overlay": false,
+          "profile_digest": "faebd4282e001b6ce5d5b3f27d915dc38fa4f061b4c1d4f454b6f0d392182f63",
+          "runtime_api_version": 1,
+          "runtime_slot_id": "nsa-fifteen-v1",
+          "settings_schema_version": 1,
+          "shader_bundle_versions": [
+            1
+          ],
+          "shader_chain_id": "software-rgba-v1",
+          "supported_module_build_ids": [
+            "faebd4282e001b6ce5d5b3f27d915dc38fa4f061b4c1d4f454b6f0d392182f63"
+          ],
+          "touch_pad": false,
+          "library_sha256": "460ad6c71f22729c26f22b05921279ef3babcc675621405dc2ecd5c0800c45d5"
+        }
+      ],
+      "capability_exports": [
+        {
+          "runtime_slot_id": "nsa-2048-v1",
+          "capability_exports": "defined global ELF symbols verified",
+          "required": [
+            "nsa_runtime_apply_settings_v1",
+            "nsa_runtime_cache_snapshot_v1",
+            "nsa_runtime_get_info_v1",
+            "nsa_runtime_request_v1",
+            "nsa_runtime_settings_snapshot_v1",
+            "nsa_runtime_start_v1"
+          ]
+        },
+        {
+          "runtime_slot_id": "nsa-fifteen-v1",
+          "capability_exports": "defined global ELF symbols verified",
+          "required": [
+            "nsa_runtime_apply_settings_v1",
+            "nsa_runtime_cache_snapshot_v1",
+            "nsa_runtime_get_info_v1",
+            "nsa_runtime_request_v1",
+            "nsa_runtime_settings_snapshot_v1",
+            "nsa_runtime_start_v1"
+          ]
+        }
+      ],
+      "verified_at_utc": "2026-12-02T20:20:48.188385+00:00",
+      "phone_acceptance": "deferred_by_user;not_executed",
+      "public_upload": false,
+      "base_android_version_name": "0.7.0"
+    },
+    {
+      "name": "with-botw",
+      "source_revision": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+      "apk_bytes": 78619017,
+      "apk_sha256": "4631e7a7fe5cf4a96da390944314fb276dd751b09c69665036fb1dc3ef6169af",
+      "application_id": "org.nsa.hall.candidate",
+      "android_version_name": "0.7.0-candidate",
+      "android_version_code": 7,
+      "private_apk": ".gamedump/Hall/candidates/completion-v0100-2026-12-03/912ae8453fab5b2fba77aeb7d57ec3af8b246976/with-botw/app-candidate.apk",
+      "runtime_slots": [
+        {
+          "approved_driver_ids": [
+            "system"
+          ],
+          "cache_observations": true,
+          "core_revision": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+          "critical_startup_paths": [
+            "RomFS/rules.tsv"
+          ],
+          "library_name": "libnsa_2048.so",
+          "live_settings": true,
+          "performance_overlay": false,
+          "profile_digest": "14a2641d56fb72606e857d70c0b6cd5f177a369980e13ad5341a88535905372f",
+          "runtime_api_version": 1,
+          "runtime_slot_id": "nsa-2048-v1",
+          "settings_schema_version": 1,
+          "shader_bundle_versions": [
+            1
+          ],
+          "shader_chain_id": "software-rgba-v1",
+          "supported_module_build_ids": [
+            "14a2641d56fb72606e857d70c0b6cd5f177a369980e13ad5341a88535905372f"
+          ],
+          "touch_pad": false,
+          "library_sha256": "1c02b1794fd9839149ae4855abd27100e3627db0d9c5ba244c3349506003d430"
+        },
+        {
+          "approved_driver_ids": [
+            "system"
+          ],
+          "cache_observations": true,
+          "core_revision": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+          "critical_startup_paths": [
+            "RomFS/levels.txt"
+          ],
+          "library_name": "libnsa_fifteen.so",
+          "live_settings": true,
+          "performance_overlay": false,
+          "profile_digest": "faebd4282e001b6ce5d5b3f27d915dc38fa4f061b4c1d4f454b6f0d392182f63",
+          "runtime_api_version": 1,
+          "runtime_slot_id": "nsa-fifteen-v1",
+          "settings_schema_version": 1,
+          "shader_bundle_versions": [
+            1
+          ],
+          "shader_chain_id": "software-rgba-v1",
+          "supported_module_build_ids": [
+            "faebd4282e001b6ce5d5b3f27d915dc38fa4f061b4c1d4f454b6f0d392182f63"
+          ],
+          "touch_pad": false,
+          "library_sha256": "460ad6c71f22729c26f22b05921279ef3babcc675621405dc2ecd5c0800c45d5"
+        },
+        {
+          "approved_driver_ids": [
+            "turnip26-sysmem-adreno650"
+          ],
+          "cache_observations": true,
+          "core_revision": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+          "library_name": "libnsa_botw.so",
+          "live_settings": true,
+          "performance_overlay": true,
+          "profile_digest": "c329645b44fa82a9d72dfb21a7c422d74c9cbf40cd6fca4a33e3d043045f17fa",
+          "runtime_api_version": 1,
+          "runtime_slot_id": "botw-190-arm64-v1",
+          "settings_schema_version": 1,
+          "shader_bundle_versions": [
+            1
+          ],
+          "shader_chain_id": "nx2a-dmsv-v1",
+          "supported_module_build_ids": [
+            "cd57b23fa4bbad65803d9788c01821ee00000000000000000000000000000000",
+            "f39f4c431234c72eb520cfdd1001bbcf02b3e885000000000000000000000000",
+            "574284b40c06cf1821a44857939083bee5716820000000000000000000000000"
+          ],
+          "touch_pad": true,
+          "library_sha256": "f1b8ccb0a77bd3d0ec11202e5e2508220c92b9cc576f0b39211005e586acc3b6"
+        }
+      ],
+      "capability_exports": [
+        {
+          "runtime_slot_id": "nsa-2048-v1",
+          "capability_exports": "defined global ELF symbols verified",
+          "required": [
+            "nsa_runtime_apply_settings_v1",
+            "nsa_runtime_cache_snapshot_v1",
+            "nsa_runtime_get_info_v1",
+            "nsa_runtime_request_v1",
+            "nsa_runtime_settings_snapshot_v1",
+            "nsa_runtime_start_v1"
+          ]
+        },
+        {
+          "runtime_slot_id": "nsa-fifteen-v1",
+          "capability_exports": "defined global ELF symbols verified",
+          "required": [
+            "nsa_runtime_apply_settings_v1",
+            "nsa_runtime_cache_snapshot_v1",
+            "nsa_runtime_get_info_v1",
+            "nsa_runtime_request_v1",
+            "nsa_runtime_settings_snapshot_v1",
+            "nsa_runtime_start_v1"
+          ]
+        },
+        {
+          "runtime_slot_id": "botw-190-arm64-v1",
+          "capability_exports": "defined global ELF symbols verified",
+          "required": [
+            "nsa_runtime_apply_settings_v1",
+            "nsa_runtime_cache_snapshot_v1",
+            "nsa_runtime_get_info_v1",
+            "nsa_runtime_request_v1",
+            "nsa_runtime_settings_snapshot_v1",
+            "nsa_runtime_start_v1"
+          ]
+        }
+      ],
+      "verified_at_utc": "2026-12-02T20:20:48.267388+00:00",
+      "phone_acceptance": "deferred_by_user;not_executed",
+      "public_upload": false,
+      "base_android_version_name": "0.7.0"
+    }
+  ],
   "phone_acceptance": "deferred_by_user;not_executed",
   "deployment": "deferred_by_user;not_executed",
   "new_phone_media": false,
@@ -192,5 +418,48 @@
     "Navigation defers selected-game changes until draft protection resolves; cache observations update from Room and fresh probe binding.",
     "Terminal reminders reject stale/cancelled generations; native optional snapshots wait for successful module start."
   ],
-  "local_logs": "output/hall/completion-v0100-2026-12-03 (ignored; no player data)"
+  "local_logs": "output/hall/completion-v0100-2026-12-03 (ignored; no player data)",
+  "source_commit": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+  "private_candidates": "both freshly compiled and fully verified; optional capability exports checked in actual ELF",
+  "remaining_acceptance": "user-deferred physical G0/gameplay/performance/fault/media and actual deployment/provider acceptance; no new accepted rule",
+  "feature_ci_observed": [
+    {
+      "id": 46961727088,
+      "name": "Android hall build",
+      "head_sha": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46961727088"
+    },
+    {
+      "id": 46961727078,
+      "name": "macOS release",
+      "head_sha": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46961727078"
+    },
+    {
+      "id": 46961727052,
+      "name": "POSIX core verification",
+      "head_sha": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46961727052"
+    },
+    {
+      "id": 46961726882,
+      "name": "Windows release",
+      "head_sha": "912ae8453fab5b2fba77aeb7d57ec3af8b246976",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wikigsroom/NsA-core/actions/runs/46961726882"
+    }
+  ],
+  "legacy_native_recompile": {
+    "compiled": 145,
+    "cached": 0,
+    "failed": 0,
+    "source_revision": "912ae8453fab5b2fba77aeb7d57ec3af8b246976"
+  }
 }
