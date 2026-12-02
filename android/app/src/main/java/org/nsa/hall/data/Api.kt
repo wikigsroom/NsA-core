@@ -33,8 +33,8 @@ import javax.net.ssl.X509TrustManager
 
 class ApiException(val code: String, message: String, val status: Int = 0, val retryAfter: Long = 0, val requestId: String = "") : Exception(message)
 data class PolicyResponse(val scope: String, val endpoint: String, val envelope: JSONObject)
-class Vault(context: Context) {
-    private val preferences = context.getSharedPreferences("credentials", Context.MODE_PRIVATE)
+class Vault(context: Context, storageName: String = "credentials") {
+    private val preferences = context.getSharedPreferences(storageName, Context.MODE_PRIVATE)
     private val key: SecretKey by lazy {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (store.getKey("nsa-credentials", null) as? SecretKey) ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
@@ -103,11 +103,12 @@ class Api(private val context: Context, private val preferences: Preferences) {
         val body = pending.getJSONObject("bootstrap_body")
         return send("/v1/bootstrap", body, null, pending.getString("bootstrap_key"), network = network)
     }
-    suspend fun request(path: String, body: JSONObject? = null, network: android.net.Network? = null, beforeCall: ((Call) -> Unit)? = null): JSONObject {
+    suspend fun request(path: String, body: JSONObject? = null, network: android.net.Network? = null, beforeCall: ((Call) -> Unit)? = null, idempotencyKey: String? = null): JSONObject {
+        val key = idempotencyKey ?: if (body != null) UUID.randomUUID().toString() else null
         val auth = credentials(network = network)
-        try { return send(path, body, auth.getString("access_token"), network = network, beforeCall = beforeCall) } catch (error: ApiException) {
+        try { return send(path, body, auth.getString("access_token"), key, network = network, beforeCall = beforeCall) } catch (error: ApiException) {
             if (error.status != 401 || error.code != "AUTH_EXPIRED") throw error
-            return send(path, body, credentials(true, auth.getString("access_token"), network).getString("access_token"), network = network, beforeCall = beforeCall)
+            return send(path, body, credentials(true, auth.getString("access_token"), network).getString("access_token"), key, network = network, beforeCall = beforeCall)
         }
     }
     suspend fun policyResponse(network: android.net.Network? = null): PolicyResponse {
@@ -148,7 +149,7 @@ class Api(private val context: Context, private val preferences: Preferences) {
             val json = strictObject(data)
             if (!response.isSuccessful) {
                 val code = json.optString("code", "NETWORK_ERROR")
-                val copy = mapOf("AUTH_EXPIRED" to "安装凭据需要更新，请重新连接目录后重试", "CAT_SCOPE_DENIED" to "当前内测资格已失效，请重新取得有效邀请；已有资源与存档保留", "PERMISSION_DENIED" to "当前操作暂未获得授权，请检查可用内容", "RATE_LIMITED" to "请求较多，请稍后重试", "RELEASE_BLOCKED" to "此游戏版本已暂停，资源与存档保留", "DEVICE_UNVERIFIED" to "此设备尚未验证，实验下载需要有效资格和明确确认")
+                val copy = mapOf("AUTH_EXPIRED" to "安装凭据需要更新，请重新连接目录后重试", "CAT_SCOPE_DENIED" to "当前内测资格已失效，请重新取得有效邀请；已有资源与存档保留", "PERMISSION_DENIED" to "当前操作暂未获得授权，请检查可用内容", "RATE_LIMITED" to "请求较多，请稍后重试", "RELEASE_BLOCKED" to "此游戏版本已暂停，资源与存档保留", "CURSOR_EXPIRED" to "搜索列表已更新，请重新搜索；已显示内容与输入保留", "FEEDBACK_INVALID" to "反馈内容未通过校验，请检查描述和联系方式", "DEVICE_UNVERIFIED" to "此设备尚未验证，实验下载需要有效资格和明确确认")
                 val requestId = json.optString("request_id").takeIf { it.matches(Regex("[A-Za-z0-9._-]{1,160}")) }.orEmpty()
                 throw ApiException(code, (copy[code] ?: "连接失败，请稍后重试") + (if (requestId.isEmpty()) "" else " · $requestId"), response.code, response.header("Retry-After")?.toLongOrNull()?.coerceIn(0, 3600) ?: 0, requestId)
             }

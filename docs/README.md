@@ -1,8 +1,8 @@
 # NsA documentation
 
-Latest source review: the [post-v0.8.0 report](hall/post-release-review-v0.8.0-2026-12-02.md) deeply checks **24 requirements / 96 rules** and consolidates **35 follow-ups (OPT-57–91)** after independent code/specification challenges, with triggers, existing controls and acceptance conditions. The other 66 requirements / 264 rules are inventory-only. This review changes no program or acceptance ledger; phone/deployment acceptance remains deferred.
+Current source implements all 35 OPT-57–91 follow-ups: Android 0.6.0/code 6, projection 4, HTTP extensions 1.5.0, Room 4 and ABI 1. [Implementation / 实施对照](hall/completion-v0.9.0-2026-12-02.md) · [Operations / 中英操作](hall/operations-v0.9.0-2026-12-02.md) · [Verification / 实际记录](hall/verification/completion-v0.9.0-2026-12-02.json). Phone/deployment acceptance remains user-deferred; older release and media identities below remain historical.
 
-Current source: [all 25 OPT-32–56 follow-ups](hall/completion-v0.8.0-2026-12-02.md), [bilingual operations](hall/operations-v0.8.0-2026-12-02.md), [0.8.0 notes](releases/v0.8.0.md) and [exact execution record](hall/verification/completion-v0.8.0-2026-12-02.json). Android 0.5.0 / code 5; older rounds below retain their own identities. Phone/deployment acceptance remains deferred.
+Previous source: [all 25 OPT-32–56 follow-ups](hall/completion-v0.8.0-2026-12-02.md), [bilingual operations](hall/operations-v0.8.0-2026-12-02.md), [0.8.0 notes](releases/v0.8.0.md) and [exact execution record](hall/verification/completion-v0.8.0-2026-12-02.json). Android 0.5.0 / code 5; older rounds below retain their own identities. Phone/deployment acceptance remains deferred.
 
 Previous implementation: [OPT-14–31 completion batch](hall/completion-round-2026-12-02.md), [bilingual operations/capture guide](hall/completion-operations-2026-12-02.md), [0.7.0 notes](releases/v0.7.0.md). Device/deployment acceptance remains deferred.
 

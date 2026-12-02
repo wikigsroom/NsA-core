@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import time
+import unicodedata
 from datetime import datetime, timezone
 from sqlalchemy import BigInteger, Integer, String, Text, Index, create_engine, event, select, update, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
@@ -96,6 +97,8 @@ def create(db, kind: str, identity: str, payload: dict, owner='', state='draft')
     return row
 
 def change(db, row: Record, expected: int, data: dict, state: str | None = None) -> Record:
+    if row.kind == 'release' and row.state == 'blocked' and state == 'unlisted':
+        raise Conflict('A serious block requires independent restoration approval before unlisting')
     now = int(time.time())
     result = db.execute(update(Record).where(Record.kind == row.kind, Record.identity == row.identity, Record.revision == expected).values(
         payload=json.dumps(data, separators=(',', ':')), revision=expected + 1, state=state or row.state, updated=now,
@@ -127,6 +130,10 @@ def utc_bound(value, default):
     if value is None: return default
     return datetime.fromisoformat(value.replace('Z', '+00:00')).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ')
 
+def normalize_search(value):
+    return unicodedata.normalize('NFKC', value).casefold().strip()
+
+
 def projection(kind, identity, data):
     from .regions import region_key
     expires = data.get('retention_until', data.get('expires', 0))
@@ -137,7 +144,7 @@ def projection(kind, identity, data):
             'related_key': data.get('rights_record_id', '') if kind == 'release' else data.get('release_id', '') if kind in ('evidence', 'download', 'observation') else data.get('target_id', '') if kind == 'operation' else data.get('diagnostic_upload_id', '') if kind == 'feedback' else data.get('scope_key', '') if kind == 'catalogue_snapshot' else '',
             'build_key': data.get('build_id', '') if kind == 'release' else str(data.get('catalogue_generation', '')) if kind == 'catalogue_snapshot' else data.get('metadata', {}).get('apk', {}).get('object_id', '') if kind == 'app_update_candidate' else str(data.get('app_version_code', '')) if kind == 'evidence' else str(data.get('version_code', '')) if kind == 'app_update' else '',
             'visibility': data.get('result', '') if kind == 'evidence' else data.get('channel', ''), 'genre': data.get('genre', '') if kind == 'game' else '',
-            'search_text': ' '.join([data.get('name', ''), *data.get('aliases', [])]).casefold() if kind == 'game' else '',
+            'search_text': normalize_search(' '.join([data.get('name', ''), *data.get('aliases', [])])) if kind == 'game' else '',
             'valid_from': utc_bound(data.get('valid_from'), ''), 'valid_until': utc_bound(data.get('valid_until'), '9999'), 'expires_at': int(expires),
             'regions_key': region_key(data.get('regions', [])) if kind == 'rights' else ''}
 
@@ -156,16 +163,19 @@ def migrate_schema(engine):
         for name, definition in fields.items():
             if name not in existing: connection.execute(text('ALTER TABLE records ADD COLUMN ' + name + ' ' + definition))
         marker = connection.execute(select(Record.payload).where(Record.kind == 'schema', Record.identity == 'catalogue-projection')).scalar()
-        if changed or marker is None or json.loads(marker).get('version') != 3:
+        backfill = changed or marker is None or json.loads(marker).get('version') != 4
+        if backfill:
             records = connection.execute(select(Record.kind, Record.identity, Record.payload)).yield_per(100)
             for kind, identity, payload in records:
                 connection.execute(update(Record).where(Record.kind == kind, Record.identity == identity).values(**projection(kind, identity, json.loads(payload))))
             if marker is None:
-                connection.execute(Record.__table__.insert().values(kind='schema', identity='catalogue-projection', payload='{"version":3}', state='active'))
+                connection.execute(Record.__table__.insert().values(kind='schema', identity='catalogue-projection', payload='{"version":4}', state='active'))
             else:
-                connection.execute(update(Record).where(Record.kind == 'schema', Record.identity == 'catalogue-projection').values(payload='{"version":3}'))
+                connection.execute(update(Record).where(Record.kind == 'schema', Record.identity == 'catalogue-projection').values(payload='{"version":4}'))
         if connection.execute(select(Record.identity).where(Record.kind == 'catalogue_generation', Record.identity == 'global')).scalar() is None:
             connection.execute(Record.__table__.insert().values(kind='catalogue_generation', identity='global', payload='{}', state='active'))
+        elif backfill:
+            connection.execute(update(Record).where(Record.kind == 'catalogue_generation', Record.identity == 'global').values(revision=Record.revision + 1))
         for index in Record.__table__.indexes: index.create(connection, checkfirst=True)
 
 def require_schema(engine):
@@ -173,5 +183,5 @@ def require_schema(engine):
         raise RuntimeError('Run the additive catalogue migration before starting this service version')
     with engine.connect() as connection:
         marker = connection.execute(select(Record.payload).where(Record.kind == 'schema', Record.identity == 'catalogue-projection')).scalar()
-        if marker is None or json.loads(marker).get('version') != 3:
-            raise RuntimeError('Run the version-3 catalogue projection backfill before starting')
+        if marker is None or json.loads(marker).get('version') != 4:
+            raise RuntimeError('Run the version-4 catalogue projection backfill before starting')

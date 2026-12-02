@@ -3,6 +3,9 @@ from __future__ import annotations
 import json
 import re
 import time
+import socket
+import ssl
+from urllib.error import URLError
 from urllib.request import Request, build_opener
 from sqlalchemy import select, func
 from .crypto import digest
@@ -30,24 +33,34 @@ def probe(platform, fetch=transport):
         artifact = row.data() if row else None
         previous_failures = old.data().get('consecutive_failures', 0) if old else 0
     result = {'state': 'unconfigured', 'observed_at': now, 'scope': 'configured object origin GET and Range; not a player CDN or gameplay acceptance',
-              'code': '', 'duration_ms': 0, 'consecutive_failures': 0}
+              'code': '', 'failure_stage': '', 'duration_ms': 0, 'consecutive_failures': 0}
     if configured:
         began = time.monotonic()
+        stage = 'configuration'
         try:
             if row is None or row.state != 'verified' or artifact['kind'] != 'health_probe' or not 2 <= int(artifact['bytes']) <= 65536:
                 raise ValueError()
             url = platform.signed_url(configured, 'probe-worker', seconds=60)
+            stage = 'get_transport'
             status, headers, raw = fetch(url, {})
+            stage = 'get_validation'
             headers = {k.lower(): v for k, v in headers.items()}
             if status != 200 or len(raw) != int(artifact['bytes']) or digest(raw) != artifact['sha256']: raise ValueError()
             etag = headers.get('etag', '')
             if not etag: raise ValueError()
             end = min(len(raw) - 1, 31)
+            stage = 'range_transport'
             status, partial_headers, partial = fetch(url, {'Range': f'bytes=0-{end}', 'If-Range': etag})
+            stage = 'range_validation'
             partial_headers = {k.lower(): v for k, v in partial_headers.items()}
             if status != 206 or partial != raw[:end + 1] or partial_headers.get('content-range') != f'bytes 0-{end}/{len(raw)}' or partial_headers.get('etag') != etag: raise ValueError()
             result.update(state='healthy', code='')
-        except Exception: result.update(state='failed', code='DELIVERY_PROBE_FAILED', consecutive_failures=previous_failures + 1)
+        except Exception as error:
+            cause = error.reason if isinstance(error, URLError) else error
+            if isinstance(cause, socket.gaierror): stage = 'dns'
+            elif isinstance(cause, ssl.SSLError): stage = 'tls'
+            elif isinstance(cause, TimeoutError): stage = 'timeout'
+            result.update(state='failed', code='DELIVERY_PROBE_FAILED', failure_stage=stage, consecutive_failures=previous_failures + 1)
         result['duration_ms'] = int((time.monotonic() - began) * 1000)
     with platform.sessions.begin() as db:
         # A concurrent winner is newer; do not overwrite it with an older probe.

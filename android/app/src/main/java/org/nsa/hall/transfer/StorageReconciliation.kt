@@ -27,10 +27,14 @@ class StorageReconciliation(private val repository: HallRepository) {
         require(indexFile.isFile && !Files.isSymbolicLink(indexFile.toPath()) && indexFile.length() in 1..(64L * 1024 * 1024))
         IndexStore.open(indexFile, "files", File(repository.context.cacheDir, "indexes"), expected, legacyCanonical = true).use { index ->
             index.checkFiles(manifest); require(marker.getInt("file_count") == index.count)
+            val slotId = manifest.getJSONObject("runtime").getString("runtime_slot_id")
+            val slots = repository.trust.registry.getJSONArray("slots").objects()
+            val critical = slots.singleOrNull { it.getString("runtime_slot_id") == slotId }?.optJSONArray("critical_startup_paths")?.strings().orEmpty().toSet()
+            require(critical.all { index.find(it) != null })
             index.forEach { entry ->
                 val file = safeChild(root, entry.path)
                 require(file.isFile && !Files.isSymbolicLink(file.toPath()) && file.length() == entry.bytes)
-                if (full) require(sha256Checked(file) == entry.sha256)
+                if (full || entry.role == "configuration" || entry.path in critical) require(sha256Checked(file) == entry.sha256)
             }
             if (full) {
                 var count = 0

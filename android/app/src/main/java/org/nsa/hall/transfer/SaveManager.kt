@@ -18,6 +18,30 @@ import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 class SaveManager(private val repository: HallRepository) {
+    companion object {
+        private val previews = object : LinkedHashMap<String, String>(256, .75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > 256
+        }
+    }
+    /** Small unverified preview only; confirm still hashes/validates all content. */
+    internal fun previewBackup(game: String, archive: File, cached: Boolean = true): JSONObject {
+        require(archive.isFile && !Files.isSymbolicLink(archive.toPath()) && archive.length() in 1..SaveFormat.MAXIMUM)
+        requireOwnedChild(archive, File(repository.context.filesDir, "players/local/backups/${safeId(game)}"))
+        val key = archive.absolutePath + ":${archive.length()}:${archive.lastModified()}"
+        if (cached) synchronized(previews) { previews[key]?.let { return JSONObject(it) } }
+        rejectLinksAndSpecialEntries(archive)
+        val metadata = ZipFile(archive).use { zip ->
+            require(zip.size() <= 10001)
+            val entry = zip.getEntry("backup.json") ?: error("缺少备份清单")
+            require(entry.size in 1..SaveFormat.MAX_METADATA)
+            strictObject(zip.getInputStream(entry).use { it.readBounded(SaveFormat.MAX_METADATA + 1) })
+        }
+        require(metadata.getString("game_id") == game)
+        val result = JSONObject().put("metadata_sha256", sha256(canonicalIndexBytes(metadata)))
+        for (field in listOf("game_id", "source_release_id", "compatibility_group", "created_at", "total_bytes")) result.put(field, metadata.get(field))
+        synchronized(previews) { previews[key] = result.toString() }
+        return result
+    }
     val exchangeRoot = File(repository.context.filesDir, "save-exchange").also { durableMkdirs(it, ::syncDirectory) }
     private fun draft(game: String) = SaveImportDraft(repository.saveRoot(game).parentFile!!, ::syncDirectory, ::atomicJson)
     private fun swap(game: String) = SaveSwap(repository.saveRoot(game).parentFile!!, ::syncDirectory,
@@ -50,6 +74,16 @@ class SaveManager(private val repository: HallRepository) {
     suspend fun discardImport(game: String) = repository.operationLock.withLock { repository.requireIdle(game); recoverUnderOperationLock(game) }
     internal suspend fun recoverAllUnderOperationLock() {
         File(repository.context.filesDir, "players/local/saves").listFiles().orEmpty().filter { it.isDirectory }.forEach { recoverUnderOperationLock(safeId(it.name)) }
+    }
+    internal suspend fun requireCompatibleRetainedSave(game: String, manifest: JSONObject) {
+        if (measureOwnedTree(repository.saveRoot(game)).files == 0L) return
+        val index = repository.dao.fact("save-index:$game")?.value?.let(::JSONObject)
+        val active = repository.dao.game(game)?.activeRelease.orEmpty()
+        val previous = active.takeIf { it.isNotBlank() }?.let { repository.dao.install(game, it) }?.manifest?.let(::JSONObject)
+        val source = index?.optString("source_release_id")?.takeIf { it.isNotBlank() } ?: active
+        val group = index?.optString("compatibility_group")?.takeIf { it.isNotBlank() } ?: previous?.getJSONObject("save")?.getString("compatibility_group")
+        val save = manifest.getJSONObject("save")
+        require(group != null && (group == save.getString("compatibility_group") || source.isNotBlank() && source in save.getJSONArray("compatible_previous_releases").strings())) { "保留存档的来源或兼容组不匹配，请先保全原档并选择兼容备份" }
     }
     private suspend fun installed(game: String): Pair<String, JSONObject> {
         val current = repository.dao.game(game) ?: error("游戏不存在")

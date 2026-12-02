@@ -61,6 +61,23 @@ class Installation(private val repository: HallRepository) {
         val oldName = if (journal.optInt("journal_schema") == 2) ".$release.replaced-$suffix" else ".$release.replaced"
         return Triple(target, File(target.parentFile, stageName), File(target.parentFile, oldName))
     }
+    private suspend fun referencedElsewhere(candidate: File, journal: JSONObject): Boolean {
+        if (journal.optInt("journal_schema", 1) != 1) return false
+        val own = journal.getString("transfer_id")
+        for (file in journals.listFiles().orEmpty().filter { it.extension in listOf("json", "previous") }) {
+            if (file.nameWithoutExtension == own) continue
+            val other = runCatching {
+                require(file.length() in 1..(2L * 1024 * 1024))
+                strictObject(file.readBytes()).also { validateJournal(it, safeId(it.getString("transfer_id"))) }
+            }.getOrNull() ?: return true
+            if (other.optBoolean("abandoned") || other.optString("phase") == "CLEANED") continue
+            val id = other.getString("transfer_id"); val row = repository.dao.transfer(id)
+            if (row != null && (row.intent == "cancel" || row.state in listOf("completed", "cancelled"))) continue
+            val (_, stage, old) = paths(other)
+            if (candidate.absoluteFile == stage.absoluteFile || candidate.absoluteFile == old.absoluteFile) return true
+        }
+        return false
+    }
     private suspend fun valid(root: File, journal: JSONObject) = StorageReconciliation(repository).installationProblem(
         InstallRecord(journal.getString("game_id"), journal.getString("release_id"), journal.getJSONObject("manifest").toString()), root, true) == null
     private fun cleanupDownload(id: String) = removeOwnedTree(File(repository.transferRoot, safeId(id)))
@@ -85,11 +102,34 @@ class Installation(private val repository: HallRepository) {
                 cleanupDownload(journal.getString("transfer_id"))
                 val previous = File(journals, safeId(journal.getString("transfer_id")) + ".previous")
                 if (previous.exists()) { require(previous.delete()); syncDirectory(journals) }
-            })
+            }, admit = { admitCommit(journal.getJSONObject("manifest")) })
     }
+    private fun admitCommit(manifest: JSONObject) {
+        val fileIndex = checkedBytes(manifest.getJSONObject("file_index").getString("bytes"))
+        val chunkIndex = checkedBytes(manifest.getJSONObject("chunk_index").getString("bytes"))
+        val remaining = repository.additionalBytes(manifest, checkedBytes(manifest.getJSONObject("archive").getString("bytes")),
+            checkedBytes(manifest.getString("unpacked_bytes")), fileIndex, chunkIndex, fileIndex)
+        if (repository.availableBytes() < remaining) throw TransferProtocolException("提交所需的剩余空间与安全余量不足；已校验候选保留，可清理缓存后重试", permanent = false, code = "STORAGE_INSUFFICIENT")
+    }
+    suspend fun candidateAllocation(record: TransferRecord): Pair<Long, Long> = runCatching {
+        val file = journalFile(record.id)
+        if (!file.isFile) return@runCatching 0L to 0L
+        require(file.length() in 1..(2L * 1024 * 1024))
+        val journal = strictObject(file.readBytes()); validateJournal(journal, record.id)
+        require(journal.getJSONObject("manifest").getString("_verified_sha256") == JSONObject(record.manifest).getString("_verified_sha256"))
+        require(journal.getString("phase") in listOf("VERIFIED", "DIRECTORY_PUBLISHED") && !journal.optBoolean("abandoned"))
+        val (target, stage, _) = paths(journal)
+        val root = if (stage.isDirectory) stage else target
+        require(!Files.isSymbolicLink(root.toPath()) && root.isDirectory)
+        val marker = File(root, ".ready.json"); require(marker.length() in 1..16384)
+        val ready = strictObject(marker.readBytes())
+        require(ready.getString("manifest_sha256") == JSONObject(record.manifest).getString("_verified_sha256"))
+        checkedBytes(JSONObject(record.manifest).getString("unpacked_bytes")) to checkedBytes(JSONObject(record.manifest).getJSONObject("file_index").getString("bytes"))
+    }.getOrDefault(0L to 0L)
     private suspend fun prepareActivation(file: File, journal: JSONObject) {
         val gameId = journal.getString("game_id"); val releaseId = journal.getString("release_id")
         SaveManager(repository).recoverUnderOperationLock(gameId)
+        SaveManager(repository).requireCompatibleRetainedSave(gameId, journal.getJSONObject("manifest"))
         val current = repository.dao.game(gameId) ?: error("游戏资料不存在")
         if (current.activeRelease.isEmpty() || current.activeRelease == releaseId || !repository.saveRoot(gameId).walkTopDown().any { it.isFile }) return
         val old = repository.dao.install(gameId, current.activeRelease) ?: error("旧版本记录不完整")
@@ -109,7 +149,9 @@ class Installation(private val repository: HallRepository) {
                 require(JSONObject(old.manifest).getString("_verified_sha256") == journal.getJSONObject("manifest").getString("_verified_sha256")) { "同版本资源身份不一致，已保留旧版" }
             }
         }
-        if (allowActivation && journal.getString("phase") in listOf("VERIFIED", "DIRECTORY_PUBLISHED")) prepareActivation(file, journal)
+        if (allowActivation && journal.getString("phase") in listOf("VERIFIED", "DIRECTORY_PUBLISHED")) {
+            admitCommit(journal.getJSONObject("manifest")); prepareActivation(file, journal)
+        }
         val completed = committer(file, journal).recover(allowActivation)
         if (completed) clearWarning(journal.getString("transfer_id"))
         completed
@@ -118,6 +160,7 @@ class Installation(private val repository: HallRepository) {
         val id = journal.getString("transfer_id")
         val message = if (journal.getString("phase") in listOf("DB_ACTIVATED", "CLEANED")) "已安装；临时文件待清理，请重试" else error.message ?: "此游戏资源待恢复，请重试"
         warning(id, message)
+        if (error is TransferProtocolException && error.code == "STORAGE_INSUFFICIENT") throw error
         if (recordFailure && journal.getString("phase") !in listOf("DB_ACTIVATED", "CLEANED"))
             repository.dao.transferFailure(id, message, true, code = "INSTALL_COMMIT_FAILED", phase = "installing")
         false
@@ -155,6 +198,7 @@ class Installation(private val repository: HallRepository) {
         durableMkdirs(target.parentFile!!, ::syncDirectory)
         syncAncestors(target.parentFile!!, repository.context.filesDir, ::syncDirectory)
         atomicJson(file, journal)
+        require(!referencedElsewhere(staging, journal)) { "历史暂存仍被其他任务引用，已保留，请先处理原任务" }
         if (staging.exists()) removeOwnedTree(staging)
         durableMkdirs(staging, ::syncDirectory)
         require(repository.dao.transferProgress(record.id, "installing", record.total, generation = record.commandGeneration) == 1) { "下载意图已改变" }
@@ -227,7 +271,7 @@ class Installation(private val repository: HallRepository) {
                 val id = safeId(journal.getString("transfer_id")); require(file.nameWithoutExtension == id)
                 validateJournal(journal, id)
                 val row = repository.dao.transfer(id)
-                if (journal.optBoolean("abandoned")) { abandon(file, journal); return@forEach }
+                if (journal.optBoolean("abandoned")) { cancel(id); return@forEach }
                 if (row?.intent == "cancel") { cancel(id); return@forEach }
                 if (row?.intent == "pause" && journal.getString("phase") in listOf("CREATED", "EXTRACTED", "VERIFIED")) return@forEach
                 if (row?.state == "failed" && journal.getString("phase") !in listOf("DB_ACTIVATED", "CLEANED")) { reclaimDraft(file, journal); return@forEach }
@@ -247,6 +291,7 @@ class Installation(private val repository: HallRepository) {
     private suspend fun reclaimDraft(file: File, journal: JSONObject): Long {
         if (journal.getString("phase") !in listOf("CREATED", "EXTRACTED")) return 0
         val (_, staging, _) = paths(journal)
+        if (referencedElsewhere(staging, journal)) return 0
         var bytes = 0L
         if (staging.exists()) {
             staging.walkTopDown().onEnter { require(!Files.isSymbolicLink(it.toPath())); true }.filter { it.isFile }.forEach { bytes = Math.addExact(bytes, it.length()) }
@@ -263,13 +308,15 @@ class Installation(private val repository: HallRepository) {
         val journal = strictObject(file.readBytes()); validateJournal(journal, id)
         reclaimDraft(file, journal)
     }
-    private suspend fun abandon(file: File, journal: JSONObject) {
+    private suspend fun abandon(file: File, journal: JSONObject, receipt: CleanupRecorder? = null) {
         val (target, staging, replaced) = paths(journal)
         atomicJson(file, journal.put("abandoned", true))
         cleanupDownload(journal.getString("transfer_id"))
-        if (staging.exists()) removeOwnedTree(staging)
+        if (referencedElsewhere(staging, journal)) receipt?.protect(staging) else if (staging.exists()) removeOwnedTree(staging)
         // A sole old copy is kept until a verified target exists, even after cancel.
         if (replaced.exists()) {
+            receipt?.protect(replaced)
+            require(!referencedElsewhere(replaced, journal)) { "旧资源仍被其他恢复记录引用，已保留" }
             require(valid(target, journal)) { "旧资源副本仍保留，等待修复后清理" }
             removeOwnedTree(replaced)
         }
@@ -286,10 +333,25 @@ class Installation(private val repository: HallRepository) {
     }
     suspend fun cancel(id: String) {
         restorePrevious(id)
+        val roots = mutableListOf(File(repository.transferRoot, safeId(id)))
+        val labels = mutableListOf("下载临时文件")
+        val file = journalFile(id)
+        runCatching {
+            require(file.length() in 1..(2L * 1024 * 1024))
+            val journal = strictObject(file.readBytes()); validateJournal(journal, id)
+            val (_, stage, old) = paths(journal); roots += stage; roots += old
+            labels += "游戏暂存候选"; labels += "受保护的旧资源替换副本"
+        }
+        val receipt = CleanupRecorder(repository, "cancel-download", repository.dao.transfer(id)?.gameId.orEmpty(), roots, labels)
+        var failure: Throwable? = null
+        try { cancelOwned(id, receipt) } catch (error: Throwable) { failure = error; throw error } finally { receipt.finish(failure) }
+    }
+    private suspend fun cancelOwned(id: String, receipt: CleanupRecorder) {
         val file = journalFile(id)
         if (file.exists()) {
             val journal = runCatching { strictObject(file.readBytes()).also { validateJournal(it, id) } }.getOrNull()
             if (journal == null) {
+                receipt.note("无法确认的历史恢复材料仍保留，未计为已释放空间", unknown = true)
                 // Unknown old directories may be the only surviving copy. Keep
                 // the damaged record, clean only this known transfer workspace.
                 cleanupDownload(id)
@@ -305,8 +367,9 @@ class Installation(private val repository: HallRepository) {
             if (ownsPublication && !journal.optBoolean("abandoned") && (phase in listOf("DIRECTORY_PUBLISHED", "DB_ACTIVATED", "CLEANED") || phase == "VERIFIED" && !staging.exists() && valid(target, journal))) {
                 if (finish(file, journal, true) || repository.dao.transfer(id)?.state == "completed") return
             }
-            try { abandon(file, journal) }
+            try { abandon(file, journal, receipt) }
             catch (error: Exception) {
+                receipt.failed(error)
                 // Mark abandonment durably before releasing this game's ownership.
                 atomicJson(file, journal.put("abandoned", true))
                 warning(id, error.message ?: "取消后的临时文件待清理")

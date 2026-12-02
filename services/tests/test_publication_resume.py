@@ -18,7 +18,7 @@ def test_publication_resumes_uploaded_objects_and_review(system, tmp_path, monke
             'save': {'compatibility_group': 'resume-save', 'compatible_previous_releases': [], 'backup_before_upgrade': True}, 'offline_permitted': True, 'minimum_capability': {'api_level': 31, 'abi': 'arm64-v8a'}}
     folder = tmp_path / 'package'; package(source, folder, spec)
     material = folder / 'rights.txt'; material.write_text('Original MIT licensed demonstration material.', encoding='utf-8')
-    metadata = {'game_id': 'resume-game', 'release_id': 'resume-v1', 'name': 'Resume integration game', 'genre': 'puzzle', 'description': 'Real publication after interruption.', 'languages': ['en-US'], 'input_modes': ['touch'], 'rights_kind': 'open_license'}
+    metadata = {'game_id': 'resume-game', 'release_id': 'resume-v1', 'name': 'Resume integration game', 'genre': 'puzzle', 'description': 'Real publication after interruption.', 'languages': ['en-US'], 'input_modes': ['touch'], 'rights_kind': 'open_license', 'limitations_declared': True, 'known_limitations': []}
     profile = {'core_revision': 'c' * 40, 'profile_digest': 'a' * 64, 'runtime_slot_id': 'resume-slot'}
     publisher = Publisher('https://testserver', None, tokens['editor'], tokens['reviewer'])
     publisher.client.close(); publisher.client = client

@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "NsA implementation additions",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "paths": {
     "/v1/app-update/download": {
@@ -719,6 +719,96 @@
               "maxLength": 2048
             }
           },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/admin/v1/role-assignments": {
+      "post": {
+        "operationId": "querySubjectRoles",
+        "responses": {
+          "200": {
+            "description": "Current role revision"
+          },
+          "default": {
+            "description": "Structured authorization, scope, revision or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-requirements": [
+          "NFR-06"
+        ],
+        "x-allowed-roles": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "domain.schema.json#/$defs/SubjectLookup"
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "assignSubjectRoles",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "domain.schema.json#/$defs/SubjectRoleChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Role change recorded and audited"
+          },
+          "default": {
+            "description": "Structured authorization, scope, revision or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "domain.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-requirements": [
+          "NFR-06"
+        ],
+        "x-allowed-roles": [
+          "admin"
+        ],
+        "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
           }

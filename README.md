@@ -1,6 +1,6 @@
 # NsA Core
 
-Latest source review: the [post-v0.8.0 report](docs/hall/post-release-review-v0.8.0-2026-12-02.md) deeply checks **24 requirements / 96 rules** and consolidates **35 follow-ups (OPT-57–91)** after independent code/specification challenges, with triggers, existing controls and acceptance conditions. The other 66 requirements / 264 rules are inventory-only. This review changes no program or acceptance ledger; phone/deployment acceptance remains deferred.
+The current development batch implements **all 35 OPT-57–91 source follow-ups** for **Android 0.6.0/code 6**: serious-block restoration, cancellable portrait preparation/background loading, task/version facts, commit space admission, measured cleanup, save compatibility, controlled images, feedback retry and local recovery preservation. See the [35-item implementation map](docs/hall/completion-v0.9.0-2026-12-02.md), [bilingual use/migration guide](docs/hall/operations-v0.9.0-2026-12-02.md), [ADR 0016](docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md) and [actual verification record](docs/hall/verification/completion-v0.9.0-2026-12-02.json). Consolidated outcomes are recorded there; phone/deployment acceptance remains deferred. The v0.8.0 release and older media below retain their original identities.
 
 [简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.8.0 version notes](docs/releases/v0.8.0.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
 
@@ -8,9 +8,9 @@ Latest source review: the [post-v0.8.0 report](docs/hall/post-release-review-v0.
 
 The interface follows the finalized **Obsidian** design: dark surfaces, restrained accents and portrait navigation. A game switches to landscape only when its runtime takes over; leaving it restores the portrait hall.
 
-## Current development batch
+## Previous formal release v0.8.0
 
-Current source targets **Android 0.5.0 / code 5** and **0.8.0 source/desktop companions**, retaining original MIT **2048 + Fifteen** as the public reference modules. This batch implements all **25 OPT-32–56** follow-ups: exact-fact API/signer approval, fresh-evidence restoration, explicit version/save recovery, actual-save backup freshness, complete compatibility scope, redacted evidence, update/revocation handling, consent generations, trusted metrics/audits, cleanup receipts, background native integrity and released hall cover memory.
+The previous release targets **Android 0.5.0 / code 5** and **0.8.0 source/desktop companions**, retaining original MIT **2048 + Fifteen** as the public reference modules. This batch implements all **25 OPT-32–56** follow-ups: exact-fact API/signer approval, fresh-evidence restoration, explicit version/save recovery, actual-save backup freshness, complete compatibility scope, redacted evidence, update/revocation handling, consent generations, trusted metrics/audits, cleanup receipts, background native integrity and released hall cover memory.
 
 Read the [implementation matrix](docs/hall/completion-v0.8.0-2026-12-02.md), [bilingual operating guide](docs/hall/operations-v0.8.0-2026-12-02.md), [0.8.0 notes](docs/releases/v0.8.0.md) and [execution record](docs/hall/verification/completion-v0.8.0-2026-12-02.json). The full source/contracts/docs/regression batch precedes consolidated testing. Source implementation does not establish device acceptance. [v0.8.0 is published normally](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0), following the unified workflow and [independent public read-back](docs/hall/verification/release-v0.8.0.json). Prior v0.7.0 identities remain historical.
 

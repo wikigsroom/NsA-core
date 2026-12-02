@@ -39,11 +39,15 @@ static inline float ov_cscale(const ov_ctl *c) { int l, i = ov_index(c, &l); flo
 #define OV_MIN_MM 10.0f
 float dm_overlay_scale(void);
 // where a control is now, in window pixels: its centre x, y and half its width and height
+void dm_overlay_safe_bounds(float W, float H, float bounds[4]) __attribute__((weak));
 static inline void ov_box(const ov_ctl *c, float W, float H, float b[4]) {   // (c: in OV_LAYOUTS, whose index finds the player's own place and size)
     int l, i = ov_index(c, &l); float s = dm_overlay_scale(), mx, my, cs = 1;
     if (dm_overlay_custom(l, i, &mx, &my, &cs)) { b[0] = mx * W; b[1] = my * H; }
     else { b[0] = c->ax * W + c->x * H; b[1] = c->y * H; }
     b[2] = c->w * H * s * cs / 2; b[3] = c->h * H * s * cs / 2;
+    float safe[4] = {0, 0, W, H}; if (dm_overlay_safe_bounds) dm_overlay_safe_bounds(W, H, safe);
+    b[2] = fminf(b[2], (safe[2] - safe[0]) / 2); b[3] = fminf(b[3], (safe[3] - safe[1]) / 2);
+    b[0] = fminf(fmaxf(b[0], safe[0] + b[2]), safe[2] - b[2]); b[1] = fminf(fmaxf(b[1], safe[1] + b[3]), safe[3] - b[3]);
 }
 // a dragged control's centre on one axis (half: its half size, extent: the window's): kept on the screen, and with step > 0 on the nearest multiple
 // of step that keeps it there (none may fit an oversized control)
@@ -162,6 +166,7 @@ enum { OVE_SMALLER, OVE_BIGGER, OVE_RESET, OVE_CANCEL, OVE_SAVE, OVE_GRID, OVE_N
 // the editor's state in dm_menu_state: bit 17, bit 0 the prompt is open, bit 1 something changed, bit 2 grid snapping, bits 4..7 the button held + 1, bits 8..15 the chosen control + 1
 #define OVE_ST 0x20000
 #define OVE_GRID_ON 4
+#define OVE_SAVE_FAILED 8
 #define OVE_GRID_ROWS 20   // Snap to grid's rows; its cells are square
 #define OVE_SCALE_MIN 0.5f   // a control's size factor
 #define OVE_SCALE_MAX 2.0f

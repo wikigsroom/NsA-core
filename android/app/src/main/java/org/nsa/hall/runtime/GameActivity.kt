@@ -25,6 +25,8 @@ class GameActivity : NativeActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private var closed = false
     private var menu: AlertDialog? = null
+    private var preparationPanel: android.widget.LinearLayout? = null
+    private var preparationText: android.widget.TextView? = null
     private val playback = PlaybackGate()
     private var receiverRegistered = false
     private val audioManager by lazy { getSystemService(AudioManager::class.java) }
@@ -63,6 +65,35 @@ class GameActivity : NativeActivity() {
         GameProcess.activity = this
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         super.onCreate(savedInstanceState)
+        val content = findViewById<android.view.View>(android.R.id.content)
+        content.setOnApplyWindowInsetsListener { view, insets ->
+            val safe = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout() or android.view.WindowInsets.Type.systemGestures())
+            val position = IntArray(2); view.getLocationInWindow(position)
+            val decor = window.decorView
+            nativeSafeInsets((safe.left - position[0]).coerceAtLeast(0), (safe.top - position[1]).coerceAtLeast(0),
+                (position[0] + view.width - decor.width + safe.right).coerceAtLeast(0),
+                (position[1] + view.height - decor.height + safe.bottom).coerceAtLeast(0), view.width, view.height)
+            insets
+        }
+        content.requestApplyInsets()
+        content.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ -> view.requestApplyInsets() }
+        preparationPanel = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER; setBackgroundColor(0xff101214.toInt())
+            preparationText = android.widget.TextView(this@GameActivity).apply { setTextColor(0xffeeeeee.toInt()); text = "正在加载运行组件"; setPadding(32, 32, 32, 32) }; addView(preparationText)
+            addView(android.widget.Button(this@GameActivity).apply { text = "取消并返回大厅"; setOnClickListener { GameProcess.send(Protocol.CLOSED, "cancelled"); finish() } })
+        }.also { addContentView(it, android.view.ViewGroup.LayoutParams(-1, -1)) }
+        Thread({
+            val result = runCatching { nativePrepareModule() }.getOrDefault(-1)
+            handler.post {
+                if (!closed && !isFinishing) {
+                    preparationText?.text = "正在准备游戏窗口"
+                    if (result != 0 || nativeStartPrepared() != 0) {
+                        preparationText?.text = "运行组件准备失败，请返回大厅重试或更新 App"
+                        GameProcess.send(Protocol.UNAVAILABLE, JSONObject(config.toString()).put("preparation_failed", true).toString())
+                    }
+                }
+            }
+        }, "nsa-runtime-load").start()
         ContextCompat.registerReceiver(this, noisyOutput, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED)
         receiverRegistered = true
         if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { pauseMenu() }
@@ -71,6 +102,16 @@ class GameActivity : NativeActivity() {
     @Suppress("unused") fun onRuntimeEvent(json: String) { if (!closed && json.toByteArray().size <= 16384) GameProcess.send(Protocol.EVENT, json) }
     external fun nativeRequest(command: Int): Int
     external fun nativeDestroy()
+    private external fun nativeSafeInsets(left: Int, top: Int, right: Int, bottom: Int, width: Int, height: Int)
+    private external fun nativePrepareModule(): Int
+    private external fun nativeStartPrepared(): Int
+    fun launchStatus(text: String) { if (!closed) preparationText?.text = text }
+    fun authorizeLandscape() {
+        if (!closed) {
+            preparationPanel?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }; preparationPanel = null; preparationText = null
+            requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
+    }
     private fun reconcilePlayback() { if (!closed) runCatching { nativeRequest(if (playback.canRun) 2 else 1) } }
     fun requestCommand(command: Int) {
         if (closed) return
@@ -101,6 +142,12 @@ class GameActivity : NativeActivity() {
     }
     private fun pauseMenu() {
         if (closed || menu?.isShowing == true) return
+        if (preparationPanel != null) {
+            menu = AlertDialog.Builder(this).setTitle("取消游戏准备？").setMessage("当前仍在准备运行组件。取消后返回竖屏大厅，已安装资源和已提交存档保留。")
+                .setPositiveButton("取消并返回") { _, _ -> GameProcess.send(Protocol.CLOSED, "cancelled"); finish() }
+                .setNegativeButton("继续等待", null).show()
+            return
+        }
         playback.pause(); reconcilePlayback()
         menu = AlertDialog.Builder(this).setTitle(config.optString("game_name", "游戏已暂停")).setMessage("请确认当前进度已保存。未保存的进度可能丢失。")
             .setPositiveButton("继续游戏") { _, _ -> resumeGame() }

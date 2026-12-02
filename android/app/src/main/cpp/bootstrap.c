@@ -19,6 +19,9 @@ static struct ANativeActivityCallbacks runtime_callbacks;
 static ANativeWindow *window;
 static AInputQueue *queue;
 static int focused, installed;
+static ARect content_rect;
+static int has_content_rect, safe_insets[6];
+static void publish_content_rect(ANativeActivity *a);
 static NsaPlaybackState playback = {.effective = 1};
 static _Atomic int cancelled;
 static pthread_mutex_t event_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -28,6 +31,10 @@ static jmethodID event_method;
 static NsaRuntimeContextV1 context;
 static NsaRuntimeHostV1 host;
 static int32_t (*runtime_request)(const char *, uint32_t, NsaRuntimeCommandV1);
+static int32_t (*prepared_start)(const NsaRuntimeContextV1 *);
+static int32_t (*prepared_request)(const char *, uint32_t, NsaRuntimeCommandV1);
+static _Atomic int context_ready, module_ready;
+static const char *expected_core, *expected_profile, *expected_chain, *expected_modules, *prepared_library;
 static char *owned[32];
 static unsigned owned_count;
 
@@ -88,14 +95,15 @@ static int32_t callbacks(void *user, const struct ANativeActivityCallbacks *tabl
     if (!table || installed++) return NSA_RUNTIME_ALREADY_STARTED;
     runtime_callbacks = *table;
     if (window && table->onNativeWindowCreated) table->onNativeWindowCreated(activity, window);
+    publish_content_rect(activity);
     if (queue && table->onInputQueueCreated) table->onInputQueueCreated(activity, queue);
     sync_playback(-1, -1, 1);
     if (table->onWindowFocusChanged) table->onWindowFocusChanged(activity, focused);
     return NSA_RUNTIME_OK;
 }
-static void created_window(ANativeActivity *a, ANativeWindow *w) { window = w; if (installed && runtime_callbacks.onNativeWindowCreated) runtime_callbacks.onNativeWindowCreated(a, w); }
+static void created_window(ANativeActivity *a, ANativeWindow *w) { window = w; if (installed && runtime_callbacks.onNativeWindowCreated) runtime_callbacks.onNativeWindowCreated(a, w); publish_content_rect(a); }
 static void destroyed_window(ANativeActivity *a, ANativeWindow *w) { if (installed && runtime_callbacks.onNativeWindowDestroyed) runtime_callbacks.onNativeWindowDestroyed(a, w); window = NULL; }
-static void resized_window(ANativeActivity *a, ANativeWindow *w) { if (installed && runtime_callbacks.onNativeWindowResized) runtime_callbacks.onNativeWindowResized(a, w); }
+static void resized_window(ANativeActivity *a, ANativeWindow *w) { if (installed && runtime_callbacks.onNativeWindowResized) runtime_callbacks.onNativeWindowResized(a, w); publish_content_rect(a); }
 static void redraw_window(ANativeActivity *a, ANativeWindow *w) { if (installed && runtime_callbacks.onNativeWindowRedrawNeeded) runtime_callbacks.onNativeWindowRedrawNeeded(a, w); }
 static void created_queue(ANativeActivity *a, AInputQueue *q) { queue = q; if (installed && runtime_callbacks.onInputQueueCreated) runtime_callbacks.onInputQueueCreated(a, q); }
 static void destroyed_queue(ANativeActivity *a, AInputQueue *q) { if (installed && runtime_callbacks.onInputQueueDestroyed) runtime_callbacks.onInputQueueDestroyed(a, q); queue = NULL; }
@@ -104,6 +112,28 @@ static void pause_game(ANativeActivity *a) { (void)a; sync_playback(0, 0, 0); }
 static void focus(ANativeActivity *a, int value) { focused = value; if (installed && runtime_callbacks.onWindowFocusChanged) runtime_callbacks.onWindowFocusChanged(a, value); }
 static void configuration(ANativeActivity *a) { if (installed && runtime_callbacks.onConfigurationChanged) runtime_callbacks.onConfigurationChanged(a); }
 static void memory(ANativeActivity *a) { if (installed && runtime_callbacks.onLowMemory) runtime_callbacks.onLowMemory(a); }
+static void publish_content_rect(ANativeActivity *a) {
+    if (!window || !installed || !runtime_callbacks.onContentRectChanged) return;
+    int w = ANativeWindow_getWidth(window), h = ANativeWindow_getHeight(window);
+    if (w <= 0 || h <= 0) return;
+    ARect rect = has_content_rect ? content_rect : (ARect){0, 0, w, h};
+    if (safe_insets[4] > 0 && safe_insets[5] > 0) {
+        int left = (int)((int64_t)safe_insets[0] * w / safe_insets[4]);
+        int top = (int)((int64_t)safe_insets[1] * h / safe_insets[5]);
+        int right = w - (int)((int64_t)safe_insets[2] * w / safe_insets[4]);
+        int bottom = h - (int)((int64_t)safe_insets[3] * h / safe_insets[5]);
+        if (left > rect.left) rect.left = left; if (top > rect.top) rect.top = top;
+        if (right < rect.right) rect.right = right; if (bottom < rect.bottom) rect.bottom = bottom;
+    }
+    if (rect.left >= 0 && rect.top >= 0 && rect.right <= w && rect.bottom <= h && rect.right > rect.left && rect.bottom > rect.top)
+        runtime_callbacks.onContentRectChanged(a, &rect);
+}
+static void changed_content(ANativeActivity *a, const ARect *rect) { content_rect = *rect; has_content_rect = 1; publish_content_rect(a); }
+JNIEXPORT void JNICALL Java_org_nsa_hall_runtime_GameActivity_nativeSafeInsets(JNIEnv *env, jobject object, jint l, jint t, jint r, jint b, jint w, jint h) {
+    (void)env; (void)object;
+    safe_insets[0] = l; safe_insets[1] = t; safe_insets[2] = r; safe_insets[3] = b; safe_insets[4] = w; safe_insets[5] = h;
+    publish_content_rect(activity);
+}
 static void destroy(ANativeActivity *a) { atomic_store(&cancelled, 1); if (installed && runtime_callbacks.onDestroy) runtime_callbacks.onDestroy(a); installed = 0; runtime_request = NULL; /* Process lifetime owns module and JNI globals. */ }
 
 JNIEXPORT jint JNICALL Java_org_nsa_hall_runtime_GameActivity_nativeRequest(JNIEnv *env, jobject object, jint command) {
@@ -176,6 +206,7 @@ __attribute__((visibility("default"))) void ANativeActivity_onCreate(ANativeActi
     a->callbacks->onInputQueueCreated = created_queue; a->callbacks->onInputQueueDestroyed = destroyed_queue;
     a->callbacks->onResume = resume; a->callbacks->onPause = pause_game; a->callbacks->onWindowFocusChanged = focus;
     a->callbacks->onConfigurationChanged = configuration; a->callbacks->onLowMemory = memory; a->callbacks->onDestroy = destroy;
+    a->callbacks->onContentRectChanged = changed_content;
     host = (NsaRuntimeHostV1){sizeof host, 1, NULL, emit, is_cancelled, callbacks, log_message};
     context = (NsaRuntimeContextV1){.struct_size = sizeof context, .runtime_api_version = 1, .activity = a, .host = &host};
     context.session_id = field("session_id"); context.generation = (uint32_t)strtoul(field("generation"), NULL, 10);
@@ -183,16 +214,31 @@ __attribute__((visibility("default"))) void ANativeActivity_onCreate(ANativeActi
     context.runtime_slot_id = field("runtime_slot_id"); context.manifest_sha256 = field("manifest_sha256");
     context.package_root = field("package_root"); context.romfs_root = field("romfs_root"); context.shader_root = field("shader_root"); context.save_root = field("save_root");
     context.settings_root = field("settings_root"); context.cache_root = field("cache_root"); context.temp_root = field("temp_root"); context.log_root = field("log_root"); context.settings_json = field("settings_json");
-    const char *library = field("library_path");
-    void *module = dlopen(library, RTLD_NOW | RTLD_LOCAL);
+    prepared_library = field("library_path");
+    expected_core = field("core_revision"); expected_profile = field("profile_digest"); expected_chain = field("shader_chain_id"); expected_modules = field("module_build_ids");
+    atomic_store(&context_ready, 1);
+}
+JNIEXPORT jint JNICALL Java_org_nsa_hall_runtime_GameActivity_nativePrepareModule(JNIEnv *env, jobject object) {
+    (void)env; (void)object;
+    if (!atomic_load(&context_ready) || atomic_load(&cancelled)) return -1;
+    void *module = dlopen(prepared_library, RTLD_NOW | RTLD_LOCAL);
     int32_t (*get_info)(NsaRuntimeInfoV1 *) = module ? dlsym(module, "nsa_runtime_get_info_v1") : NULL;
-    int32_t (*start)(const NsaRuntimeContextV1 *) = module ? dlsym(module, "nsa_runtime_start_v1") : NULL;
-    runtime_request = module ? dlsym(module, "nsa_runtime_request_v1") : NULL;
+    prepared_start = module ? dlsym(module, "nsa_runtime_start_v1") : NULL;
+    prepared_request = module ? dlsym(module, "nsa_runtime_request_v1") : NULL;
     NsaRuntimeInfoV1 info = {.struct_size = sizeof info};
-    int valid = get_info && start && runtime_request && get_info(&info) == 0 && info.runtime_api_version == 1 && info.runtime_slot_id && !strcmp(info.runtime_slot_id, context.runtime_slot_id);
-    if (valid) valid = !strcmp(info.core_revision, field("core_revision")) && !strcmp(info.profile_sha256, field("profile_digest")) && !strcmp(info.shader_chain_id, field("shader_chain_id")) && !strcmp(info.module_build_ids_json, field("module_build_ids"));
-    if (!valid || start(&context) != 0) {
+    int valid = get_info && prepared_start && prepared_request && get_info(&info) == 0 && info.runtime_api_version == 1 && info.runtime_slot_id && !strcmp(info.runtime_slot_id, context.runtime_slot_id);
+    if (valid) valid = info.core_revision && info.profile_sha256 && info.shader_chain_id && info.module_build_ids_json && !strcmp(info.core_revision, expected_core) && !strcmp(info.profile_sha256, expected_profile) && !strcmp(info.shader_chain_id, expected_chain) && !strcmp(info.module_build_ids_json, expected_modules);
+    atomic_store(&module_ready, valid && !atomic_load(&cancelled));
+    return valid ? 0 : -1;
+}
+JNIEXPORT jint JNICALL Java_org_nsa_hall_runtime_GameActivity_nativeStartPrepared(JNIEnv *env, jobject object) {
+    (void)env; (void)object;
+    if (!atomic_load(&module_ready) || atomic_load(&cancelled)) return -1;
+    runtime_request = prepared_request;
+    int valid = prepared_start(&context) == 0;
+    if (!valid) {
         char error[1024]; snprintf(error, sizeof error, "{\"event_schema\":1,\"session_id\":\"%s\",\"generation\":%u,\"seq\":1,\"event_type\":\"fatal_error\",\"monotonic_elapsed_ms\":\"0\",\"error_code\":\"MODULE_MISMATCH\"}", context.session_id, context.generation);
-        emit(NULL, error, strlen(error)); ANativeActivity_finish(a);
+        emit(NULL, error, strlen(error)); ANativeActivity_finish(activity);
     }
+    return valid ? 0 : -1;
 }

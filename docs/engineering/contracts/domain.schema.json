@@ -323,7 +323,9 @@
           "maxLength": 40
         },
         "cover_url": {
-          "$ref": "#/$defs/HttpsUrl"
+          "type": "string",
+          "pattern": "^https://[^\\s@#]+$",
+          "maxLength": 8192
         },
         "release_id": {
           "$ref": "#/$defs/Id"
@@ -345,6 +347,9 @@
         },
         "required_app_version_code": {
           "$ref": "release-manifest.schema.json#/properties/required_app_version_code"
+        },
+        "cover_object_id": {
+          "$ref": "#/$defs/Id"
         }
       },
       "required": [
@@ -433,6 +438,16 @@
         },
         "required_app_version_code": {
           "$ref": "release-manifest.schema.json#/properties/required_app_version_code"
+        },
+        "screenshots": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 8192,
+            "pattern": "^https://"
+          }
         }
       },
       "required": [
@@ -986,6 +1001,29 @@
           "format": "uri",
           "pattern": "^https://[^/@?#]+(?:/[^?#]*)?$",
           "maxLength": 2048
+        },
+        "cover_object_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "screenshot_object_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "limitations_declared": {
+          "type": "boolean"
+        },
+        "known_limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "maxItems": 20
         }
       },
       "required": [
@@ -1975,6 +2013,29 @@
               "format": "uri",
               "pattern": "^https://[^/@?#]+(?:/[^?#]*)?$",
               "maxLength": 2048
+            },
+            "cover_object_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "screenshot_object_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "maxItems": 16,
+              "uniqueItems": true
+            },
+            "limitations_declared": {
+              "type": "boolean"
+            },
+            "known_limitations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "maxItems": 20
             }
           },
           "required": [],
@@ -2132,7 +2193,8 @@
             "evidence",
             "rights_document",
             "sbom",
-            "health_probe"
+            "health_probe",
+            "screenshot"
           ]
         },
         "content_type": {
@@ -2507,6 +2569,29 @@
           "format": "uri",
           "pattern": "^https://[^/@?#]+(?:/[^?#]*)?$",
           "maxLength": 2048
+        },
+        "cover_object_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "screenshot_object_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "limitations_declared": {
+          "type": "boolean"
+        },
+        "known_limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "maxItems": 20
         }
       },
       "required": [
@@ -3127,6 +3212,89 @@
         "facts_sha256",
         "scope",
         "reviewed_at"
+      ],
+      "additionalProperties": false
+    },
+    "SubjectLookup": {
+      "type": "object",
+      "properties": {
+        "subject_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+        }
+      },
+      "required": [
+        "subject_id"
+      ],
+      "additionalProperties": false
+    },
+    "SubjectRoleChange": {
+      "type": "object",
+      "properties": {
+        "expected_revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "editor",
+              "builder",
+              "qa",
+              "reviewer",
+              "publisher",
+              "oncall",
+              "admin",
+              "viewer",
+              "rights_reviewer",
+              "support",
+              "administrator"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 11,
+          "uniqueItems": true
+        },
+        "game_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "artifact_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "all_games": {
+          "type": "boolean",
+          "default": false
+        },
+        "subject_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+        }
+      },
+      "required": [
+        "expected_revision",
+        "reason",
+        "roles",
+        "subject_id"
       ],
       "additionalProperties": false
     }

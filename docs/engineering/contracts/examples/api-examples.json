@@ -701,6 +701,26 @@
           "missing_bytes": "9007199254740993"
         }
       }
+    },
+    {
+      "definition": "SubjectLookup",
+      "value": {
+        "subject_id": "urn:fixture:Staff/Team A#Demo"
+      }
+    },
+    {
+      "definition": "SubjectRoleChange",
+      "value": {
+        "subject_id": "urn:fixture:Staff/Team A#Demo",
+        "expected_revision": 0,
+        "reason": "Assign a reviewed project scope to an opaque test subject.",
+        "roles": [
+          "viewer"
+        ],
+        "game_ids": [],
+        "artifact_ids": [],
+        "all_games": false
+      }
     }
   ]
 }

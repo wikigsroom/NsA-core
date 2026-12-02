@@ -20,6 +20,7 @@
 #include <unistd.h>
 #include "../../../docs/engineering/contracts/runtime-api-v1.h"
 #include "hall_identity.h"
+#include "../touch_owner.h"
 #include "../../app/src/main/cpp/playback_state.h"
 
 NSA_RUNTIME_EXPORT const char nsa_runtime_identity_json_v1[] __attribute__((section(".nsa_identity"))) = NSA_RUNTIME_IDENTITY_JSON;
@@ -38,7 +39,10 @@ static _Atomic int paused = 1;
 static _Atomic unsigned input_epoch;
 static _Atomic int64_t input_cutoff;
 static unsigned applied_input_epoch;
-static int touch_armed;
+static NsaTouchOwner touch_owner = {-1};
+static ARect safe_rect;
+static int viewport_x, viewport_y, viewport_w, viewport_h;
+static ALooper *game_looper;
 static int started, first_frame, interactive, dirty = 1, undo_available;
 static uint32_t sequence, commit_sequence;
 static uint64_t began;
@@ -122,6 +126,7 @@ static void close_audio(void) {
     AAudioStream_requestStop(audio); AAudioStream_close(audio); audio = NULL;
 }
 static void update_audio(void) {
+    if (atomic_load(&paused)) { close_audio(); return; }
     if (!audio_enabled) return;
     int error = atomic_exchange(&audio_error, AAUDIO_OK);
     if (audio && (error != AAUDIO_OK || AAudioStream_getState(audio) == AAUDIO_STREAM_STATE_DISCONNECTED)) {
@@ -158,28 +163,37 @@ static void number(ANativeWindow_Buffer *buffer, uint32_t value, int center_x, i
     char text[24]; snprintf(text, sizeof text, "%u", value); int length = strlen(text); int x = center_x - length * 6 * scale / 2;
     for (int i = 0; i < length; i++) { int d = text[i] - '0'; for (int y = 0; y < 7; y++) for (int col = 0; col < 5; col++) if (digits[d][y] & (1 << (4 - col))) rectangle(buffer, x + (i * 6 + col) * scale, center_y + (y - 3) * scale, scale, scale, color); }
 }
+static void update_geometry(int width, int height) {
+    int left = safe_rect.left > 0 && safe_rect.left < width - 4 ? safe_rect.left : 0, top = safe_rect.top > 0 && safe_rect.top < height - 4 ? safe_rect.top : 0;
+    int right = safe_rect.right > left && safe_rect.right < width ? safe_rect.right : width;
+    int bottom = safe_rect.bottom > top && safe_rect.bottom < height ? safe_rect.bottom : height;
+    int w = right - left, h = bottom - top;
+    if (viewport_x != left || viewport_y != top || viewport_w != w || viewport_h != h) { dirty = 1; touch_owner.id = -1; }
+    viewport_x = left; viewport_y = top; viewport_w = w; viewport_h = h;
+    board_size = (int)fmaxf(4, fminf(h - fminf(90, h / 5), w * .6f)) / 4 * 4;
+    board_x = left + (w - board_size) / 2; board_y = top + (h - board_size) / 2; cell_size = board_size / 4;
+}
 static void render(void) {
     if (!window || !dirty) return;
     ANativeWindow_Buffer buffer;
     if (ANativeWindow_lock(window, &buffer, NULL)) return;
     rectangle(&buffer, 0, 0, buffer.width, buffer.height, 0xff171310);
-    board_size = (buffer.height - 90 < buffer.width * .6f ? buffer.height - 90 : buffer.width * .6f); board_size = board_size / 4 * 4;
-    board_x = (buffer.width - board_size) / 2; board_y = (buffer.height - board_size) / 2; cell_size = board_size / 4;
+    update_geometry(buffer.width, buffer.height);
     const uint32_t colors[] = {0xff28211b,0xffb9d5d7,0xff9fcdd2,0xff70beca,0xff58a1c1,0xff527cae,0xff5364a1,0xff684da1,0xff8641a0,0xffa23991,0xffad4474,0xffb65f52};
     int gap = cell_size / 20; if (gap < 3) gap = 3;
     for (int i = 0; i < 16; i++) { unsigned value = state.cells[i], power = 0; for (unsigned v = value; v > 1; v >>= 1) power++; int x = board_x + (i % 4) * cell_size, y = board_y + (i / 4) * cell_size; rectangle(&buffer, x + gap, y + gap, cell_size - gap * 2, cell_size - gap * 2, colors[power < 12 ? power : 11]); if (value) number(&buffer, value, x + cell_size / 2, y + cell_size / 2, value < 100 ? cell_size / 20 : value < 1000 ? cell_size / 26 : cell_size / 34, 0xff252210); }
-    int side = board_x / 2, scale = buffer.height / 150; if (scale < 2) scale = 2;
-    number(&buffer, 2048, side, buffer.height / 3, scale * 2, 0xffdfd881); number(&buffer, state.score, side, buffer.height / 2, scale, 0xfff7f4f0); number(&buffer, state.best, side, buffer.height * 2 / 3, scale, 0xffb5aa9e);
-    int right = board_x + board_size + (buffer.width - board_x - board_size) / 2;
-    rectangle(&buffer, right - side / 2, buffer.height / 3 - 20, side, 48, 0xff35302a); number(&buffer, 1, right, buffer.height / 3, scale, 0xffdfd881);
-    rectangle(&buffer, right - side / 2, buffer.height * 2 / 3 - 20, side, 48, 0xff35302a); number(&buffer, 0, right, buffer.height * 2 / 3, scale, 0xffdfd881);
+    int side = (board_x - viewport_x) / 2, scale = viewport_h / 150; if (scale < 2) scale = 2;
+    number(&buffer, 2048, viewport_x + side, (viewport_y + viewport_h / 3), scale * 2, 0xffdfd881); number(&buffer, state.score, viewport_x + side, (viewport_y + viewport_h / 2), scale, 0xfff7f4f0); number(&buffer, state.best, viewport_x + side, (viewport_y + viewport_h * 2 / 3), scale, 0xffb5aa9e);
+    int right = board_x + board_size + (viewport_x + viewport_w - board_x - board_size) / 2;
+    rectangle(&buffer, right - side / 2, (viewport_y + viewport_h / 3) - 20, side, 48, 0xff35302a); number(&buffer, 1, right, (viewport_y + viewport_h / 3), scale, 0xffdfd881);
+    rectangle(&buffer, right - side / 2, (viewport_y + viewport_h * 2 / 3) - 20, side, 48, 0xff35302a); number(&buffer, 0, right, (viewport_y + viewport_h * 2 / 3), scale, 0xffdfd881);
     if (!can_move()) rectangle(&buffer, board_x, board_y - 12, board_size, 6, 0xffa6a6f0);
     int presented = ANativeWindow_unlockAndPost(window) == 0; dirty = 0;
     if (presented && !first_frame) { first_frame = 1; event("first_frame", 0); }
 }
 static int input(AInputEvent *event) {
     unsigned epoch = atomic_load(&input_epoch);
-    if (epoch != applied_input_epoch) { touch_armed = 0; applied_input_epoch = epoch; }
+    if (epoch != applied_input_epoch) { touch_owner.id = -1; applied_input_epoch = epoch; }
     if (atomic_load(&paused)) return 0;
     int64_t stamp = AInputEvent_getType(event) == AINPUT_EVENT_TYPE_KEY ? AKeyEvent_getEventTime(event) : AMotionEvent_getEventTime(event);
     if (stamp < atomic_load(&input_cutoff)) return 0;
@@ -188,12 +202,16 @@ static int input(AInputEvent *event) {
         switch (AKeyEvent_getKeyCode(event)) { case AKEYCODE_DPAD_LEFT: move(0); return 1; case AKEYCODE_DPAD_RIGHT: move(1); return 1; case AKEYCODE_DPAD_UP: move(2); return 1; case AKEYCODE_DPAD_DOWN: move(3); return 1; case AKEYCODE_BUTTON_X: undo(); return 1; default: return 0; }
     }
     if (AInputEvent_getType(event) != AINPUT_EVENT_TYPE_MOTION) return 0;
-    int action = AMotionEvent_getAction(event) & AMOTION_EVENT_ACTION_MASK;
-    float x = AMotionEvent_getX(event, 0), y = AMotionEvent_getY(event, 0);
-    if (action == AMOTION_EVENT_ACTION_DOWN) { touch_armed = 1; touch_x = x; touch_y = y; return 1; }
-    if (action == AMOTION_EVENT_ACTION_CANCEL) { touch_armed = 0; return 1; }
-    if (action == AMOTION_EVENT_ACTION_UP && touch_armed) {
-        touch_armed = 0;
+    int raw_action = AMotionEvent_getAction(event), action = raw_action & AMOTION_EVENT_ACTION_MASK;
+    size_t index = (raw_action & AMOTION_EVENT_ACTION_POINTER_INDEX_MASK) >> AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT;
+    if (index >= AMotionEvent_getPointerCount(event)) return 0;
+    int id = AMotionEvent_getPointerId(event, index);
+    int phase = action == AMOTION_EVENT_ACTION_DOWN ? NSA_TOUCH_BEGIN : action == AMOTION_EVENT_ACTION_UP ? NSA_TOUCH_END : action == AMOTION_EVENT_ACTION_POINTER_UP ? NSA_TOUCH_LIFT : action == AMOTION_EVENT_ACTION_CANCEL ? NSA_TOUCH_CANCEL : NSA_TOUCH_OTHER;
+    float x = AMotionEvent_getX(event, index), y = AMotionEvent_getY(event, index);
+    int finished = nsa_touch_step(&touch_owner, phase, id);
+    if (phase == NSA_TOUCH_BEGIN) { touch_x = x; touch_y = y; return 1; }
+    if (finished) {
+        if (x < viewport_x || y < viewport_y || x >= viewport_x + viewport_w || y >= viewport_y + viewport_h) return 1;
         float dx = x - touch_x, dy = y - touch_y;
         if (fabsf(dx) + fabsf(dy) > 32) move(fabsf(dx) > fabsf(dy) ? (dx > 0 ? 1 : 0) : (dy > 0 ? 3 : 2));
         else if (x > board_x + board_size) { if (y < board_y + board_size / 2) undo(); else new_game(); }
@@ -203,31 +221,41 @@ static int input(AInputEvent *event) {
 }
 static void *loop(void *user) {
     (void)user; ALooper *looper = ALooper_prepare(ALOOPER_PREPARE_ALLOW_NON_CALLBACKS);
+    pthread_mutex_lock(&mutex); game_looper = looper; pthread_mutex_unlock(&mutex);
+    int entered = 0;
     while (!atomic_load(&stopped) && !host.is_cancel_requested(host.host_user)) {
         update_audio();
         pthread_mutex_lock(&mutex);
         if (queue != attached) { if (attached) AInputQueue_detachLooper(attached); attached = queue; if (attached) AInputQueue_attachLooper(attached, looper, 1, NULL, NULL); }
+        if (window) { update_geometry(ANativeWindow_getWidth(window), ANativeWindow_getHeight(window)); if (!entered) { entered = 1; event("runtime_entered", 0); } }
         AInputEvent *event;
         while (attached && AInputQueue_getEvent(attached, &event) >= 0) { int handled = input(event); AInputQueue_finishEvent(attached, event, handled); }
         if (!atomic_load(&paused)) render();
         pthread_mutex_unlock(&mutex);
-        usleep(16000);
+        /* Lifecycle/window/queue/exit callbacks wake the paused control thread. */
+        ALooper_pollOnce(atomic_load(&paused) ? -1 : 16, NULL, NULL, NULL);
     }
+    pthread_mutex_lock(&mutex); game_looper = NULL; pthread_mutex_unlock(&mutex);
     close_audio();
     event("exit_complete", 0); ANativeActivity_finish(context.activity); return NULL;
 }
-static void created_window(ANativeActivity *a, ANativeWindow *w) { (void)a; pthread_mutex_lock(&mutex); window = w; ANativeWindow_setBuffersGeometry(w, 0, 0, WINDOW_FORMAT_RGBA_8888); dirty = 1; pthread_mutex_unlock(&mutex); }
-static void destroyed_window(ANativeActivity *a, ANativeWindow *w) { (void)a; (void)w; pthread_mutex_lock(&mutex); window = NULL; pthread_mutex_unlock(&mutex); }
-static void created_queue(ANativeActivity *a, AInputQueue *q) { (void)a; pthread_mutex_lock(&mutex); queue = q; pthread_mutex_unlock(&mutex); }
-static void destroyed_queue(ANativeActivity *a, AInputQueue *q) { (void)a; pthread_mutex_lock(&mutex); if (attached == q) { AInputQueue_detachLooper(attached); attached = NULL; } if (queue == q) queue = NULL; pthread_mutex_unlock(&mutex); }
+static void wake_locked(void) { if (game_looper) ALooper_wake(game_looper); }
+static void window_changed(ANativeActivity *a, ANativeWindow *w) { (void)a; (void)w; pthread_mutex_lock(&mutex); dirty = 1; touch_owner.id = -1; wake_locked(); pthread_mutex_unlock(&mutex); }
+static void content_changed(ANativeActivity *a, const ARect *rect) { (void)a; pthread_mutex_lock(&mutex); safe_rect = *rect; dirty = 1; touch_owner.id = -1; wake_locked(); pthread_mutex_unlock(&mutex); }
+static void config_changed(ANativeActivity *a) { window_changed(a, NULL); }
+static void created_window(ANativeActivity *a, ANativeWindow *w) { (void)a; pthread_mutex_lock(&mutex); window = w; ANativeWindow_setBuffersGeometry(w, 0, 0, WINDOW_FORMAT_RGBA_8888); dirty = 1; wake_locked(); pthread_mutex_unlock(&mutex); }
+static void destroyed_window(ANativeActivity *a, ANativeWindow *w) { (void)a; (void)w; pthread_mutex_lock(&mutex); window = NULL; wake_locked(); pthread_mutex_unlock(&mutex); }
+static void created_queue(ANativeActivity *a, AInputQueue *q) { (void)a; pthread_mutex_lock(&mutex); queue = q; wake_locked(); pthread_mutex_unlock(&mutex); }
+static void destroyed_queue(ANativeActivity *a, AInputQueue *q) { (void)a; pthread_mutex_lock(&mutex); if (attached == q) { AInputQueue_detachLooper(attached); attached = NULL; } if (queue == q) queue = NULL; wake_locked(); pthread_mutex_unlock(&mutex); }
 static void playback_pause(int value) {
     struct timespec now; clock_gettime(CLOCK_MONOTONIC, &now);
     atomic_store(&input_cutoff, (int64_t)now.tv_sec * 1000000000 + now.tv_nsec);
     atomic_fetch_add(&input_epoch, 1); atomic_store(&paused, value);
+    pthread_mutex_lock(&mutex); wake_locked(); pthread_mutex_unlock(&mutex);
 }
 static void on_pause(ANativeActivity *a) { (void)a; playback_pause(1); }
-static void on_resume(ANativeActivity *a) { (void)a; playback_pause(0); dirty = 1; }
-static void on_destroy(ANativeActivity *a) { (void)a; atomic_store(&stopped, 1); }
+static void on_resume(ANativeActivity *a) { (void)a; playback_pause(0); pthread_mutex_lock(&mutex); dirty = 1; wake_locked(); pthread_mutex_unlock(&mutex); }
+static void on_destroy(ANativeActivity *a) { (void)a; atomic_store(&stopped, 1); pthread_mutex_lock(&mutex); wake_locked(); pthread_mutex_unlock(&mutex); }
 NSA_RUNTIME_EXPORT int32_t nsa_runtime_get_info_v1(NsaRuntimeInfoV1 *info) { if (!info || info->struct_size < sizeof *info) return -1; *info = (NsaRuntimeInfoV1){sizeof *info,1,NSA_SLOT_ID,NSA_CORE_REVISION,NSA_PROFILE_SHA256,NSA_MODULE_IDS,NSA_SHADER_CHAIN,1,0}; return 0; }
 static int load_rules(void) {
     char path[4096], text[513]; if (!context.romfs_root || snprintf(path, sizeof path, "%s/rules.tsv", context.romfs_root) >= sizeof path) return -1;
@@ -249,21 +277,22 @@ static int load_rules(void) {
 NSA_RUNTIME_EXPORT int32_t nsa_runtime_start_v1(const NsaRuntimeContextV1 *value) {
     if (!value || value->runtime_api_version != 1 || strcmp(value->runtime_slot_id, NSA_SLOT_ID)) return -1;
     if (started++) return -4;
-    context = *value; host = *value->host; began = millis(); event("validating", 0);
+    context = *value; host = *value->host; began = millis(); event("validating", 0); event("loading_modules", 0);
     if (load_rules()) { host.log_message(host.host_user, 3, "[RED] Required downloaded 2048 rules are invalid"); return -2; }
     char path[4096]; snprintf(path, sizeof path, "%s/state.dat", context.save_root); FILE *file = fopen(path, "rb");
     if (file) { State loaded; size_t count = fread(&loaded, 1, sizeof loaded, file); fclose(file); if (count == sizeof loaded && loaded.magic == 0x4e534132 && loaded.version == 1 && loaded.checksum == checksum(&loaded)) state = loaded; }
     if (!state.magic) new_game();
-    struct ANativeActivityCallbacks callbacks = {0}; callbacks.onNativeWindowCreated = created_window; callbacks.onNativeWindowDestroyed = destroyed_window; callbacks.onInputQueueCreated = created_queue; callbacks.onInputQueueDestroyed = destroyed_queue; callbacks.onPause = on_pause; callbacks.onResume = on_resume; callbacks.onDestroy = on_destroy;
+    event("preparing_graphics", 0);
+    struct ANativeActivityCallbacks callbacks = {0}; callbacks.onNativeWindowCreated = created_window; callbacks.onNativeWindowDestroyed = destroyed_window; callbacks.onInputQueueCreated = created_queue; callbacks.onInputQueueDestroyed = destroyed_queue; callbacks.onPause = on_pause; callbacks.onResume = on_resume; callbacks.onDestroy = on_destroy; callbacks.onNativeWindowResized = window_changed; callbacks.onNativeWindowRedrawNeeded = window_changed; callbacks.onContentRectChanged = content_changed; callbacks.onConfigurationChanged = config_changed;
     if (host.install_activity_callbacks(host.host_user, &callbacks)) return -6;
     audio_enabled = !strstr(value->settings_json, "\"audio\":false");
-    event("runtime_entered", 0); pthread_t thread; if (pthread_create(&thread, NULL, loop, NULL)) return -6; pthread_detach(thread); return 0;
+    pthread_t thread; if (pthread_create(&thread, NULL, loop, NULL)) return -6; pthread_detach(thread); return 0;
 }
 NSA_RUNTIME_EXPORT int32_t nsa_runtime_request_v1(const char *session, uint32_t generation, NsaRuntimeCommandV1 command) {
     if (!session || strcmp(session, context.session_id) || generation != context.generation) return -3;
     if (command == NSA_RUNTIME_PAUSE) playback_pause(1);
     else if (command == NSA_RUNTIME_RESUME) playback_pause(0);
-    else if (command == NSA_RUNTIME_REQUEST_NORMAL_EXIT || command == NSA_RUNTIME_CANCEL_LAUNCH) { event("exit_requested", 0); atomic_store(&stopped, 1); }
+    else if (command == NSA_RUNTIME_REQUEST_NORMAL_EXIT || command == NSA_RUNTIME_CANCEL_LAUNCH) { event("exit_requested", 0); atomic_store(&stopped, 1); pthread_mutex_lock(&mutex); wake_locked(); pthread_mutex_unlock(&mutex); }
     else return -1;
     return 0;
 }

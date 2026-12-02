@@ -19,7 +19,11 @@ class OverlayLayout(unittest.TestCase):
         harness = r'''
 #include <assert.h>
 #include "overlay_layout.h"
-static int custom_faces, custom_a, custom_x;
+static int custom_faces, custom_a, custom_x, safe_mode;
+void dm_overlay_safe_bounds(float W, float H, float bounds[4]) {
+    bounds[0] = safe_mode ? W * .06f : 0; bounds[1] = safe_mode ? H * .08f : 0;
+    bounds[2] = safe_mode ? W * .91f : W; bounds[3] = safe_mode ? H * .89f : H;
+}
 float dm_overlay_scale(void) { return 1; }
 int dm_overlay_custom(int layout, int ctl, float *x, float *y, float *s) {
     *s = 1;
@@ -32,6 +36,15 @@ int dm_overlay_custom(int layout, int ctl, float *x, float *y, float *s) {
     *x = 0.1125f; *y = 0.55f; *s = 0.705f; return 1;
 }
 int main(void) {
+    safe_mode = 1;
+    const float safe_screens[][2] = {{2400,1080},{1080,2400},{800,600}};
+    for (int s = 0; s < 3; s++) for (int layout = 0; layout < 2; layout++) for (int i = 0; i < OV_N; i++) {
+        float W = safe_screens[s][0], H = safe_screens[s][1], b[4], safe[4];
+        dm_overlay_safe_bounds(W,H,safe); ov_box(&OV_LAYOUTS[layout][i],W,H,b);
+        assert(b[0]-b[2] >= safe[0]-.01f && b[0]+b[2] <= safe[2]+.01f);
+        assert(b[1]-b[3] >= safe[1]-.01f && b[1]+b[3] <= safe[3]+.01f);
+    }
+    safe_mode = 0;
     assert(ov_layout_for_size(2400, 1080) == 1);
     assert(ov_layout_for_size(1920, 1080) == 0);
     assert(ov_layout_for_size(0, 0) == 0);

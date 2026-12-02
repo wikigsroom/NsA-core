@@ -88,6 +88,15 @@ static void event(const char *type, uint64_t commit) {
     host.emit_event_json(host.host_user, message, strlen(message));
     pthread_mutex_unlock(&emit_mu);
 }
+static pthread_mutex_t lifecycle_mu = PTHREAD_MUTEX_INITIALIZER;
+static int loop_ready, window_ready, entered;
+static void maybe_entered(void) { if (loop_ready && window_ready && !entered) { entered = 1; event("runtime_entered", 0); } }
+void dm_hall_loop_started(void) {
+    pthread_mutex_lock(&lifecycle_mu);
+    if (!loop_ready) { event("preparing_graphics", 0); loop_ready = 1; }
+    maybe_entered(); pthread_mutex_unlock(&lifecycle_mu);
+}
+void dm_hall_window_ready(int ready) { pthread_mutex_lock(&lifecycle_mu); window_ready = ready; maybe_entered(); pthread_mutex_unlock(&lifecycle_mu); }
 void dm_hall_frame_presented(void) {
     if (atomic_load(&started) && !atomic_exchange(&presented, 1)) event("first_frame", 0);
 }
@@ -130,7 +139,6 @@ NSA_RUNTIME_EXPORT int32_t nsa_runtime_start_v1(const NsaRuntimeContextV1 *value
     /* The legacy frontend receives a private Activity copy and callback table;
        it never replaces bootstrap's table on the actual Android Activity. */
     if (host.install_activity_callbacks(host.host_user, &callbacks)) return NSA_RUNTIME_INTERNAL_ERROR;
-    event("runtime_entered", 0);
     pthread_t thread; if (!pthread_create(&thread, NULL, monitor, NULL)) pthread_detach(thread);
     return 0;
 }

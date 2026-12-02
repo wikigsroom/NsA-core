@@ -1,6 +1,6 @@
 # NsA Core
 
-最新系统复查：[v0.8.0 后续报告](docs/hall/post-release-review-v0.8.0-2026-12-02.zh-CN.md)深入检查 **24 项需求／96 条细则**，经独立代码与规范反证后归并 **35 项后续工作（OPT-57～91）**，逐项列出触发条件、已有保护和验收标准。其余 66 项／264 条仅做总览；本轮未修改程序或验收账本，真机与实际部署继续暂缓。
+当前开发批次已补齐 **OPT-57～91 全部 35 项源码工作**，面向 **Android 0.6.0/code 6**。主要包括严重阻断恢复、竖屏准备与可取消后台装载、任务/版本事实、空间提交复核、清理预览/回执、存档兼容、受控图片、反馈重试和本地恢复保全。见 [35 项实施对照](docs/hall/completion-v0.9.0-2026-12-02.zh-CN.md)、[中英使用/迁移手册](docs/hall/operations-v0.9.0-2026-12-02.md)、[ADR 0016](docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md)及[实际验证记录](docs/hall/verification/completion-v0.9.0-2026-12-02.json)。集中检查结果按记录更新；真机与实际部署继续暂缓。下方 v0.8.0 发行与旧实拍均保留原身份。
 
 [English](README.md) · [完整文档](docs/README.zh-CN.md) · [v0.8.0 版本说明](docs/releases/v0.8.0.md) · [发行页面](https://github.com/wikigsroom/NsA-core/releases)
 
@@ -8,9 +8,9 @@
 
 界面采用已定稿的 **Obsidian · 曜黑极简**：暗色背景、克制的强调色、默认竖屏导航。仅在具体游戏接管运行窗口后切换横屏；退出游戏后恢复竖屏大厅。
 
-## 当前开发批次
+## 前一正式发行 v0.8.0
 
-当前源码面向 **Android 0.5.0 / code 5**、**0.8.0 源码／桌面配套工具**；公开参考模块继续为原创 MIT **2048 + Fifteen 滑块拼图**。本批实现 **OPT-32～56 全部 25 项开发工作**：API／signer 精确事实审批、新证据恢复阻断、明确选择旧版本与存档、按实际文件刷新备份、完整兼容范围、脱敏证据、更新撤销处理、统计同意代次、可信指标／审计、清理回执、后台原生完整性检查与大厅封面内存释放。
+前一发行源码面向 **Android 0.5.0 / code 5**、**0.8.0 源码／桌面配套工具**；公开参考模块继续为原创 MIT **2048 + Fifteen 滑块拼图**。本批实现 **OPT-32～56 全部 25 项开发工作**：API／signer 精确事实审批、新证据恢复阻断、明确选择旧版本与存档、按实际文件刷新备份、完整兼容范围、脱敏证据、更新撤销处理、统计同意代次、可信指标／审计、清理回执、后台原生完整性检查与大厅封面内存释放。
 
 完整方案见[实施对照](docs/hall/completion-v0.8.0-2026-12-02.zh-CN.md)、[中英操作手册](docs/hall/operations-v0.8.0-2026-12-02.md)、[0.8.0 版本说明](docs/releases/v0.8.0.md)和[执行记录](docs/hall/verification/completion-v0.8.0-2026-12-02.json)。整批源码、契约、文档、回归定义完成后集中验证，写完程序不等于真机验收。[v0.8.0 已正式发布](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0)，统一构建与[独立公开回验](docs/hall/verification/release-v0.8.0.json)均通过。v0.7.0 的历史身份保留。
 

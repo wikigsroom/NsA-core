@@ -22,6 +22,12 @@ import org.nsa.hall.transfer.ContentHealth
 import org.nsa.hall.transfer.Installation
 import org.nsa.hall.transfer.SaveManager
 import org.nsa.hall.transfer.StorageReconciliation
+import org.nsa.hall.transfer.MaintenancePlan
+import org.nsa.hall.transfer.CleanupRecorder
+import org.nsa.hall.transfer.measureOwnedTree
+import org.nsa.hall.transfer.requireOwnedChild
+import org.nsa.hall.transfer.deletePrivateTree
+import org.nsa.hall.transfer.syncDirectory
 import org.nsa.hall.runtime.RuntimeLease
 import org.nsa.hall.runtime.SessionReconciliation
 import org.nsa.hall.runtime.reconcileStoppedSessionsUnderOperationLock
@@ -38,9 +44,11 @@ class HallRepository(val context: Context) {
     val trust = Trust(context)
     val catalog = MutableStateFlow<List<JSONObject>>(emptyList())
     val catalogueError = MutableStateFlow("")
+    val catalogueErrorCode = MutableStateFlow("")
     val catalogueUpdated = MutableStateFlow("")
     val busy = MutableStateFlow(false)
     val ready = MutableStateFlow(false)
+    val cleanupReceipt = MutableStateFlow<JSONObject?>(null)
     val initializationError = MutableStateFlow("")
     val recoveryWarning = MutableStateFlow("")
     val hasCatalogueCache = MutableStateFlow(false)
@@ -97,6 +105,7 @@ class HallRepository(val context: Context) {
         return File(context.filesDir, "runtime-cache/${safeId(game)}/$binding").apply { mkdirs() }
     }
     suspend fun initialize(transferDelivery: Boolean = false) = withContext(Dispatchers.IO) {
+      DeviceCapabilities.start(context, trust.appBuildId)
       initializationLock.withLock {
         try {
         reconcileSystemStopUnderInitializationLock()
@@ -114,6 +123,8 @@ class HallRepository(val context: Context) {
             return@withLock
         }
         operationLock.withLock {
+        val cleanup = File(context.filesDir, "maintenance/cleanup-latest.json")
+        if (cleanup.isFile && cleanup.length() in 1..65536 && !java.nio.file.Files.isSymbolicLink(cleanup.toPath())) cleanupReceipt.value = runCatching { strictObject(cleanup.readBytes()) }.getOrNull()
         val measured = capability()
         val cacheIdentity = compatibilityCacheIdentity(trust.appBuildId, trust.registryHash, measured, trust.executionBindings(measured))
         if (dao.fact("compatibility-cache-identity")?.value != cacheIdentity) database.withTransaction {
@@ -168,7 +179,8 @@ class HallRepository(val context: Context) {
     }
     suspend fun refresh(query: String = "", genre: String = "", more: Boolean = false) = withContext(Dispatchers.IO) {
         val revision = catalogueRevision.incrementAndGet()
-        val binding = CatalogueBinding(api.endpoint(), query.take(64), genre)
+        val submittedQuery = limitCodePoints(query, 64)
+        val binding = CatalogueBinding(api.endpoint(), submittedQuery, genre)
         var requestCursor: String? = null
         busy.value = true
         try {
@@ -185,9 +197,9 @@ class HallRepository(val context: Context) {
                 // Persist the submitted intent before HTTP. A failed Q2 must
                 // never restore Q1 results below a Q2 search field.
                 dao.putFact(Fact("catalogue-intent", binding.json().toString()))
-                catalogueContext.value = binding.json()
+                catalogueContext.value = binding.json().apply { if (more) put("next_cursor", requestCursor) }
             }
-            val params = buildList { add("limit=24"); if (query.isNotBlank()) add("q=" + URLEncoder.encode(query.take(64), "UTF-8")); if (genre.isNotBlank()) add("genre=" + URLEncoder.encode(genre, "UTF-8")); if (requestCursor != null) add("cursor=" + URLEncoder.encode(requestCursor, "UTF-8")) }
+            val params = buildList { add("limit=24"); if (submittedQuery.isNotBlank()) add("q=" + URLEncoder.encode(submittedQuery, "UTF-8")); if (genre.isNotBlank()) add("genre=" + URLEncoder.encode(genre, "UTF-8")); if (requestCursor != null) add("cursor=" + URLEncoder.encode(requestCursor, "UTF-8")) }
             val page = api.request("/v1/catalogue?" + params.joinToString("&"))
             val items = page.getJSONArray("items").objects()
             if (items.isNotEmpty()) {
@@ -212,10 +224,11 @@ class HallRepository(val context: Context) {
             cursor = page.optString("next_cursor").takeUnless { it == "null" || it.isBlank() }
             catalogueContext.value = snapshot; hasCatalogueCache.value = true; restoredCatalogue.value = false
             catalogueError.value = ""
+            catalogueErrorCode.value = ""
             }
             runCatching { updatePolicies() }
         } catch (error: CancellationException) { throw error }
-        catch (error: Exception) { if (revision == catalogueRevision.get()) catalogueError.value = error.message ?: "无法连接游戏目录" } finally { if (revision == catalogueRevision.get()) busy.value = false }
+        catch (error: Exception) { if (revision == catalogueRevision.get()) { catalogueError.value = error.message ?: "无法连接游戏目录"; catalogueErrorCode.value = (error as? ApiException)?.code.orEmpty() } } finally { if (revision == catalogueRevision.get()) busy.value = false }
     }
     suspend fun detail(id: String): JSONObject = withContext(Dispatchers.IO) {
         val game = dao.game(id)
@@ -259,7 +272,13 @@ class HallRepository(val context: Context) {
         if (runtime != null) {
             try { trust.slot(summary, verifyFile = false) }
             catch (_: Exception) { setSupport("app_update_required", "compiled_runtime_mismatch"); return summary }
-            summary.optJSONObject("minimum_capability")?.let { if (!meetsMinimum(capability(), it)) setSupport("unsupported", "minimum_capability") }
+            summary.optJSONObject("minimum_capability")?.let {
+                if (!meetsMinimum(capability(), it)) {
+                    val missingGraphics = listOf("gpu_family", "gpu_driver_digest", "vulkan_api", "features").any { key -> it.has(key) && !capability().has(key) }
+                    if (missingGraphics && DeviceCapabilities.probeState.value in setOf("not_started", "running")) setSupport("unverified", "capability_probe_pending")
+                    else setSupport("unsupported", "minimum_capability")
+                }
+            }
         } else if (summary.optJSONObject("compatibility")?.optString("status") == "verified") setSupport("unverified", "local_admission_metadata_missing")
         return summary
     }
@@ -290,9 +309,12 @@ class HallRepository(val context: Context) {
         val evaluation = api.request("/v1/compatibility/evaluate", compatibilityContext().put("release_ids", JSONArray().put(manifest.getString("release_id"))), network)
         return api.request("/v1/download-sessions", JSONObject().put("release_id", manifest.getString("release_id")).put("manifest_sha256", manifest.getString("_verified_sha256")).put("object_id", manifest.getJSONObject(objectKey).getString("object_id")).put("app_version_code", BuildConfig.VERSION_CODE).put("app_build_id", trust.appBuildId).put("runtime_registry_sha256", trust.registryHash).put("capability_context_id", evaluation.getString("capability_context_id")).put("experimental_acknowledged", experimental), network)
     }
-    suspend fun enqueue(detail: JSONObject, cellular: Boolean, experimental: Boolean, source: androidx.activity.ComponentActivity? = null) = operationLock.withLock {
+    suspend fun enqueue(detail: JSONObject, cellular: Boolean, experimental: Boolean, source: androidx.activity.ComponentActivity? = null): String = operationLock.withLock {
         val summary = detail.getJSONObject("game"); val gameId = summary.getString("game_id"); val releaseId = summary.getString("release_id")
-        require(dao.activeTransfer(gameId) == null) { "此游戏已有任务；请继续、重试，或等待取消清理完成" }
+        dao.activeTransfer(gameId)?.let { existing ->
+            require(existing.releaseId == releaseId && JSONObject(existing.manifest).optString("_verified_sha256") == detail.optString("manifest_sha256")) { "此游戏已有其他目标任务，请先处理原任务" }
+            return@withLock existing.id
+        }
         val envelope = api.request("/v1/releases/$releaseId/manifest")
         val manifest = trust.verify(envelope.toString().toByteArray(), "release", detail.getString("manifest_sha256"))
         require(manifest.getString("game_id") == gameId && manifest.getString("release_id") == releaseId)
@@ -308,13 +330,14 @@ class HallRepository(val context: Context) {
             dao.putTransfer(task)
             TransferScheduling(this@HallRepository).submit(task.id, source)
         }
+        task.id
     }
     fun availableBytes() = StatFs(context.filesDir.absolutePath).availableBytes
-    fun additionalBytes(manifest: JSONObject, downloaded: Long, installed: Long, allocatedFileIndex: Long = 0, allocatedChunkIndex: Long = 0): Long {
+    fun additionalBytes(manifest: JSONObject, downloaded: Long, installed: Long, allocatedFileIndex: Long = 0, allocatedChunkIndex: Long = 0, allocatedFinalIndex: Long = 0): Long {
         val archive = checkedBytes(manifest.getJSONObject("archive").getString("bytes")); val expanded = checkedBytes(manifest.getString("unpacked_bytes")); val working = checkedBytes(manifest.getString("working_bytes"))
         return remainingStorageBudget(archive, expanded, working,
             checkedBytes(manifest.getJSONObject("file_index").getString("bytes")), checkedBytes(manifest.getJSONObject("chunk_index").getString("bytes")),
-            downloaded, installed, allocatedFileIndex, allocatedChunkIndex)
+            downloaded, installed, allocatedFileIndex, allocatedChunkIndex, allocatedFinalIndex)
     }
     fun scheduleDownloads() {
         TransferScheduling(this).wakeLegacy()
@@ -384,13 +407,14 @@ class HallRepository(val context: Context) {
     internal suspend fun createSessionUnderOperationLock(id: String, gameId: String, releaseId: String): SessionRecord = policyLock.withLock {
         database.withTransaction {
             requireIdle(); requireLaunchPolicy(releaseId)
+            require(dao.game(gameId)?.activeRelease == releaseId && dao.install(gameId, releaseId)?.state == "ready") { "启动目标已变化，请重新选择游戏" }
             val generation = Math.addExact(dao.fact("session-generation")?.value?.toIntOrNull() ?: 0, 1)
             dao.putFact(Fact("session-generation", generation.toString()))
             SessionRecord(id, gameId, releaseId, generation, "validating").also { dao.putSession(it) }
         }
     }
     internal suspend fun validateInstalledUnderOperationLock(install: InstallRecord, full: Boolean = false) {
-        require(install.state == "ready" && StorageReconciliation(this).installationProblem(install, full = full) == null) { "游戏资源需要修复，请先校验或重新下载" }
+        checkInstalledIntegrity(install, full)
         val manifest = JSONObject(install.manifest)
         val payload = trust.verify(manifest.getJSONObject("_envelope").toString().toByteArray(), "release", manifest.getString("_verified_sha256"), installedPayload = true)
         require(jsonEquivalent(payload, JSONObject(manifest.toString()).apply { remove("_envelope"); remove("_verified_sha256") }))
@@ -406,11 +430,12 @@ class HallRepository(val context: Context) {
         require(dao.allTransfers().none { it.gameId == gameId && it.state in listOf("installing", "verifying") }) { "正在校验或安装此游戏" }
         val game = dao.game(gameId) ?: error("游戏不存在")
         val install = dao.install(gameId, game.activeRelease) ?: error("请先下载并安装此游戏")
-        require(install.state == "ready" && StorageReconciliation(this).installationProblem(install) == null) { "游戏资源需要修复，请先校验或重新下载" }
+        checkInstalledIntegrity(install)
         val manifest = JSONObject(install.manifest)
         val authoritative = trust.verify(manifest.getJSONObject("_envelope").toString().toByteArray(), "release", manifest.getString("_verified_sha256"), installedPayload = true)
         require(jsonEquivalent(authoritative, JSONObject(manifest.toString()).apply { remove("_envelope"); remove("_verified_sha256") })) { "本地安装信息已变更，请重新校验" }
         require(manifest.getString("game_id") == gameId && manifest.getString("release_id") == install.releaseId)
+        SaveManager(this).requireCompatibleRetainedSave(gameId, manifest)
         try { updatePolicies() } catch (error: CancellationException) { throw error } catch (error: Exception) { if (!manifest.getBoolean("offline_permitted")) throw error }
         policyLock.withLock { requireLaunchPolicy(install.releaseId) }
         trust.slot(manifest)
@@ -420,32 +445,72 @@ class HallRepository(val context: Context) {
         require(availableBytes() >= maxOf(256 * 1024 * 1024L, checkedBytes(manifest.getString("working_bytes")))) { "运行所需空间不足" }
         return game to install
     }
-    suspend fun deleteResources(gameId: String, keepSaves: Boolean) = operationLock.withLock {
-        requireIdle(gameId)
-        SaveManager(this).recoverUnderOperationLock(gameId)
-        require(dao.fact("pending-save")?.value?.let(::JSONObject)?.optString("game_id") != gameId) { "请先完成或取消此游戏的存档操作" }
-        require(dao.activeTransfer(gameId) == null) { "请先取消下载任务并等待清理完成" }
-        require(!Installation(this).hasPending(gameId)) { "资源恢复或清理尚未完成，请先在下载中心重试" }
-        dao.installs(gameId).forEach { record ->
-            dao.putInstall(record.copy(state = "repair_required", healthy = false))
-            val root = releaseRoot(gameId, record.releaseId)
-            require(!root.exists() || root.deleteRecursively()) { "资源未能完全删除，已保留待修复记录，请重试" }
-            dao.deleteInstall(gameId, record.releaseId)
-        }
-        dao.gameRelease(gameId, "")
-        if (!keepSaves) {
-            SaveManager(this).recoverUnderOperationLock(gameId)
-            require(saveRoot(gameId).parentFile!!.deleteRecursively()) { "存档未能完全删除，请重试" }
-            val backups = File(context.filesDir, "players/local/backups/${safeId(gameId)}")
-            require(!backups.exists() || backups.deleteRecursively()) { "备份未能完全删除，请重试" }
-            dao.deleteFact("save-index:$gameId"); dao.deleteFact("save-seq:$gameId")
+    private suspend fun checkInstalledIntegrity(install: InstallRecord, full: Boolean = false) {
+        val problem = if (install.state != "ready") "已标记为待修复" else StorageReconciliation(this).installationProblem(install, full = full)
+        if (problem != null) {
+            dao.putInstall(install.copy(state = "repair_required", healthy = false))
+            throw IllegalStateException("游戏资源需要修复，请到管理游戏校验或重新下载")
         }
     }
-    suspend fun clearCache(gameId: String) = operationLock.withLock {
-        requireIdle(gameId)
-        val root = File(context.filesDir, "runtime-cache/${safeId(gameId)}")
-        require(!root.exists() || root.deleteRecursively()) { "缓存未能完全清理，请重试" }
+    private suspend fun maintenanceUnderLock(action: String, gameId: String, keepSaves: Boolean): MaintenancePlan {
+        require(action in setOf("resources", "saves", "cache", "settings", "temporary"))
+        requireIdle(gameId.takeIf { it.isNotBlank() })
+        val pending = dao.fact("pending-save")?.value?.let(::JSONObject)
+        if (action in setOf("resources", "saves", "settings")) require(pending?.optString("game_id") != gameId) { "请先完成或取消此游戏的存档操作" }
+        if (action in setOf("resources", "saves", "settings")) require(listOf("import-journal.json", "import-owner.json", "before-import").none { File(saveRoot(gameId).parentFile, it).exists() }) { "此游戏的存档恢复尚未完成，请先重试本地恢复" }
+        if (action == "resources") require(dao.activeTransfer(gameId) == null && !Installation(this).hasPending(gameId)) { "请先完成下载任务与资源恢复" }
+        val roots = mutableListOf<File>(); val labels = mutableListOf<String>()
+        fun add(file: File, label: String) {
+            val anchor = if (file.absolutePath.startsWith(context.cacheDir.absolutePath + File.separator)) context.cacheDir else context.filesDir
+            requireOwnedChild(file, anchor); roots += file; labels += label
+        }
+        if (action == "resources") dao.installs(gameId).forEach { add(releaseRoot(gameId, it.releaseId), "游戏资源 " + JSONObject(it.manifest).optString("game_version", it.releaseId)) }
+        if (action == "saves" || action == "resources" && !keepSaves) {
+            add(saveRoot(gameId).parentFile!!, "当前存档与本地恢复材料")
+            add(File(context.filesDir, "players/local/backups/${safeId(gameId)}"), "本地存档备份")
+        }
+        if (action == "cache") add(File(context.filesDir, "runtime-cache/${safeId(gameId)}"), "可重建游戏缓存")
+        if (action == "settings") add(File(context.filesDir, "players/local/settings/${safeId(gameId)}"), "此游戏的本地设置")
+        if (action == "temporary") {
+            add(File(context.cacheDir, "exports"), "历史导出临时目录"); add(File(context.cacheDir, "save-import"), "历史导入临时目录")
+            val keep = pending?.optString("file").orEmpty()
+            val exchange = File(context.filesDir, "save-exchange"); requireOwnedChild(exchange, context.filesDir)
+            require(!java.nio.file.Files.isSymbolicLink(exchange.toPath()))
+            exchange.listFiles().orEmpty().filter { it.isFile && it.name.matches(Regex("[A-Za-z0-9.-]+\\.nsa-save\\.zip(?:\\.partial)?")) && (keep.isEmpty() || it.name != keep && !it.name.startsWith("$keep.")) }
+                .sortedBy { it.name }.forEach { add(it, "无引用的存档交换临时文件") }
+        }
+        var bytes = 0L; var files = 0L
+        val identity = StringBuilder("$action:$gameId:$keepSaves:").append(dao.game(gameId)?.activeRelease).append(':').append(pending?.optString("id"))
+        roots.forEach { root -> val size = measureOwnedTree(root); bytes = Math.addExact(bytes, size.bytes); files = Math.addExact(files, size.files); identity.append('|').append(root.absolutePath).append(':').append(size.fingerprint) }
+        val commit = gameId.takeIf { it.isNotBlank() }?.let { dao.fact("save-index:$it")?.value?.let(::JSONObject)?.optString("committed_at") }.orEmpty()
+        identity.append(':').append(commit)
+        return MaintenancePlan(action, gameId, keepSaves, sha256(identity.toString().toByteArray()), bytes, files, commit, roots, labels)
     }
+    suspend fun maintenancePlan(action: String, gameId: String = "", keepSaves: Boolean = true) = withContext(Dispatchers.IO) {
+        operationLock.withLock { maintenanceUnderLock(action, gameId, keepSaves) }
+    }
+    suspend fun executeMaintenance(plan: MaintenancePlan): JSONObject = withContext(Dispatchers.IO) { operationLock.withLock {
+        val fresh = maintenanceUnderLock(plan.action, plan.gameId, plan.keepSaves)
+        require(fresh.identity == plan.identity) { "清理范围已变化，请重新检查并确认" }
+        val receipt = CleanupRecorder(this@HallRepository, plan.action, plan.gameId, fresh.targets, fresh.labels)
+        var failure: Throwable? = null
+        try {
+            fun remove(root: File) { deletePrivateTree(root); root.parentFile?.takeIf { it.isDirectory }?.let(::syncDirectory) }
+            if (plan.action == "resources") {
+                dao.installs(plan.gameId).forEach { record ->
+                    dao.putInstall(record.copy(state = "repair_required", healthy = false)); remove(releaseRoot(plan.gameId, record.releaseId)); dao.deleteInstall(plan.gameId, record.releaseId)
+                }
+                dao.gameRelease(plan.gameId, "")
+                if (!plan.keepSaves) fresh.targets.takeLast(2).forEach(::remove)
+            } else fresh.targets.forEach(::remove)
+            if (plan.action == "saves" || plan.action == "resources" && !plan.keepSaves) { dao.deleteFact("save-index:${plan.gameId}"); dao.deleteFact("save-seq:${plan.gameId}") }
+            if (plan.action == "settings") dao.gameSettings(plan.gameId, "{}")
+        } catch (error: Throwable) { failure = error; throw error }
+        finally { receipt.finish(failure) }
+        cleanupReceipt.value!!
+    } }
+    suspend fun deleteResources(gameId: String, keepSaves: Boolean) = executeMaintenance(maintenancePlan("resources", gameId, keepSaves))
+    suspend fun clearCache(gameId: String) = executeMaintenance(maintenancePlan("cache", gameId))
     suspend fun trimSessionLogs(maximum: Long = 48L * 1024 * 1024): org.nsa.hall.transfer.LogCollectionResult {
         val result = org.nsa.hall.transfer.collectSessionLogs(File(context.filesDir, "sessions"), maximum)
         val receipt = JSONObject().put("completed_at", result.completedAt).put("deleted_files", result.deletedFiles)
@@ -462,21 +527,8 @@ class HallRepository(val context: Context) {
         }
         return result
     }
-    suspend fun resetSettings(gameId: String) = operationLock.withLock {
-        requireIdle(gameId)
-        require(settingRoot(gameId).deleteRecursively()) { "设置未能完全重置，请重试" }
-        dao.gameSettings(gameId, "{}")
-    }
-    suspend fun deleteSaves(gameId: String) = operationLock.withLock {
-        requireIdle(gameId)
-        require(dao.fact("pending-save")?.value?.let(::JSONObject)?.optString("game_id") != gameId) { "请先完成或取消当前存档操作" }
-        SaveManager(this).recoverUnderOperationLock(gameId)
-        // Exported files outside the application remain owned by the player.
-        require(saveRoot(gameId).parentFile!!.deleteRecursively()) { "存档未能完全删除，请重试" }
-        val backups = File(context.filesDir, "players/local/backups/${safeId(gameId)}")
-        require(!backups.exists() || backups.deleteRecursively()) { "备份未能完全删除，请重试" }
-        dao.deleteFact("save-index:$gameId"); dao.deleteFact("save-seq:$gameId")
-    }
+    suspend fun resetSettings(gameId: String) = executeMaintenance(maintenancePlan("settings", gameId))
+    suspend fun deleteSaves(gameId: String) = executeMaintenance(maintenancePlan("saves", gameId))
     suspend fun rollback(gameId: String) = operationLock.withLock {
         requireIdle()
         require(dao.activeTransfer(gameId) == null && !Installation(this).hasPending(gameId)) { "请先完成下载任务与资源清理" }

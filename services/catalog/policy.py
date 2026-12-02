@@ -7,6 +7,7 @@ from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from .crypto import canonical, digest
 from .db import Record, change, create, rows
+from .approvals import effective_release_state
 
 
 def initialize_policy_sequence(sessions):
@@ -40,7 +41,7 @@ def policy_snapshot(db, signer, internal: bool):
         return signer.policy_snapshot(internal)
     sequence = write_fence(db)
     scope = 'internal' if internal else 'official'
-    releases = sorted(({'release_id': r.identity, 'state': r.state,
+    releases = sorted(({'release_id': r.identity, 'state': effective_release_state(r),
                         'reason_code': r.data().get('policy_reason', 'publication_state')}
                        for r in rows(db, 'release') if r.state in ('published', 'blocked', 'unlisted')
                        and (r.data()['channel'] != 'internal' or internal)), key=lambda item: item['release_id'])

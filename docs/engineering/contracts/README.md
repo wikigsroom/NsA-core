@@ -1,5 +1,6 @@
 # 可执行契约与验证说明
 
+本批扩展 **1.5.0：59 合并操作 / 52 路径**，保留原 43 项基线操作编号。新增请求体不透明角色身份、受控图片引用/截图、注册表可选触屏手柄及关键启动路径、显式限制说明。新增 [客户端附加记录](client-state.schema.json) 固定能力探测、清理回执、保全副本及反馈意图格式；未知残留量为 null，不能填 0。迁移/兼容、900 秒图片授权、24 小时反馈幂等及私有数据边界见 [ADR 0016](../decisions/0016-launch-maintenance-and-publishing-boundaries.md)。Room 4 / ABI 1 不变，投影回填到 4。下方旧版扩展文字保留历史。
 本批扩展 1.3.0：基线 43 操作保持编号，合并后 57 操作／51 路径；新增 App 更新候选／独立审核及主动同意的运行统计，补充可信地区头、精确 APK／驱动身份、审计 created_at、共享快照预算错误，以及本地健康／更新／统计记录。见 [ADR 0014](../decisions/0014-health-admission-signing-and-operations.md) 与[实施说明](../../hall/completion-round-2026-12-02.zh-CN.md)。原 ABI 1 和既有稳定需求编号不变。
 
 

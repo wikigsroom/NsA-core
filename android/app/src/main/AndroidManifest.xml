@@ -14,7 +14,7 @@
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>
         <activity android:name=".runtime.GameActivity" android:exported="false" android:process=":game"
-            android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|density|uiMode"
+            android:screenOrientation="portrait" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|density|uiMode"
             android:theme="@style/GameTheme" android:launchMode="singleTask">
             <meta-data android:name="android.app.lib_name" android:value="nsa_bootstrap" />
         </activity>

@@ -95,7 +95,9 @@ class Publisher:
         if existing and existing['state'] == 'published': return existing
         if existing and existing['state'] in ('blocked', 'unlisted', 'verification_failed', 'rejected'):
             raise ValueError('Release needs explicit operator review; automatic resume cannot republish this state')
-        game = {key: metadata[key] for key in ('game_id', 'name', 'genre', 'description', 'languages', 'input_modes')}
+        if metadata.get('limitations_declared') is not True or not isinstance(metadata.get('known_limitations'), list):
+            raise ValueError('Explicitly declare known_limitations (an empty list means none known) before publication')
+        game = {key: metadata[key] for key in ('game_id', 'name', 'genre', 'description', 'languages', 'input_modes', 'limitations_declared', 'known_limitations')}
         if self.request('/admin/v1/games/' + metadata['game_id'], allow_missing=True) is None:
             self.stage('create-game', '/admin/v1/games', game)
         rights_artifact = self.upload(material, 'rights_document')

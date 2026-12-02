@@ -1,8 +1,8 @@
 # NsA 完整文档索引
 
-最新系统复查：[v0.8.0 后续报告](hall/post-release-review-v0.8.0-2026-12-02.zh-CN.md)深入检查 **24 项需求／96 条细则**，经独立代码与规范反证后归并 **35 项后续工作（OPT-57～91）**，逐项列出触发条件、已有保护和验收标准。其余 66 项／264 条仅做总览；本轮未修改程序或验收账本，真机与实际部署继续暂缓。
+当前源码已补齐 OPT-57～91 的 35 项开发。Android 0.6.0/code 6；投影 4、HTTP 扩展 1.5.0、Room 4、ABI 1。[Implementation / 实施对照](hall/completion-v0.9.0-2026-12-02.zh-CN.md) · [Operations / 中英操作](hall/operations-v0.9.0-2026-12-02.md) · [Verification / 实际记录](hall/verification/completion-v0.9.0-2026-12-02.json). Phone/deployment acceptance remains user-deferred; older release and media identities below remain historical.
 
-当前源码：[OPT-32～56 全部 25 项实施](hall/completion-v0.8.0-2026-12-02.zh-CN.md)、[中英操作手册](hall/operations-v0.8.0-2026-12-02.md)、[0.8.0 说明](releases/v0.8.0.md)、[准确执行记录](hall/verification/completion-v0.8.0-2026-12-02.json)。Android 0.5.0 / code 5；下列旧轮次保留原身份，真机与部署继续暂缓。
+前一版源码：[OPT-32～56 全部 25 项实施](hall/completion-v0.8.0-2026-12-02.zh-CN.md)、[中英操作手册](hall/operations-v0.8.0-2026-12-02.md)、[0.8.0 说明](releases/v0.8.0.md)、[准确执行记录](hall/verification/completion-v0.8.0-2026-12-02.json)。Android 0.5.0 / code 5；下列旧轮次保留原身份，真机与部署继续暂缓。
 
 前一批实现：[OPT-14～31 补全开发批次](hall/completion-round-2026-12-02.zh-CN.md)、[中英运维／采集手册](hall/completion-operations-2026-12-02.md)、[0.7.0 版本说明](releases/v0.7.0.md)。真机与部署验收继续按用户安排暂缓。
 

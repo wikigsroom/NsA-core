@@ -1,0 +1,407 @@
+{
+  "completion_schema": 1,
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "baseline_revision": "e268471d39219fc2461578cfab86a8cce418a263",
+  "batch": "OPT-57–91",
+  "android_version_name": "0.6.0",
+  "android_version_code": 6,
+  "room_schema": 4,
+  "catalogue_projection_schema": 4,
+  "http_extensions": "1.5.0",
+  "runtime_abi": 1,
+  "source_status": "all_35_source_contract_test_and_documentation_items_implemented;host_checks_passed;device_acceptance_not_executed",
+  "checks": {
+    "service": {
+      "tests": 186,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "jvm": {
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "lint": {
+      "Warning": 29
+    },
+    "contracts": {
+      "groups": 8,
+      "passed": true
+    },
+    "admin_javascript": "node --check passed",
+    "core": {
+      "tests": 149,
+      "successful": true,
+      "skipped": [
+        {
+          "test": "test_dmsv.HostReader.test_both_versions",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_dmsv.HostReader.test_damage",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_dmsv.HostReader.test_refused",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_vk_copy_back.CopyBack.test_protected_pools",
+          "reason": "Linux signal/mprotect/barrier harness; required Ubuntu CI executes this case"
+        },
+        {
+          "test": "test_vk_memory_diagnostics.MemoryDiagnostics.test_failure_stages_and_cleanup",
+          "reason": "Linux socket/mmap flags; required Ubuntu CI executes this case"
+        }
+      ],
+      "required_posix": "Native Linux CI, no local virtualization"
+    },
+    "android_instrumentation": {
+      "compiled": true,
+      "executed": false
+    },
+    "native_syntax": {
+      "sources": 6,
+      "passed": true,
+      "scope": "Android NDK syntax with prior generated headers solely for precommit compilation; not an APK identity claim"
+    },
+    "log_directory": "output/hall/completion-v090-2026-12-02",
+    "initial_failures": [
+      {
+        "check": "contract refs",
+        "result": "One new capture schema referenced DeviceCapability instead of the existing Capability definition. Corrected; final eight groups passed."
+      },
+      {
+        "check": "native syntax",
+        "result": "Fifteen palette declaration was omitted while replacing render geometry. Restored original palette; final Fifteen NDK syntax passed. Other five source checks passed initially."
+      }
+    ]
+  },
+  "phone_acceptance": "deferred_by_user",
+  "deployment": "deferred_by_user",
+  "ledger_guard": {
+    "files": {
+      "docs\\hall\\data\\delivery-ledger.json": "12d7c74955f48f95c22c328161dd5908f3dd08bb15bacb91bae8cdfc7eae0f85",
+      "docs\\hall\\data\\requirement-acceptance.internal-botw.json": "17198c0ac01bbb032ee668fca8f4e15787ecffb5622beb02bb21baac22c45355",
+      "docs\\hall\\data\\requirement-acceptance.json": "729a2e0fe097f63def27dbea333a5faf4382d0ddca3153e6e12e241e2053d7a8",
+      "docs\\hall\\data\\requirement-acceptance.public-originals.json": "3ee1826bc9d1987767e3f3a96b60359f85c292d35321cf1bea43ca5bf6de5bee"
+    },
+    "unchanged": true,
+    "state_promotion": false
+  },
+  "items": [
+    {
+      "id": "OPT-57",
+      "change": "Require post-block server evidence registration revision",
+      "source": "services/catalog/approvals.py",
+      "verification_scope": "HTTP + shared API/signer resolver",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-58",
+      "change": "Unlisting preserves serious blocks, including legacy bypass rows",
+      "source": "services/catalog/app.py",
+      "verification_scope": "HTTP + signed policy",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-59",
+      "change": "Background capability probe and native module loading",
+      "source": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+      "verification_scope": "Android/native build; phone responsiveness deferred",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-60",
+      "change": "Persist minimal capability capture and provenance",
+      "source": "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt",
+      "verification_scope": "Android build; hung-driver phone case deferred",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-61",
+      "change": "Task-time notification purpose and real OS/channel status",
+      "source": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+      "verification_scope": "Android build; permission device cases deferred",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-62",
+      "change": "Normalized remote/local name/alias search and projection rebuild",
+      "source": "services/catalog/db.py",
+      "verification_scope": "HTTP migration + compiled Android ICU test",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-63",
+      "change": "Local pending tasks and distinct active/target version facts",
+      "source": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+      "verification_scope": "Android build; visual device check deferred",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-64",
+      "change": "Search retry, expired-cursor refresh and filtered-empty state",
+      "source": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+      "verification_scope": "HTTP existing cursor regressions + Android build",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-65",
+      "change": "Body-based opaque-subject role management with guards",
+      "source": "services/catalog/app.py",
+      "verification_scope": "HTTP opaque subject / CAS / self-change",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-66",
+      "change": "Recover save rollback before final launch selection",
+      "source": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+      "verification_scope": "Existing recovery tests + Android build",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-67",
+      "change": "Return/focus same-target task without automatic resume",
+      "source": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+      "verification_scope": "Compiled isolated Room regression",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-68",
+      "change": "Cleanup preview and actual deleted/residual/unknown receipts",
+      "source": "android/app/src/main/java/org/nsa/hall/transfer/OwnedCleanup.kt",
+      "verification_scope": "JVM no-follow/measurement + compiled Room stale-plan regression",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-69",
+      "change": "Protect legacy shared staging/replaced journal references",
+      "source": "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt",
+      "verification_scope": "Android build; legacy fault case deferred",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-70",
+      "change": "Cellular consent preserves manual pause",
+      "source": "android/app/src/main/java/org/nsa/hall/data/Database.kt",
+      "verification_scope": "Compiled isolated Room regression",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-71",
+      "change": "Phase-aware commit space admission preserves candidates",
+      "source": "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt",
+      "verification_scope": "JVM pre/post-publication admission failure and resume",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-72",
+      "change": "Quick preflight hashes bundled critical startup data",
+      "source": "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt",
+      "verification_scope": "Contracts/native/Android builds; corruption phone case deferred",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-73",
+      "change": "Persist repair-required after integrity failure",
+      "source": "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt",
+      "verification_scope": "Android build + compiled storage reconciliation regression",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-74",
+      "change": "Truthful stages/window takeover, timeout, cancellation and help",
+      "source": "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt",
+      "verification_scope": "Native/Android builds; stage/orientation device acceptance deferred",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-75",
+      "change": "Own each gesture by pointer ID",
+      "source": "android/native-games/touch_owner.h",
+      "verification_scope": "Actual C helper event-sequence regression",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-76",
+      "change": "Refresh hit/render geometry and actual safe bounds",
+      "source": "android/native-games/2048/game.c",
+      "verification_scope": "Native builds/geometry regression; conditional device check deferred",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-77",
+      "change": "Legacy layout persistence failure retains draft and retry",
+      "source": "nxnative/dm/android/front_android.c",
+      "verification_scope": "Native compile; injected device IO failure deferred",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-78",
+      "change": "Disclose size, scope, commit time and preservation before deletion",
+      "source": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+      "verification_scope": "Android build + compiled stale-plan regression",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-79",
+      "change": "Admit retained saves by source/group after resource deletion",
+      "source": "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt",
+      "verification_scope": "Compiled isolated retained-save regression",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-80",
+      "change": "Controlled cover/screenshot format, dimensions and byte budgets",
+      "source": "services/catalog/media.py",
+      "verification_scope": "HTTP delivery + invalid raster/budget regressions",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-81",
+      "change": "Explicit limitations declaration bound into approval",
+      "source": "services/catalog/approvals.py",
+      "verification_scope": "HTTP approval and shared resolver regression",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-82",
+      "change": "Persist feedback body, diagnostic reference and idempotency key",
+      "source": "android/app/src/main/java/org/nsa/hall/data/FeedbackOutbox.kt",
+      "verification_scope": "HTTP receipt/Unicode regression + Android build",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-83",
+      "change": "Unicode code-point limits and field-local errors",
+      "source": "android/app/src/main/java/org/nsa/hall/data/UserText.kt",
+      "verification_scope": "JVM surrogate/code-point boundaries + HTTP limits",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-84",
+      "change": "Repair save-recovery positive fixture, keeping strict consumer",
+      "source": "android/app/src/androidTest/java/org/nsa/hall/SaveRecoveryTest.kt",
+      "verification_scope": "Instrumentation compiled only, execution deferred",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-85",
+      "change": "DAO-independent recovery diagnostic and preservation export",
+      "source": "android/app/src/main/java/org/nsa/hall/transfer/RecoveryAccess.kt",
+      "verification_scope": "Android build; persistent migration fault device case deferred",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-86",
+      "change": "Wrap filter chips per the finalized design",
+      "source": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+      "verification_scope": "Android build; font/width device screenshots deferred",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-87",
+      "change": "Lightweight cached rollback previews with full confirm validation",
+      "source": "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt",
+      "verification_scope": "Android build; large-backup device timing deferred",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-88",
+      "change": "Hide unsupported screen-pad options for direct-touch games",
+      "source": "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt",
+      "verification_scope": "Registry contract + Android build",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-89",
+      "change": "Event-woken paused loops and control-thread audio lifecycle",
+      "source": "android/native-games/fifteen/game.c",
+      "verification_scope": "Native compile; no power/performance measurement claimed",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-90",
+      "change": "Shared owned no-follow tree deletion",
+      "source": "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt",
+      "verification_scope": "JVM link rejection; OS-specific execution scope recorded",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    },
+    {
+      "id": "OPT-91",
+      "change": "Safe health-probe failure stages",
+      "source": "services/catalog/operations_health.py",
+      "verification_scope": "DNS/TLS/timeout redaction regressions",
+      "status": "implemented;host_scope_as_listed;phone_acceptance_not_claimed"
+    }
+  ],
+  "recorded_at_utc": "2026-12-02T15:39:18.437940+00:00",
+  "source_basis": {
+    "base_revision": "e268471d39219fc2461578cfab86a8cce418a263",
+    "working_tree_files_sha256": {
+      "android/app/src/androidTest/java/org/nsa/hall/SaveRecoveryTest.kt": "2225e239f42f0be7820a4a3ca690fbe2944ce681d0a6bd416f5148d9a65095f4",
+      "android/app/src/main/AndroidManifest.xml": "721dabaaefb1a698a7e95ec7bbceac68a155a8ae128d53c1f3e5c58598ce251b",
+      "android/app/src/main/cpp/bootstrap.c": "3c608f1fd8544bb172610bea2de6d184c0b63cb6deb96a0285616f386f9c173f",
+      "android/app/src/main/java/org/nsa/hall/MainActivity.kt": "1b6335f03e0587d81d614dfa9710177642fe733f4738e8c5442a590d455663e0",
+      "android/app/src/main/java/org/nsa/hall/data/Api.kt": "ab416bdc238917846739871482f8f099d031c6d32e8c1d601952f148c270aa10",
+      "android/app/src/main/java/org/nsa/hall/data/Database.kt": "381dc0b9410ed8e5040fd4a21bf285c00ecafe339cc62a4d5fac1cda9378313b",
+      "android/app/src/main/java/org/nsa/hall/data/DeviceCapabilities.kt": "d47d728f39f29bea748bb3f3667787bf5b4ac1c1be1a1530b0f3fc60c29f5327",
+      "android/app/src/main/java/org/nsa/hall/data/FeedbackOutbox.kt": "f2a36e96c5adb9dd690b591ef600cbff4bfa72a66ffa435607e1d3fa2767444a",
+      "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt": "9be49bb09ad7599838917e09c136a795b8b591c62794e05f0150d916e95e4b1f",
+      "android/app/src/main/java/org/nsa/hall/data/UserText.kt": "4f3069d3537e93843093ed27533114c483b993b96d0ab650b0c9bfa59d400343",
+      "android/app/src/main/java/org/nsa/hall/runtime/GameActivity.kt": "23cd3fcc40124435cda0db4f0e6c3206cb172cfd07ffa50fcecde0026b952c78",
+      "android/app/src/main/java/org/nsa/hall/runtime/GameProcessService.kt": "f8bc964ee4fd2cbc35eae4bbdd029da80723bec9f7b18ec96dbfe2b8ed311826",
+      "android/app/src/main/java/org/nsa/hall/runtime/SessionController.kt": "69ace0bfaf95841ac830cb3f8ad77a42c85b647695f0c2c0d4f8b9dcadb71ac8",
+      "android/app/src/main/java/org/nsa/hall/transfer/ContentRollback.kt": "ee309139862e4526887867aa43e6202db565c3a7788108488b95a2f73326464f",
+      "android/app/src/main/java/org/nsa/hall/transfer/DurableDirectories.kt": "3608d88a1548dc98c86cba9de6d2988b5cfc57a5cf0c63eec2aa561eb56b2f90",
+      "android/app/src/main/java/org/nsa/hall/transfer/InstallCommit.kt": "b25728efedc040ae1eba405ff19434940deccb2a78b93a73a9603c131bf865cb",
+      "android/app/src/main/java/org/nsa/hall/transfer/Installation.kt": "6192bc28fff71d5ae7dce86f21b4816f355439a0ea21d004eaf444537b5c6459",
+      "android/app/src/main/java/org/nsa/hall/transfer/OwnedCleanup.kt": "8e73ef8fa6b76a94782a753860759b821be56db2551a24031534a83bad80ee4d",
+      "android/app/src/main/java/org/nsa/hall/transfer/RecoveryAccess.kt": "cba404caae4c5c18f7d16c62782a5c2235543e05ef59a9cca047ddbd859e7c6a",
+      "android/app/src/main/java/org/nsa/hall/transfer/SaveManager.kt": "2537384a005ed825eb4974e5e1003902611f4edb44e16df0ed460d99028de60e",
+      "android/app/src/main/java/org/nsa/hall/transfer/StorageReconciliation.kt": "bb5663c0efefefa61a6c79cd43d29b38972f098efb9260b178a56ca83cac820e",
+      "android/app/src/main/java/org/nsa/hall/transfer/TransferRunner.kt": "1202c98c89e1a3f9ef6e3057647c024bad3e8aa369b32bb44e8d5549e7605029",
+      "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt": "c78374432455b26c6215c75cc7f7932680b48915a36b44dd4d7884104c13f310",
+      "android/app/src/test/java/org/nsa/hall/ReviewFollowupsTest.kt": "621b8501b03b455a8e22bb25113b91b735fc11dba5538d3bcc3976df935084b9",
+      "android/native-games/2048/game.c": "c590ea2e5b42eb4bda3f7e09f94b973e9e0d6903c7c54b73320354dc1e7c4500",
+      "android/native-games/fifteen/game.c": "9163c625be5b107b87902d0542d4c7ad290272f1d85c25eb66f0ffc3efd9496d",
+      "android/native-games/touch_owner.h": "0d283e0615f00f02ebc6c641c7846821ea087acdf247893f21626c18bf33ddac",
+      "android/version.properties": "f6e1c95d0d85bf5f8e7db66876b67a23cea1864bb3f3d3eb7ae21caebe0116ef",
+      "content_tools/publish.py": "1f2472a774da633a47755eb92b0e07deca92429fb606f3ccff675c5b771f62fb",
+      "devtools/hall_local.py": "92eb9a47038a79a684dc2662e754568e377d350bba3428c35a0d1b6620c43871",
+      "docs/engineering/contracts/client-state.schema.json": "8dee231f384f7be2b6e9eb5bfa6de80632a671163eb000b05e08beb4f5dc3468",
+      "docs/engineering/contracts/domain.schema.json": "d58e23c6f90d5fc264358da30e9b9553e3bf78e77c30a95d96bfffe3058ea59a",
+      "docs/engineering/contracts/examples/api-examples.json": "220ed0963c5598033edf6390950102d73f3b679a515ab48793d7a446ab96f1e5",
+      "docs/engineering/contracts/extensions-v1.1.json": "fed7669ea1c2f4d8d0b177a3c7a2d12f2709df26349d11ab46d3345c74d56299",
+      "docs/engineering/contracts/runtime-registry.schema.json": "2b4ca57d7ccc7c41eddde1f47272e68f57958c4129d66d850fc226c4f3dc121f",
+      "docs/engineering/contracts/state-machines.json": "f84f7d32eeef013f879a19bc8ab57786b84624f911f2ac78b019946db268d9c4",
+      "docs/engineering/verify_baseline.py": "84a5eec37a0386dfaae443109f43225d741dfbfeb8aa4f7982e18521d08ba354",
+      "nxnative/dm/android/front_android.c": "bd1c14fcf9224256fe62b687dc71e12b837486816005e67efa8473fa8a35d29e",
+      "nxnative/dm/android/gfx_vk_present.c": "bf13ddc8aacb4399d56d88504d7a6a4c78154a3c07c9efb9469e1f652cfcfbc2",
+      "nxnative/dm/android/hall_adapter.c": "c76af5d5c4bca758ea1cde39243f2498b00a9027d603b293151942a07e0aea44",
+      "nxnative/dm/android/overlay_layout.h": "a329610f8da3632844a72f38cde00d3ada89e81d52e6972fb58255b1f0a88fa2",
+      "services/admin/app.js": "379e770f93ff586eb0c20fb3888d628c2edf40daf784edbde6631911f886fc9b",
+      "services/catalog/app.py": "4abeaabfdc7e50fac61d43db6504d9410dbe1c4a19895a6e7af082a99e61e1a2",
+      "services/catalog/approvals.py": "0657fb78f41ed7693588f1e4806862ff1f8c4553314de7d38f949884f42fb0d1",
+      "services/catalog/artifact_access.py": "0023aee9445e9a182922f0dc47c48d24ba70ba168e4b58e0f274a1451f95d35e",
+      "services/catalog/catalogue_query.py": "572cfd492700b44a3874d0947a84a2ffa702d32c3841dbcbf164577246f75c31",
+      "services/catalog/db.py": "8793f5bc6ab7dcef67c28f0dfba7e2ca46d07c98fe460fbbf97716082a2b0107",
+      "services/catalog/media.py": "ab7f7fa983077d6d286ae53419d4598ddeb20989357c37f369db4d65e1a724a0",
+      "services/catalog/operations_health.py": "c53a46a5b68f9322250228621a60161963b831f75f4b86f815fcd2ec740ff8db",
+      "services/catalog/policy.py": "31c8679edb5235e211440da2e4599f54d02a069732c0b9d9c6f9dd8e6aedd018",
+      "services/catalog/public_games.py": "a66907c8e6661b653e0eeb79a8aab831bee7c7467a4d9442a38c5715c7d92e71",
+      "services/requirements-windows.lock": "ce3319ef961c039494d9010f8f57586387ee9fa84c7215141a5cb2a93b4596e4",
+      "services/requirements.txt": "c2ba09a65805bb0776805acdcd71f60df3624c006622e383ba4500ab170a08fe",
+      "services/tests/test_distribution.py": "74acb78bdd472518567e7c8257d670d395cb8e3b5ac0296b634855f0cd3d4ea0",
+      "services/tests/test_publication_resume.py": "b0d1348c9cde859cf05efb26b70942a4963c2b1905deafcbce144b986da97df5",
+      "services/tests/test_review_followups_round.py": "1047b4698a006b98000458d8b8b93534703c5de111800be29f0fef7d93537324",
+      "tests/test_overlay_layout.py": "931a3c93820ee417e93617d390ccba5440436006d225ce6828fb5b460a2458f2",
+      "tests/test_touch_owner.py": "8ef2fb30ea8b522efe19346c493d8fe253f34465dbcff9a0c1699150270c4623"
+    },
+    "note": "Program/test/contract byte hashes identify the checked changes before the source commit. Descriptive documentation and verification outputs are excluded; final documentation passed the before-commit eight-group check. Exact native candidates follow on clean committed source."
+  }
+}

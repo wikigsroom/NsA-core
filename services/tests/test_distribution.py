@@ -37,7 +37,7 @@ def release(system, tmp_path):
             'runtime': {'runtime_api_version': 1, 'runtime_slot_id': 'test-slot', 'profile_digest': 'a' * 64, 'module_build_ids': ['b' * 64], 'shader_chain_id': 'test-chain', 'shader_bundle_version': 1, 'approved_driver_ids': ['system']},
             'save': {'compatibility_group': 'save-1', 'compatible_previous_releases': [], 'backup_before_upgrade': True}, 'offline_permitted': True, 'minimum_capability': {'api_level': 31, 'abi': 'arm64-v8a'}}
     folder = tmp_path / 'package'; manifest = package(source, folder, spec)
-    assert call(client, editor, '/admin/v1/games', {'game_id': 'test-game', 'name': 'Integration game', 'genre': 'puzzle', 'description': 'Real streamed package for service integration checks.', 'languages': ['en-US'], 'input_modes': ['touch']}).is_success
+    assert call(client, editor, '/admin/v1/games', {'game_id': 'test-game', 'name': 'Integration game', 'limitations_declared': True, 'known_limitations': [], 'genre': 'puzzle', 'description': 'Real streamed package for service integration checks.', 'languages': ['en-US'], 'input_modes': ['touch']}).is_success
     document = upload(client, editor, b'Internal testing material, no public distribution grant.', 'rights_document')
     assert call(client, editor, '/admin/v1/rights-records', {'rights_record_id': 'rights-1', 'game_id': 'test-game', 'kind': 'internal_test', 'regions': [], 'valid_from': '2026-01-01T00:00:00Z', 'material_object_ids': [document['object_id']]}).is_success
     review = {'expected_revision': 1, 'reason': 'Independent review of internal test rights material.', 'verdict': 'approve', 'evidence_ids': []}

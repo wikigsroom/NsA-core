@@ -84,7 +84,10 @@ class TransferRunner(
         @Suppress("DEPRECATION") val networks = manager.allNetworks.mapNotNull { manager.getNetworkCapabilities(it) }
         val validated = networks.filter { it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) }
         val free = validated.any { it.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) && (it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || it.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) }
-        val enough = runCatching { val manifest = JSONObject(row.manifest); repository.availableBytes() >= repository.additionalBytes(manifest, row.bytes, 0, allocatedIndex(row.id, manifest, "file_index"), allocatedIndex(row.id, manifest, "chunk_index")) }.getOrDefault(false)
+        val enough = runCatching {
+            val manifest = JSONObject(row.manifest); val allocated = Installation(repository).candidateAllocation(row)
+            repository.availableBytes() >= repository.additionalBytes(manifest, row.bytes, allocated.first, allocatedIndex(row.id, manifest, "file_index"), allocatedIndex(row.id, manifest, "chunk_index"), allocated.second)
+        }.getOrDefault(false)
         return transferBlockers(row, repository.preferences.get().wifiOnly, validated.isNotEmpty(), free,
             repository.dao.unfinished().isNotEmpty() || RuntimeLease.held(repository.context.filesDir), System.currentTimeMillis(), enough).isEmpty()
     }
@@ -115,7 +118,8 @@ class TransferRunner(
         return row
     }
     private suspend fun space(id: String, manifest: JSONObject, downloaded: Long, installed: Long = 0) {
-        if (repository.availableBytes() < repository.additionalBytes(manifest, downloaded, installed, allocatedIndex(id, manifest, "file_index"), allocatedIndex(id, manifest, "chunk_index"))) {
+        val allocated = repository.dao.transfer(id)?.let { Installation(repository).candidateAllocation(it) } ?: (0L to 0L)
+        if (repository.availableBytes() < repository.additionalBytes(manifest, downloaded, maxOf(installed, allocated.first), allocatedIndex(id, manifest, "file_index"), allocatedIndex(id, manifest, "chunk_index"), allocated.second)) {
             val row = repository.dao.transfer(id) ?: throw Interrupted()
             repository.dao.transferProgress(id, "waiting", row.bytes, "[\"storage\"]", "可用空间不足，释放空间后可继续", expectedGeneration)
             UsageObservations(repository).transfer(id, "storage", "waiting", "STORAGE_INSUFFICIENT")

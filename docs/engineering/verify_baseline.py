@@ -280,7 +280,7 @@ def main():
                     require({"$ref": "#/components/parameters/IdempotencyKey"} in operation["parameters"], "missing mutation idempotency")
         base_count = sum(method in ("get", "post", "put", "patch", "delete") for verbs in api["paths"].values() for method in verbs)
         require(base_count == 43 and len(api["paths"]) == 40, "baseline API inventory mismatch")
-        require(len(operations) == len(set(operations)) == 57 and len(merged_api["paths"]) == 51, "merged API inventory mismatch")
+        require(len(operations) == len(set(operations)) == 59 and len(merged_api["paths"]) == 52, "merged API inventory mismatch")
         return {"openapi": api["openapi"], "baseline_paths": len(api["paths"]), "baseline_operations": base_count,
                 "paths": len(merged_api["paths"]), "operations": len(operations), "auth_and_idempotency": "checked"}
 

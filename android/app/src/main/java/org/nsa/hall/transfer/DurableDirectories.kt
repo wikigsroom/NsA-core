@@ -2,6 +2,10 @@ package org.nsa.hall.transfer
 
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.FileVisitResult
+import java.nio.file.attribute.BasicFileAttributes
 
 /** Directory entries need their own durability barrier, in addition to file data. */
 fun durableMkdirs(directory: File, sync: (File) -> Unit) {
@@ -21,9 +25,24 @@ fun durableMkdirs(directory: File, sync: (File) -> Unit) {
 fun deletePrivateTree(file: File) {
     require(!Files.isSymbolicLink(file.toPath()))
     if (!file.exists()) return
-    file.walkTopDown().onEnter { require(!Files.isSymbolicLink(it.toPath())); true }
-        .forEach { require(!Files.isSymbolicLink(it.toPath())) }
-    require(file.deleteRecursively()) { "临时文件清理未完成，请重试" }
+    Files.walkFileTree(file.toPath(), object : SimpleFileVisitor<Path>() {
+        override fun preVisitDirectory(path: Path, attrs: BasicFileAttributes): FileVisitResult {
+            require(attrs.isDirectory && !attrs.isSymbolicLink); return FileVisitResult.CONTINUE
+        }
+        override fun visitFile(path: Path, attrs: BasicFileAttributes): FileVisitResult {
+            require(attrs.isRegularFile && !attrs.isSymbolicLink); return FileVisitResult.CONTINUE
+        }
+    })
+    Files.walkFileTree(file.toPath(), object : SimpleFileVisitor<Path>() {
+        override fun visitFile(path: Path, attrs: BasicFileAttributes): FileVisitResult {
+            require(!attrs.isSymbolicLink && attrs.isRegularFile)
+            Files.delete(path); return FileVisitResult.CONTINUE
+        }
+        override fun postVisitDirectory(path: Path, error: java.io.IOException?): FileVisitResult {
+            if (error != null) throw error
+            require(!Files.isSymbolicLink(path)); Files.delete(path); return FileVisitResult.CONTINUE
+        }
+    })
 }
 
 fun syncDirectoryTree(root: File, sync: (File) -> Unit) {

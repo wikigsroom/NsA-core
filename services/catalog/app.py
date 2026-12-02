@@ -107,7 +107,7 @@ class Platform:
         kinds = (('app_update', 'app_update_candidate') if action == 'publishAppUpdate' else
                  ('app_update_candidate',) if 'AppUpdateCandidate' in action else
                  ('revoked_key',) if action == 'revokeSigningKey' else
-                 ('roles',) if action in ('changeSubjectRoles', 'setPrincipalRoles') else
+                 ('roles',) if action in ('changeSubjectRoles', 'setPrincipalRoles', 'assignSubjectRoles') else
                  ('rights',) if 'Rights' in action else ('release',) if 'Release' in action else
                  ('evidence',) if 'CompatibilityEvidence' in action else ('build',) if 'Build' in action else
                  ('game',) if 'Game' in action else ('artifact',) if 'ArtifactUpload' in action else
@@ -140,15 +140,23 @@ class Platform:
         return region_permits(data.get('regions', []), actor.region)
 
     def visible(self, db, release, actor):
-        return release.state == 'published' and self.rights_allow(db, release, actor)
+        from .approvals import effective_release_state
+        return effective_release_state(release) == 'published' and self.rights_allow(db, release, actor)
 
     def held_grant(self, db, release, actor):
-        if release.state not in ('published', 'unlisted') or not self.rights_allow(db, release, actor):
+        from .approvals import effective_release_state
+        if effective_release_state(release) not in ('published', 'unlisted') or not self.rights_allow(db, release, actor):
             return False
         return bool(db.scalar(select(Record.identity).where(Record.kind == 'download', Record.related_key == release.identity,
                     Record.owner == actor.identity, Record.state == 'active', Record.expires_at > time.time()).limit(1)))
 
-    def compatibility(self, db, release, capability=None, app_version=1, app_build_id=None, registry_sha=None, runtime_bindings=None):
+    def compatibility(self, db, release, *args, **kwargs):
+        result = self._compatibility(db, release, *args, **kwargs)
+        game = needed(db, 'game', release.data()['game_id']).data()
+        result['known_limitations'] = list(dict.fromkeys([*game.get('known_limitations', []), *result.get('known_limitations', [])]))
+        return result
+
+    def _compatibility(self, db, release, capability=None, app_version=1, app_build_id=None, registry_sha=None, runtime_bindings=None):
         manifest = self.manifest(db, release)
         if app_version < manifest['required_app_version_code']:
             status, reason = 'app_update_required', 'app_version'
@@ -172,9 +180,33 @@ class Platform:
         game = needed(db, 'game', release.data()['game_id']).data()
         manifest = self.manifest(db, release)
         return {'game_id': game['game_id'], 'name': game['name'], 'aliases': game.get('aliases', []), 'genre': game['genre'],
-                **({'cover_url': game['cover_url']} if game.get('cover_url') else {}),
+                **({'cover_object_id': game['cover_object_id']} if game.get('cover_object_id') else {}),
                 'release_id': release.identity, 'published_at': release.data().get('published_at', utc(release.updated)),
                 'compatibility': self.compatibility(db, release), 'download_bytes': manifest['archive']['bytes'], **admission_metadata(manifest)}
+
+    def admit_game_images(self, db, actor, data):
+        if data.get('cover_url'): raise ValueError('Choose a verified cover_object_id instead of an arbitrary URL')
+        for key, kind in [(data.get('cover_object_id'), 'cover'), *((key, 'screenshot') for key in data.get('screenshot_object_ids', []))]:
+            if not key: continue
+            row = needed(db, 'artifact', key); require_artifact_read(db, actor, row)
+            if row.state != 'verified' or row.data().get('kind') != kind or not row.data().get('image_admission'):
+                raise ValueError('Images must pass controlled raster admission')
+
+    def image_url(self, db, key, release_id, actor):
+        row = db.get(Record, ('artifact', key)) if key else None
+        if not row or row.state != 'verified' or not row.data().get('image_admission'): return None
+        if self.objects.s3:
+            from .media import mime
+            return self.objects.presign('get_object', key, ResponseContentType=mime(row.data()))
+        grant = seal(self.settings.secret, {'object': key, 'owner': 'image:' + release_id, 'method': 'GET',
+            'part': None, 'exp': int(time.time()) + 900, 'region': actor.region, 'internal': 'internal_content' in actor.scopes})
+        return self.settings.public_url + '/objects/' + key + '?grant=' + grant
+
+    def with_cover(self, db, item, actor):
+        item = {k: v for k, v in item.items() if k != 'cover_url'}
+        url = self.image_url(db, item.get('cover_object_id'), item['release_id'], actor)
+        if url: item['cover_url'] = url
+        return item
 
     def page(self, db, kind, query, transform=view, predicate=lambda row: True, actor=None):
         limit = min(max(int(query.get('limit', 24)), 1), 50)
@@ -222,7 +254,8 @@ class Platform:
             change(db, row, row.revision, data, 'rotated')
             return self.credentials(db, row.owner, data['scopes'])
         if op == 'listCatalogue':
-            q = query.get('q', '').strip().casefold()
+            from .db import normalize_search
+            q = normalize_search(query.get('q', ''))
             if len(q) > 64:
                 raise ValueError('Search is limited to 64 characters')
             binding = digest(canonical({'owner': actor.identity, 'q': q, 'genre': query.get('genre', '')}))
@@ -249,7 +282,7 @@ class Platform:
                 total = snapshot['count']
             else: page, total = snapshot['items'][offset:offset + limit], len(snapshot['items'])
             # A cached snapshot must never bypass a later block or withdrawal.
-            page = [item for item in page if self.visible(db, needed(db, 'release', item['release_id']), actor)]
+            page = [self.with_cover(db, item, actor) for item in page if self.visible(db, needed(db, 'release', item['release_id']), actor)]
             next_cursor = seal(self.settings.secret, {'snapshot': snapshot['snapshot_id'], 'binding': binding, 'offset': offset + limit,
                                                      'exp': snapshot['expires']}) if total > offset + limit else None
             return {'items': page, 'next_cursor': next_cursor, 'snapshot_id': snapshot['snapshot_id'], 'updated_at': snapshot['updated_at']}
@@ -258,8 +291,9 @@ class Platform:
             if not releases: raise ApiError('NOT_FOUND', 'Game is not available in this catalogue', 404)
             release, game = releases[0], needed(db, 'game', path['game_id']).data()
             manifest = self.manifest(db, release)
-            return {'game': self.summary(db, release), 'game_version': release.data()['game_version'], 'manifest_sha256': digest(canonical(manifest)),
+            return {'game': self.with_cover(db, self.summary(db, release), actor), 'game_version': release.data()['game_version'], 'manifest_sha256': digest(canonical(manifest)),
                     'languages': game['languages'], 'input_modes': game['input_modes'], 'description': game['description'],
+                    'screenshots': [url for key in game.get('screenshot_object_ids', []) if (url := self.image_url(db, key, release.identity, actor))],
                     'download_bytes': manifest['archive']['bytes'], 'unpacked_bytes': manifest['unpacked_bytes'], 'working_bytes': manifest['working_bytes'], 'file_index_bytes': manifest['file_index']['bytes'], 'chunk_index_bytes': manifest['chunk_index']['bytes'],
                     'runtime_slot_id': manifest['runtime']['runtime_slot_id'], 'offline_permitted': manifest['offline_permitted'], 'release_state': release.state,
                     **admission_metadata(manifest)}
@@ -426,11 +460,11 @@ class Platform:
             row = create(db, 'revoked_key', key_id, {'key_id': key_id, 'reason': body['reason'], 'revoked_at': utc()}, actor.identity, 'revoked')
             self.audit(db, actor, op, key_id, request_id, body)
             return self.admin_result(db, row, request_id)
-        if op in ('getSubjectRoles', 'changeSubjectRoles', 'setPrincipalRoles'):
+        if op in ('getSubjectRoles', 'changeSubjectRoles', 'setPrincipalRoles', 'querySubjectRoles', 'assignSubjectRoles'):
             require(actor, 'roles')
-            subject = path.get('subject_id', path.get('principal_id'))
+            subject = body.get('subject_id') or path.get('subject_id', path.get('principal_id'))
             row = db.get(Record, ('roles', subject))
-            if op == 'getSubjectRoles': return {'subject_id': subject, 'revision': row.revision if row else 0,
+            if op in ('getSubjectRoles', 'querySubjectRoles'): return {'subject_id': subject, 'revision': row.revision if row else 0,
                                                **(row.data() if row else {'roles': ['viewer'], 'game_ids': [], 'artifact_ids': [], 'all_games': False})}
             if subject == actor.identity: raise PermissionError('An administrator cannot change their own roles')
             from .auth import ROLE_ACTIONS
@@ -515,6 +549,7 @@ class Platform:
             kind, key, permission = creates[op]
             require(actor, permission)
             require_reference_access(db, actor, body)
+            if kind == 'game': self.admit_game_images(db, actor, body)
             if kind == 'rights' and any(not REGION_CODE.fullmatch(region) for region in body.get('regions', [])):
                 raise ValueError('Rights regions must be uppercase two-letter region codes')
             if kind in ('rights', 'release'): require_record_access(db, actor, needed(db, 'game', body['game_id']))
@@ -542,6 +577,7 @@ class Platform:
                         raise ValueError('Verified evidence does not meet the performance gate')
                 if db.get(Record, ('manifest', release.identity)) is not None:
                     body = {**body, 'runtime_fingerprint': runtime_fingerprint(self.manifest(db, release))}
+                body = {**body, 'recorded_release_revision': release.revision + 1}
                 change(db, release, release.revision, {**release.data(), 'evidence_ids': [*release.data().get('evidence_ids', []), body[key]]})
             row = create(db, kind, body[key], body, actor.identity, 'recorded' if kind in ('evidence', 'build') else 'draft')
         elif op == 'updateGame':
@@ -549,6 +585,7 @@ class Platform:
             require_reference_access(db, actor, body['changes'])
             row = needed(db, 'game', path['game_id'])
             require_record_access(db, actor, row)
+            self.admit_game_images(db, actor, body['changes'])
             row = change(db, row, body['expected_revision'], {**row.data(), **body['changes']})
         elif op == 'triageFeedbackTicket':
             require(actor, 'feedback')
@@ -557,6 +594,8 @@ class Platform:
             row = change(db, row, body['expected_revision'], {**row.data(), 'status': body['status']}, body['status'])
         elif op == 'createArtifactUpload':
             require(actor, 'upload')
+            from .media import KINDS, MAX_BYTES
+            if body.get('kind') in KINDS and int(body['bytes']) > MAX_BYTES: raise ValueError('Image exceeds the 8 MiB budget')
             key = identity('object-')
             mode = 'multipart' if int(body['bytes']) >= 64 * 1024 * 1024 else 'single'
             data = {**body, 'object_id': key, 'mode': mode, 'expires': int(time.time()) + 86400}
@@ -603,6 +642,8 @@ class Platform:
                         self.objects.temporary(row.identity).replace(self.objects.path(row.identity))
                 size, sha = self.objects.size_hash(row.identity)
                 if size != int(data['bytes']) or sha != data['sha256']: raise ValueError('Object read-back hash or size differs')
+                from .media import KINDS, MAX_BYTES, inspect_image
+                if data.get('kind') in KINDS: data['image_admission'] = inspect_image(self.objects.read(row.identity, MAX_BYTES))
                 data['etag'] = self.objects.s3.head_object(Bucket=self.settings.s3_bucket, Key=row.identity)['ETag'] if self.objects.s3 else '"' + sha + '"'
                 row = change(db, row, row.revision, data, 'verified')
                 for part in self.objects.root.glob(row.identity + '.part-*'): part.unlink(missing_ok=True)
@@ -643,6 +684,7 @@ class Platform:
             state = {'publish': 'published', 'unlist': 'unlisted', 'block': 'blocked', 'unblock': 'published'}[action]
             if action == 'publish' and row.state != 'approved': raise Conflict('Release needs independent approval before publication')
             if action == 'unblock' and row.state != 'blocked': raise Conflict('Release is not blocked')
+            if action == 'unlist' and row.state == 'blocked': raise Conflict('Restore the serious block through independent review before unlisting')
             if action in ('publish', 'unblock'):
                 require_release_approval(db, row, restoration=action == 'unblock')
                 if rights.state != 'approved' or rights.data().get('valid_until', '9999') < utc() or rights.data()['valid_from'] > utc(): raise Conflict('Rights are not valid')
@@ -652,6 +694,7 @@ class Platform:
             if action == 'block':
                 data = {**data, 'approval': None, 'blocked_revision': row.revision + 1,
                         'blocked_by': actor.identity, 'blocked_at': utc(), 'blocked_evidence_ids': data.get('evidence_ids', [])}
+            if action == 'unblock': data = {**data, 'restored_block_revision': data['blocked_revision']}
             row = change(db, row, body['expected_revision'], {**data, 'published_at': data.get('published_at', utc()), 'policy_reason': body['reason']}, state)
         else:
             raise ApiError('NOT_FOUND', 'Unknown operation', 404)
@@ -764,7 +807,7 @@ def create_app(settings=None):
                         statuses = [int(code) for code in operation['responses'] if code.isdigit() and int(code) < 300]
                         status = min(statuses or [200])
                         if result is None: status = 204
-                        receipt_seconds = 86400 if not public or operation['operationId'] == 'refreshInstallationCredential' else 600
+                        receipt_seconds = 86400 if not public or operation['operationId'] in ('refreshInstallationCredential', 'createFeedback') else 600
                         if mutation:
                             if previous:
                                 change(db, previous, previous.revision, {'digest': request_digest, 'response': platform.receipts.seal(key, result), 'status': status, 'expires': int(time.time()) + receipt_seconds})
@@ -840,6 +883,12 @@ def create_app(settings=None):
                     finally: temporary.unlink(missing_ok=True)
                     return Response(status_code=200, headers={'ETag': '"' + sha.hexdigest() + '"'})
                 if row.state != 'verified': raise PermissionError('Object has not passed verification')
+                if grant['owner'].startswith('image:'):
+                    release = needed(db, 'release', grant['owner'][6:])
+                    image_actor = Actor('image-viewer', set(), {'internal_content'} if grant.get('internal') else set(), True, region=grant.get('region'))
+                    game = needed(db, 'game', release.data()['game_id']).data()
+                    if (not data.get('image_admission') or object_id not in [game.get('cover_object_id'), *game.get('screenshot_object_ids', [])]
+                            or not platform.visible(db, release, image_actor)): raise PermissionError('Image access has expired')
                 if row.kind == 'artifact' and grant['owner'].startswith('installation-'):
                     # Re-check active publication to revoke local signed URLs immediately.
                     references = list(db.scalars(select(Record).where(Record.kind == 'download', Record.owner == grant['owner'], Record.state == 'active', Record.expires_at > time.time())))
@@ -865,7 +914,8 @@ def create_app(settings=None):
                             remaining -= len(chunk); yield chunk
                 headers = {'ETag': etag, 'Accept-Ranges': 'bytes', 'Content-Length': str(end - start + 1)}
                 if status == 206: headers['Content-Range'] = f'bytes {start}-{end}/{size}'
-                return StreamingResponse(stream_file(), status_code=status, media_type='application/octet-stream', headers=headers)
+                from .media import mime
+                return StreamingResponse(stream_file(), status_code=status, media_type=mime(data), headers=headers)
         except (ValueError, PermissionError, KeyError): return Response(status_code=403)
 
     @app.get('/healthz')

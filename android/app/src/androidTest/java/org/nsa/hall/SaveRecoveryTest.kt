@@ -27,6 +27,7 @@ class SaveRecoveryTest {
         override fun getFilesDir() = File(root, "files").apply { mkdirs() }
         override fun getCacheDir() = File(root, "cache").apply { mkdirs() }
         override fun getDatabasePath(name: String) = File(root, "db/$name").apply { parentFile!!.mkdirs() }
+        override fun getSharedPreferences(name: String, mode: Int) = super.getSharedPreferences(root.name + "-" + name, mode)
     }
     private suspend fun seed(repository: HallRepository, demo: Boolean = false) {
         val manifest = JSONObject().put("runtime", JSONObject().put("runtime_slot_id", if (demo) "nsa-2048-v1" else "test-slot"))
@@ -95,10 +96,10 @@ class SaveRecoveryTest {
         val root = File(base.cacheDir, "isolated-save-${UUID.randomUUID()}").apply { mkdirs() }
         val repository = HallRepository(IsolatedContext(base, root))
         try {
-            val index = JSONObject().put("release_id", "release-1").put("file_count", 1).put("unpacked_bytes", "3")
-                .put("files", JSONArray().put(JSONObject().put("path", "RomFS/data.bin").put("bytes", "3").put("sha256", sha256("abc".toByteArray()))))
+            val index = JSONObject().put("index_schema", 1).put("release_id", "release-1").put("file_count", 1).put("unpacked_bytes", "3")
+                .put("files", JSONArray().put(JSONObject().put("path", "RomFS/data.bin").put("role", "resource").put("bytes", "3").put("sha256", sha256("abc".toByteArray()))))
             val rawIndex = canonicalIndexBytes(index)
-            val manifest = JSONObject().put("_verified_sha256", "a".repeat(64)).put("file_count", 1).put("unpacked_bytes", "3")
+            val manifest = JSONObject().put("release_id", "release-1").put("runtime", JSONObject().put("runtime_slot_id", "test-slot")).put("_verified_sha256", "a".repeat(64)).put("file_count", 1).put("unpacked_bytes", "3")
                 .put("file_index", JSONObject().put("bytes", rawIndex.size.toString()).put("sha256", sha256(rawIndex)))
             val release = repository.releaseRoot("save-test", "release-1")
             File(release, "RomFS").mkdirs(); File(release, "RomFS/data.bin").writeText("abc")
@@ -109,19 +110,20 @@ class SaveRecoveryTest {
             repository.dao.putInstall(installed)
             assertNull(StorageReconciliation(repository).installationProblem(installed))
             File(release, "RomFS/data.bin").delete()
-            val chunks = JSONObject().put("object_id", "archive-1").put("chunks", JSONArray().apply {
-                listOf("abc", "def").forEachIndexed { number, bytes -> put(JSONObject().put("index", number).put("offset_bytes", (number * 3).toString()).put("length_bytes", "3").put("sha256", sha256(bytes.toByteArray()))) }
+            val firstChunk = ByteArray(8388608) { 97 }; val secondChunk = "def".toByteArray()
+            val chunks = JSONObject().put("index_schema", 1).put("object_id", "archive-1").put("bytes", "8388611").put("chunk_size_bytes", "8388608").put("chunks", JSONArray().apply {
+                listOf(firstChunk, secondChunk).forEachIndexed { number, bytes -> put(JSONObject().put("index", number).put("offset_bytes", (number * 8388608L).toString()).put("length_bytes", bytes.size.toString()).put("sha256", sha256(bytes))) }
             })
             val rawChunks = canonicalIndexBytes(chunks)
-            val transferManifest = JSONObject().put("archive", JSONObject().put("object_id", "archive-1")).put("chunk_index", JSONObject().put("bytes", rawChunks.size.toString()).put("sha256", sha256(rawChunks)))
+            val transferManifest = JSONObject().put("archive", JSONObject().put("object_id", "archive-1").put("bytes", "8388611")).put("chunk_index", JSONObject().put("bytes", rawChunks.size.toString()).put("sha256", sha256(rawChunks)))
             val task = File(repository.transferRoot, "transfer-1").apply { mkdirs() }
-            File(task, "chunk_index.json").writeBytes(rawChunks); File(task, "archive.zip.partial").writeText("abcXXXtail")
-            repository.dao.putTransfer(TransferRecord("transfer-1", "save-test", "release-1", transferManifest.toString(), state = "paused", intent = "pause", bytes = 6, total = 6))
+            File(task, "chunk_index.json").writeBytes(rawChunks); File(task, "archive.zip.partial").outputStream().use { it.write(firstChunk); it.write("XXXtail".toByteArray()) }
+            repository.dao.putTransfer(TransferRecord("transfer-1", "save-test", "release-1", transferManifest.toString(), state = "paused", intent = "pause", bytes = 8388611, total = 8388611))
             repository.dao.putTransfer(TransferRecord("completed-1", "save-test", "release-old", "{}", state = "completed", bytes = 9, total = 9))
             StorageReconciliation(repository).reconcile()
             assertEquals("repair_required", repository.dao.install("save-test", "release-1")!!.state)
             val paused = repository.dao.transfer("transfer-1")!!
-            assertEquals("paused", paused.state); assertEquals(3L, paused.bytes); assertEquals(3L, File(task, "archive.zip.partial").length())
+            assertEquals("paused", paused.state); assertEquals(8388608L, paused.bytes); assertEquals(8388608L, File(task, "archive.zip.partial").length())
             assertEquals(9L, repository.dao.transfer("completed-1")!!.bytes)
         } finally { repository.database.close(); root.deleteRecursively() }
     }
@@ -146,4 +148,83 @@ class SaveRecoveryTest {
             repository.saveExchange.cancel(second)
         } finally { repository.database.close(); root.deleteRecursively() }
     }
+    @Test fun cellularConsentDoesNotResumeManualPauseAndSameTargetReturnsExistingTask() = runBlocking {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val root = File(base.cacheDir, "isolated-save-${UUID.randomUUID()}").apply { mkdirs() }
+        val repository = HallRepository(IsolatedContext(base, root))
+        try {
+            val manifest = JSONObject().put("_verified_sha256", "a".repeat(64))
+            repository.dao.putTransfer(TransferRecord("same-task", "save-test", "release-1", manifest.toString(), state = "paused", intent = "pause"))
+            repository.dao.approveCellular("same-task")
+            val row = repository.dao.transfer("same-task")!!; assertEquals("pause", row.intent); assertEquals("paused", row.state); assertTrue(row.cellularApproved)
+            val detail = JSONObject().put("game", JSONObject().put("game_id", "save-test").put("release_id", "release-1")).put("manifest_sha256", "a".repeat(64))
+            assertEquals("same-task", repository.enqueue(detail, true, false)); assertEquals("paused", repository.dao.transfer("same-task")!!.state)
+        } finally { repository.database.close(); root.deleteRecursively() }
+    }
+    @Test fun retainedSaveNeedsACompatibleSourceWhenResourcesHaveBeenRemoved() = runBlocking {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val root = File(base.cacheDir, "isolated-save-${UUID.randomUUID()}").apply { mkdirs() }
+        val repository = HallRepository(IsolatedContext(base, root))
+        try {
+            seed(repository); repository.dao.gameRelease("save-test", "")
+            val manager = SaveManager(repository)
+            val manifest = JSONObject().put("save", JSONObject().put("compatibility_group", "test-save-v1").put("compatible_previous_releases", JSONArray()))
+            assertTrue(runCatching { manager.requireCompatibleRetainedSave("save-test", manifest) }.isFailure)
+            repository.dao.putFact(Fact("save-index:save-test", JSONObject().put("source_release_id", "release-1").put("compatibility_group", "test-save-v1").toString()))
+            manager.requireCompatibleRetainedSave("save-test", manifest)
+            manifest.getJSONObject("save").put("compatibility_group", "different")
+            assertTrue(runCatching { manager.requireCompatibleRetainedSave("save-test", manifest) }.isFailure)
+            assertEquals("first-save", File(repository.saveRoot("save-test"), "state.dat").readText())
+        } finally { repository.database.close(); root.deleteRecursively() }
+    }
+    @Test fun cleanupPlanRejectsChangedScopeAndReturnsMeasuredReceipt() = runBlocking {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val root = File(base.cacheDir, "isolated-save-${UUID.randomUUID()}").apply { mkdirs() }
+        val repository = HallRepository(IsolatedContext(base, root))
+        try {
+            val cache = File(repository.context.filesDir, "runtime-cache/save-test").apply { mkdirs() }; val file = File(cache,"cache.dat").apply { writeText("abc") }
+            val stale = repository.maintenancePlan("cache", "save-test"); file.appendText("new")
+            assertTrue(runCatching { repository.executeMaintenance(stale) }.isFailure); assertTrue(file.exists())
+            val receipt = repository.executeMaintenance(repository.maintenancePlan("cache", "save-test"))
+            assertEquals("6", receipt.getString("deleted_bytes")); assertEquals("0", receipt.getString("remaining_bytes")); assertTrue(receipt.getBoolean("complete"))
+        } finally { repository.database.close(); root.deleteRecursively() }
+    }
+    @Test fun localSearchMatchesNfkcAliasesAndCaseFold() {
+        assertEquals(searchKey("ＦＩＦＴＥＥＮ"), searchKey(" fifteen "))
+        assertEquals(searchKey("Straße"), searchKey("STRASSE"))
+    }
+
+    @Test fun encryptedFeedbackRetainsExactBodyKeyAndDiagnosticReferenceAcrossRecreation() {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val root = File(base.cacheDir, "isolated-feedback-${UUID.randomUUID()}").apply { mkdirs() }
+        val context = IsolatedContext(base, root)
+        try {
+            val outbox = FeedbackOutbox(context)
+            val body = JSONObject().put("description", "A confirmed synthetic feedback description").put("category", "other").put("diagnostic_upload_id", "diagnostic-fixed")
+            val first = outbox.freeze("semantic", body, 1000)
+            val recreated = FeedbackOutbox(context).freeze("semantic", JSONObject().put("diagnostic_upload_id", "must-not-replace"), 2000)
+            assertEquals(first.getString("key"), recreated.getString("key")); assertEquals(body.toString(), recreated.getJSONObject("body").toString())
+            assertTrue(runCatching { outbox.requireRetryWindow(first, 1000 + 23L * 3600000) }.isFailure)
+            outbox.newIntent(); assertNotEquals(first.getString("key"), outbox.freeze("semantic", body).getString("key")); outbox.completed()
+        } finally { base.deleteSharedPreferences(root.name + "-feedback-outbox"); root.deleteRecursively() }
+    }
+
+    @Test fun legacySharedStageIsNotReclaimedWhileAnotherTaskReferencesIt() = runBlocking {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val root = File(base.cacheDir, "isolated-save-${UUID.randomUUID()}").apply { mkdirs() }
+        val repository = HallRepository(IsolatedContext(base, root))
+        try {
+            val manifest = JSONObject().put("_verified_sha256", "a".repeat(64))
+            repository.dao.putTransfer(TransferRecord("old-task", "save-test", "release-1", manifest.toString(), state = "cancelled", intent = "cancel"))
+            repository.dao.putTransfer(TransferRecord("live-task", "save-test", "release-1", manifest.toString(), state = "paused", intent = "pause"))
+            val stage = File(repository.releaseRoot("save-test", "release-1").parentFile, ".release-1.staging").apply { mkdirs() }; val file = File(stage, "candidate").apply { writeText("preserve") }
+            val journals = File(repository.context.filesDir, "install-journals").apply { mkdirs() }
+            for (id in listOf("old-task", "live-task")) File(journals, "$id.json").writeText(JSONObject().put("journal_schema", 1).put("transfer_id", id).put("game_id", "save-test").put("release_id", "release-1").put("manifest", manifest).put("phase", "EXTRACTED").toString())
+            assertEquals(0L, org.nsa.hall.transfer.Installation(repository).reclaimFailed("old-task")); assertTrue(file.exists())
+            repository.database.close()
+            val diagnostic = org.nsa.hall.transfer.RecoveryAccess(repository.context).diagnostic()
+            assertEquals("read_only_recovery", diagnostic.getString("mode")); assertFalse(diagnostic.toString().contains("preserve"))
+        } finally { repository.database.close(); root.deleteRecursively() }
+    }
+
 }

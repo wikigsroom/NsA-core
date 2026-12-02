@@ -8,7 +8,14 @@ from .compatibility import validate_verified_identity, runtime_fingerprint
 
 # Lifecycle annotations do not change the reviewed content. Block identity does.
 ANNOTATIONS = {'approval', 'reviewer_id', 'review_reason', 'published_at', 'policy_reason',
-               'verification_operation_id', 'blocked_by', 'blocked_at'}
+               'verification_operation_id', 'blocked_by', 'blocked_at', 'restored_block_revision'}
+
+
+def effective_release_state(release):
+    data = release.data()
+    if data.get('blocked_revision') and data.get('restored_block_revision') != data['blocked_revision']:
+        return 'blocked'
+    return release.state
 
 
 def reviewed_facts(db, release, data=None):
@@ -23,13 +30,16 @@ def reviewed_facts(db, release, data=None):
         if row is None or row.data().get('release_id') != release.identity:
             raise PermissionError('Evidence must belong to the reviewed release')
         evidence.append({'evidence_id': key, 'revision': row.revision, 'sha256': digest(canonical(row.data()))})
-    return {'release_id': release.identity, 'content': {k: v for k, v in data.items() if k not in ANNOTATIONS},
+    game = db.get(Record, ('game', data['game_id'])).data()
+    return {'release_id': release.identity, 'limitations': {'declared': game.get('limitations_declared', False), 'items': game.get('known_limitations', [])}, 'content': {k: v for k, v in data.items() if k not in ANNOTATIONS},
             'manifest_sha256': digest(canonical(manifest.data())),
             'rights_record_id': rights.identity, 'rights_revision': rights.revision, 'evidence': evidence}
 
 
 def approval_record(db, release, reviewer, verdict, data=None, *, restoration=False):
     data = release.data() if data is None else data
+    if verdict == 'approve' and not db.get(Record, ('game', data['game_id'])).data().get('limitations_declared'):
+        raise PermissionError('Declare limitations or explicitly confirm none before approval')
     if restoration and (not data.get('blocked_revision') or not data.get('blocked_by')):
         raise PermissionError('Record the legacy block again before independently reviewing restoration')
     if reviewer == release.owner or restoration and reviewer == data.get('blocked_by'):
@@ -61,6 +71,9 @@ def require_release_approval(db, release, *, restoration=False):
     if restoration or approval['scope'] == 'restoration':
         fresh = []
         for item in evidence:
+            # A new selection of an old row is not newly recorded evidence.
+            # The server stamps the release revision in the creation transaction.
+            if item.get('recorded_release_revision', 0) <= data.get('blocked_revision', 0): continue
             if item['evidence_id'] in data.get('blocked_evidence_ids', []) or item['result'] not in ('verified', 'experimental'): continue
             if data['channel'] == 'official' and item['result'] != 'verified': continue
             try: validate_verified_identity(item, manifest)

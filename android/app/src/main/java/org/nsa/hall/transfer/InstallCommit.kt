@@ -17,7 +17,8 @@ class InstallCommit(
     private val activate: suspend () -> Unit,
     private val complete: suspend () -> Unit,
     private val cleanupDownload: () -> Unit,
-    private val checkpoint: (String) -> Unit = {}
+    private val checkpoint: (String) -> Unit = {},
+    private val admit: suspend () -> Unit = {}
 ) {
     private fun phase(value: String) { write(journalFile, journal.put("phase", value)); checkpoint(value) }
     private fun remove(file: File) = deletePrivateTree(file)
@@ -35,6 +36,7 @@ class InstallCommit(
             if (!valid(target)) {
                 val candidate = when { valid(staging) -> staging; valid(replaced) -> replaced; else -> error("安装候选不完整，原版本与恢复记录已保留") }
                 syncDirectoryTree(candidate, sync)
+                admit()
                 if (target.exists()) {
                     if (candidate == staging && !replaced.exists()) move(target, replaced, "old-replaced")
                     else { remove(target); sync(target.parentFile!!) }
@@ -44,6 +46,7 @@ class InstallCommit(
             require(valid(target)) { "发布目录校验未通过" }
             syncDirectoryTree(target, sync); sync(target.parentFile!!)
             phase("DIRECTORY_PUBLISHED")
+            admit()
             activate(); checkpoint("database-committed")
             phase("DB_ACTIVATED")
         }

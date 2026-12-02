@@ -25,6 +25,7 @@
 #include <android/native_window_jni.h>
 #include <android/sensor.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <dlfcn.h>
 #include <jni.h>
 #include <pthread.h>
@@ -36,7 +37,12 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-void front_run(void (*guest)(void)) { guest(); }
+void front_run(void (*guest)(void)) {
+#ifdef DM_HALL_BINDING
+    extern void dm_hall_loop_started(void); dm_hall_loop_started();
+#endif
+    guest();
+}
 void *front_metal_layer(void) { return NULL; }
 int front_screen_max_fps(void) { return 0; }
 void front_screen_match(int fps) { (void)fps; }
@@ -55,8 +61,16 @@ ANativeWindow *dm_front_window(void) { pthread_mutex_lock(&g_win_mu); ANativeWin
 static ANativeWindow *phone_window(void) { pthread_mutex_lock(&g_win_mu); ANativeWindow *w = g_win; pthread_mutex_unlock(&g_win_mu); return w; }
 int dm_external_active(void) { return atomic_load(&g_external_active); }
 __attribute__((weak)) void vk_window_lost(void) {}   // the backend lets go of the window's swapchain before the window goes
-static void on_window_created(ANativeActivity *a, ANativeWindow *w) { (void)a; pthread_mutex_lock(&g_win_mu); g_win = w; pthread_mutex_unlock(&g_win_mu); }
-static void on_window_destroyed(ANativeActivity *a, ANativeWindow *w) { (void)a; (void)w; pthread_mutex_lock(&g_win_mu); g_win = NULL; pthread_mutex_unlock(&g_win_mu); vk_window_lost(); }
+static void on_window_created(ANativeActivity *a, ANativeWindow *w) { (void)a; pthread_mutex_lock(&g_win_mu); g_win = w; pthread_mutex_unlock(&g_win_mu);
+#ifdef DM_HALL_BINDING
+    extern void dm_hall_window_ready(int); dm_hall_window_ready(1);
+#endif
+}
+static void on_window_destroyed(ANativeActivity *a, ANativeWindow *w) { (void)a; (void)w; pthread_mutex_lock(&g_win_mu); g_win = NULL; pthread_mutex_unlock(&g_win_mu); vk_window_lost();
+#ifdef DM_HALL_BINDING
+    extern void dm_hall_window_ready(int); dm_hall_window_ready(0);
+#endif
+}
 JNIEXPORT void JNICALL Java_org_nx2a_ExternalActivity_externalSurface(JNIEnv *env, jclass cls, jobject surface) {
     (void)cls;
     ANativeWindow *next = surface ? ANativeWindow_fromSurface(env, surface) : NULL;
@@ -98,17 +112,23 @@ static void settings_load(void) {
     }
     fclose(f);
 }
-static void settings_save(void) {
+static int settings_save_layout(int layout_set) {
     char p[600], tmp[610]; snprintf(p, sizeof p, "%s/settings.txt", g_root); snprintf(tmp, sizeof tmp, "%s.new", p);
-    FILE *f = fopen(tmp, "w"); if (!f) { LOG("[RED] cannot write %s", tmp); return; }
+    FILE *f = fopen(tmp, "w"); if (!f) { LOG("[RED] settings write unavailable; retry before leaving the editor"); return 0; }
     fprintf(f, "overlay=%d\nrumble=%d\ndocked=%d\nfps=%d\nopacity=%d\ngrid=%d\n", atomic_load(&g_set_overlay), atomic_load(&g_set_rumble), dm_opmode() != 0, atomic_load(&g_set_fps),
             atomic_load(&g_set_opacity), atomic_load(&g_set_grid));
     for (int l = 0; l < 2; l++) for (int i = 0; i < OV_N; i++) {
-        _Atomic int *c = g_cust[0][l][i]; int x = atomic_load(&c[0]), y = atomic_load(&c[1]), z = atomic_load(&c[2]);
+        _Atomic int *c = g_cust[layout_set][l][i]; int x = atomic_load(&c[0]), y = atomic_load(&c[1]), z = atomic_load(&c[2]);
         if ((x && y) || z) fprintf(f, "ui=%s,%s,%d,%d,%d\n", LAYOUT_NAMES[l], OV_LAYOUTS[0][i].name, x && y ? x - 1 : -1, x && y ? y - 1 : -1, z ? z : 1000);
     }
-    fclose(f); rename(tmp, p);
+    int failed = ferror(f) || fflush(f) || fsync(fileno(f));
+    if (fclose(f)) failed = 1;
+    if (failed || rename(tmp, p)) { unlink(tmp); LOG("[RED] settings were not committed; retry saving"); return 0; }
+    int dir = open(g_root, O_RDONLY | O_DIRECTORY);
+    if (dir < 0) return 0;
+    int synced = fsync(dir); close(dir); return synced == 0;
 }
+static int settings_save(void) { return settings_save_layout(0); }
 void dm_haptics_android_start(ANativeActivity *act, int on); void dm_haptics_android_tap(void); void dm_haptics_android_device(int id); void dm_haptics_android_set(int on);
 void dm_haptics_suspend(unsigned reason, int suspended);
 __attribute__((weak)) void dm_overlay_redraw(void) {}   // the backend presents the last frame again (the pause menu changed while the game is held)
@@ -299,6 +319,23 @@ float dm_overlay_scale(void) {
         if (h > 0 && g_dpi > 0 && g_dpi < 0xfffe) { float mm = face * (float)h / (float)g_dpi * 25.4f; s = OV_MIN_MM / mm; if (s < 1) s = 1; if (s > 1.45f) s = 1.45f; }   // (more and the face buttons touch)
         LOG("[overlay] window %dx%d, density %d dpi: face buttons %.1f mm, controls x%.2f", ww, h, g_dpi, h > 0 && g_dpi > 0 && g_dpi < 0xfffe ? face * h / g_dpi * 25.4f : 0, s); }
     return s;
+}
+static _Atomic uint64_t g_safe_bounds;
+void dm_overlay_safe_bounds(float W, float H, float b[4]) {
+    uint64_t packed = atomic_load(&g_safe_bounds);
+    b[0] = b[1] = 0; b[2] = W; b[3] = H;
+    if (!packed) return;
+    b[0] = (packed & 65535) / 65535.f * W; b[1] = ((packed >> 16) & 65535) / 65535.f * H;
+    b[2] = ((packed >> 32) & 65535) / 65535.f * W; b[3] = ((packed >> 48) & 65535) / 65535.f * H;
+}
+static void on_content_rect(ANativeActivity *a, const ARect *rect) {
+    (void)a; ANativeWindow *window = phone_window(); if (!window) return;
+    int W = ANativeWindow_getWidth(window), H = ANativeWindow_getHeight(window);
+    if (W <= 0 || H <= 0 || rect->left < 0 || rect->top < 0 || rect->right > W || rect->bottom > H || rect->right <= rect->left || rect->bottom <= rect->top) return;
+    uint64_t l = (uint64_t)rect->left * 65535 / W, t = (uint64_t)rect->top * 65535 / H;
+    uint64_t r = (uint64_t)rect->right * 65535 / W, b = (uint64_t)rect->bottom * 65535 / H;
+    atomic_store(&g_safe_bounds, l | (t << 16) | (r << 32) | (b << 48));
+    atomic_fetch_add(&g_cust_ver, 1); dm_overlay_redraw();
 }
 void dm_overlay_knob(int stick, float *dx, float *dy) { *dx = atomic_load(&g_knob[stick][0]) / 10000.0f; *dy = atomic_load(&g_knob[stick][1]) / 10000.0f; }
 // Geometry and state come from the same tables and saved settings as native hit-testing.
@@ -637,18 +674,18 @@ int dm_save_rows(ov_srow rows[OVM_ROWS]) {   // (gfx_vk_present.c ov_save_panel)
 // pinches it bigger or smaller; - and + resize the chosen control, or every control when none is chosen; Reset puts the layout's places and sizes back;
 // Save keeps the editor's layout (settings.txt, the next start too) and Cancel throws it away, asking first when something changed. Either goes back to the
 // menu. A controller: + saves, B cancels; in the prompt A throws away and B goes back to editing. It edits the layout in use (tablet or phone) ----
-static struct { int ptr, ptr2, sel, held, prompt, dirty, bdown, bar; float gx, gy, d0, s0; } g_ed = {-1, -1, -1, -1};   // bar: ptr went down on the toolbar or prompt
-static void ed_publish(void) { atomic_store(&g_ed_st, g_ed.prompt | g_ed.dirty << 1 | (atomic_load(&g_set_grid) ? OVE_GRID_ON : 0) | (g_ed.held + 1) << 4 | (g_ed.sel + 1) << 8); dm_overlay_redraw(); }
+static struct { int ptr, ptr2, sel, held, prompt, dirty, bdown, bar, save_error; float gx, gy, d0, s0; } g_ed = {-1, -1, -1, -1};   // bar: ptr went down on the toolbar or prompt
+static void ed_publish(void) { atomic_store(&g_ed_st, g_ed.prompt | g_ed.dirty << 1 | (g_ed.save_error ? OVE_SAVE_FAILED : 0) | (atomic_load(&g_set_grid) ? OVE_GRID_ON : 0) | (g_ed.held + 1) << 4 | (g_ed.sel + 1) << 8); dm_overlay_redraw(); }
 static void ed_open(void) {
     for (int l = 0; l < 2; l++) for (int i = 0; i < OV_N; i++) for (int k = 0; k < 3; k++) atomic_store(&g_cust[1][l][i][k], atomic_load(&g_cust[0][l][i][k]));
-    g_ed.ptr = g_ed.ptr2 = g_ed.sel = g_ed.held = g_ed.bdown = -1; g_ed.prompt = g_ed.dirty = g_ed.bar = 0; g_menu_ptr = -1;
+    g_ed.ptr = g_ed.ptr2 = g_ed.sel = g_ed.held = g_ed.bdown = -1; g_ed.prompt = g_ed.dirty = g_ed.bar = g_ed.save_error = 0; g_menu_ptr = -1;
     atomic_store(&g_edit, 1); atomic_fetch_add(&g_cust_ver, 1); ed_publish();
     LOG("[overlay] layout editor opened (%s layout)", LAYOUT_NAMES[dm_overlay_layout()]);
 }
 static void ed_close(int save) {
+    if (save && !settings_save_layout(1)) { g_ed.save_error = 1; ed_publish(); return; }
     if (save) for (int l = 0; l < 2; l++) for (int i = 0; i < OV_N; i++) for (int k = 0; k < 3; k++) atomic_store(&g_cust[0][l][i][k], atomic_load(&g_cust[1][l][i][k]));
     atomic_store(&g_edit, 0); atomic_fetch_add(&g_cust_ver, 1); g_menu_ptr = -1; atomic_store(&g_menu_hi, -1);
-    if (save) settings_save();
     dm_haptics_android_tap(); dm_overlay_redraw();
     LOG("[overlay] layout editor closed: %s", save ? "the layout is saved" : g_ed.dirty ? "the changes are thrown away" : "no changes");
 }
@@ -1187,6 +1224,7 @@ __attribute__((visibility("default"))) void ANativeActivity_onCreate(ANativeActi
     g_act = act;
     int sdk; { AConfiguration *cfg = AConfiguration_new(); AConfiguration_fromAssetManager(cfg, act->assetManager); g_dpi = AConfiguration_getDensity(cfg); sdk = AConfiguration_getSdkVersion(cfg); AConfiguration_delete(cfg); }
     act->callbacks->onNativeWindowCreated = on_window_created; act->callbacks->onNativeWindowDestroyed = on_window_destroyed;
+    act->callbacks->onContentRectChanged = on_content_rect;
     act->callbacks->onInputQueueCreated = on_queue_created; act->callbacks->onInputQueueDestroyed = on_queue_destroyed;
     act->callbacks->onPause = on_pause; act->callbacks->onResume = on_resume; act->callbacks->onWindowFocusChanged = on_window_focus; act->callbacks->onDestroy = on_destroy;
     ANativeActivity_setWindowFlags(act, AWINDOW_FLAG_KEEP_SCREEN_ON | AWINDOW_FLAG_FULLSCREEN, 0);

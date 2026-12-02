@@ -1,5 +1,6 @@
 # NsA · 产品与技术开发基线 v2.0
 
+2026-12-02 实施补充：[35 项补全](../hall/completion-v0.9.0-2026-12-02.zh-CN.md)与 [ADR 0016](../engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md)细化 S02/S04/S07/S08/S14/S17/S20/S21/S25/S26/S30 的搜索、通知、当前/目标版本、实际阶段、清理披露、能力、反馈与恢复行为。原 90 项/360 条规则、32 页和验收身份不变；设计和代码均不等于新候选真机验收。
 2026-12-02 最新实施约束：[ADR 0015](../engineering/decisions/0015-recovery-approval-and-evidence-consistency.md)、[OPT-32～56 完整补全](../hall/completion-v0.8.0-2026-12-02.zh-CN.md)、[操作迁移手册](../hall/operations-v0.8.0-2026-12-02.md)。Android 0.5.0 / code 5、Room 4、服务投影 3、扩展 1.4.0。以下旧轮次保留原身份；代码与电脑检查不提升用户暂缓的真机/部署验收。
 
 当前实现和验收状态以[2026-12-02 完整批次](../hall/optimization-round-2026-12-02.zh-CN.md)与[交付账本](../hall/delivery-ledger.md)为准。[后续系统复查](../hall/post-release-review-2026-12-02.zh-CN.md)另列 18 项工作，不改需求或验收状态。用户明确暂缓真机和实际部署；以下 2026-11 的基线与核对记录保留其原始时点。

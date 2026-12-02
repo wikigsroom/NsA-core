@@ -24,7 +24,7 @@ object GameProcess {
     }
     @Synchronized fun replay() { listOfNotNull(lastPhase, lastSave).distinct().sortedBy { JSONObject(it).getLong("seq") }.forEach { send(Protocol.EVENT, it) } }
 }
-object Protocol { const val PREPARE = 1; const val PREPARED = 2; const val EVENT = 3; const val COMMAND = 4; const val HEARTBEAT = 5; const val CLOSED = 6; const val RECONNECT = 7; const val UNAVAILABLE = 8 }
+object Protocol { const val PREPARE = 1; const val PREPARED = 2; const val EVENT = 3; const val COMMAND = 4; const val HEARTBEAT = 5; const val CLOSED = 6; const val RECONNECT = 7; const val UNAVAILABLE = 8; const val WINDOW_TAKEOVER = 9; const val LAUNCH_STATUS = 10 }
 
 class GameProcessService : Service() {
     private var preparing = false
@@ -86,6 +86,13 @@ class GameProcessService : Service() {
                 }
             }
             Protocol.COMMAND -> GameProcess.activity?.requestCommand(message.arg1)
+            Protocol.WINDOW_TAKEOVER, Protocol.LAUNCH_STATUS -> {
+                val current = GameProcess.context
+                if (current != null && message.data.getString("session_id") == current.optString("session_id") && message.data.getInt("generation", -1) == current.optInt("generation") && message.data.getString("nonce") == current.optString("nonce")) {
+                    if (message.what == Protocol.WINDOW_TAKEOVER) GameProcess.activity?.authorizeLandscape()
+                    else GameProcess.activity?.launchStatus(message.data.getString("message").orEmpty())
+                }
+            }
         }
         true
     }

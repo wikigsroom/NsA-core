@@ -32,12 +32,13 @@ import org.nsa.hall.ui.HallApp
 
 class HallViewModel(val repository: HallRepository, val controller: SessionController) : ViewModel() {
     private val actionLock = Mutex()
-    val games = repository.dao.games().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-    val transfers = repository.dao.transfers().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-    val installs = repository.dao.installed().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-    val pendingSave = repository.dao.observeFact("pending-save").map { it?.value?.let { raw -> org.json.JSONObject(raw) } }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    private fun recordReadFailure() { repository.initializationError.value = "本地记录暂不可读。可重试恢复，或先查看只读诊断并导出存档保全副本；原始数据保持保留。" }
+    val games = repository.dao.games().catch { recordReadFailure(); emit(emptyList()) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val transfers = repository.dao.transfers().catch { recordReadFailure(); emit(emptyList()) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val installs = repository.dao.installed().catch { recordReadFailure(); emit(emptyList()) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val pendingSave = repository.dao.observeFact("pending-save").map { it?.value?.let { raw -> org.json.JSONObject(raw) } }.catch { recordReadFailure(); emit(null) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val settings = repository.preferences.flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Settings(false, true, true, false, BuildConfig.DEFAULT_ENDPOINT, "玩家", "zh-CN", false))
-    val session = repository.dao.latestSession().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val session = repository.dao.latestSession().catch { recordReadFailure(); emit(null) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val notice = MutableStateFlow("")
     val working = MutableStateFlow(false)
     init { initialize() }

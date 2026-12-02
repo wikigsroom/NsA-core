@@ -1,5 +1,6 @@
 # NsA · 技术开发约束基线 v2.0
 
+2026-12-02 本批实施：[ADR 0016](decisions/0016-launch-maintenance-and-publishing-boundaries.md)、[OPT-57～91 全部 35 项](../hall/completion-v0.9.0-2026-12-02.zh-CN.md)、[中英操作/迁移](../hall/operations-v0.9.0-2026-12-02.md)。Android 0.6.0/code 6，Room 4，服务投影 4，接口扩展 1.5.0（59 操作/52 路径），ABI 1。源码与集中电脑检查不提升用户暂缓的真机、G0、性能或实际部署验收。下方记录保留各自历史范围。
 2026-12-02 最新实施约束：[ADR 0015](../engineering/decisions/0015-recovery-approval-and-evidence-consistency.md)、[OPT-32～56 完整补全](../hall/completion-v0.8.0-2026-12-02.zh-CN.md)、[操作迁移手册](../hall/operations-v0.8.0-2026-12-02.md)。Android 0.5.0 / code 5、Room 4、服务投影 3、扩展 1.4.0。以下旧轮次保留原身份；代码与电脑检查不提升用户暂缓的真机/部署验收。
 
 2026-12-02 补全批次优先约束：[ADR 0014](decisions/0014-health-admission-signing-and-operations.md)、[OPT-14～31 实施说明](../hall/completion-round-2026-12-02.zh-CN.md)、[操作手册](../hall/completion-operations-2026-12-02.md)。当前 Android 0.4.0 / code 4、Room 4、投影 schema 3、接口扩展 1.3.0；旧轮次文字保留其历史范围，不提升验收状态。

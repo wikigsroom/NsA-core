@@ -13,10 +13,11 @@ ARTIFACT_ROLES = {
     'chunk_index': {'editor', 'builder', 'qa', 'reviewer', 'publisher', 'admin', 'administrator'},
     'app_apk': {'editor', 'builder', 'qa', 'reviewer', 'publisher', 'admin', 'administrator'},
     'cover': {'editor', 'reviewer', 'publisher', 'admin', 'administrator'},
+    'screenshot': {'editor', 'reviewer', 'publisher', 'admin', 'administrator'},
     'sbom': {'editor', 'builder', 'qa', 'reviewer', 'publisher', 'admin', 'administrator'},
     'health_probe': {'builder', 'qa', 'oncall', 'admin', 'administrator'},
 }
-REFERENCE_LISTS = {'artifact_ids', 'asset_object_ids', 'evidence_object_ids', 'document_object_ids', 'material_object_ids'}
+REFERENCE_LISTS = {'artifact_ids', 'asset_object_ids', 'evidence_object_ids', 'document_object_ids', 'material_object_ids', 'screenshot_object_ids'}
 
 
 def artifact_references(value):

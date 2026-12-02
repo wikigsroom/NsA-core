@@ -27,6 +27,21 @@ class SessionController(private val repository: HallRepository, private val scop
     val connectingExisting = MutableStateFlow(false)
     val cancellationEpoch = MutableStateFlow(0L)
     val hallCoversReleased = MutableStateFlow(false)
+    val phase = MutableStateFlow("idle")
+    val stageTimedOut = MutableStateFlow(false)
+    private var phaseAt = 0L
+    private var phaseWatchdog: Job? = null
+    private fun setPhase(value: String) {
+        if (phase.value != value) { phase.value = value; phaseAt = SystemClock.elapsedRealtime(); stageTimedOut.value = false }
+        message.value = when (value) { "checking_resources" -> "正在核对资源与存档"; "runtime_integrity" -> "正在校验运行组件"; "validating" -> "正在核对游戏数据"; "loading_modules" -> "正在加载游戏数据"; "preparing_graphics" -> "正在准备图形窗口"; else -> "游戏已接管运行窗口" }
+        sendWindowMessage(Protocol.LAUNCH_STATUS, message.value)
+    }
+    private fun sendWindowMessage(kind: Int, text: String = "") {
+        val current = session ?: return
+        runCatching { game?.send(Message.obtain(null, kind).apply { data = Bundle().apply {
+            putString("session_id", current.id); putInt("generation", current.generation); putString("nonce", nonce); putString("message", text)
+        } }) }
+    }
     private var handoffAcknowledged = false
     private var game: Messenger? = null
     private var session: SessionRecord? = null
@@ -54,7 +69,7 @@ class SessionController(private val repository: HallRepository, private val scop
             Protocol.PREPARED -> prepared(data)
             Protocol.EVENT -> acceptEvent(data.getString("json") ?: "")
             Protocol.HEARTBEAT -> if (belongsToSession(data)) lastHeartbeat = SystemClock.elapsedRealtime()
-            Protocol.CLOSED -> if (belongsToSession(data)) finish(if (data.getString("json") == "forced") "cancelled" else "ended")
+            Protocol.CLOSED -> if (belongsToSession(data)) finish(if (data.getString("json") in listOf("forced", "cancelled")) "cancelled" else "ended")
             Protocol.UNAVAILABLE -> unavailable(data)
         }
     } } }
@@ -148,7 +163,7 @@ class SessionController(private val repository: HallRepository, private val scop
         val suppliedNonce = bundle.getString("nonce") ?: json.optString("nonce")
         if (bundle.getString("session_id") != active.id || bundle.getInt("generation", -1) != active.generation || suppliedNonce != nonce) return
         pid = bundle.getInt("pid")
-        if (bundle.getBoolean("preparation_failed")) finish("failed", "运行组件未通过准备校验，请更新 App 或重新检查组件", active.id)
+        if (bundle.getBoolean("preparation_failed") || json.optBoolean("preparation_failed")) finish("failed", "运行组件未通过准备校验，请更新 App 或重新检查组件", active.id)
         else finish("crashed", "原游戏会话已结束；存档以上次真实写入为准", active.id)
     }
     private fun belongsToSession(data: Bundle): Boolean = session?.let {
@@ -170,7 +185,18 @@ class SessionController(private val repository: HallRepository, private val scop
         cancellationEpoch.value = ++connectionEpoch
         enterGameRequested = true
         activity = WeakReference(source)
-        launching.value = true; message.value = "正在检查游戏与设备"
+        launching.value = true; setPhase("checking_resources")
+        phaseWatchdog?.cancel()
+        phaseWatchdog = scope.launch {
+            while (launchToken == id && !cancelled && !finishing && phase.value !in listOf("runtime_entered", "first_frame", "interactive")) {
+                delay(1000)
+                if (!stageTimedOut.value && SystemClock.elapsedRealtime() - phaseAt >= 120000) {
+                    stageTimedOut.value = true
+                    message.value = "此准备阶段等待较久。可以取消返回后重试；资源与存档继续受保护。"
+                    sendWindowMessage(Protocol.LAUNCH_STATUS, message.value)
+                }
+            }
+        }
         scope.launch { beginLaunch(id, gameId) }
     }
     private suspend fun beginLaunch(id: String, gameId: String) {
@@ -180,9 +206,9 @@ class SessionController(private val repository: HallRepository, private val scop
                 attemptReleaseId = active.takeIf { it.isNotBlank() && repository.dao.install(gameId, it) != null }.orEmpty()
                 repository.recordSessionDiagnostic(id, gameId, attemptReleaseId, "launch_requested")
                 repository.recordSessionDiagnostic(id, gameId, attemptReleaseId, "checking_resources")
+                SaveManager(repository).recoverUnderOperationLock(gameId)
                 val selection = repository.preflightUnderOperationLock(gameId)
                 if (cancelled || launchToken != id) throw CancellationException("Launch cancelled")
-                SaveManager(repository).recoverUnderOperationLock(gameId)
                 repository.saveRoot(gameId).mkdirs()
                 val created = repository.createSessionUnderOperationLock(id, gameId, selection.second.releaseId)
                 selection to created
@@ -217,7 +243,7 @@ class SessionController(private val repository: HallRepository, private val scop
             repository.recordSessionDiagnostic(id, gameId, install.releaseId, "runtime_prepared", pendingContext!!)
             }
             if (cancelled || launchToken != id || finishing) return
-            connect(pendingContext!!, false)
+            setPhase("runtime_integrity"); connect(pendingContext!!, false)
         } catch (error: CancellationException) { finish("cancelled", "已取消启动", id) }
           catch (error: Exception) { finish("failed", error.message ?: "无法启动游戏", id) }
     }
@@ -279,6 +305,8 @@ class SessionController(private val repository: HallRepository, private val scop
         } else session = active.copy(seq = event.getLong("seq"), state = type, error = event.optString("error_code"), updated = System.currentTimeMillis())
         repository.dao.putSession(session!!)
         repository.recordSessionDiagnostic(active.id, active.gameId, active.releaseId, type, event = event)
+        if (type in listOf("validating", "loading_modules", "preparing_graphics", "runtime_entered", "first_frame", "interactive")) setPhase(type)
+        if (type in listOf("runtime_entered", "first_frame", "interactive")) { phaseWatchdog?.cancel(); sendWindowMessage(Protocol.WINDOW_TAKEOVER) }
         if (type == "interactive") repository.dao.gamePlayed(active.gameId, System.currentTimeMillis())
         }
         if (event.optString("event_type") == "fatal_error") finish("failed", "游戏运行中断 · ${event.optString("error_code")}", event.optString("session_id"))
@@ -295,7 +323,8 @@ class SessionController(private val repository: HallRepository, private val scop
             message.value = "已停止重新连接。原游戏和存档继续受保护；可稍后重试连接。"
             return
         }
-        cancelled = true; runCatching { game?.send(Message.obtain(null, Protocol.COMMAND).apply { arg1 = 4 }) }; val id = launchToken; scope.launch { finish("cancelled", "已取消启动", id) }
+        cancelled = true; launching.value = false; message.value = "已请求取消启动；确认结束前继续保护资源与存档"
+        runCatching { game?.send(Message.obtain(null, Protocol.COMMAND).apply { arg1 = 4 }) }; val id = launchToken; scope.launch { finish("cancelled", "已取消启动", id) }
     }
     fun reconnect() { if (finishing) return; val config = pendingContext ?: run { message.value = "恢复信息不完整，请先结束游戏进程；当前存档仍受保护"; return }; connection?.let { runCatching { repository.context.unbindService(it) } }; cancelled = false; launching.value = true; connect(config, true) }
     fun forceExit() {
@@ -315,6 +344,7 @@ class SessionController(private val repository: HallRepository, private val scop
     private suspend fun finish(state: String, error: String = "", expectedId: String = launchToken, terminateUnknown: Boolean = false) {
         if (finishing || expectedId.isEmpty() || expectedId != launchToken) return
         finishing = true; cancelled = true
+        phaseWatchdog?.cancel(); phaseWatchdog = null; stageTimedOut.value = false; phase.value = "idle"
         ++connectionEpoch; connectingExisting.value = false
         val current = session
         val diagnosticContext = pendingContext ?: JSONObject()

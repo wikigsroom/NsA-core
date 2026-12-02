@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nsa.invalid/v1/client-state.schema.json",
+  "$defs": {
+    "CapabilityCapture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "app_version_code",
+        "app_version_name",
+        "app_build_id",
+        "os_build",
+        "started_at",
+        "probe_state",
+        "capability"
+      ],
+      "properties": {
+        "app_version_code": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "app_version_name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "app_build_id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "os_build": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "probe_state": {
+          "enum": [
+            "running",
+            "complete",
+            "failed"
+          ]
+        },
+        "capability": {
+          "$ref": "domain.schema.json#/$defs/Capability"
+        }
+      }
+    },
+    "CleanupReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cleanup_schema",
+        "operation",
+        "game_id",
+        "completed_at",
+        "complete",
+        "deleted_bytes",
+        "remaining_bytes",
+        "measurement",
+        "available_bytes",
+        "entries",
+        "entry_count",
+        "entries_truncated",
+        "notes",
+        "error_code"
+      ],
+      "properties": {
+        "cleanup_schema": {
+          "const": 1
+        },
+        "operation": {
+          "enum": [
+            "resources",
+            "saves",
+            "cache",
+            "settings",
+            "temporary",
+            "cancel-download"
+          ]
+        },
+        "game_id": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "completed_at": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "deleted_bytes": {
+          "$ref": "domain.schema.json#/$defs/ByteCount"
+        },
+        "remaining_bytes": {
+          "oneOf": [
+            {
+              "$ref": "domain.schema.json#/$defs/ByteCount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "measurement": {
+          "const": "file_bytes; filesystem availability is reported separately"
+        },
+        "available_bytes": {
+          "$ref": "domain.schema.json#/$defs/ByteCount"
+        },
+        "entries": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "remaining_bytes",
+              "deleted_bytes",
+              "protected"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "remaining_bytes": {
+                "oneOf": [
+                  {
+                    "$ref": "domain.schema.json#/$defs/ByteCount"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "deleted_bytes": {
+                "oneOf": [
+                  {
+                    "$ref": "domain.schema.json#/$defs/ByteCount"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "protected": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "entry_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "entries_truncated": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "maxLength": 160
+          }
+        },
+        "error_code": {
+          "enum": [
+            "",
+            "IO_WRITE_FAILED"
+          ]
+        }
+      }
+    },
+    "PreservationManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "preservation_schema",
+        "validation",
+        "ordinary_save_import",
+        "files"
+      ],
+      "properties": {
+        "preservation_schema": {
+          "const": 1
+        },
+        "validation": {
+          "const": "unvalidated_recovery_copy"
+        },
+        "ordinary_save_import": {
+          "const": false
+        },
+        "files": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "bytes",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^materials/players/local/(saves|backups)/",
+                "maxLength": 2048
+              },
+              "bytes": {
+                "$ref": "domain.schema.json#/$defs/ByteCount"
+              },
+              "sha256": {
+                "$ref": "domain.schema.json#/$defs/Sha256"
+              }
+            }
+          }
+        }
+      }
+    },
+    "FeedbackIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "semantic",
+        "key",
+        "body",
+        "created"
+      ],
+      "properties": {
+        "semantic": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "body": {
+          "$ref": "domain.schema.json#/$defs/FeedbackRequest"
+        },
+        "created": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
