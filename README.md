@@ -1,127 +1,106 @@
 # NsA Core
 
-Published source/desktop companion **[v0.10.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.10.0)**, tag `858c7aa`: all required Windows/macOS/Linux release checks and the Android source workflow succeeded. Four public assets were independently downloaded and verified, including exact hashes/CRC/VERSION/dependencies/SBOM and **752 tagged documents/media per archive**. [Readback](docs/hall/verification/release-v0.10.0.json) · [18-item completion](docs/hall/completion-v0.10.0-2026-12-03.md). Android 0.7.0/code 7 candidates remain private at source `912ae84`; phone/deployment acceptance remains user-deferred.
+[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [Player guide](docs/hall/README.md) · [v0.10.0 notes](docs/releases/v0.10.0.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
 
-Current implementation batch: **all 18 OPT-92–109 source follow-ups**, Android **0.7.0/code 7**, HTTP extensions **1.6.0**. [Implementation](docs/hall/completion-v0.10.0-2026-12-03.md) · [Bilingual player/migration guide](docs/hall/operations-v0.10.0-2026-12-03.md) · [Actual checks and candidate identities](docs/hall/verification/completion-v0.10.0-2026-12-03.json). Host checks passed: **202 service, 68 JVM, 149 core cases (five local POSIX skips assigned to required Linux CI), eight contract groups and nine native syntax entries**; lint zero errors/29 warnings, instrumentation compiled only. Both private Android 0.7.0/code 7 candidates were freshly compiled and fully verified at `912ae84`, including actual optional ELF exports; all 145 legacy native sources were recompiled. Source/tool publication uses the required Windows/macOS/Linux release workflow and uploaded-byte readback. Device acceptance and deployment remain user-deferred. Prior release/test/media paragraphs below retain their historical scope.
+**One Android app: find a supported game, download its resources, and play locally.** NsA combines an Android game hall, authenticated content delivery, installation, saves and operations services with the nx2android/nxnative runtime. The finalized **Obsidian** interface uses dark surfaces and portrait navigation. Only the actual game window becomes landscape; returning restores the portrait hall.
 
-Current source/desktop companion release **v0.9.1**: [downloads and notes](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1). Public read-back and all release/Android workflows passed; phone and deployment acceptance remain deferred.
+## Current version and downloads
 
-Patch **v0.9.1** completes the isolated signer's read scope for game limitations declarations, adds an incremental RLS migration and rejects unavailable/non-boolean declarations. See the [migration guide](docs/hall/operations-v0.9.1-2026-12-03.md) and [patch execution record](docs/hall/verification/completion-v0.9.1-2026-12-03.json). Android program and private candidate compilation identities remain unchanged. Patch validation: **192 service tests and eight contract groups passed**; no actual PostgreSQL policy deployment or phone acceptance was executed.
+| Component | Current identity | Availability |
+| --- | --- | --- |
+| Source and desktop authoring tools | **[v0.10.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.10.0)**, tag commit `858c7aa` | Normal public release; four assets independently read back |
+| Android hall candidates | **0.7.0 / code 7**, source `912ae84` | Two private builds: originals-only and originals plus private BotW |
+| Contracts | HTTP extensions **1.6.0**, 59 operations / 52 paths; Room 4, projection 4, runtime ABI 1 | [Contracts](docs/engineering/contracts/README.md) and [ADR 0017](docs/engineering/decisions/0017-staged-uploads-and-paused-runtime-settings.md) |
+| Public Android service | No public APK or hosted catalogue delivered | Physical acceptance and deployment remain user-deferred |
 
-The current development batch implements **all 35 OPT-57–91 source follow-ups** for **Android 0.6.0/code 6**: serious-block restoration, cancellable portrait preparation/background loading, task/version facts, commit space admission, measured cleanup, save compatibility, controlled images, feedback retry and local recovery preservation. See the [35-item implementation map](docs/hall/completion-v0.9.0-2026-12-02.md), [bilingual use/migration guide](docs/hall/operations-v0.9.0-2026-12-02.md), [ADR 0016](docs/engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md) and [actual verification record](docs/hall/verification/completion-v0.9.0-2026-12-02.json). Consolidated checks and publication read-back are recorded; phone/deployment acceptance remains deferred. Historical media retains its actual APK identity.
+Download **desktop authoring tools**, not an Android installer:
 
-[简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [v0.9.1 version notes](docs/releases/v0.9.1.md) · [Releases](https://github.com/wikigsroom/NsA-core/releases)
+| Platform / artifact | Download |
+| --- | --- |
+| Windows x64 | [nx2android-v0.10.0-windows-x64.zip](https://github.com/wikigsroom/NsA-core/releases/download/v0.10.0/nx2android-v0.10.0-windows-x64.zip) |
+| macOS 15 / Intel x64 | [nx2android-v0.10.0-macos-x64.zip](https://github.com/wikigsroom/NsA-core/releases/download/v0.10.0/nx2android-v0.10.0-macos-x64.zip) |
+| SHA-256 checksums | [SHA256SUMS.txt](https://github.com/wikigsroom/NsA-core/releases/download/v0.10.0/SHA256SUMS.txt) |
+| Release identity | [release-manifest.json](https://github.com/wikigsroom/NsA-core/releases/download/v0.10.0/release-manifest.json) |
 
-[Post-v0.9.1 systematic review](docs/hall/post-release-review-v0.9.1-2026-12-03.md) · [中文复查](docs/hall/post-release-review-v0.9.1-2026-12-03.zh-CN.md). Scope: 18 requirements / 72 rules deeply reviewed; remaining requirements inventoried. Program follow-ups and deferred acceptance are recorded separately.
+[Desktop installation](packaging/INSTALL.md) explains verification and startup. Windows/macOS/Linux release checks and the Android source workflow passed. The [public readback receipt](docs/hall/verification/release-v0.10.0.json) verifies hashes, CRC, exact VERSION, dependency/SBOM inventory and **752 tagged documents/media files per platform archive**. These archives retain their immutable tagged documentation; `main` also includes later documentation corrections.
 
-**One Android app: discover a supported game, download its resources, and play locally.** NsA adds a portrait game hall, content delivery, installation, saves and operations services to the native nx2android/nxnative runtime.
+## Real phone screenshots and gameplay
 
-The interface follows the finalized **Obsidian** design: dark surfaces, restrained accents and portrait navigation. A game switches to landscape only when its runtime takes over; leaving it restores the portrait hall.
+The captures below are **historical physical-device evidence from 2026-11-07**, not screenshots of Android 0.7.0. Each capture retains its own APK/source identity. The gameplay excerpts use recovery APK `3bd6c8…3451d` on a Motorola edge plus, Android 12, Snapdragon 865 / Adreno 650. [Full gallery and provenance](docs/media/README.md).
 
-Previous v0.9.1 host validation: **192 service, 55 JVM, 149 core cases (five local POSIX skips assigned to Linux CI), eight contract groups**, lint zero errors/29 warnings; instrumentation compiled only. Both private Android 0.6.0/code 6 candidates were compiled and fully verified at `89ea2afb`; BotW remains experimental. New-candidate phone/deployment/media acceptance remains deferred. Source/companion publication and public read-back are complete; see the download and verification records below.
+![Actual Breath of the Wild scene on the Android phone](docs/media/botw-gameplay.png)
 
-This batch completes the listed 35 source follow-ups. The 90 requirements/360 rules and 75-item delivery ledger retain evidence-based acceptance. Media below retains its actual 2026-11-07 APK identity.
+![Actual Breath of the Wild touch movement, nine-second excerpt](docs/media/botw-input.gif)
 
-## Actual gameplay on a physical phone
+[BotW MP4](docs/media/botw-input.mp4) · [Capture record](docs/media/botw-input.json) · [Fresh-process reload](docs/media/botw-reloaded.png)
 
-![Breath of the Wild running on the USB-connected Android phone](docs/media/botw-gameplay.png)
-
-![Actual Breath of the Wild touch input](docs/media/botw-input.gif)
-
-[Gameplay MP4](docs/media/botw-input.mp4) · [Capture provenance](docs/media/botw-input.json) · [Full screenshot and recording index](docs/media/README.md)
-
-These are real USB captures from a Motorola edge plus, Android 12, Snapdragon 865 / Adreno 650. BotW is an **experimental local integration**: actual scene loading, touch movement, a new manual save and fresh-process reload have been observed. The short shrine measurements were approximately 7–13 FPS; this is not sustained playability acceptance. Exact APK identities and the boundaries of each observation are recorded beside the media. Clips are silent.
+BotW remains an **experimental private integration**. Real scene loading, touch movement, a new manual save and fresh-process reload were observed. Earlier short shrine measurements were approximately **7–13 FPS**; representative sustained playability has not been accepted. Public clips are silent and do not establish audio quality.
 
 <table>
-<tr><td><img src="docs/media/session-library.png" width="240" alt="Actual portrait game library"></td><td><img src="docs/media/download-confirmation.png" width="240" alt="Download confirmation and storage requirements"></td><td><img src="docs/media/settings.png" width="240" alt="Portrait settings"></td></tr>
-<tr><td>Portrait library</td><td>Download confirmation</td><td>Settings</td></tr>
+<tr><td><img src="docs/media/session-library.png" width="240" alt="Historical portrait game library"></td><td><img src="docs/media/download-confirmation.png" width="240" alt="Historical download confirmation and space disclosure"></td><td><img src="docs/media/settings.png" width="240" alt="Historical portrait settings"></td></tr>
+<tr><td>Game library</td><td>Download confirmation</td><td>Settings</td></tr>
 </table>
 
-![Original native 2048 input and return](docs/media/session-play.gif)
+![Original native 2048: real input and return to the hall](docs/media/session-play.gif)
 
-[2048 MP4](docs/media/session-play.mp4) · [Reloaded board](docs/media/session-reloaded.png) · [Media identities and historical captures](docs/media/README.md)
+[2048 MP4](docs/media/session-play.mp4) · [Capture record](docs/media/session-play.json) · [Reloaded board](docs/media/session-reloaded.png) · [More pages and staff-site screenshots](docs/media/README.md)
 
-## Distribution preparation and deliverables
+## Player flow
 
-**[v0.9.1 is published normally](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1)**: source and Windows/macOS x64 desktop companions at tag commit `4ec747f`. [Independent public read-back](docs/hall/verification/release-v0.9.1.json) verifies four assets, VERSION, SHA-256, CRC, dependencies/SBOM and 668 exact tagged docs/media per archive. Windows/macOS/POSIX/Android workflows passed.
+1. **Install the operator-configured App.** Complete welcome; the hall stays portrait. The App UI currently uses Simplified Chinese.
+2. **Find a game.** Browse Discovery, search, filter or open My Games. Cached results show their source and update time; compatibility uses this device, APK and compiled runtime.
+3. **Inspect details.** Read download/preparation space, languages, limitations, declared controls and explicitly tested control modes. A missing native slot requires an App update; experimental content requires entitlement and confirmation.
+4. **Confirm download.** Follow the persisted task through download, verification and installation. File bytes reaching 100% do not mean the game is ready. Pause/resume/retry/cancel follow the actual phase; permitted completion/failure notifications retain the result.
+5. **Play locally.** After activation, tap Continue. A fresh `:game` process loads the selected compiled module and takes over the landscape game window within the same App.
+6. **Adjust supported controls.** The common pause menu opens portrait controls/sound while preserving the paused session. Supported changes require native acknowledgement before return. Cancel restores the entry settings; timeout keeps the game paused.
+7. **Save and return.** Save inside the game, press Back and confirm return to the hall. A new launch reads committed progress in a new game process; unsaved progress is not recovered by a screenshot or first frame.
+8. **Manage safely.** Export/import backups, repair resources, select a locally healthy compatible older version or preview old-version cleanup. Resource removal keeps saves by default. Unsupported backups offer reselection; feedback preserves an encrypted revision-owned draft when leaving.
 
-[Windows x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.9.1/nx2android-v0.9.1-windows-x64.zip) · [macOS 15 / Intel x64](https://github.com/wikigsroom/NsA-core/releases/download/v0.9.1/nx2android-v0.9.1-macos-x64.zip) · [SHA256SUMS](https://github.com/wikigsroom/NsA-core/releases/download/v0.9.1/SHA256SUMS.txt) · [Release manifest](https://github.com/wikigsroom/NsA-core/releases/download/v0.9.1/release-manifest.json)
+The [complete player guide](docs/hall/README.md) covers permissions, offline behavior, failures and recovery. An English README does not imply an English-localized App.
 
-Both private Android **0.6.0/code 6** candidates retain their actual `89ea2af` compilation identity, separate from the desktop tag. See the [full candidate/source record](docs/hall/verification/completion-v0.9.0-2026-12-02.json) and [signer patch record](docs/hall/verification/completion-v0.9.1-2026-12-03.json) for scope and retained directories. Phone, actual PostgreSQL role, G0, performance, deployment and new-media acceptance remain user-deferred. Older versions retain their identities in the [release index](docs/releases/README.md).
+## Implementation and architecture
 
-| Deliverable | Purpose | Prerequisites |
-|---|---|---|
-| Tagged source | Build and operate the unified Android hall and services | Native Android toolchain, Python and a configured catalogue |
-| Windows x64 bundle | Desktop GUI/CLI for preparing supported native ports | Windows, tool downloads, your own required game inputs |
-| macOS bundle | Desktop GUI/CLI; architecture is in the asset name | Matching macOS architecture and tool downloads |
-| Reviewed media | See the actual hall and phone gameplay | Any image/video viewer |
-| Internal development candidates | Originals-only and originals + BotW builds retained locally | Local credentials and private game modules; **not a public release attachment** |
-
-The user deferred physical acceptance and will provide deployment details later. No hosted public catalogue or public hall APK is currently delivered. The documented local setup builds both original open-source profiles without commercial game inputs. An operator must deploy a real service, configure signing/trust and prepare approved content before offering the target player flow to general users. Source publication does not include game programs, keys, personal saves or the internal APK.
-
-## Player experience
-
-1. **Install and open the configured app.** Complete the welcome page. The hall remains portrait.
-2. **Find a game.** Browse Discovery, search, filter by genre or inspect the local library. Compatibility is evaluated for this device and APK, including its compiled slots.
-3. **Read the detail page.** Check the download size, preparation space, language, controls and compatibility. Experimental access requires an appropriate entitlement and explicit confirmation.
-4. **Download.** Confirm the task. The download centre shows progress, speed, estimated time and its actual state. Pause/resume/retry/cancel affect the persisted task.
-5. **Prepare resources.** The client checks signatures, blocks, archive hashes and every indexed file before activating the installation.
-6. **Play.** Tap Play/Continue after preparation. A fresh native game process opens in landscape; no second app is launched.
-7. **Save and return.** Save inside the game, press Back, then confirm return to the hall. Reopening starts a fresh process and reads the game's committed save.
-8. **Manage the library.** Export/import backups, repair resources, select an older healthy version with an explicit compatible save/backup, or remove resources while retaining saves by default. Current committed progress is backed up before recovery; newer progress is not merged into an older backup.
-
-Tap the compatibility badge for evidence date/duration/scene and input/reload results. Known serious blocking is shown even when historical evidence passed. App update results identify the target and history. Optional statistics start off; withdrawal cancels registered uploads and clears queued samples. See the operating guide for exact recovery and migration conditions.
-
-The current app UI is Simplified Chinese. This repository's entry points and operating guides are bilingual; English documentation does not imply a fully localized English app.
-
-## Functional scope
-
-| Area | Implementation |
-|---|---|
-| Hall | Welcome, discovery/search/filtering, details, library, download centre, settings, device/storage/help and game management |
-| Transfers | Single active queue, persistent intent, verified 8 MiB checkpoints, Range/ETag checks, scoped URL renewal and shared failure budget |
-| Installation | Signed manifests, ZIP64 streaming, file indexes, path/link/collision rejection, staging and journal-backed activation/recovery |
-| Runtime | Compiled native slots, exact ELF/registry identity checks, distinct SONAMEs, authenticated session/generation/nonce handshake, fresh `:game` process |
-| Lifecycle | Application-owned coordinator, pause/exit, Surface/input restoration, protected recovery and conservative stopped-session reconciliation |
-| Saves | Per-game committed directories, versioned hashed exports, import validation, pre-swap backup and recoverable swap journals |
-| Updates | Separate app/content updates, compatible save rules, previous-install retention and healthy-version rollback rules |
-| Services | Catalogue, installation credentials, compatibility, immutable objects, publication, worker verification, policies and feedback |
-| Staff website | Metadata, rights/build/release records, uploads, independent review, evidence, feedback, roles and audit |
-| Engineering | Native Windows tooling, USB verification, structured contracts, requirement tracing and capture provenance |
-
-Implementation and formal acceptance are tracked separately in the [verification record](docs/hall/implementation-status.md) and [90-requirement map](docs/hall/requirement-coverage.md).
-
-## Architecture and execution model
+| Area | Implemented behavior |
+| --- | --- |
+| Hall | Welcome, discovery/search/filtering, details, local library, downloads, device/storage/help/privacy and game management; lazy accumulated search rows |
+| Delivery | Persistent task intent, verified 8 MiB checkpoints, Range/ETag checks, scoped renewal, phase-aware actions and separate terminal reminders |
+| Installation | Signed manifests, streamed ZIP64/index validation, unsafe-path/link/collision rejection, journaled activation and recovery |
+| Runtime | APK-compiled slots, actual ELF/registry identity checks and distinct SONAMEs; authenticated session/generation/nonce/PID coordination |
+| Lifecycle and controls | Pause/exit/focus handling, protected reconnect, input-source reset, capability-gated same-session settings |
+| Saves and versions | Per-game committed saves, hashed export/import, backup before replacement, compatible explicit rollback, previewed cleanup and measured receipts |
+| Local graphics cache | Immutable resources separated from rebuildable cache; actual bounded state/bytes, content/module/GPU/driver/OS binding and guarded legacy migration |
+| Services and staff | Catalogue, installation credentials, capability evaluation, staged S3 sealing/readback, worker verification, independent review, isolated signer, policy, feedback, roles and audit |
+| Privacy and quality | Optional filtered diagnostics/statistics, encrypted feedback intent/drafts, stable requirements/contracts and exact source/artifact evidence |
 
 ```mermaid
 flowchart LR
-    Staff[Operations website] --> API[HTTPS catalogue API]
-    API --> DB[PostgreSQL or local development SQLite]
-    API --> Objects[Private immutable object storage]
-    Worker[Verification worker] --> Objects
-    Worker --> DB
+    Staff[Staff website] --> API[HTTPS catalogue API]
+    API --> DB[PostgreSQL]
+    API --> Objects[Private object storage]
+    Worker[Verification worker] --> DB
+    Worker --> Objects
+    API --> Signer[Isolated content signer]
     Phone[Portrait Android hall] --> API
-    Phone --> Download[Download and verified staging]
-    Objects --> Download
-    Download --> Install[Activated per-game resources]
-    Install --> Game[Landscape native game process]
-    Game --> Saves[Independent committed saves]
+    Objects --> Download[Verified download and installation]
+    Phone --> Download
+    Download --> Game[Landscape native game process]
+    Game --> Saves[Per-game committed saves]
     Game --> Phone
 ```
 
-The main process owns Compose, Room, transfers, installation and save management. Each session uses a fresh `:game` process. A compiled slot identifies its game modules, profile, shader chain, permitted drivers and native-library digest. The catalogue delivers resources; adding a new native slot requires an APK update.
+The main process owns Compose, Room, transfers, installation and save management. Content packages contain prepared resources; a new native runtime requires an APK update. The phone does not decrypt, compile or adapt arbitrary new Switch games when Download is tapped. An operator prepares and verifies each offered game/profile/content combination beforehand.
 
-This is local native execution. Switch system services and graphics are adapted by the host; a phone does not decrypt or compile arbitrary new games when the user taps Download. Every offered game must be prepared, integrated and checked beforehand.
+Production uses PostgreSQL, private S3-compatible storage, HTTPS/OIDC and the isolated signing boundary. Native Windows development uses SQLite/local objects and development credentials. The public demo scope is the **original MIT 2048 and Fifteen games**; it requires no commercial inputs or keys. Private BotW preparation is documented separately and its programs, resources, APKs, keys and player saves remain outside public Git/release assets.
 
-The API and worker run as separate services. Local development uses SQLite and filesystem object storage. Production providers use PostgreSQL, private S3-compatible storage and OIDC. The staff website is separate from the player app.
+## Build the two-original local demo
 
-## Build the open-source local demo
+Use native Windows with Git, Python 3.13, Java 21, Android SDK 36 / build-tools 36.0.0 and NDK r27c (`27.2.12479018`). Set `JAVA_HOME` to Java 21; when the SDK/NDK are already installed, `NSA_SDK_SOURCE` / `NSA_NDK_SOURCE` select their locations. Setup copies required components into project-local tools. Keep the checkout, downloads, caches and outputs under `游戏移植/`. Do not use Docker, WSL, VMs or Android emulators.
 
-Use native Windows and a USB-connected physical Android device. All new tools, caches and outputs stay inside this checkout under `游戏移植/`. No Docker, WSL, virtual machine or emulator is used.
-
-Prerequisites: Git, Python 3.13, Java 21, Android SDK 36 / build-tools 36.0.0, NDK r27c (`27.2.12479018`), and an arm64 Android 12+ device. Set `NSA_SDK_SOURCE` / `NSA_NDK_SOURCE` when these are installed elsewhere. The setup copies required components into the project tool directory.
+From the chosen parent directory:
 
 ```powershell
+New-Item -ItemType Directory -Force 游戏移植 | Out-Null
+Set-Location 游戏移植
 git clone git@github.com:wikigsroom/NsA-core.git
 Set-Location NsA-core
 ./devtools/hall_bootstrap.ps1
@@ -129,89 +108,85 @@ Set-Location NsA-core
 ./devtools/hall.ps1 build
 ```
 
-Run the catalogue and verification worker in separate terminals:
+In two separate terminals at the repository root, keep the API and worker running:
 
 ```powershell
+# Terminal 1
 ./devtools/hall.ps1 serve
 ```
 
 ```powershell
+# Terminal 2
 ./devtools/hall.ps1 worker
 ```
 
-Then prepare, publish and install both original open-source demos:
+In a third terminal, prepare and publish both original games to the local invited catalogue:
 
 ```powershell
 ./devtools/hall.ps1 content
 ./devtools/hall.ps1 publish-2048
 ./devtools/hall.ps1 publish-fifteen
-./devtools/hall.ps1 install
 ```
 
-Unlock the phone and authorize USB debugging. The installer connects the phone's localhost port to the computer with ADB reverse. Keep API/worker running while fetching content. Select the experimental filter when using the invited internal development catalogue. Development credentials stay under ignored `services/local/` and must not be shared.
+When performing device acceptance, connect an unlocked arm64 Android 12+ phone, authorize USB debugging, then run `./devtools/hall.ps1 install`. This overlays `org.nsa.hall.debug` and configures USB reverse to the local API. Keep the services/USB available during downloads and select the invited experimental view. This documentation check does not run phone installation or tests.
 
-Do not regenerate runtime identities for an already published immutable release. Source/profile changes require newly compiled identities and a new content release ID. See the [development guide](docs/development.md) for prerequisites, repeat builds, private BotW integration and complete checks.
+Do not regenerate identities or overwrite an already published immutable content release after source changes. Use freshly compiled matching identities and a new release ID; the [development guide](docs/development.md) covers repeat builds, provisioning renewal, exact checks and optional private inputs. Development secrets and generated artifacts remain Git-ignored.
 
-## Storage and device support
+## Storage and supported devices
 
-| Item | Measured or required scope |
-|---|---|
-| Original 2048 + Fifteen | Separate small content packages; no Switch files or keys required |
-| Historical internal two-game APK | About 78.4 MiB; contains private compiled game code, so retained locally |
-| BotW archive | 14.300 GiB, with 14.292 GiB indexed expanded content |
-| Initial BotW phone preparation | About **30.592 GiB additional free space**, including a 2 GiB reserve; installed resources about 14.39 GiB |
-| Development material | Source inputs, extracted data, compiled output, service copies and toolchains consume separate space |
+| Item | Scope |
+| --- | --- |
+| Private Android 0.7.0 candidates | Originals: **71,049,914 bytes**; originals + private BotW: **78,619,017 bytes**; source `912ae84` |
+| Original game resources | Separate small content packages; no Switch game/key dependency |
+| Historical private BotW content | 14.300 GiB archive; 14.292 GiB indexed expansion; approximately 30.592 GiB initial additional preparation space in the 2026-11-07 measurement |
+| Development storage | Toolchains, environments, inputs, extracted resources, native builds, service objects and retained candidates consume additional space |
+| Device baseline | Android API 31+, arm64-v8a; tested historical phone uses 4096-byte pages |
 
-General additional space: `max(archive − downloaded, 0) + max(expanded − installed, 0) + working + max(2 GiB, ceil(expanded × 5%))`. Updates also retain the previous version and required backups. See [measured storage](docs/hall/storage.md).
+Current space admission includes the remaining archive, remaining expansion, working space, reserve `max(2 GiB, ceil(expanded / 20))`, remaining file/block indexes, the final index copy and 256 KiB metadata. Updates also retain the previous installation and required backups. The App shows a fresh per-task estimate; the historical BotW figure is not a universal minimum. [Storage measurements](docs/hall/storage.md) · [Current calculation](android/app/src/main/java/org/nsa/hall/transfer/StorageBudget.kt).
 
-The hall targets Android API 31+, arm64-v8a. The tested phone has 4096-byte pages. Individual Switch integrations additionally depend on graphics features, driver and game profile; upstream results on another device do not verify this phone. Mali/PowerVR and 16 KiB-page devices are not accepted by this local record.
+GPU features, driver and profile further constrain individual integrations. This record does not accept Mali/PowerVR, 16 KiB-page devices or every upstream-supported game/device combination.
 
-## Verification and known limits
+## Verification and remaining acceptance
 
-Current service/source validation is in the [0.9.1 patch record](docs/hall/verification/completion-v0.9.1-2026-12-03.json); Android/native checks and exact private candidates are in the [0.9.0 execution record](docs/hall/verification/completion-v0.9.0-2026-12-02.json). Prior [0.8.0](docs/hall/verification/completion-v0.8.0-2026-12-02.json) and [0.7.0](docs/hall/verification/completion-2026-12-02-host.json) results retain their historical scope. The table below retains historical 2026-11-07 device identities and does not accept a new candidate.
+The [v0.10.0 execution record](docs/hall/verification/completion-v0.10.0-2026-12-03.json) binds actual checks, candidate hashes and successful CI to their source revisions.
 
-| Evidence | Actual scope |
-|---|---|
-| Recovery candidate | Android source `5c1bff0`; APK `3bd6c8…3451d`; native libraries reused exactly from `d427f08` |
-| Computer checks | Build/package guard passed; 26 JVM cases freshly passed; lint 0 errors / 16 warnings |
-| USB instrumentation | All 22 cases passed, including nine Room/kernel-lock recovery cases; all 22 preexisting player files unchanged after overlay/tests |
-| Original 2048 | Actual input, changed save, normal portrait return and byte/16-tile-identical fresh-process reload |
-| BotW | Experimental actual input, new manual save and reload; exact per-candidate details in the execution record |
-| Previous switching batch | Five A → B → A rounds on the preceding `5808f5…6d06` APK; evidence is not relabeled as a newer build |
-| Open gates | Full G0, controlled live-main-loss recovery, representative 30-minute performance/game speed/temperature, subjective/BotW sound, physical power-loss/ENOSPC and broader device coverage |
+| Check | Recorded result |
+| --- | --- |
+| Service integration | 202 passed |
+| Android JVM | 68 passed |
+| Core | 149 cases; five POSIX cases skipped locally and executed by required Linux CI |
+| Contracts / native syntax | Eight contract groups and nine native entries passed |
+| Android lint | Zero errors / 29 warnings |
+| Instrumentation | Test APK compiled; current-candidate phone execution deferred |
+| Private candidates | Both fully built/verified at `912ae84`; all 145 legacy native sources recompiled, zero cached objects |
+| Public source/tool release | Required Windows/macOS/Linux and Android source workflows passed; four public assets independently verified |
 
-A GitHub release records a software version; the open gameplay and production gates remain visible. The source regression cases do not prove every physical recovery timing. Do not describe BotW as verified/playable or infer audio quality from silent GIFs.
+All **18 OPT-92–109** source follow-ups are implemented; [the item map](docs/hall/completion-v0.10.0-2026-12-03.md) explains each result. The 75-item delivery ledger remains **2 accepted / 12 pending / 61 deferred**; all three scoped 360-rule ledgers remain unverified. New-candidate G0, game/performance/audio/controller/fault testing, fresh phone media and actual HTTPS/OIDC/PostgreSQL/S3 deployment remain user-deferred. Historical phone captures retain their own acceptance scope.
 
-## Documentation by role
+## Documentation and troubleshooting
 
-| Start here | Details |
-|---|---|
-| [Documentation index](docs/README.md) | Complete bilingual reading paths |
-| [Player/operating guide](docs/hall/README.md) | All player actions, states, saves, failures and recovery |
-| [Development guide](docs/development.md) | Build, service startup, content preparation, testing and adding games |
-| [Deployment guide](docs/deployment.md) | Production configuration, signing/trust, identity, storage and maintenance |
-| [Media index](docs/media/README.md) | Real phone screenshots, game GIF/MP4, desktop captures and provenance |
-| [v0.9.1 version notes](docs/releases/v0.9.1.md) | Contents, changes, upgrade path, validation and limits |
-| [Product baseline](docs/product/README.md) | 90 requirements, 360 detailed rules and page/acceptance definitions |
-| [Engineering constraints](docs/engineering/README.md) | Architecture, contracts, runtime/install/save/release rules |
-| [Finalized design](docs/design/obsidian-portrait/README.md) | Portrait Obsidian design, screens, components and prototype |
-| [Implementation evidence](docs/hall/implementation-status.md) | Results pinned to actual source/APK snapshots |
+| Need | Entry |
+| --- | --- |
+| All documentation / player operations | [Documentation index](docs/README.md) · [Player guide](docs/hall/README.md) |
+| Development / production rollout | [Development](docs/development.md) · [Deployment](docs/deployment.md) · [Current bilingual migration guide](docs/hall/operations-v0.10.0-2026-12-03.md) |
+| Product / design / engineering | [90 requirements and 360 rules](docs/product/README.md) · [Finalized Obsidian design](docs/design/obsidian-portrait/README.md) · [Engineering constraints](docs/engineering/README.md) |
+| Media / exact evidence | [Screenshots, GIF and MP4](docs/media/README.md) · [Implementation evidence](docs/hall/implementation-status.md) |
+| Current changes / past versions | [v0.10.0 notes](docs/releases/v0.10.0.md) · [Release history/process](docs/releases/README.md) |
 
-## Troubleshooting
-
-| Symptom | Action |
-|---|---|
-| Empty development catalogue | Check API/worker, device entitlement, filter and published release; cached empty results are not proof of support |
-| Cannot reach localhost | Keep USB connected; check authorization and `adb reverse tcp:8443 tcp:8443`; use the matching local debug CA |
-| App update required | The APK lacks the matching compiled slot/profile; downloading more resources cannot repair it |
-| Download waits | Inspect network consent, explicit pause, active game and remaining storage; resume deliberately when required |
-| Resource verification fails | Keep the error, repair or redownload the matching immutable release; preserve saves |
-| Session protection remains | Use retry/confirmed process exit as offered; unknown ownership must keep player data protected |
-| APK signature differs | Use the same application identity and signing key; uninstalling can delete private progress |
-| Black screen/low speed | Record exact APK/content/driver/device and filtered diagnostics; do not promote the title to verified |
+| Symptom | Response |
+| --- | --- |
+| Empty local catalogue | Check API/worker, invitation, filters and publication; cache is not a current admission decision |
+| Cannot reach localhost | Check USB authorization/reverse, matching debug CA and running services |
+| App update required | Obtain an App with the matching compiled slot; more resource downloads cannot create it |
+| Task waits or fails | Inspect actual phase, consent, active game and remaining space; preserve the reported release/error and verified progress |
+| Settings acknowledgement times out | The game stays paused; retry or cancel on the controls page |
+| Save schema unsupported | Update App or select a compatible backup; the original save is preserved |
+| Session ownership uncertain | Keep data protected; retry or explicitly confirm process termination as offered |
+| Update certificate differs | Obtain the correctly signed update; uninstall/clear-data may delete progress |
+| Black screen or low speed | Record exact APK/content/driver/device and selected diagnostics; keep experimental status |
 
 ## Repository and attribution
 
-Updates are published to [wikigsroom/NsA-core](https://github.com/wikigsroom/NsA-core), branch `main`. The root README files now describe NsA; the old upstream game list and standalone README text have been removed. The original standalone workflow remains available through the desktop tool and [upstream documentation](https://github.com/shirai91/nx2android).
+Updates go to **[wikigsroom/NsA-core](https://github.com/wikigsroom/NsA-core), branch `main`**. Documentation corrections on `main` do not rewrite the published tag or its archived files. Historical implementation/review/media identities stay in their dedicated records rather than being presented as current results.
 
-The native runtime comes from [nx2android](https://github.com/shirai91/nx2android) and [nxnative](https://github.com/seedds/nxnative). Preserve their [MIT license](nxnative/LICENSE) and third-party notices. The original native 2048 has its own [MIT license](android/native-games/2048/LICENSE). Game names and captured game imagery belong to their respective owners; the public source and tool archives contain no commercial game programs, private keys or player saves.
+The native foundations come from [nx2android](https://github.com/shirai91/nx2android) and [nxnative](https://github.com/seedds/nxnative). Preserve the [native MIT license](nxnative/LICENSE), [2048 license](android/native-games/2048/LICENSE), [Fifteen license](android/native-games/fifteen/LICENSE) and third-party notices. The desktop standalone workflow remains in the [upstream documentation](https://github.com/shirai91/nx2android) and [desktop guide](packaging/INSTALL.md). Game names and captured imagery belong to their respective owners.

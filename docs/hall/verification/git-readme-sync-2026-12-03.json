@@ -1,0 +1,432 @@
+{
+  "audit_schema": 1,
+  "date": "2026-12-03",
+  "timezone": "Asia/Taipei",
+  "checked_at_utc": "2026-12-02T22:54:06.667989+00:00",
+  "audited_base_commit": "0f60d65f1f18f892f4a23e702629ece5b8e2e2e7",
+  "origin_main_at_audit": "0f60d65f1f18f892f4a23e702629ece5b8e2e2e7",
+  "scope": "documentation correction and Git completeness audit; no program change or new device/build acceptance",
+  "branch": "main",
+  "destination": "git@github.com:wikigsroom/NsA-core.git",
+  "ahead": 0,
+  "behind": 0,
+  "unmerged_paths": 0,
+  "assume_unchanged_or_skip_worktree": 0,
+  "gitlinks": 0,
+  "tracked_files": 2855,
+  "entrypoint_documents": [
+    "README.md",
+    "README.zh-CN.md",
+    "docs/README.md",
+    "docs/README.zh-CN.md",
+    "docs/hall/README.md",
+    "docs/hall/README.zh-CN.md"
+  ],
+  "documents_checked": [
+    {
+      "path": "README.md",
+      "sha256": "8a8e950b0672e8e9884d414cfaca41cd6f06ffe80c066e657d674238bfb5d889"
+    },
+    {
+      "path": "README.zh-CN.md",
+      "sha256": "be99d386a19d02cbf78e9980b561395d72fe8c667a1a8fb7535798c80be15515"
+    },
+    {
+      "path": "docs/README.md",
+      "sha256": "9d4e521aae23ab886f6ef2767eed98633b5e165c8bea7666023836d811d893c7"
+    },
+    {
+      "path": "docs/README.zh-CN.md",
+      "sha256": "697fb9f0068d43eb13b5a1c57f26ef2935f218eeebed3aa9a75b22db932cb47c"
+    },
+    {
+      "path": "docs/hall/README.md",
+      "sha256": "6cf929c9387589afdec4e3f1e0e72aa013d30b71637ba6582e2a406e30ae745f"
+    },
+    {
+      "path": "docs/hall/README.zh-CN.md",
+      "sha256": "9fc1f9f35a277e079369e4a0011fe298b45112c3d1541220d348baaffc98ad67"
+    },
+    {
+      "path": "docs/product/README.md",
+      "sha256": "c3fdb14551941bf832c4a9f79e46362b86617fd34525983fd22d8e9f1aacc8e9"
+    },
+    {
+      "path": "docs/engineering/README.md",
+      "sha256": "7cb60946c98ca27818eb3b6ea12304ff17627f43823edeb0fdbabf6ba653f389"
+    },
+    {
+      "path": "docs/engineering/contracts/README.md",
+      "sha256": "0947c14184bd7f54a0784189e70d66241badf720d6f4c0c0eb2dbdc499a72edf"
+    },
+    {
+      "path": "docs/engineering/contracts/examples/README.md",
+      "sha256": "71f5d5c74b049cbfd676d7995269a375c9f0923d4d895df507f2f524b0076cec"
+    },
+    {
+      "path": "docs/design/obsidian-portrait/README.md",
+      "sha256": "833bb3b584146f77f2df4720876623d96219e1bf6c7277e29f8977a67e4a5c04"
+    },
+    {
+      "path": "docs/media/README.md",
+      "sha256": "b960b974fe3d8d8567c0368b00e1b451c5ec7a81b603fcda34f128e6e6665199"
+    },
+    {
+      "path": "docs/development.md",
+      "sha256": "2a20fad5e745b04028dcf2b3df304e1ffc4edd77781c7c6544c2c296f1aa7bf2"
+    },
+    {
+      "path": "docs/development.zh-CN.md",
+      "sha256": "eaaa802762939db9ea96280e80fbb557969073fd1ee2d8f1ee8e72e225606801"
+    },
+    {
+      "path": "docs/deployment.md",
+      "sha256": "2dfdf55dc5ffbfba4f16ce354ba784e3dc3bd1e4138700619358a306a88b534a"
+    },
+    {
+      "path": "docs/deployment.zh-CN.md",
+      "sha256": "37ed33f442dd5d68741276d33c4b265c412a2e47e8561d24b0ab187a815ca82a"
+    },
+    {
+      "path": "packaging/INSTALL.md",
+      "sha256": "8d07bafc8b3069798b91707a6b2b4da337832a86d3df516f3283623b427981c7"
+    },
+    {
+      "path": "packaging/INSTALL.zh-CN.md",
+      "sha256": "014c9e65e03f3405544ec1f9abb1f80019a6ef2ec1bb3cef38a0049a3c0db167"
+    }
+  ],
+  "local_links_checked": 500,
+  "image_references_checked": 21,
+  "media_artifacts_sha256_checked": 52,
+  "media_manifest_links": [
+    {
+      "record": "docs/media/2048-play.json",
+      "artifact": "2048-play.png",
+      "sha256": "4460bbb967a4b60e228e676728b83f5f75646edf30725c5dd41ba3490ff0c7b1"
+    },
+    {
+      "record": "docs/media/2048-reloaded.json",
+      "artifact": "2048-reloaded.png",
+      "sha256": "718ef287cf8846fc8d937d1e30051277983af806508b15fe657383cf06a32edc"
+    },
+    {
+      "record": "docs/media/botw-gameplay.json",
+      "artifact": "botw-gameplay.png",
+      "sha256": "abb17ef542b52d9e2923779120e783465dc3eb97d789c5742fdabb76af4e7412"
+    },
+    {
+      "record": "docs/media/botw-input.json",
+      "artifact": "botw-input.gif",
+      "sha256": "0c5978e514ac0e941bc054ac4bedbde99f0a646a0e14f123cc3a8a4b615bc22c"
+    },
+    {
+      "record": "docs/media/botw-input.json",
+      "artifact": "botw-input.mp4",
+      "sha256": "fd93670f39189c1472e692597bd0eb26546816758673a3abe76c19402ba59926"
+    },
+    {
+      "record": "docs/media/botw-reloaded.json",
+      "artifact": "botw-reloaded.png",
+      "sha256": "0eb8f374c6f60eb43de84704572cd8918530c6b3246ef7abc3de79c8cfd2d334"
+    },
+    {
+      "record": "docs/media/device-support.json",
+      "artifact": "device-support.png",
+      "sha256": "950b6d0969a40c44314469805d3d91cebb8588b78bbbe8b5514420e98a43e22d"
+    },
+    {
+      "record": "docs/media/discovery.json",
+      "artifact": "discovery.png",
+      "sha256": "3aeff8ec10d835e60454280dca667c0c1a809a3f298c1a53cfeff94189a17030"
+    },
+    {
+      "record": "docs/media/download-confirmation.json",
+      "artifact": "download-confirmation.png",
+      "sha256": "a8f27fa4a10885556a509160de169b9fbacc403c29581f4740ee1629bf051d13"
+    },
+    {
+      "record": "docs/media/downloads.json",
+      "artifact": "downloads.png",
+      "sha256": "e4d5997c10221eee692fe4f73514d4973fe815412f0c357facfd84e9c74bbae8"
+    },
+    {
+      "record": "docs/media/feedback.json",
+      "artifact": "feedback.png",
+      "sha256": "b3acb6c49fac3cf57a9ae12dc8a109c492fda1413b9c8b640255ad287612d419"
+    },
+    {
+      "record": "docs/media/game-detail.json",
+      "artifact": "game-detail.png",
+      "sha256": "a05ee445942c24744b4091c1ae599c226584118abd2a5ff33e253484b6194685"
+    },
+    {
+      "record": "docs/media/game-pause.json",
+      "artifact": "game-pause.png",
+      "sha256": "669d741ca0cf1f11a6e2175d1fda167356dcb755655981ec5c650a5c087c73df"
+    },
+    {
+      "record": "docs/media/hall-walkthrough.json",
+      "artifact": "hall-walkthrough.gif",
+      "sha256": "0343169e5b2d2d2fca6aa3dd2631f1c54b6e177940ce7e7ffe9dcb3f7bb1ea58"
+    },
+    {
+      "record": "docs/media/hall-walkthrough.json",
+      "artifact": "hall-walkthrough.mp4",
+      "sha256": "976485ba82725f21322e8e252d9587b4ed3f9fc82e156e69c36da4cd49074557"
+    },
+    {
+      "record": "docs/media/installed.json",
+      "artifact": "installed.png",
+      "sha256": "e4d5997c10221eee692fe4f73514d4973fe815412f0c357facfd84e9c74bbae8"
+    },
+    {
+      "record": "docs/media/library.json",
+      "artifact": "library.png",
+      "sha256": "a5b6b01d709d74ea1d512251f3f87304e445cde230a951f033ac28ef3b0d4c9a"
+    },
+    {
+      "record": "docs/media/manage-game.json",
+      "artifact": "manage-game.png",
+      "sha256": "75b041742e8be53782ada03133b52fa5b6ef2abcd19a9284e87d2ad8c28cc7a8"
+    },
+    {
+      "record": "docs/media/native-2048.json",
+      "artifact": "native-2048.gif",
+      "sha256": "83d8f951bd482c736982895826bab1e83a5c9678de6d78b99ebfa947a934e8ae"
+    },
+    {
+      "record": "docs/media/native-2048.json",
+      "artifact": "native-2048.mp4",
+      "sha256": "82ffe90b6deadda2e95aaef91aff1f97bbfdaf80ca9a11b2659239fdf65d9d7e"
+    },
+    {
+      "record": "docs/media/native-hall.json",
+      "artifact": "native-hall.gif",
+      "sha256": "3605bf26c08a99de8ace388c7574af3d3b62c005eafb21c0dab3a9124d670f4f"
+    },
+    {
+      "record": "docs/media/native-hall.json",
+      "artifact": "native-hall.mp4",
+      "sha256": "e87091604b2db00ee37cbb625094962e41018cd97c50fcd1329d3c661ca1233b"
+    },
+    {
+      "record": "docs/media/native-installed.json",
+      "artifact": "native-installed.png",
+      "sha256": "8360eeec19ea58427de1f8244a41390540b35c5c8f0726664f10abd449047dc2"
+    },
+    {
+      "record": "docs/media/native-library.json",
+      "artifact": "native-library.png",
+      "sha256": "06cf302e36c68aa9f2e572f5f1fd2d4e3eb0f229a62842c5c38140da92208b96"
+    },
+    {
+      "record": "docs/media/native-play.json",
+      "artifact": "native-play.gif",
+      "sha256": "028a510ca782539d18b3cb7f948bff528accf6ab35255e791ad3571000a01ed7"
+    },
+    {
+      "record": "docs/media/native-play.json",
+      "artifact": "native-play.mp4",
+      "sha256": "42faead717c701f1ea4291e6b8c58131de786ab1ed233ae1f726043a7689d11e"
+    },
+    {
+      "record": "docs/media/native-reloaded.json",
+      "artifact": "native-reloaded.png",
+      "sha256": "9f180f0929a038e9dd8e482e22c4f288e716eb3feadba9f50d556838ab86763c"
+    },
+    {
+      "record": "docs/media/operations.json",
+      "artifact": "operations-releases.png",
+      "sha256": "64944821fe98cded7aa2c943440b114e37289ae6f3bca6b62d5bdae6ed91b571"
+    },
+    {
+      "record": "docs/media/operations.json",
+      "artifact": "operations-games.png",
+      "sha256": "2ed80c67207305e6dbd2f6a7abfad7c5a293a241a6df3737fb12c85c9639c43b"
+    },
+    {
+      "record": "docs/media/operations.json",
+      "artifact": "operations-health.png",
+      "sha256": "b7e2767989cd6f97326b78dbd81184379babfe8aa551bce8108cd031a8b2cab8"
+    },
+    {
+      "record": "docs/media/returned-portrait.json",
+      "artifact": "returned-portrait.png",
+      "sha256": "e5e44cb9bc057c7cea874d254fd360701d36fc7cdef14f981b2e9e81871de4cf"
+    },
+    {
+      "record": "docs/media/runtime-2048.json",
+      "artifact": "runtime-2048.gif",
+      "sha256": "b06ba85c89b8c8bb3a67612e0124ddd74af8e367cb857c1700455fb3be6826d4"
+    },
+    {
+      "record": "docs/media/runtime-2048.json",
+      "artifact": "runtime-2048.mp4",
+      "sha256": "88b7915a2cabeccf2907b93f3c215121f84a101f176c4d951da59d76295de85a"
+    },
+    {
+      "record": "docs/media/runtime-hall.json",
+      "artifact": "runtime-hall.gif",
+      "sha256": "243f93a1c221ea3880bf4cd97342289b6095ad68c3487716ae9cf0e98146544f"
+    },
+    {
+      "record": "docs/media/runtime-hall.json",
+      "artifact": "runtime-hall.mp4",
+      "sha256": "c2411a8c688e82c1b6e43faa3bc114e70ee34b05ca4cd50ad9ad54e17cda85b6"
+    },
+    {
+      "record": "docs/media/runtime-installed.json",
+      "artifact": "runtime-installed.png",
+      "sha256": "3d23ad4c5da1da1e9bd3b555d5cc6c94dcf12bfdadf57ebed69ed0507a146028"
+    },
+    {
+      "record": "docs/media/runtime-library.json",
+      "artifact": "runtime-library.png",
+      "sha256": "b9ddf534640b6564716baea840097b6af4e299b8faa7c9009bf9a599c30f2318"
+    },
+    {
+      "record": "docs/media/runtime-reloaded.json",
+      "artifact": "runtime-reloaded.png",
+      "sha256": "3f51d9982d0f35347ba32f0aa54f9ef3ed5df982074022e47dd59641b2f42932"
+    },
+    {
+      "record": "docs/media/saves.json",
+      "artifact": "saves.png",
+      "sha256": "a390e7a6ad005ecd61a552a67baec8b20ba73c895dd432c05cb9807c2377f780"
+    },
+    {
+      "record": "docs/media/session-library.json",
+      "artifact": "session-library.png",
+      "sha256": "6ddace493ebcb86c25fe8156349f1b7c715faa37003bffd091f3c7de85595eb7"
+    },
+    {
+      "record": "docs/media/session-play.json",
+      "artifact": "session-play.gif",
+      "sha256": "c2c20f1fc4be39aebd7feaac254fcda7df3378fd36850918b8e75887fdfcbe49"
+    },
+    {
+      "record": "docs/media/session-play.json",
+      "artifact": "session-play.mp4",
+      "sha256": "3b0ab816b9e6bed8faef66dd1f254690b502ad3e8e33f1a6f5c838910aab7c97"
+    },
+    {
+      "record": "docs/media/session-reloaded.json",
+      "artifact": "session-reloaded.png",
+      "sha256": "7ee990e848f900c70f014b11bffaa3f6d9c0927d6e3711fe9d7a16ca798496ef"
+    },
+    {
+      "record": "docs/media/settings.json",
+      "artifact": "settings.png",
+      "sha256": "005b67a5533e3d07bd128162be1a108c4807a2049818239e67c23be5b8aca576"
+    },
+    {
+      "record": "docs/media/storage.json",
+      "artifact": "storage.png",
+      "sha256": "a7c350d3471ad8e8775b76a98ead91ad20390eac65df094cc134fff41fe932ab"
+    },
+    {
+      "record": "docs/media/transfer-2048.json",
+      "artifact": "transfer-2048.gif",
+      "sha256": "202a4bc5d29506c11eefe0c8601cfbe9158094f66abf7cc49834c451fa629030"
+    },
+    {
+      "record": "docs/media/transfer-2048.json",
+      "artifact": "transfer-2048.mp4",
+      "sha256": "d6d28cbd17dd5feffaaba4013b22a6d6dfb61007e36f8b3a63f09cc4dc21bd41"
+    },
+    {
+      "record": "docs/media/transfer-discovery.json",
+      "artifact": "transfer-discovery.png",
+      "sha256": "b04f8535eed614dfd82c017c84c72c23eb5ceb13af28f6c7f29f086a9d99fa99"
+    },
+    {
+      "record": "docs/media/transfer-hall.json",
+      "artifact": "transfer-hall.gif",
+      "sha256": "6c4dbcc3d4dc14ea4f871940db8efbcaa9a4b6134053f117d562414a5f987f67"
+    },
+    {
+      "record": "docs/media/transfer-hall.json",
+      "artifact": "transfer-hall.mp4",
+      "sha256": "e063543cad63d1d792f04e0b885b03b316921bb62e462ad846751566af3136cf"
+    },
+    {
+      "record": "docs/media/transfer-installed.json",
+      "artifact": "transfer-installed.png",
+      "sha256": "bb3dc300a55b64c95963230079f2c73a7a67a48633294836cd11d1940ba34330"
+    },
+    {
+      "record": "docs/media/transfer-reloaded.json",
+      "artifact": "transfer-reloaded.png",
+      "sha256": "b3695c42fc86072fe22ef337ac0ae2e62a8f26aab93f0ceb04ec08d944bfba7c"
+    }
+  ],
+  "generated_sources_intentionally_ignored": [
+    {
+      "path": "android/app/src/debug/assets/notices/index.json",
+      "git_ignore_rule": ".gitignore:43:/android/app/src/debug/assets/notices/"
+    },
+    {
+      "path": "android/app/src/debug/assets/runtime-registry.json",
+      "git_ignore_rule": ".gitignore:42:/android/app/src/debug/assets/runtime-registry.json"
+    },
+    {
+      "path": "android/app/src/debug/assets/trusted-keys.json",
+      "git_ignore_rule": ".gitignore:44:/android/app/src/debug/assets/trusted-keys.json"
+    },
+    {
+      "path": "android/app/src/main/assets/runtime-registry.json",
+      "git_ignore_rule": ".gitignore:40:/android/app/src/main/assets/runtime-registry.json"
+    },
+    {
+      "path": "android/app/src/main/assets/trusted-keys.json",
+      "git_ignore_rule": ".gitignore:41:/android/app/src/main/assets/trusted-keys.json"
+    }
+  ],
+  "unexpected_ignored_source_files": [],
+  "release": "v0.10.0",
+  "release_tag_commit": "858c7aab77348e72809ad46f22ee8f87cc5bd47d",
+  "release_assets_confirmed": 4,
+  "release_immutable_tag_documents": 752,
+  "published_tag_or_assets_modified": false,
+  "current_android": "0.7.0/code7;private candidate actual version_name 0.7.0-candidate;source 912ae84",
+  "acceptance_ledgers_unchanged": true,
+  "phone_operation": "not_executed;user_deferred",
+  "deployment": "not_executed;user_deferred",
+  "virtualization": "not_used",
+  "browser": "not_used",
+  "new_phone_media": false,
+  "corrections": [
+    "Replaced cumulative historical paragraphs in six bilingual root/index/player entrypoints with one current flow.",
+    "Unified v0.10.0 downloads/notes, 0.7.0 private candidates, current verification and historical media attribution.",
+    "Documented same-session portrait controls, phase/notification facts, version cleanup, save reselection and draft recovery.",
+    "Updated linked development/deployment/desktop guides and baseline README indexes; preserved requirement/acceptance identities.",
+    "Clarified current space calculation including indexes/metadata and separated immutable release documents from later main edits."
+  ],
+  "final_commit_and_remote_readback": "recorded after commit/push in the local sync receipt; this audit identifies the base to avoid a self-referential commit hash",
+  "contract_validation": {
+    "groups": 8,
+    "passed": true,
+    "scope": "documentation and contract conformance only"
+  },
+  "git_object_integrity": {
+    "command": "git fsck --full --no-dangling",
+    "exit_code": 0
+  },
+  "regenerated_handbook": {
+    "path": "docs/product/产品与技术开发基线.html",
+    "sha256": "2c29a87431c65acca9460c52a87c5da5ee28c034cc9e4a56dda76646e68fd602",
+    "articles": 14,
+    "duplicate_ids": [],
+    "internal_fragment_links_checked": 77,
+    "local_file_links_checked": 379,
+    "validation": "static regenerated handbook structure/links; no new browser rendering acceptance"
+  },
+  "documentation_generator": {
+    "path": "docs/engineering/build_handbook.py",
+    "sha256": "291984efd7386d7cc87438e35160d437e8bc1d566805e26d16cb7895f98c32e9",
+    "scope": "Updated baseline notice; rebuilt documentation only"
+  },
+  "program_sources_changed": false,
+  "runtime_tests_reexecuted": false
+}

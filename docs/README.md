@@ -1,53 +1,59 @@
 # NsA documentation
 
-Published source/desktop companion **[v0.10.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.10.0)**, tag `858c7aa`: all required Windows/macOS/Linux release checks and the Android source workflow succeeded. Four public assets were independently downloaded and verified, including exact hashes/CRC/VERSION/dependencies/SBOM and **752 tagged documents/media per archive**. [Readback](hall/verification/release-v0.10.0.json) · [18-item completion](hall/completion-v0.10.0-2026-12-03.md). Android 0.7.0/code 7 candidates remain private at source `912ae84`; phone/deployment acceptance remains user-deferred.
+[简体中文](README.zh-CN.md) · [Project home](../README.md) · [Current release](https://github.com/wikigsroom/NsA-core/releases/tag/v0.10.0)
 
-Current implementation batch: **all 18 OPT-92–109 source follow-ups**, Android **0.7.0/code 7**, HTTP extensions **1.6.0**. [Implementation](hall/completion-v0.10.0-2026-12-03.md) · [Bilingual player/migration guide](hall/operations-v0.10.0-2026-12-03.md) · [Actual checks and candidate identities](hall/verification/completion-v0.10.0-2026-12-03.json). Host checks passed: **202 service, 68 JVM, 149 core cases (five local POSIX skips assigned to required Linux CI), eight contract groups and nine native syntax entries**; lint zero errors/29 warnings, instrumentation compiled only. Both private Android 0.7.0/code 7 candidates were freshly compiled and fully verified at `912ae84`, including actual optional ELF exports; all 145 legacy native sources were recompiled. Source/tool publication uses the required Windows/macOS/Linux release workflow and uploaded-byte readback. Device acceptance and deployment remain user-deferred. Prior release/test/media paragraphs below retain their historical scope.
+NsA delivers a portrait Android game hall, prepared content and isolated native gameplay. Use this index for the current implementation; past releases/reviews retain their original evidence and version scope in the history below.
 
-Previous formal source/desktop companion **v0.9.1** is published with four independently verified assets and 668 exact tagged docs/media per archive. [Release](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1) · [Read-back / 回验](hall/verification/release-v0.9.1.json) · [RLS migration / 权限迁移](hall/operations-v0.9.1-2026-12-03.md). Android 0.6.0/code 6 candidates retain source 89ea2af; phone/deployment acceptance remains deferred.
+## Current implementation and evidence
 
-Latest systematic review: [中文](hall/post-release-review-v0.9.1-2026-12-03.zh-CN.md) · [English](hall/post-release-review-v0.9.1-2026-12-03.md) · [Records](hall/reviews/2026-12-03-post-v0.9.1/README.md).
+| Topic | Authoritative entry |
+| --- | --- |
+| Source/desktop release v0.10.0, tag `858c7aa` | [Bilingual release notes](releases/v0.10.0.md) · [Four-asset public readback](hall/verification/release-v0.10.0.json) |
+| All 18 OPT-92–109 source follow-ups | [Implementation map](hall/completion-v0.10.0-2026-12-03.md) · [Chinese detailed map](hall/completion-v0.10.0-2026-12-03.zh-CN.md) |
+| Android 0.7.0/code 7 private candidates, source `912ae84` | [Exact candidates, host checks and successful CI](hall/verification/completion-v0.10.0-2026-12-03.json) |
+| Player changes and operator migration | [Current bilingual operations manual](hall/operations-v0.10.0-2026-12-03.md) · [ADR 0017](engineering/decisions/0017-staged-uploads-and-paused-runtime-settings.md) |
+| Product acceptance | [75-item ledger](hall/delivery-ledger.md) · [Requirement/code map](hall/requirement-coverage.md) · [Implementation evidence](hall/implementation-status.md) |
+| Actual phone footage | [Screenshots/GIF/MP4 and per-file provenance](media/README.md), historical 2026-11-07 identities |
+| Git and README consistency | [2026-12-03 documentation/synchronization audit](hall/verification/git-readme-sync-2026-12-03.json) |
 
-Previous batch implemented all 35 OPT-57–91 follow-ups: Android 0.6.0/code 6, projection 4, HTTP extensions 1.5.0, Room 4 and ABI 1. [Implementation / 实施对照](hall/completion-v0.9.0-2026-12-02.md) · [Operations / 中英操作](hall/operations-v0.9.0-2026-12-02.md) · [Verification / 实际记录](hall/verification/completion-v0.9.0-2026-12-02.json). Phone/deployment acceptance remains user-deferred; older release and media identities below remain historical.
+Recorded host results: **202 service, 68 JVM, 149 core cases** (five local POSIX skips executed by required Linux CI), eight contract groups, nine native syntax entries; lint zero errors/29 warnings. Instrumentation is compiled only. Both private candidates were freshly built/verified; all 145 legacy native sources were recompiled. Source/release publication and public readback succeeded. Device/G0/performance/new-media and actual production deployment remain user-deferred; implementation records do not promote the acceptance ledgers.
 
-Previous source: [all 25 OPT-32–56 follow-ups](hall/completion-v0.8.0-2026-12-02.md), [bilingual operations](hall/operations-v0.8.0-2026-12-02.md), [0.8.0 notes](releases/v0.8.0.md) and [exact execution record](hall/verification/completion-v0.8.0-2026-12-02.json). Android 0.5.0 / code 5; older rounds below retain their own identities. Phone/deployment acceptance remains deferred.
+## Read by role
 
-Previous implementation: [OPT-14–31 completion batch](hall/completion-round-2026-12-02.md), [bilingual operations/capture guide](hall/completion-operations-2026-12-02.md), [0.7.0 notes](releases/v0.7.0.md). Device/deployment acceptance remains deferred.
-
-Historical implementation and execution: the [OPT-01–13 batch](hall/optimization-round-2026-12-02.md) and [12-01 execution record](hall/development-round-2026-12-01.md) retain their identities. Actual acceptance status is in the [delivery ledger](hall/delivery-ledger.md).
-
-Previous review: [system review after v0.7.0](hall/post-release-review-v0.7.0-2026-12-02.md), covering 13 requirements / 52 rules, independent challenges and follow-ups continuing at OPT-32. The remaining 77 requirements / 308 rules have not received the same-depth review at that snapshot. The [previous review](hall/post-release-review-2026-12-02.md) and [original optimization review](hall/optimization-review-2026-12-02.md) retain their older scopes; the current candidate remains unaccepted.
-
-[简体中文](README.zh-CN.md) · [Project home](../README.md) · [Release notes](releases/v0.8.0.md)
-
-This documentation describes the unified Android game hall and its native content-production pipeline. Player behavior, development setup, deployment, design and actual verification have separate entry points.
-
-| Reader | Read first | Continue with |
-|---|---|---|
-| Player or reviewer | [Player guide](hall/README.md) | [Screenshots and gameplay](media/README.md), [known limits](hall/implementation-status.md) |
-| Android/native developer | [Development](development.md) | [Runtime constraints](engineering/03-runtime-integration.md), [architecture](engineering/01-architecture.md) |
-| Service developer | [Development](development.md) | [API contracts](engineering/contracts/README.md), [service architecture](engineering/06-services-api.md) |
-| Operator/release maintainer | [Deployment](deployment.md) | [v0.8.0 notes](releases/v0.8.0.md), [release process](releases/README.md) |
-| Product/design | [Product baseline](product/README.md) | [Detailed requirements](product/产品需求细则.md), [finalized design](design/obsidian-portrait/README.md) |
-| Tester | [Device procedure](hall/device-validation.md) | [Requirement map](hall/requirement-coverage.md), [current host verification](hall/verification/development-2026-12-01.json), [historical device results](hall/session-recovery-round-2026-11-07.md) |
+| Reader | Start here | Continue with |
+| --- | --- | --- |
+| Player / reviewer | [Player guide](hall/README.md) | [Media](media/README.md), [known limits/evidence](hall/implementation-status.md), [storage](hall/storage.md) |
+| Android / native developer | [Development](development.md) | [Client](engineering/02-android-client.md), [runtime ABI/IPC](engineering/03-runtime-integration.md), [transfer/install/save](engineering/04-transfer-install-save.md) |
+| Service developer | [Development](development.md) | [Service architecture](engineering/06-services-api.md), [executable contracts](engineering/contracts/README.md), [current migration](hall/operations-v0.10.0-2026-12-03.md) |
+| Operator / release maintainer | [Deployment](deployment.md) | [Release procedure/history](releases/README.md), [v0.10.0 notes](releases/v0.10.0.md), [signer read-policy migration](hall/operations-v0.9.1-2026-12-03.md) |
+| Product / design | [Product baseline](product/README.md) | [90 requirements / 360 rules](product/产品需求细则.md), [interaction acceptance](product/页面与交互验收规格.md), [finalized Obsidian design](design/obsidian-portrait/README.md) |
+| Tester | [Physical-device procedure](hall/device-validation.md) | [Current host/candidate record](hall/verification/completion-v0.10.0-2026-12-03.json), [delivery ledger](hall/delivery-ledger.md), [historical phone results](hall/session-recovery-round-2026-11-07.md) |
 | Standalone port author | [Desktop installation](../packaging/INSTALL.md) | [Original engine architecture](ARCHITECTURE.md), [porter development](DEVELOPMENT_GUIDE.md) |
 
-English and Chinese operating guides describe the same implementation. Normative product/design/engineering documents are currently primarily Chinese. Dates and human-facing execution records use Asia/Taipei; JSON timestamps explicitly marked UTC remain UTC.
-
-The source tree is authoritative for implementation. Specifications define required behavior; execution records identify what was actually tested. A design screenshot, source map, first game frame or software release does not establish complete gameplay acceptance.
+The operating guides are available in English and Chinese. Normative product/design/engineering documents are primarily Chinese. Human-facing dates use Asia/Taipei; JSON timestamps explicitly marked UTC retain UTC. The App UI currently uses Simplified Chinese.
 
 ## Document families
 
-- `hall/`: player behavior, measured storage, acceptance procedure and immutable historical execution records.
-- `development*.md`: reproducible native Windows setup, actual commands, source layout and extension rules.
-- `deployment*.md`: production providers, configuration, content/signing pipeline and operational duties.
-- `media/`: reviewed real-device and staff-site captures, with per-file provenance.
-- `releases/`: bilingual version notes and automated publication procedure.
-- `product/`: stable requirement identities, detailed rules, acceptance cases and offline handbook.
-- `engineering/`: implementation constraints, schemas, OpenAPI, state machines and ADRs.
-- `design/obsidian-portrait/`: accepted dark portrait design and prototype, clearly identified as design material.
+| Location | Content |
+| --- | --- |
+| `hall/` | Player operations, implementation maps, storage, acceptance procedures and source-bound execution/review records |
+| `development*.md` | Native Windows setup, build/content commands, checks and game integration |
+| `deployment*.md` | Production providers, authorization, isolated signing, content delivery and operations |
+| `media/` | Reviewed physical phone and separately identified staff-site captures; each artifact has provenance |
+| `releases/` | Version notes, immutable public receipts and automated publication procedure |
+| `product/` | Stable requirements, detailed rules, acceptance cases and generated offline handbooks |
+| `engineering/` | Architecture, machine contracts, state/recovery rules and accepted ADRs |
+| `design/obsidian-portrait/` | Selected dark portrait design, screens, components and prototype; design material is not runtime evidence |
 
-[English project README](../README.md) · [中文项目说明](../README.zh-CN.md)
+## Historical versions and reviews
 
+| Snapshot | Preserved record |
+| --- | --- |
+| v0.9.1 signer declaration read-policy fix | [Notes](releases/v0.9.1.md) · [Execution](hall/verification/completion-v0.9.1-2026-12-03.json) |
+| v0.9.0 / Android 0.6.0, OPT-57–91 | [Implementation](hall/completion-v0.9.0-2026-12-02.md) · [Execution](hall/verification/completion-v0.9.0-2026-12-02.json) |
+| v0.8.0 / Android 0.5.0, OPT-32–56 | [Implementation](hall/completion-v0.8.0-2026-12-02.md) · [Execution](hall/verification/completion-v0.8.0-2026-12-02.json) |
+| Earlier releases | [Complete release index](releases/README.md) |
+| Review underlying OPT-92–109 | [Post-v0.9.1 source review](hall/post-release-review-v0.9.1-2026-12-03.md); its 18 follow-ups are implemented in the current completion map |
+| 2026-11-07 phone snapshots | [Recovery round](hall/session-recovery-round-2026-11-07.md) · [Media identities](media/README.md) |
 
-[v0.8.0 formal publication / 正式发行](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0) · [Independent public read-back / 独立公开回验](hall/verification/release-v0.8.0.json). All platform workflows passed; actual Android phone/deployment gates remain deferred.
+The source defines implementation, specifications define requirements, and execution records define what was tested. A design, first frame or source/tool release does not establish sustained gameplay or production acceptance.

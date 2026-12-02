@@ -1,11 +1,10 @@
 # NsA · 产品与技术开发基线 v2.0
 
-2026-12-03 实施约束：[ADR 0017](../engineering/decisions/0017-staged-uploads-and-paused-runtime-settings.md) 补齐 OPT-92～109：S17 竖屏运行中设置与原会话返回、任务/通知真实阶段、旧版本清理确认、反馈草稿修订、逐输入模式证据、能力探测重评与独立本机缓存观测。沿用 Obsidian 定稿、32 页及所有需求/规则编号。Android 0.7.0/code 7，HTTP 扩展 1.6.0（59 操作/52 路径），Room 4 / 投影 4 / ABI 1 不变。源码和主机检查不提升暂缓的真机/部署验收。
+[项目与当前使用](../../README.zh-CN.md) · [完整文档](../README.zh-CN.md) · [技术约束](../engineering/README.md)
 
-2026-12-02 实施补充：[35 项补全](../hall/completion-v0.9.0-2026-12-02.zh-CN.md)与 [ADR 0016](../engineering/decisions/0016-launch-maintenance-and-publishing-boundaries.md)细化 S02/S04/S07/S08/S14/S17/S20/S21/S25/S26/S30 的搜索、通知、当前/目标版本、实际阶段、清理披露、能力、反馈与恢复行为。原 90 项/360 条规则、32 页和验收身份不变；设计和代码均不等于新候选真机验收。
-2026-12-02 最新实施约束：[ADR 0015](../engineering/decisions/0015-recovery-approval-and-evidence-consistency.md)、[OPT-32～56 完整补全](../hall/completion-v0.8.0-2026-12-02.zh-CN.md)、[操作迁移手册](../hall/operations-v0.8.0-2026-12-02.md)。Android 0.5.0 / code 5、Room 4、服务投影 3、扩展 1.4.0。以下旧轮次保留原身份；代码与电脑检查不提升用户暂缓的真机/部署验收。
+此目录保存产品基线 **v2.0**：90 项需求、360 条细则、32 页，以及原工作项/验收身份。基线编号不随程序版本变化。当前源码/桌面正式版为 **v0.10.0**，Android **0.7.0/code 7**；[18 项实施补全](../hall/completion-v0.10.0-2026-12-03.zh-CN.md)、[ADR 0017](../engineering/decisions/0017-staged-uploads-and-paused-runtime-settings.md)及[执行记录](../hall/verification/completion-v0.10.0-2026-12-03.json)描述本轮实际实现。
 
-当前实现和验收状态以[2026-12-02 完整批次](../hall/optimization-round-2026-12-02.zh-CN.md)与[交付账本](../hall/delivery-ledger.md)为准。[后续系统复查](../hall/post-release-review-2026-12-02.zh-CN.md)另列 18 项工作，不改需求或验收状态。用户明确暂缓真机和实际部署；以下 2026-11 的基线与核对记录保留其原始时点。
+设计仍使用选定的 **D · 曜黑极简**：非游戏竖屏，运行边界横屏；S17 运行中设置以竖屏打开并保留原暂停会话。实现和电脑检查不代替完整 G0、真机性能或生产部署。用户继续暂缓真机/实际部署，[交付账本](../hall/delivery-ledger.md)及三份逐规则验收保持原状态；历史报告不改写成新候选证据。
 
 2026-11-06 · 用户目标：**安装一个 App，在游戏列表找到目标，下载后在同一个 App 内真实游玩。**
 
@@ -27,10 +26,10 @@
 | [技术方案总纲](技术方案与接口约定.md) | 选型、约束和完整技术章节导航 | 技术负责人/新加入研发 |
 | [完整技术开发文档](../engineering/README.md) | 8 章：架构、客户端、原生、传输安装存档、数据、服务、发行运维、质量治理 | 各研发与发布负责人 |
 | [开发计划与验收矩阵](开发计划与验收矩阵.md) | 24 工作项、依赖、G0～G4、58 原案例和新增契约/故障案例 | 研发/测试/项目负责人 |
-| [机器契约](../engineering/contracts/README.md) | 11 JSON Schema、40 路径/43 HTTP 操作、4 状态机、50 错误码、C ABI 与示例 | Android/原生/后端/工具 |
+| [机器契约](../engineering/contracts/README.md) | 基线 40 路径/43 操作，当前合并 52 路径/59 操作；Schema、状态机、错误目录、C ABI 与示例 | Android/原生/后端/工具 |
 | [设计定稿](../design/obsidian-portrait/README.md) | 32 页、73 典型状态、26 组件、规范截图、关键视觉和可点击原型 | 设计/客户端/验收 |
 | [需求追踪数据](data/requirements.json) / [工程默认值](data/defaults.json) | 稳定编号、360 子规则、页面/工作/案例关联和可执行参数 | 工具/研发/测试 |
-| [校验记录](../engineering/data/baseline-review.json) | 本轮文档契约验证结果，不能代替产品实机验收 | 审阅者 |
+| [校验记录](../engineering/data/baseline-review.json) | 基线制定时的文档契约记录，不能代替当前执行或产品实机验收 | 审阅者 |
 
 90 项中 85 项 P0、5 项 P1；P1 未默认进入首版。原有编号保持，补充交互 INT 和契约案例 CON 不重编号、不冒充已测。每次变更同步产品/契约/页面/验收，工程选型和默认值走 ADR/CR。
 

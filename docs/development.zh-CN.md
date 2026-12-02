@@ -1,12 +1,10 @@
 # 开发与本地复现手册
 
-[0.8.0 current changes / 当前约束](hall/operations-v0.8.0-2026-12-02.md): coordinated API/worker/signer upgrade, exact approval, fresh restoration evidence, explicit version/save recovery, consent generations and frozen performance inputs. Android 0.5.0 / code 5, Room 4, projections 3, extensions 1.4.0; actual phone/deployment remains user-deferred.
-
-[最新开发约束：两原创模块、Room 4、服务端投影迁移、流式索引及依赖锁](hall/optimization-round-2026-12-02.zh-CN.md).
-
-当前 Android 构建变体、原生身份、依赖锁和验证约束见[2026-12-01 完整批次](hall/development-round-2026-12-01.zh-CN.md)。
-
 [English](development.md) · [项目首页](../README.zh-CN.md) · [部署](deployment.zh-CN.md) · [技术基线](engineering/README.md)
+
+当前源码/桌面正式版 **v0.10.0**；Android **0.7.0/code 7**，Room 4、服务投影 4、HTTP 扩展 1.6.0（59 操作/52 路径）、运行 ABI 1。优先遵守 [ADR 0017](engineering/decisions/0017-staged-uploads-and-paused-runtime-settings.md)与[当前中英使用/迁移](hall/operations-v0.10.0-2026-12-03.md)，历史增量由对应 ADR 保留。
+
+[实际执行记录](hall/verification/completion-v0.10.0-2026-12-03.json)登记服务 202、JVM 68、核心 149、契约 8 组及两份私有候选；源码/工具发行已完成。真机、新媒体和生产部署仍由用户暂缓。下面命令用于后续显式执行开发流程，本轮文档核对未运行手机操作。
 
 ## 工程结构与前置条件
 
@@ -126,7 +124,7 @@ tools/hall/gradle-8.13/bin/gradle.bat -p android --continue assembleDebug assemb
 services/.venv/Scripts/python.exe devtools/hall_verify_apk.py
 ```
 
-正常退出游戏后再覆盖安装和执行测试，不为通过而清数据或卸载。先保留备份和准确 APK 摘要。Android 回归使用独立临时根，与真实玩家隔离；安装匹配的测试 APK 后执行 `adb shell am instrument -w -r org.nsa.hall.debug.test/androidx.test.runner.AndroidJUnitRunner`，核对实际数量与失败。当前源码包含 22 项。
+正常退出游戏后再覆盖安装和执行测试，不为通过而清数据或卸载。先保留备份和准确 APK 摘要。Android 回归使用独立临时根，与真实玩家隔离；安装匹配的测试 APK 后执行 `adb shell am instrument -w -r org.nsa.hall.debug.test/androidx.test.runner.AndroidJUnitRunner`，核对实际数量与失败。当前候选仪器测试仅编译；2026-11-07 的 22 项通过记录只对应当时安装包，不能充当当前用例数或新包验收。
 
 `devtools/hall_smoke.py all` 会执行真实界面/下载/操作/保存/重读，仅删除重装 2048 演示资源并检查存档保留；前台被其他 App 占用就停止。不得与另一真机项目抢用设备。其余恢复、性能和故障范围按[验证矩阵](hall/device-validation.md)执行。
 

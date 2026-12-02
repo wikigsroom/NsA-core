@@ -1,145 +1,134 @@
 # NsA player and operating guide
 
-Published source/desktop companion **[v0.10.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.10.0)**, tag `858c7aa`: all required Windows/macOS/Linux release checks and the Android source workflow succeeded. Four public assets were independently downloaded and verified, including exact hashes/CRC/VERSION/dependencies/SBOM and **752 tagged documents/media per archive**. [Readback](verification/release-v0.10.0.json) · [18-item completion](completion-v0.10.0-2026-12-03.md). Android 0.7.0/code 7 candidates remain private at source `912ae84`; phone/deployment acceptance remains user-deferred.
+[简体中文](README.zh-CN.md) · [Project](../../README.md) · [Documentation](../README.md) · [Screenshots and recordings](../media/README.md)
 
-Current implementation batch: **all 18 OPT-92–109 source follow-ups**, Android **0.7.0/code 7**, HTTP extensions **1.6.0**. [Implementation](completion-v0.10.0-2026-12-03.md) · [Bilingual player/migration guide](operations-v0.10.0-2026-12-03.md) · [Actual checks and candidate identities](verification/completion-v0.10.0-2026-12-03.json). Host checks passed: **202 service, 68 JVM, 149 core cases (five local POSIX skips assigned to required Linux CI), eight contract groups and nine native syntax entries**; lint zero errors/29 warnings, instrumentation compiled only. Both private Android 0.7.0/code 7 candidates were freshly compiled and fully verified at `912ae84`, including actual optional ELF exports; all 145 legacy native sources were recompiled. Source/tool publication uses the required Windows/macOS/Linux release workflow and uploaded-byte readback. Device acceptance and deployment remain user-deferred. Prior release/test/media paragraphs below retain their historical scope.
+The player path is **install → discover → download → prepare → play → save → return**, in one Android App. The operator supplies the catalogue, precompiled supported runtimes and reviewed content. The current App UI uses Simplified Chinese; visible labels are included below.
 
-Previous formal source/desktop companion **v0.9.1** is published with four independently verified assets and 668 exact tagged docs/media per archive. [Release](https://github.com/wikigsroom/NsA-core/releases/tag/v0.9.1) · [Read-back / 回验](verification/release-v0.9.1.json) · [RLS migration / 权限迁移](operations-v0.9.1-2026-12-03.md). Android 0.6.0/code 6 candidates retain source 89ea2af; phone/deployment acceptance remains deferred.
+## Version and orientation
 
-Latest systematic review: [中文](post-release-review-v0.9.1-2026-12-03.zh-CN.md) · [English](post-release-review-v0.9.1-2026-12-03.md) · [Records](reviews/2026-12-03-post-v0.9.1/README.md).
+This guide describes **Android 0.7.0/code 7**, source `912ae84`. Both candidates are private and physically unaccepted for this version. The public [v0.10.0 release](https://github.com/wikigsroom/NsA-core/releases/tag/v0.10.0) contains source and Windows/macOS desktop authoring tools. Public catalogue deployment and the public Android package remain deferred. [Actual execution record](verification/completion-v0.10.0-2026-12-03.json).
 
-Previous batch implemented all 35 OPT-57–91 follow-ups: Android 0.6.0/code 6, projection 4, HTTP extensions 1.5.0, Room 4 and ABI 1. [Implementation / 实施对照](completion-v0.9.0-2026-12-02.md) · [Operations / 中英操作](operations-v0.9.0-2026-12-02.md) · [Verification / 实际记录](verification/completion-v0.9.0-2026-12-02.json). Phone/deployment acceptance remains user-deferred; older release and media identities below remain historical.
+Discovery, My Games, Downloads and Settings are portrait root tabs in the dark Obsidian interface. Details, management, saves and help use back navigation. Tapping a cover opens details. The actual game becomes landscape only after window takeover. Failure, cancellation and normal exit restore the portrait source flow. The controls/sound page opened from a paused game is portrait while preserving that same paused game session.
 
-Previous Android **0.5.0 / code 5**: [25-item implementation](completion-v0.8.0-2026-12-02.md), [complete operations/migration](operations-v0.8.0-2026-12-02.md), [execution record](verification/completion-v0.8.0-2026-12-02.json). Management offers explicit version/save recovery; details expand redacted evidence, updates label historical targets, and initially disabled observations cancel registered calls on withdrawal. The 0.4.0, release and phone records below retain their historical scopes.
+![Historical actual portrait library, 2026-11-07](../media/session-library.png)
 
-[v0.8.0 source/companion release / 源码与配套工具正式版](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0) · [Public read-back / 公开回验](verification/release-v0.8.0.json): four assets verified; both archives match 561 tagged documentation/media files. Android phone/deployment acceptance remains user-deferred.
+All screenshots/GIFs in this guide are historical physical captures with [per-file APK/date provenance](../media/README.md), not current-candidate visual acceptance.
 
+## First opening, discovery and compatibility
 
-[Previous source 0.4.0 / code 4: health/rollback, exact compatibility, isolated signing, offline notices and operations](completion-round-2026-12-02.md). [Concrete operator/capture commands](completion-operations-2026-12-02.md). [Previous 0.3.0 batch](optimization-round-2026-12-02.md) retains its historical scope.
+Complete welcome. The App stores local preferences and creates installation credentials for the configured catalogue; a player password is not required. Network failure retains available library/cache data. Cached search results show source, count and update time rather than pretending to be a new server response.
 
-The user deferred new-device acceptance and actual deployment; existing media identifies its historical APK.
+In **发现游戏 / Discovery**, browse, search names/aliases, choose a genre and load more. Search matching normalizes case, width and surrounding whitespace. Accumulated pages render lazily. **当前设备可玩 / Playable on this device** is the default compatibility filter; **实验游戏 / Experimental games** is an explicit invited view. **已安装 / Installed** filters fetched entries by local installation. My Games also searches local installs, pending tasks and favorites. A filtered page is not an inventory of every supported game.
 
-The [post-v0.7.0 system review](post-release-review-v0.7.0-2026-12-02.md) follows 13 requirements / 52 rules with independent challenges and follow-ups continuing at OPT-32. The remaining 77 requirements / 308 rules have not received the same-depth review. The [previous report](post-release-review-2026-12-02.md) retains its source scope.
+Open details to inspect language, limitations, version, download/expansion/space, controls and compatibility evidence. Declared input modes and modes actually tested on the exact combination are separate. Legacy passing input evidence does not verify every control mode. Games without declared touch controls warn that another input device is needed. A missing compiled module leads to an App update requirement before the large download.
 
-[简体中文](README.zh-CN.md) · [Project README](../../README.md) · [All documentation](../README.md) · [Actual media](../media/README.md)
-
-NsA's intended flow is **install → find → download → prepare → play → save → return** in one Android app. This guide describes implemented behavior. A catalogue operator prepares supported content and a matching app beforehand. [v0.8.0](https://github.com/wikigsroom/NsA-core/releases/tag/v0.8.0) covers source and Windows/macOS companion authoring tools; formal assets pass the unified CI build and read-back process before publication. The local two-game APK and a hosted public catalogue are not included.
-
-## Orientation and navigation
-
-The finalized Obsidian interface is dark and portrait. Discovery, Library, Downloads and Settings are the four root tabs. Game details, management, saves and help are secondary pages with Back navigation. Opening a cover does not start the game. Only the actual game activity enters landscape. Cancellation, failed launch and normal exit return to the source portrait flow, preserving navigation context where available.
-
-![Actual portrait library](../media/session-library.png)
-
-The current app UI is Simplified Chinese. Names below include the visible Chinese labels where useful.
-
-## First opening and game discovery
-
-Complete the welcome page. The app records local preferences and creates installation credentials for the configured catalogue. These are installation credentials, not a required player password. Network failures retain the local library and available catalogue cache; cache presence, count and age are shown separately from current server results.
-
-In **发现游戏 / Discovery**, browse recommendations or search by name. Genre and pagination operate on the catalogue. The default compatibility filter is **当前设备可玩 / Playable on this device**. **实验游戏 / Experimental games** is an explicit invited test view; **已安装 / Installed** filters fetched entries by local installation. A title absent from one filtered page is not a universal compatibility decision.
-
-The detail page shows title, description, language, controls, download/expanded size, version, compatibility and the main action. A missing compiled runtime leads to an App update requirement before a large resource download. Experimental access requires server authorization plus explicit consent for that download.
+Tap the compatibility badge to inspect the evidence date, duration, scene and input/save-reload scope. Device probes run asynchronously; completing a probe invalidates stale compatibility summaries and refreshes results. Empty/invalid evaluations are rejected. Current known blocking prevents launch even when historical evidence passed.
 
 ## Download and preparation
 
-1. Tap **下载游戏** and read the confirmation: actual archive size, additional preparation space and compatibility.
-2. Confirm experimental access when applicable. Mobile/metered data requires the relevant separate approval under the default Wi-Fi preference.
-3. Confirm the task. It remains in Downloads even after changing pages or recreating the Activity.
-4. Follow its real state. The client preserves user intent independently from temporary network or runtime conditions.
-5. After verification and preparation, the detail/library action becomes Play/Continue. Download completion alone is not installation activation.
+1. Tap **下载游戏 / Download** and read the space, compatibility and control requirements.
+2. Confirm experiment access when applicable. Under the Wi-Fi default, a metered/mobile transfer requires approval for that task.
+3. Confirm once. Reentering the same target focuses the persisted task without duplicating it or resuming a manual pause.
+4. Follow the actual phase. Leaving the page does not discard the task.
+5. After full validation and activation, continue from the library/detail page. Downloaded bytes reaching 100% only complete the transfer phase.
 
-| Displayed state | Meaning and available response |
-|---|---|
-| Queued | Another task or game owns the active operation; retain the task |
-| Downloading | Actual bytes arrive; speed and ETA use observed three-second windows |
-| Paused by user | Wait for explicit resume, including after network recovery |
-| Waiting for conditions | Restore network/consent/space conditions, then follow the offered action |
-| Verifying | Check blocks, archive and signed indexes |
-| Preparing | Extract and verify into a staging directory, then journal activation |
-| Ready | The matching installed release is activated; launch is a separate action |
-| Failed | Keep the reported error; fix the condition and explicitly retry |
-| Cancelled | Incomplete transfer material is cleaned after cancellation acknowledgement |
+| Phase | Behavior |
+| --- | --- |
+| Queued / downloading | Pause is available; verified progress is retained |
+| User-paused | Waits for explicit resume, including after network recovery |
+| Waiting / system-paused | Shows the actual blocker or manual-continue instruction |
+| Verifying | Checks blocks/archive/indexes; no fabricated completion percentage or pause action |
+| Installing | Extracts, checks files and commits activation with recovery journals |
+| Completed | The matching version is prepared; launching is a separate action |
+| Failed | Retains the error and verified progress for deliberate retry |
+| Cancelling / cancelled | Confirms cancellation and cleans incomplete materials while keeping existing installs/saves |
 
-The client verifies 8 MiB checkpoints, `Content-Range`, ETag, block hashes and the final archive digest. Expired URLs are renewed for the same immutable object. ZIP64 preparation rejects unsafe paths, links, special files, duplicates/collisions, unexpected entries and size/hash mismatch. The operation lock serializes install/save/session changes. A live game defers resource preparation at a checkpoint.
+Cancellation remains explicit during verification/installation. UI, version facts and notifications share phase/action rules. App/system/channel permission governs reminders; denied notifications do not hide in-App task status. Separate completion/failure reminders can remain after the scheduler removes its progress notification. They open the task, not an automatic game launch.
 
-Pause retains verified progress. Cancel asks for confirmation and removes incomplete transfer data after cleanup; it does not remove an installed game or saved progress. Task history remains visible. A failed grant/policy decision is not bypassed by retrying arbitrary URLs.
+Transfers validate 8 MiB checkpoints, `Content-Range`, ETag, chunk hashes and the final archive. Scoped URLs renew only for the same identity. ZIP64 validation rejects unsafe paths, links, special files, duplicate/colliding entries, extras and size/hash mismatch. Remaining space includes archive/expansion, work/reserve, indexes and metadata, with fresh checks during preparation. A live game defers content preparation at a checkpoint.
 
-## Starting and controlling a game
+## Play, pause and controls
 
-Tap **继续游戏 / Continue** only after resources are ready. Preflight checks policy, real installed files, matching native slot and remaining space. The main process creates an authenticated session, then a fresh `:game` process loads only the selected native game library. Game code runs locally on the phone.
+Installed primary actions reflect actual conditions: block recovery, App update for a missing module, resource repair or **继续游戏 / Continue**. Launch preflight checks policy, real installed files, trusted runtime identity, capability and saves. A fresh `:game` process holds the selected session/data lease and executes locally.
 
-![Actual BotW gameplay](../media/botw-gameplay.png)
+![Historical real BotW touch movement, 2026-11-07](../media/botw-input.gif)
 
-![Actual BotW input excerpt](../media/botw-input.gif)
+[BotW MP4](../media/botw-input.mp4) · [Original 2048 gameplay](../media/session-play.gif) · [Evidence and limits](session-recovery-round-2026-11-07.md). BotW remains experimental; short historical measurements of approximately 7–13 FPS do not establish sustained playability. Clips are silent.
 
-The current BotW integration exposes an on-screen controller; compatible physical controls depend on the title/profile. Game-specific language and settings are independent. The original 2048 demo also accepts directional inputs. A published catalogue cannot inject an arbitrary new native library: the required slot must already be in the APK.
-
-Backgrounding, audio-focus loss or an output change pauses the runtime. Return to the app and explicitly continue when offered. Activity recreation and a new game session are different operations; recreation must retain ownership and must not start a duplicate game.
-
-## Saving, exiting and reopening
-
-Use the game's save operation. A visible “saving” message or changed frame is not sufficient proof of a completed save. The runtime reports actual committed progress and the app retains the per-game save/index state.
-
-Press Android Back to open the native pause menu, select **返回游戏大厅**, then confirm **退出游戏**. Choose **继续游戏** in the confirmation to cancel and resume the same process. Normal exit ends the game process and restores the portrait detail page. Reopening uses a new game PID and reads committed bytes.
-
-If the process cannot finish, the app can offer an explicit force-exit action with a second confirmation. **结束游戏进程** opens the confirmation; **结束进程** submits it. Forced exit may discard unsaved game progress. It cannot generate a successful save event.
-
-If the hall is reconstructed while a game still owns the save lease, it must protect that data and authenticate reconnect to the existing session/generation/nonce. If the exclusive lease proves the old game is gone, reconciliation closes abandoned rows conservatively and removes their matching contexts. Unknown ownership remains protected. The isolated regression cases pass; controlled physical main-process-loss recovery is still an open acceptance case on the current phone.
-
-## Library, resources and updates
+Press Android Back for the common pause menu:
 
 | Action | Effect |
-|---|---|
-| Continue | Launch the activated release after preflight |
-| Check/repair resources | Compare actual files to the signed index; redownload matching resources when required |
-| Clear game cache | Remove rebuildable graphics/runtime cache; keep game resources and committed saves |
-| Reset game settings | Reset only that game's settings after confirmation |
-| Remove resources | Remove that installation; preserve saves by default |
-| Delete saves/backups | Separate explicit destructive action; export important progress first |
-| Update game content | Prepare a new immutable release, check save compatibility and retain the required previous installation |
-| Update App | Verify package, digest, increasing version and installed signing certificate before system confirmation |
-| Select older version/save | Explicitly choose an older locally healthy installation and compatible progress or a verified matching backup; protect current committed saves before switching |
+| --- | --- |
+| **继续游戏 / Continue** | Explicitly resumes the current game when audio/lifecycle conditions allow |
+| **控制与声音 / Controls and sound** | Opens portrait S17; the same game process/session stays paused |
+| **返回游戏大厅 / Return to hall** | Opens exit confirmation; it does not fabricate a save |
 
-A first frame does not mark an installation healthy. Rollback requires a previously healthy, compatible version. App updates back up installed-game saves before handing the APK to the system installer; backup failure prevents the hand-off. Android uninstall/clear-data can delete all private progress, so they are not routine troubleshooting steps.
+S17 shows only controls actually declared by the module: live audio and, where supported, touch pad, haptics and performance overlay. **应用并返回游戏 / Apply and return** waits for native acknowledgement, persists settings and returns to the same session. **取消调整并返回原会话 / Cancel** restores entry settings. Timeout/rejection retains the paused game/page. Navigating elsewhere cancels adjustments and leaves the session paused. An older undeclaring module offers return only; next-launch settings stay in management.
 
-## Exporting and importing saves
+Backgrounding, audio-focus loss or output changes pause the runtime. Source changes/selected-controller detach reset held input state; actual hardware behavior still needs the scoped device tests. Recreating the hall is not a new game session. Unknown ownership keeps resources/saves protected; a verified live lease permits authenticated reconnect, and a released lease permits conservative stopped-session reconciliation.
 
-Exports use Android's document picker and a versioned ZIP manifest containing per-file hashes. The app fixes the export snapshot before choosing its destination. Keep external backups in a location under your control.
+## Save, exit and reopen
 
-Imports validate the game, local player, save compatibility group, paths, file counts, size and every digest. A draft stays bound to its original game/operation. Before confirmation it can be cancelled. After confirmation the swap is protected against cancellation, repeated confirmation and outside dismissal; current progress is backed up before replacement. A persisted journal reconciles interrupted exchanges. Import completion does not auto-start a game.
+Save through the game's own operation. Only actual committed save events/bytes support a save result. Select Return to hall, then confirm **退出游戏 / Exit**. Choosing Continue cancels exit. Normal exit releases the game process and restores portrait; reopening starts a fresh process and reads committed progress.
 
-Save paths are separate:
+If exit stalls, wait or explicitly confirm force termination. It may lose unsaved progress and never creates a save-success event. Controlled live-main-loss recovery, full G0 and fault/performance coverage remain deferred for current candidates.
+
+## Manage content, versions and local cache
+
+| Operation | Scope |
+| --- | --- |
+| Check/repair | Rechecks real resources against signed metadata; redownload matching content if needed |
+| Clear cache | Removes rebuildable graphics/runtime cache and its stale observation; preserves resources/saves |
+| Reset settings | Separate confirmation for this game's next-launch preferences |
+| Remove resources | Previews the scope and keeps saves/backups by default |
+| Delete saves/backups | Separate destructive choice; export important progress first |
+| Update content | Prepares a new immutable release with compatibility/backup and retained-version safeguards |
+| Select older version/save | Chooses a locally confirmed healthy compatible install and progress/verified backup; protects current progress before switching |
+| Collect old versions | Previews version IDs, bytes/files and lost rollback choices; confirms a fresh reference/fingerprint check before deletion |
+| Update App | Checks package, hash, increasing version and signing continuity, backs up saves, then asks the Android installer |
+
+A first frame does not mark an install healthy. Collection preserves the active validated healthy install, the required rollback and save/backup origins; unreadable references or changed scope stop deletion. Cleanup receipts report actual deleted/residual logical bytes, unknowns/partial failures and separately remeasured free space. They do not promise physical disk gains.
+
+Graphics preparation distinguishes packaged resources from rebuildable local pipeline cache. Cache state/bytes describe actual observation: pending, created, reused, rebuilt, disabled, not required or unavailable. They are not FPS/hit-ratio/preparation percentages. Content/module/GPU/driver/OS changes produce a new binding. Signed resources and unrecognized legacy files are not silently deleted as cache.
+
+## Export/import saves
+
+Export fixes a versioned ZIP snapshot with hashes before opening the Android document picker. Import validates game/player/compatibility group, paths, counts, bytes and digests. The draft remains bound to its game/operation. Cancel is available before confirmation; after confirmation the swap blocks duplicate/cancel/outside-dismissal until it completes or recovers. Current progress is backed up before replacement. Import completion does not automatically launch a game.
+
+Unsupported backup schemas explain update/reselection while preserving original progress. **重新选择备份 / Reselect backup** starts a fresh picker identity, so stale callbacks cannot replace the new choice. Incompatible rollback needs an explicitly selected matching backup; newer progress is not merged into an older snapshot.
 
 ```text
 files/content/<game>/versions/<release>/      installed resources
-files/players/local/saves/<game>/committed/   actual committed progress
-files/players/local/backups/<game>/          in-app backups
+files/players/local/saves/<game>/committed/   actual committed saves
+files/players/local/backups/<game>/          in-App backups
 files/players/local/settings/<game>/         independent settings
+files/runtime-cache/<game>/<binding>/        rebuildable local graphics cache
 files/transfers/<task>/                      incomplete downloads
-files/sessions/<session>/                   bounded runtime diagnostics
+files/sessions/<session>/                    bounded runtime diagnostics
 ```
 
-## Settings, storage and feedback
+## Preferences, feedback and privacy
 
-Settings includes network preference, notifications, player display preferences, reduced motion, device support, storage, help, privacy, update and about pages. Reduced motion changes the actual animation scale. Cache, resources, settings and save deletion have separate controls.
+Settings includes network/notifications, local player preferences, reduced motion, device capability, storage, help, privacy, updates and About. Reducing motion changes the actual animation scale. Cache/resources/settings/saves remain distinct scopes.
 
-Additional preparation space is the remaining archive plus remaining expanded content, working space and `max(2 GiB, ceil(expanded × 5%))` reserve. Updates also retain the previous version and required save backup. BotW's measured initial additional requirement is approximately 30.592 GiB; this is independent of APK size. See [storage](storage.md).
+Feedback accepts **10–2000 Unicode code points** after trimming; contact is optional and bounded. Encrypted local drafts bind service/game, page owner and revision. Leave/back/privacy/notification navigation offers save-and-leave, stay, or discard only when allowed. Submission freezes editing. Late writers cannot resurrect an acknowledged draft; late receipts preserve newer text and do not force a departed page to navigate back.
 
-Feedback accepts 10–2000 characters. Diagnostics are explicitly selected for each submission, filtered and capped at 10 MiB. Normal feedback does not attach personal saves, game content or credentials. Uploaded diagnostics have a 30-day retention policy. Local session logs are bounded; Android scheduling opportunities determine maintenance timing.
+An uncertain retry reuses the exact body, idempotency key and diagnostic reference. The safe retry window stops after 23 hours; an explicit new submission warns of possible duplication. Optional diagnostic attachments require preview/consent per submission, are filtered to at most 10 MiB and have a 30-day server retention policy. They exclude saves, game files, keys and credentials. Optional usage statistics are independently off by default; withdrawal cancels registered uploads and clears the queue.
 
-## Local connection and common failures
+## Connection and common failures
 
-The developer build connects to `https://localhost:8443` over USB reverse. The local CA is debug-only. Keep the API, worker and USB available for catalogue/download operations. A prepared installation may use its signed offline policy, but known blocking policy and save/runtime protection still apply. Production operators supply a real HTTPS origin and signing trust.
+Local debug builds connect to `https://localhost:8443` using USB reverse and a debug-only CA. Keep API/worker/USB available for local catalogue/download operations. Production requires a real HTTPS origin and matching trust. Prepared content may run under its signed offline policy; known blocks and save/runtime protection still apply.
 
 | Problem | Response |
-|---|---|
-| Connection unavailable | Check USB authorization/reverse, matching CA and API/worker; preserve existing installation data |
-| Invitation expired/consumed | Developer regenerates only provisioning, rebuilds and overlays without resetting runtime/content identities |
-| Missing slot/profile | Install an operator-prepared APK with the matching compiled slot |
-| Resource/hash failure | Preserve the reported release/error, check space and repair or redownload |
-| Ownership uncertain | Keep data protected; retry or explicitly confirm termination when offered |
-| Different update certificate | Obtain the correctly signed app; do not uninstall merely to bypass the check |
-| Low speed or black scene | Treat as experimental; report exact build/content/driver/device and selected diagnostics |
+| --- | --- |
+| Connection unavailable | Check USB authorization/reverse, matching CA and running API/worker; preserve installed data |
+| Invitation expired/consumed | Developer renews provisioning and overlays the build without resetting unchanged published identities |
+| Missing native slot | Obtain a matching App update |
+| Resource/hash/space failure | Preserve the reported release/error and verified progress; repair or retry after resolving the cause |
+| Settings timeout | Keep paused; retry or cancel on S17 |
+| Unsupported save | Update App or reselect compatible backup; keep the original |
+| Ownership uncertain | Keep data protected; retry or explicitly confirm termination as offered |
+| Different signing certificate | Obtain the correctly signed update; uninstall/clear-data can delete private progress |
+| Low speed/black scene | Report exact APK/content/driver/device and selected diagnostics; keep experimental status |
 
-[Development](../development.md) · [Deployment](../deployment.md) · [Exact verification status](implementation-status.md) · [Media provenance](../media/README.md)
+[Development](../development.md) · [Deployment](../deployment.md) · [Current bilingual migration](operations-v0.10.0-2026-12-03.md) · [Actual acceptance/evidence](implementation-status.md) · [Media provenance](../media/README.md)

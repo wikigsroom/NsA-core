@@ -1,14 +1,10 @@
 # 部署与内容运营手册
 
-[0.8.0 current changes / 当前约束](hall/operations-v0.8.0-2026-12-02.md): coordinated API/worker/signer upgrade, exact approval, fresh restoration evidence, explicit version/save recovery, consent generations and frozen performance inputs. Android 0.5.0 / code 5, Room 4, projections 3, extensions 1.4.0; actual phone/deployment remains user-deferred.
-
-[部署前必须阅读：服务投影 schema 2 迁移、清理策略/健康、恢复预算和公开双游戏验收范围；实际部署待用户提供位置](hall/optimization-round-2026-12-02.zh-CN.md).
-
-已补入原生主机启停、预检、加密备份、隔离恢复和受保护 Android 流水线，见[本轮运维说明](hall/development-round-2026-12-01.zh-CN.md)。实际部署仍按用户指示暂缓。
-
 [English](deployment.md) · [开发](development.zh-CN.md) · [发行流程](releases/README.md)
 
-v0.4.0 公开源码与桌面制作工具，本次不会自动部署公共游戏目录。下文说明已有实现的生产配置与操作顺序，不代表生产基础设施已经上线。
+当前正式源码/桌面工具版为 **v0.10.0**，Android 目标 **0.7.0/code 7**，服务投影 **4**、HTTP 扩展 **1.6.0**、运行 ABI **1**。实际服务器/域名位置由用户后续提供，本手册不是上线记录。
+
+升级必须先阅读[当前中英迁移手册](hall/operations-v0.10.0-2026-12-03.md)和 [ADR 0017](engineering/decisions/0017-staged-uploads-and-paused-runtime-settings.md)：停发并排空旧 S3 final-key 上传授权、等待最后旧授权到期（最长签发后 900 秒，另留时钟误差）、回读旧对象，旧 pending 中止重传；新暂存生命周期只作用于 `uploads/`，不清理 final。保留 [v0.9.1 signer 只读权限迁移](hall/operations-v0.9.1-2026-12-03.md)及独立签名服务边界。开发内存 S3/SQLite 检查不代替生产提供商、PostgreSQL 角色/并发与故障验收。
 
 ## 服务与生产前置条件
 
@@ -46,13 +42,13 @@ services/.venv/Scripts/python.exe -m uvicorn catalog.app:create_app --factory --
 services/.venv/Scripts/python.exe -m worker.main
 ```
 
-`migrate.py` 当前初始化 schema 1 和策略序列，不删除原记录；它不是任意版本自动迁移系统。对已有生产库的结构变化，应先备份并审查迁移。
+`services/migrate.py` 调用当前迁移实现，初始化/回填投影 4、策略序列并迁移旧回放回执加密；持久 schema 标记与 `require_schema` 为准，不能以脚本的旧日志版本文字代替实际记录。它不是任意版本迁移系统，对既有生产库仍需备份并审查迁移。
 
 示例 API 仅监听 localhost，由运营方维护的 HTTPS 反代提供公网地址。worker 需读回上传对象并续期任务归属；对象权限、未完成分片生命周期与诊断删除策略按实际提供方配置。
 
 ## Android 分发配置
 
-冻结包名/显示身份、版本递增、正式签名保管方式和目录服务。App 签名与内容签名使用不同密钥。新候选为 `android/version.properties` 中的 `0.3.0`/code `3`；历史已安装 `0.1.0-dev` 保留原包身份，仓库/工具版本不改写 Android 二进制身份。
+冻结包名/显示身份、版本递增、正式签名保管方式和目录服务。App 签名与内容签名使用不同密钥。当前版本来自 `android/version.properties`：`0.7.0`/code `7`，私有 candidate 的实际名称为 `0.7.0-candidate`。源码/桌面 v0.10.0 标签与候选编译源码 `912ae84` 分别记录，不能把后续文档提交改写成 Android 二进制身份。
 
 运营方组装 release 时传入 `-Pnsa.catalogUrl=https://YOUR_REAL_CATALOGUE`，配置对应 `trusted-keys.json` 公钥信任，只选择获准的原生模块。通过受保护密钥配置 Android 签名，分发前核对完成的 APK 与证书。缺少正式输入或签名时 release 明确构建失败；通过受保护生产流水线保留实际审核的同一 APK，内部 candidate 不作为正式附件。
 

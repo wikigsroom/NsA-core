@@ -1,12 +1,10 @@
 # Development and reproducible local setup
 
-[0.8.0 current changes / 当前约束](hall/operations-v0.8.0-2026-12-02.md): coordinated API/worker/signer upgrade, exact approval, fresh restoration evidence, explicit version/save recovery, consent generations and frozen performance inputs. Android 0.5.0 / code 5, Room 4, projections 3, extensions 1.4.0; actual phone/deployment remains user-deferred.
+[简体中文](development.zh-CN.md) · [Project](../README.md) · [Deployment](deployment.md) · [Engineering baseline](engineering/README.md)
 
-[Latest development constraints: two original slots, Room 4, server projections, streamed indexes and dependency locks](hall/optimization-round-2026-12-02.md).
+Current source/desktop release: **v0.10.0**; Android **0.7.0/code 7**, Room 4, server projection 4, HTTP extensions 1.6.0 (59 operations/52 paths), runtime ABI 1. Apply [ADR 0017](engineering/decisions/0017-staged-uploads-and-paused-runtime-settings.md) and the [current bilingual use/migration guide](hall/operations-v0.10.0-2026-12-03.md); earlier increments retain their own ADRs.
 
-Current Android build types, native identities, locks and verification: [2026-12-01 implementation](hall/development-round-2026-12-01.md).
-
-[简体中文](development.zh-CN.md) · [Project](../README.md) · [Deployment](deployment.md) · [Technical baseline](engineering/README.md)
+The [actual execution record](hall/verification/completion-v0.10.0-2026-12-03.json) identifies 202 service, 68 JVM, 149 core cases, eight contract groups and both private candidates. Source/tool publication is complete. Phone/new-media/production acceptance remains user-deferred. Commands below describe later deliberate development actions; this documentation check does not operate the phone.
 
 ## Source layout and prerequisites
 
@@ -126,7 +124,7 @@ tools/hall/gradle-8.13/bin/gradle.bat -p android --continue assembleDebug assemb
 services/.venv/Scripts/python.exe devtools/hall_verify_apk.py
 ```
 
-Only install/test APKs after normal game exit. Do not clear data or uninstall to make tests pass. Preserve a backup and exact APK digest first. The Android suite's disposable roots isolate regression data from real players. Use `adb shell am instrument -w -r org.nsa.hall.debug.test/androidx.test.runner.AndroidJUnitRunner` after installing the matching test APK. Check the actual output count/failures; the current source includes 22 cases.
+Only install/test APKs after normal game exit. Do not clear data or uninstall to make tests pass. Preserve a backup and exact APK digest first. The Android suite's disposable roots isolate regression data from real players. Use `adb shell am instrument -w -r org.nsa.hall.debug.test/androidx.test.runner.AndroidJUnitRunner` after installing the matching test APK. Check the actual output count/failures; current-candidate instrumentation was compiled only. The 22 passes on 2026-11-07 belong to that historical APK, not the current test inventory or candidate acceptance.
 
 `devtools/hall_smoke.py all` performs a real UI/download/input/save/reload scenario and deliberately removes/reinstalls only the demo's resources while checking save preservation. It stops on foreign foreground focus. Do not run it concurrently with another device project. Use the [device matrix](hall/device-validation.md) for remaining recovery/performance/fault cases.
 

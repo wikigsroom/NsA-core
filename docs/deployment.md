@@ -1,14 +1,10 @@
 # Deployment and content operations
 
-[0.8.0 current changes / 当前约束](hall/operations-v0.8.0-2026-12-02.md): coordinated API/worker/signer upgrade, exact approval, fresh restoration evidence, explicit version/save recovery, consent generations and frozen performance inputs. Android 0.5.0 / code 5, Room 4, projections 3, extensions 1.4.0; actual phone/deployment remains user-deferred.
-
-[Before deployment: projection schema 2 migration, retention policy/health, restore budgets and public two-game acceptance; actual location remains user-deferred](hall/optimization-round-2026-12-02.md).
-
-Native process control, preflight, encrypted backup, isolated extraction and protected Android CI are now implemented; see the [2026-12-01 operating guide](hall/development-round-2026-12-01.md). Actual deployment remains user-deferred.
-
 [简体中文](deployment.zh-CN.md) · [Development](development.md) · [Release procedure](releases/README.md)
 
-v0.4.0 publishes source and desktop authoring tools. No public catalogue is deployed by this release. The following is the implementation's deployment configuration and operating sequence, not a claim that production infrastructure already exists.
+The current source/desktop release is **v0.10.0**, targeting Android **0.7.0/code 7**, server projection **4**, HTTP extensions **1.6.0** and runtime ABI **1**. The deployment host/domain remains user-deferred; this manual is not a live deployment record.
+
+Before upgrade, read the [current bilingual migration manual](hall/operations-v0.10.0-2026-12-03.md) and [ADR 0017](engineering/decisions/0017-staged-uploads-and-paused-runtime-settings.md): quiesce/drain old S3 final-key upload grants, wait for the last to expire (up to 900 seconds from issuance plus clock-skew allowance), revalidate old final bytes and abort/re-upload legacy pending sessions. Lifecycle cleanup applies only to staging `uploads/`, not final objects. Preserve the [v0.9.1 signer read-policy migration](hall/operations-v0.9.1-2026-12-03.md) and isolated signer boundary. In-memory S3/SQLite host tests do not accept production-provider behavior or PostgreSQL roles/concurrency/failures.
 
 ## Services and production prerequisites
 
@@ -46,7 +42,7 @@ Run the worker as a separate supervised process with the same production databas
 services/.venv/Scripts/python.exe -m worker.main
 ```
 
-`migrate.py` currently bootstraps schema version 1 and the policy sequence without deleting existing records. It is not an automatic arbitrary-version migration system. Back up and review migrations before changing an existing production schema.
+`services/migrate.py` invokes current migration code for projection 4, the policy sequence and legacy replay-receipt encryption. The durable schema marker and `require_schema` govern compatibility; an older script log version is not the database state. This is not an arbitrary-version migration system. Back up and review migrations for existing production databases.
 
 After migration, bootstrap the first administrator from the trusted host with `hall_ops.py --env-file PRIVATE_ENV provision-admin --subject EXACT_OIDC_SUBJECT --reason "Initial production administrator assignment"`. It records an audit entry, creates no login credential and refuses once any administrator assignment exists. The subject must match the configured OIDC issuer; subsequent role changes use the authenticated management API. Do not pass passwords or tokens as the subject.
 
@@ -54,7 +50,7 @@ The API is bound to localhost above; an operator-managed HTTPS proxy supplies th
 
 ## Configure the Android distribution
 
-Freeze package/display identity, version progression, distribution signing custody and the intended catalogue. App signing and content signing are separate keys. The new candidate version is `0.3.0` / code `3` in `android/version.properties`; historical installed `0.1.0-dev` evidence retains its original APK identity. Repository/tool versions do not relabel Android binaries.
+Freeze package/display identity, version progression, distribution signing custody and the intended catalogue. App signing and content signing are separate keys. The current base is `0.7.0`/code `7` in `android/version.properties`; private candidate artifacts report `0.7.0-candidate`. Source/tool tag v0.10.0 and candidate compilation source `912ae84` have separate records; a later documentation commit cannot relabel an Android binary.
 
 Set `-Pnsa.catalogUrl=https://YOUR_REAL_CATALOGUE` when assembling the operator's release build; supply the intended `trusted-keys.json` public trust document and only approved compiled native slots. Configure Android signing for the operator's protected key and verify the completed APK/certificate before distribution. The release variant fails when production inputs or signing are absent. Build it through the protected production workflow and retain the exact reviewed APK; the internal candidate is not a production asset.
 

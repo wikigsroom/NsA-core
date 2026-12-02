@@ -2,7 +2,7 @@
 
 [Project / 项目](../../README.md) · [中文项目说明](../../README.zh-CN.md) · [Player guide / 玩家手册](../hall/README.md) · [Verification / 验证](../hall/implementation-status.md)
 
-The 2026-12-01 development batch captures no new phone media; physical acceptance is user-deferred. This gallery contains actual USB phone captures and separately identified desktop staff-site captures. It includes **real BotW gameplay and original native 2048 gameplay**. Design images remain in [the design directory](../design/obsidian-portrait/README.md).
+The current v0.10.0 / Android 0.7.0 batch captures no new phone media; physical acceptance remains user-deferred. The gallery retains its original 2026-11-07 candidate identities and is not a visual acceptance record for the current APK. This gallery contains actual USB phone captures and separately identified desktop staff-site captures. It includes **real BotW gameplay and original native 2048 gameplay**. Design images remain in [the design directory](../design/obsidian-portrait/README.md).
 
 这里包含真实 USB 手机截图、游戏游玩片段，以及单独标记的桌面运营后台。设计图不作为程序运行截图。公开版本说明允许展示已检查的游戏画面，商业游戏程序、密钥、内部 APK 与玩家存档继续保留本机。
 
