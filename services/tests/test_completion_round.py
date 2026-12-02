@@ -107,12 +107,13 @@ def test_concurrent_installations_share_one_materialized_snapshot(system,tmp_pat
 def test_verified_evidence_is_bound_to_apk_registry_runtime_and_effective_driver(system,tmp_path):
     platform,client,tokens=system;manifest,_=release(system,tmp_path);token=bootstrap(platform,client,True)
     artifact=upload(client,tokens['editor'],b'Synthetic reviewed test evidence, not physical gameplay.','evidence')
-    capability={'api_level':31,'abi':'arm64-v8a','gpu_family':'adreno','gpu_driver_digest':'e'*64,'page_size_bytes':'4096'}
+    capability={'api_level':31,'abi':'arm64-v8a','gpu_family':'adreno','gpu_driver_digest':'e'*64,'page_size_bytes':4096}
     evidence={'evidence_id':'exact-fixture','release_id':'test-release','app_build_id':'a'*64,'app_version_code':1,'runtime_registry_sha256':'d'*64,
               'runtime_slot_id':'test-slot','driver_id':'system','driver_digest':'e'*64,'capability':capability,'duration_seconds':1800,'result':'verified',
               'evidence_object_ids':[artifact['object_id']],'save_reload_passed':True,'input_passed':True,'average_fps':30,'frame_p95_ms':34,'low1_fps':29,
               'game_speed_ratio':1,'target_fps':30,'scene_plan_id':'synthetic-plan','scene_plan_sha256':'c'*64}
-    assert call(client,tokens['editor'],'/admin/v1/compatibility-evidence',evidence).is_success
+    recorded=call(client,tokens['editor'],'/admin/v1/compatibility-evidence',evidence)
+    assert recorded.is_success,recorded.text
     body={'app_version_code':1,'app_build_id':'a'*64,'runtime_registry_sha256':'d'*64,'release_ids':['test-release'],'capability':capability,
           'runtime_bindings':[{'runtime_slot_id':'test-slot','driver_id':'system','driver_digest':'e'*64}]}
     def status(value):

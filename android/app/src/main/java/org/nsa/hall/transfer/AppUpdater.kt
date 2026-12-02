@@ -29,6 +29,19 @@ class AppUpdater(private val repository: HallRepository) {
         require(org.nsa.hall.security.jsonEquivalent(verify(envelope), attempt.getJSONObject("metadata"))) { "待安装更新的授权已变化，请重新检查更新" }
         return envelope
     }
+    private suspend fun backupChangedSavesUnderOperationLock(attempt: JSONObject) {
+        val saves = SaveManager(repository)
+        saves.recoverAllUnderOperationLock()
+        val backedUp = attempt.optJSONObject("save_revisions") ?: JSONObject()
+        repository.dao.allGames().filter { it.activeRelease.isNotEmpty() }.forEach { game ->
+            val revision = sha256(repository.dao.fact("save-index:${game.id}")?.value.orEmpty().toByteArray())
+            if (backedUp.optString(game.id) != revision && repository.saveRoot(game.id).walkTopDown().any { it.isFile }) {
+                saves.backupUnderOperationLock(game.id, "before-app-update")
+                backedUp.put(game.id, revision)
+            }
+        }
+        attempt.put("save_revisions", backedUp)
+    }
     fun query(version: Long? = null): String = buildString {
         append("?app_version_code=${BuildConfig.VERSION_CODE}&application_id=${repository.context.packageName}")
         append("&channel=${if (BuildConfig.DEBUG) "internal" else "official"}&abi=arm64-v8a&api_level=${Build.VERSION.SDK_INT}")
@@ -70,11 +83,7 @@ class AppUpdater(private val repository: HallRepository) {
         require(next.packageName == repository.context.packageName && next.longVersionCode == metadata.getLong("version_code"))
         repository.operationLock.withLock {
             repository.requireIdle()
-            val saves = SaveManager(repository)
-            saves.recoverAllUnderOperationLock()
-            repository.dao.allGames().filter { it.activeRelease.isNotEmpty() }.forEach { game ->
-                if (repository.saveRoot(game.id).walkTopDown().any { it.isFile }) saves.backupUnderOperationLock(game.id, "before-app-update")
-            }
+            backupChangedSavesUnderOperationLock(attempt)
         }
         repository.dao.putFact(Fact("app-update-attempt", attempt.put("stage", "ready").put("updated", System.currentTimeMillis()).toString()))
         file
@@ -82,15 +91,20 @@ class AppUpdater(private val repository: HallRepository) {
     suspend fun install(activity: MainActivity, file: File) = filesLock.withLock {
         val attempt = repository.dao.fact("app-update-attempt")?.value?.let(::JSONObject) ?: error("应用更新准备记录缺失")
         val metadata = attempt.getJSONObject("metadata")
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            retainedEnvelope(attempt)
+        val envelope = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val retained = retainedEnvelope(attempt)
             require(file.canonicalFile.parentFile == File(repository.context.filesDir, "updates").canonicalFile && !Files.isSymbolicLink(file.toPath()))
             require(file.name == metadata.getJSONObject("apk").getString("sha256") + ".apk" && sha256(file) == metadata.getJSONObject("apk").getString("sha256"))
             @Suppress("DEPRECATION") val next = activity.packageManager.getPackageArchiveInfo(file.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES) ?: error("无效的应用更新包")
             @Suppress("DEPRECATION") val current = activity.packageManager.getPackageInfo(activity.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
             val approved = metadata.getString("signing_certificate_sha256")
             require(next.packageName == activity.packageName && next.longVersionCode == metadata.getLong("version_code") && next.signingInfo!!.apkContentsSigners.any { sha256(it.toByteArray()) == approved } && current.signingInfo!!.apkContentsSigners.any { sha256(it.toByteArray()) == approved })
+            retained
         }
+        repository.operationLock.withLock {
+        repository.requireIdle()
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { backupChangedSavesUnderOperationLock(attempt) }
+        verify(envelope)
         val permission = activity.packageManager.canRequestPackageInstalls()
         attempt.put("stage", if (permission) "installer_opened" else "permission_requested")
         repository.dao.putFact(Fact("app-update-attempt", attempt.toString()))
@@ -105,14 +119,16 @@ class AppUpdater(private val repository: HallRepository) {
             repository.dao.putFact(Fact("app-update-attempt", attempt.put("stage", "not_installed").toString()))
             throw error
         }
+        }
     }
-    suspend fun reconcile(): String? {
-        val attempt = repository.dao.fact("app-update-attempt")?.value?.let(::JSONObject) ?: return null
+    suspend fun reconcile(): String? = filesLock.withLock {
+        val attempt = repository.dao.fact("app-update-attempt")?.value?.let(::JSONObject) ?: return@withLock null
         val stage = attempt.optString("stage")
-        if (stage !in setOf("permission_requested", "installer_opened")) return null
+        if (stage == "installed") return@withLock null
         val metadata = attempt.getJSONObject("metadata")
         @Suppress("DEPRECATION") val installed = repository.context.packageManager.getPackageInfo(repository.context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
         val accepted = installed.longVersionCode >= metadata.getLong("version_code") && installed.signingInfo!!.apkContentsSigners.any { sha256(it.toByteArray()) == metadata.getString("signing_certificate_sha256") }
+        if (!accepted && stage !in setOf("permission_requested", "installer_opened")) return@withLock null
         val next = when {
             accepted -> "installed"
             stage == "permission_requested" && repository.context.packageManager.canRequestPackageInstalls() -> "ready"
@@ -120,7 +136,7 @@ class AppUpdater(private val repository: HallRepository) {
             else -> "not_installed"
         }
         repository.dao.putFact(Fact("app-update-attempt", attempt.put("stage", next).toString()))
-        return when (next) { "installed" -> "应用更新已由系统安装"; "ready" -> "安装权限已开启，请返回 App 更新页继续安装"; "permission_denied" -> "尚未允许安装；现有应用、游戏与存档保留"; else -> "系统尚未安装新版本；可在 App 更新页重试" }
+        when (next) { "installed" -> "应用更新已由系统安装"; "ready" -> "安装权限已开启，请返回 App 更新页继续安装"; "permission_denied" -> "尚未允许安装；现有应用、游戏与存档保留"; else -> "系统尚未安装新版本；可在 App 更新页重试" }
     }
     suspend fun retry(activity: MainActivity) {
         val attempt = repository.dao.fact("app-update-attempt")?.value?.let(::JSONObject) ?: error("没有待安装更新")
@@ -137,7 +153,8 @@ class AppUpdater(private val repository: HallRepository) {
         for (file in File(repository.context.filesDir, "updates").listFiles().orEmpty().sortedByDescending { it.lastModified() }) {
             require(!Files.isSymbolicLink(file.toPath()))
             if (!file.isFile || !file.name.matches(Regex("[0-9a-f]{64}\\.apk(\\.partial)?"))) continue
-            if (file.name.startsWith(active ?: "!none") || file.name in protected) continue
+            val lease = repository.dao.fact("app-update-lease:${file.name}")?.value?.toLongOrNull()
+            if (file.name.startsWith(active ?: "!none") || file.name in protected || (lease != null && lease > now)) continue
             val keep = if (file.name.endsWith(".partial")) now - file.lastModified() < DAY else retainedCount < 2 && retainedBytes + file.length() <= 256L * 1024 * 1024
             if (keep) { retainedCount++; retainedBytes += file.length() }
             else { val size = file.length(); require(file.delete()) { "部分更新缓存待清理" }; freed += size }

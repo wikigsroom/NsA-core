@@ -18,7 +18,7 @@ GPUS = ('adreno', 'mali', 'other', 'unknown')
 RAM = ('under6', '6to8', '8plus', 'unknown')
 PAGES = ('4k', '16k', 'other', 'unknown')
 DEVICE_BUCKETS = {':'.join((a, g, r, p)) for a in APIS for g in GPUS for r in RAM for p in PAGES}
-SAFE_EVENT_ID = re.compile(r'[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f-]{27}')
+SAFE_EVENT_ID = re.compile(r'[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
 ERROR_CODES = {item['code'] for item in json.loads((CONTRACTS / 'errors.json').read_text('utf-8'))['errors']}
 
 
@@ -31,7 +31,7 @@ def insert_for(db, table):
 
 
 def counter(db, category, outcome, *, release='', app='', device='', source='server', now=None):
-    minute = int((now or time.time()) // 60)
+    minute = int((time.time() if now is None else now) // 60)
     values = dict(minute=minute, category=category, outcome=outcome, release_id=release,
                   app_version=app, device_bucket=device, source=source, count=1)
     columns = ['minute', 'category', 'outcome', 'release_id', 'app_version', 'device_bucket', 'source']

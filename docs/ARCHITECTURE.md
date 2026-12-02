@@ -1,5 +1,8 @@
 # Architecture
 
+Hall source 0.4.0 / companion 0.7.0 adds a separate production signing process (`services/signing`); API/workers hold only its restricted credential and pinned public identity. See [ADR 0014](engineering/decisions/0014-health-admission-signing-and-operations.md). Android performance TSV additionally records integer monotonic presentation timestamps and explicit actual/hand-over source tags; the general native runtime behavior, game-profile boundaries and runtime ABI remain unchanged. Native/evidence details are in the [capture guide](hall/completion-operations-2026-12-02.md).
+
+
 [The Android hall extension now includes two original public slots, streamed content delivery, recovery and services. The port-pipeline architecture below retains its original scope](hall/optimization-round-2026-12-02.md).
 
 nx2android turns a player's own Switch game files into an Android app. The player picks the game's folder, clicks **Port**, and gets an APK plus the game's data, which the tool can install on a connected device. Every game the tool supports is a **game profile**; everything all games share is the **core**.

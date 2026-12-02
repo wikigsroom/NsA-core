@@ -1,5 +1,8 @@
 # 可执行契约与验证说明
 
+本批扩展 1.3.0：基线 43 操作保持编号，合并后 57 操作／51 路径；新增 App 更新候选／独立审核及主动同意的运行统计，补充可信地区头、精确 APK／驱动身份、审计 created_at、共享快照预算错误，以及本地健康／更新／统计记录。见 [ADR 0014](../decisions/0014-health-admission-signing-and-operations.md) 与[实施说明](../../hall/completion-round-2026-12-02.zh-CN.md)。原 ABI 1 和既有稳定需求编号不变。
+
+
 [2026-12-02 兼容扩展：signed-int64 字节格式、import-owner 持久记录、诊断 schema 2 白名单与独立清理健康；Room 4 / C ABI v1 保持各自版本](../decisions/0013-scoped-public-delivery-and-bounded-io.md).
 
 2026-12-01 实现扩展保存在 [extensions-v1.1.json](extensions-v1.1.json)，其 info 版本已增至 1.2.0；历史文件名保留以兼容加载入口。服务将其与规范 OpenAPI 合并。新增独立运营身份、精确版本 App 更新授权、角色范围、签名永久撤销、按工单读取诊断、证据读取和 App 更新管理入口；请求仍使用明确认证和幂等约束。`operations-extension.schema.json` 增加严格诊断白名单。Room schema 3 的下载指令代号是本地迁移，不改变 C ABI v1。完整行为和兼容说明见[本轮手册](../../hall/development-round-2026-12-01.zh-CN.md)。
@@ -28,7 +31,7 @@
 | [local-records.schema.json](local-records.schema.json) | READY、transfer、install journal、session、save commit 耐久记录 |
 | [runtime-event.schema.json](runtime-event.schema.json) | 会话/代次/序号、真实阶段、提交和错误事件 |
 | [state-machines.json](state-machines.json) | 传输、安装、会话、发行的枚举、边和守卫说明 |
-| [errors.json](errors.json) | 50 错误码、HTTP 状态、重试/恢复与玩家文案 |
+| [errors.json](errors.json) | 51 错误码、HTTP 状态、重试/恢复与玩家文案 |
 | [runtime-api-v1.h](runtime-api-v1.h) | bootstrap/module C ABI、上下文、生命周期回调所有权 |
 
 Schema 使用 Draft 2020-12、离线可解析 `$id`；`schemas.nsa.invalid` 是命名空间，验证时注册本地资源，不发网络请求。OpenAPI 固定 [3.1.1 语义](https://spec.openapis.org/oas/v3.1.1.html)，不把它称为最新版本；实现不能因工具默认 OAS3.0 而改变 nullable/JSON Schema 行为。

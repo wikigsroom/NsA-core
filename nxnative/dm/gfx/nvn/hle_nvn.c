@@ -25,6 +25,9 @@
 #include <unistd.h>
 #include <sys/mman.h>
 #include <errno.h>
+#ifdef __ANDROID__
+extern int dm_android_presented_sample(uint64_t ticket, uint64_t *ns);
+#endif
 #if TARGET_OS_OSX
 #define DM_MEM_CAP_DEFAULT_GB 24
 #else
@@ -1993,7 +1996,12 @@ NVN(nvnQueuePresentTexture, void, NVNqueue *q, NVNwindow *w, int idx) {
         g_pres_iv[g_presn++ % TWIN] = a_ < 0 ? -1 : (a_ > 0 && b_ > 0 ? (a_ - b_) * 1e3 : 0);
         { double iv_ = a_ < 0 ? -1 : (a_ > 0 && b_ > 0 ? (a_ - b_) * 1e3 : 0); mtl_ub_present(iv_); }   // same-process alternating measurement (DM_NVN_UB) tallies on-screen present intervals per phase; when off it is just one atomic read
         dm_perf_present(a_ < 0 ? -1 : (a_ > 0 && b_ > 0 ? (a_ - b_) * 1e3 : 0));   // on-screen present intervals are also kept in a separate ring; tsummary reports dropped frames every 300 frames (M1 criterion)
-        if (a_ > 0) trow(f - 8, "@pres_at_ms", a_ * 1e3 - g_t0_ns / 1e6); }   // on-screen present time (ms since process start; presentedTime shares a time base with mach_absolute_time)
+        if (a_ > 0) trow(f - 8, "@pres_at_ms", a_ * 1e3 - g_t0_ns / 1e6);
+#ifdef __ANDROID__
+        if (g_tsv) { uint64_t ns; int source = dm_android_presented_sample(n, &ns);
+            if (source) { fprintf(g_tsv, "%llu\t@pres_monotonic_ns\t%llu\n", f - 8, (unsigned long long)ns); trow(f - 8, "@pres_source", source); } }
+#endif
+    }   // relative time remains available; Android evidence also records integer time and actual/handover provenance
     if (f >= 8 && slow_on()) slow_emit(f - 8);
     prev_out = now_ns();
 }

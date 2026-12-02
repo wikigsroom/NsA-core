@@ -20,13 +20,13 @@ __attribute__((weak)) int dm_external_active(void) { return 0; }
 static uint64_t g_presents;
 // Vulkan present IDs include overlay redraws; only the game's tickets have a time for the NVN frame statistics.
 enum { PRES_TIMES = 64 };
-static struct { uint64_t ticket, ns; } g_pres_t[PRES_TIMES];
+static struct { uint64_t ticket, ns; int actual; } g_pres_t[PRES_TIMES];
 static struct { uint32_t id; uint64_t ticket; } g_pres_ids[PRES_TIMES];
 static pthread_mutex_t g_pres_mu = PTHREAD_MUTEX_INITIALIZER;
 static uint64_t g_pres_recorded;   // display times recorded so far (present_time_record): none after 240 presents with display timing on, the hand-over time stands in
 static void present_time_begin(uint64_t ticket, uint64_t ns) {   // ns: the time to report now (no display times on this device), or 0 for the display's
     pthread_mutex_lock(&g_pres_mu);
-    g_pres_t[ticket % PRES_TIMES] = (typeof(g_pres_t[0])){ticket, ns};
+    g_pres_t[ticket % PRES_TIMES] = (typeof(g_pres_t[0])){ticket, ns, 0};
     pthread_mutex_unlock(&g_pres_mu);
 }
 static void present_time_map(uint32_t id, uint64_t ticket) {   // the present thread, under g_present_mu
@@ -37,12 +37,22 @@ static void present_time_record(uint32_t id, uint64_t ns) {   // the present thr
     if (m->id != id || !m->ticket || !ns) return;
     pthread_mutex_lock(&g_pres_mu);
     typeof(g_pres_t[0]) *p = &g_pres_t[m->ticket % PRES_TIMES];
-    if (p->ticket == m->ticket) p->ns = ns;
+    if (p->ticket == m->ticket) { p->ns = ns; p->actual = 1; }
     pthread_mutex_unlock(&g_pres_mu); g_pres_recorded++;
 }
 static void present_time_reset(void) {   // the old swapchain's pending results cannot describe the new one
     memset(g_pres_ids, 0, sizeof g_pres_ids);
     pthread_mutex_lock(&g_pres_mu); memset(g_pres_t, 0, sizeof g_pres_t); pthread_mutex_unlock(&g_pres_mu);
+}
+// Evidence must distinguish a device presentation callback from the hand-over
+// fallback above. Keep the raw integer clock and source under the same lock.
+int dm_android_presented_sample(uint64_t ticket, uint64_t *ns) {
+    pthread_mutex_lock(&g_pres_mu);
+    typeof(g_pres_t[0]) *p = &g_pres_t[ticket % PRES_TIMES];
+    int source = ticket && p->ticket == ticket && p->ns ? (p->actual ? 2 : 1) : 0;
+    *ns = source ? p->ns : 0;
+    pthread_mutex_unlock(&g_pres_mu);
+    return source;
 }
 static double present_time_get(uint64_t ticket) {
     pthread_mutex_lock(&g_pres_mu);

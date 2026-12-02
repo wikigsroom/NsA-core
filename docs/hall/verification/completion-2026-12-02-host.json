@@ -1,0 +1,149 @@
+{
+  "completion_host_schema": 1,
+  "recorded_at": "2026-12-02T06:38:55.273546+00:00",
+  "scope": "Host source/contract/build checks; no phone or production acceptance.",
+  "source_basis": {
+    "base_revision": "313fdc3d6c61a19a9c9c68edc9342f6e402d59b1",
+    "working_tree_files_sha256": {
+      "README.md": "38e56b9e96966e1bdbf5d8e8f8eca5a4c9a6e31a66b36d66c9ded50d76f77e21",
+      "README.zh-CN.md": "d42f8f8d97065ca2415e8d8d9eb63bca9bb863633de67042a796e7bd90baf6b6",
+      "android/app/src/main/java/org/nsa/hall/data/Database.kt": "2ba72b93c2af24c6f0dbc46d470f13f16774c8c0155df07da2dba1bd962ab4d9",
+      "android/app/src/main/java/org/nsa/hall/data/HallRepository.kt": "a078dd8daaecf634554610204d12f31a7dcba0bf86c1e81deec265ff85784131",
+      "android/app/src/main/java/org/nsa/hall/data/UsageObservations.kt": "554b5d9dce1525efbd780eee8d5e1d085fe823cc3c00c9e0f40ad4f09e5f3959",
+      "android/app/src/main/java/org/nsa/hall/security/CompatibilityCache.kt": "348ab1519b5e53ec2b6f60955d16aa5b9258f01c96aacd0df94e2c39f8de6d4e",
+      "android/app/src/main/java/org/nsa/hall/transfer/AppUpdater.kt": "fe1fd8226642b880e59b10d8c0c9b5feac36af8c73199db294f5924223289171",
+      "android/app/src/main/java/org/nsa/hall/ui/HallApp.kt": "2bbb6e32c78d891ec7b93211dbb16759b07d349c4bda766bbefc072c7555742c",
+      "android/app/src/test/java/org/nsa/hall/CompatibilityCacheTest.kt": "5fb5dbd684a6ffcdb75074c9a92a953efd170f48beefc5f2bd3515e9d2776d7c",
+      "devtools/hall_perf.py": "9c54d90806f6d43185b9064c3a862096354e4aad5fc0e76bdc87bc137bda0e9a",
+      "devtools/hall_region_assertion.py": "895e8ae14a26d0d50d3fe39f9155b405c3471c9cb548ebbe1743b1c6dc4c9b60",
+      "devtools/hall_signer.py": "4bd5faae847d1ddae40d0a636e846056dd38fba2ad7fc75c8bd41abbe4ca1690",
+      "docs/ARCHITECTURE.md": "c40bc51a4e75cb54db36f773acae9486b045170416fc1d3ed7c37acfa1a75483",
+      "docs/README.md": "2e5d1a5441c07bc81f3385c3dfcfa1248c8c76fc465778adf16abaa303684e7a",
+      "docs/README.zh-CN.md": "5aed3b7d47ae0bda652531deac259683239a37352ce4eb595d9809fc3904d786",
+      "docs/engineering/README.md": "5bfab500e92a4d1b849539ce248e2d81487930de988d718ea8e1ffd95df83280",
+      "docs/engineering/contracts/README.md": "2ed92f56c1a829306cb000d79417153cf59baac073b168947c9ab7b4a04388a1",
+      "docs/engineering/contracts/local-records.schema.json": "a7f95920d7b1591315aa29c4987304da79d4a4286e5e4f1daf547b9d78828135",
+      "docs/engineering/decisions/0014-health-admission-signing-and-operations.md": "6f712cfef8386286cb5d53a10e69da0c8ee1806f978ca8e007b50da60f074b4c",
+      "docs/hall/README.md": "4cc4f89484346fa44de331b419c773f52b3d1accfcd174fb41f3acff60713bc4",
+      "docs/hall/README.zh-CN.md": "739e3bc3dc29e6380aed5addb3eaabc88fb794fbe8db085583478187b4e7b1a4",
+      "docs/hall/completion-operations-2026-12-02.md": "f5357f006dc563f69b6c9c194e0fbe62a6e159db95bf42c45351f41c01b6adf5",
+      "docs/hall/completion-round-2026-12-02.md": "3228b622761c616b8accabf319078302df40aca16b4cfc1e6a9e4b1058ac4727",
+      "docs/hall/completion-round-2026-12-02.zh-CN.md": "a5eeb21dcc0e29a3246e26b83c6762c92cadd9ba7017ea98fc50b5564b8235f5",
+      "docs/hall/examples/performance-scene-plan.json": "588bae0ba48da40e5a6fe988ecd472e85fcb380baaa9bfbc59a86ffd5f6d2a06",
+      "docs/releases/v0.7.0.md": "89a1e3d779b73e57c8a6c2a24de11f9ebab0a38b7b62f4f802db82d4acc07b6a",
+      "nxnative/dm/android/gfx_vk_present.c": "1118f43bc6002c7d6cdd602fcd4f7d6c13addbd0836f97e5a7862c58d3eb30d5",
+      "nxnative/dm/gfx/nvn/hle_nvn.c": "480970d67095482848a526b92f1c62d273b4526d15c103b5877f097affb55e96",
+      "services/catalog/metrics.py": "fd3d9518496af86fdbedbc180d399a40cc142ac9dca19cd24825230570d0e724",
+      "services/tests/test_completion_round.py": "278beef561c81e60aac3ddfab6c488b4d010b92543b950c64e64a6487a91e35b",
+      "services/tests/test_distribution.py": "352b65de53702624bc6e08e2e3ead6649791ab7cdced66fbd804d3070309fc7b",
+      "services/tests/test_isolated_signer_and_evidence_tools.py": "3731209769c9f3c7586e2238e6ddd7e4bf0f7c7ddcb52478086d09ccf58f5359",
+      "services/tests/test_security_distribution_round.py": "4112b6c468bca7bdf93eb7191f813aa021b313c84a96be5d49784ad094cc1297",
+      "tests/test_present_provenance.py": "b37ea75d1cfba1f5408b305605c3d0721ff87ed9a468a9fc6df53b9cf4c081db"
+    },
+    "note": "These checks ran before the source commit. Listed raw file hashes identify tested changes; native collection requires a later clean committed revision."
+  },
+  "source_version": "0.7.0",
+  "android_version_name": "0.4.0",
+  "android_version_code": 4,
+  "room_schema": 4,
+  "projection_schema": 3,
+  "runtime_api_version": 1,
+  "checks": {
+    "service_suite": {
+      "passed": 159,
+      "failed": 0,
+      "log": "backend-final.log",
+      "note": "Full suite before the subsequent performance-window coverage hardening."
+    },
+    "affected_signer_and_evidence_tools": {
+      "passed": 11,
+      "failed": 0,
+      "log": "evidence-correction.log",
+      "note": "Includes the later complete-window coverage and immutable plan-integrity fixes; overlaps the service suite."
+    },
+    "core": {
+      "tests_run": 148,
+      "successful": true,
+      "skipped": [
+        {
+          "test": "test_dmsv.HostReader.test_both_versions",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_dmsv.HostReader.test_damage",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_dmsv.HostReader.test_refused",
+          "reason": "POSIX mmap reader; required Ubuntu CI executes these cases"
+        },
+        {
+          "test": "test_vk_copy_back.CopyBack.test_protected_pools",
+          "reason": "Linux signal/mprotect/barrier harness; required Ubuntu CI executes this case"
+        },
+        {
+          "test": "test_vk_memory_diagnostics.MemoryDiagnostics.test_failure_stages_and_cleanup",
+          "reason": "Linux socket/mmap flags; required Ubuntu CI executes this case"
+        }
+      ],
+      "log": "core-final.log"
+    },
+    "jvm": {
+      "tests": 44,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "lint": {
+      "Error": 0,
+      "Warning": 23
+    },
+    "android_instrumentation_apk": {
+      "compiled": true,
+      "executed_on_device": false
+    },
+    "contracts": {
+      "passed_groups": 8,
+      "passed": true
+    },
+    "admin_javascript_syntax": {
+      "command": "node --check services/admin/app.js",
+      "exit_code": 0
+    }
+  },
+  "initial_failures_retained": [
+    "Three backend positive fixtures needed the exact current page-size, cursor-authority and App-update approval contracts.",
+    "Initial C harness used a Windows GCC assembler unable to read the Unicode temporary path; the existing native Clang adapter executes the complete host cases.",
+    "A new game-card parameter needed one positional caller changed to a named callback.",
+    "Frozen plan integrity is now checked before semantic interpretation; incomplete measurement windows fail instead of yielding partial-window success."
+  ],
+  "raw_logs": {
+    "local_only": true,
+    "directory": "output/hall/completion-2026-12-02",
+    "sha256": {
+      "backend-initial.log": "e414f0702451e1be0794053d45260a469864b7a4ebbbb81ea40839ea97fb5148",
+      "backend-corrections.log": "9f9f5e4569a2b708196bc26066b53a8c6a0feb6ff1098a8bcd57ba72e76f3485",
+      "backend-final.log": "0b5de059af22d27df6da718a264c87d120016fa1ef3f3774a8e318eb0469f940",
+      "core-initial.log": "fff98d92b12ba37ef42ae70ffd84eb18013b266f7a6ca177c7129818eeaf4508",
+      "core-final.log": "5d1a63b173daabfa2be0aa1071f3099cddb295d69d053c1a245b998517fc089b",
+      "android-initial.log": "da60801b2b11a23302b72956f96391bfcbb48994d4169468d8b0898e9058b1b9",
+      "android-final.log": "42ac73866725605ed59a71eccc60862c6f9c1601fa97826a05b9d1e400567ed5",
+      "android-cache-correction.log": "ec4de31b229dd3d22079c14545290c53ae0357f12bc7403328a2e738e3494491",
+      "evidence-final.log": "b389eabcd67d1edb18bdedcec6b0acce784512cd94d4850768b5f655a24167a1",
+      "evidence-correction.log": "f10557f8071a3c884c9b57846b91efe7ca5d1f6203fdad301ecf5ea3bce99813",
+      "contracts-final.log": "20bafa241aa3e1f407a3845644a4c6825a435d5e096681ad8270e170ae9120ee"
+    }
+  },
+  "native_collection": "pending clean source commit and actual candidate build; recorded separately after collection",
+  "acceptance": {
+    "device": "deferred_by_user",
+    "deployment": "deferred_by_user",
+    "new_candidate_media": "deferred with device acceptance",
+    "ledger_counts_unchanged": {
+      "accepted": 2,
+      "pending": 12,
+      "deferred_by_user": 61
+    },
+    "requirement_ledgers": "No 360-rule ledger promoted by these host checks."
+  }
+}

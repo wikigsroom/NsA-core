@@ -39,9 +39,13 @@ Pending App updates retain the signed envelope. Prepare/retry/install verify cur
 
 About → offline licenses reads bundled full texts without networking. The reviewed catalogue covers all 141 release runtime coordinates and selected native inputs; framework JNI is attributed through its Maven component. Unknown coordinates require review. The private Turnip binary is pinned to its existing release, archive and binary digest and carries Mesa source license texts. This inventory does not authorize public distribution of the modified binary or any game content.
 
+
+
+Compatibility cache identity also binds the actual APK, registry, measured driver capability and execution bindings. An identity change downgrades cached catalogue/detail/library conclusions; an installed predecessor cannot borrow the latest release’s verified badge. Existing offline launches still check their installed signatures and policy without manufacturing new formal evidence.
+
 ## Observations and operational limits
 
-Usage observations have their own initially disabled opt-in, separate from feedback diagnostics. They contain bounded event/attempt IDs, game/release, App version/hash, coarse device buckets, phase/outcome, stable error code and time. They exclude saves, keys, content bytes, raw logs and contact details. The local outbox is limited to 128 events / 256 KiB; dedup IDs to 4096 / seven days; server raw rows to 100000 / seven days. Capacity, stale samples, withdrawal and lost access may discard observations. Opt-out cancels work and deletes pending records; already transmitted requests cannot be recalled and expire under server retention. Consent is serialized with transmission, so no new request starts after opt-out finishes.
+Usage observations have their own initially disabled opt-in, separate from feedback diagnostics. They contain bounded event/attempt IDs, game/release, App version/hash, coarse device buckets, phase/outcome, stable error code and time. They exclude saves, keys, content bytes, raw logs and contact details. Immediate work and an opt-in periodic fallback drain the outbox. The local outbox is limited to 128 events / 256 KiB; dedup IDs to 4096 / seven days; server raw rows to 100000 / seven days. Capacity, stale samples, withdrawal and lost access may discard observations. Opt-out cancels work and deletes pending records; already transmitted requests cannot be recalled and expire under server retention. Consent is serialized with transmission, so no new request starts after opt-out finishes.
 
 Offline delay and missing/dropped start or terminal events prevent all-user success estimates. Server download_authorization / url_renewal HTTP counts remain a separate source; neither source measures all-player installation or gameplay success. Aggregates use fixed device buckets and registered version codes, otherwise unregistered. Exact APK hashes remain in restricted raw detail.
 
@@ -65,6 +69,8 @@ Checked-in initial alerts cover at least 20 authorization requests over five min
 See the [operations and capture guide](completion-operations-2026-12-02.md) for concrete commands and formats. These instructions do not claim any production command was executed.
 
 ## Verification and delivery
+
+Local consolidated checks completed: 159 service tests; 11 affected signer/evidence-tool tests after the complete-window hardening (overlapping, not additive); 44 Android JVM tests; lint with zero errors / 23 warnings; 148 core tests with five explicitly Windows-skipped POSIX cases awaiting the corresponding remote Linux run; eight contract/doc groups; and operations JavaScript syntax. The Android instrumentation APK compiled but was not executed on a device. See the [machine execution record](verification/completion-2026-12-02-host.json) for failures and corrections. Native collection, candidates and remote publication are recorded separately against their actual source identities.
 
 The complete source/contracts/migrations/regression/doc batch precedes consolidated service, contract, core, JVM, lint, native and candidate/test-APK builds. Preserve original failure output and record final exact source/artifact identities in verification records. Compiling Android tests is not executing them.
 

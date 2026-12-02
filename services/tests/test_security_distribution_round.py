@@ -122,7 +122,15 @@ def test_app_update_is_monotonic_filtered_and_download_bound_to_selected_version
         return {'update_schema': 1, 'application_id': 'org.nsa.hall', 'version_code': version, 'version_name': '0.' + str(version),
                 'min_api': 31, 'abis': ['arm64-v8a'], 'apk': apk, 'signing_certificate_sha256': 'c' * 64,
                 'release_notes': 'Protocol fixture, not a playable app', 'published_at': '2026-12-01T00:00:00Z'}
+    def approve(version):
+        candidate = call(client, tokens['editor'], '/admin/v1/app-update-candidates', {'reason': 'Prepare an immutable protocol fixture candidate.', 'metadata': metadata(version)})
+        assert candidate.is_success, candidate.text
+        reviewed = call(client, tokens['reviewer'], '/admin/v1/app-update-candidates/' + candidate.json()['target_id'] + '/reviews',
+                        {'expected_revision': candidate.json()['revision'], 'reason': 'Independently approve this synthetic protocol fixture.', 'verdict': 'approve', 'evidence_ids': []})
+        assert reviewed.is_success, reviewed.text
+    approve(3)
     assert call(client, tokens['editor'], '/admin/v1/app-updates', {'reason': 'Publish protocol fixture version three.', 'metadata': metadata(3)}).is_success
+    approve(2)
     assert call(client, tokens['editor'], '/admin/v1/app-updates', {'reason': 'Attempt an older fixture after version three.', 'metadata': metadata(2)}).status_code == 409
     player = bootstrap(platform, client, False)
     assert call(client, player, '/v1/app-update').status_code == 422

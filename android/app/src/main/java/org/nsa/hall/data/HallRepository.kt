@@ -112,6 +112,20 @@ class HallRepository(val context: Context) {
             return@withLock
         }
         operationLock.withLock {
+        val measured = capability()
+        val cacheIdentity = compatibilityCacheIdentity(trust.appBuildId, trust.registryHash, measured, trust.executionBindings(measured))
+        if (dao.fact("compatibility-cache-identity")?.value != cacheIdentity) database.withTransaction {
+            dao.allGames().forEach { old ->
+                val detail = old.detail.takeIf { it.isNotBlank() }?.let(::JSONObject)?.apply { optJSONObject("game")?.let { put("game", invalidateCachedCompatibility(it)) } }
+                dao.putGame(old.copy(summary = invalidateCachedCompatibility(JSONObject(old.summary)).toString(), detail = detail?.toString().orEmpty()))
+            }
+            dao.fact("catalogue")?.value?.let(::JSONArray)?.let { items -> dao.putFact(Fact("catalogue", JSONArray(items.objects().map(::invalidateCachedCompatibility)).toString())) }
+            dao.fact("catalogue-context")?.value?.let(::JSONObject)?.let { snapshot ->
+                snapshot.optJSONArray("items")?.let { snapshot.put("items", JSONArray(it.objects().map(::invalidateCachedCompatibility))) }
+                dao.putFact(Fact("catalogue-context", snapshot.toString()))
+            }
+            dao.putFact(Fact("compatibility-cache-identity", cacheIdentity))
+        }
         val cache = dao.fact("catalogue")?.value
         val snapshot = dao.fact("catalogue-context")?.value?.let(::JSONObject)
         val submitted = dao.fact("catalogue-intent")?.value?.let(::JSONObject)
@@ -132,6 +146,7 @@ class HallRepository(val context: Context) {
         org.nsa.hall.transfer.IndexStore.reap(File(context.cacheDir, "indexes"))
         dao.expireSessionDiagnostics(System.currentTimeMillis() - 7L * 86400000); dao.trimSessionDiagnostics()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork("local-maintenance", ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<org.nsa.hall.transfer.MaintenanceWorker>(12, java.util.concurrent.TimeUnit.HOURS).build())
+        try { UsageObservations(this@HallRepository).resume() } catch (error: CancellationException) { throw error } catch (_: Exception) { /* Optional observations cannot prevent local recovery. */ }
         currentPolicy()?.let { policy -> trust.revokedKeys = policy.getJSONArray("revoked_key_ids").strings().toSet() + (dao.fact("policy-revoked:${endpointKey()}")?.value?.let(::JSONArray)?.strings().orEmpty()) }
         when (reconcileStoppedSessionsUnderOperationLock()) {
             is SessionReconciliation.Idle -> {
@@ -214,6 +229,7 @@ class HallRepository(val context: Context) {
             }
             detail
         }
+        catch (error: CancellationException) { throw error }
         catch (error: Exception) { if (game?.detail?.isNotEmpty() == true) JSONObject(game.detail).put("cached", true) else throw error }
     }
     fun compatibilityContext(): JSONObject {
@@ -414,8 +430,10 @@ class HallRepository(val context: Context) {
         validateInstalledUnderOperationLock(previous, full = true)
         SaveManager(this).recoverUnderOperationLock(gameId)
         if (saveRoot(gameId).walkTopDown().any { it.isFile }) SaveManager(this).backupUnderOperationLock(gameId, "before-rollback")
-        dao.putFact(Fact("rollback:$gameId", JSONObject().put("from_release_id", game.activeRelease).put("to_release_id", previous.releaseId).put("at", java.time.Instant.now().toString()).toString()))
-        dao.gameRelease(gameId, previous.releaseId)
+        database.withTransaction {
+            dao.putFact(Fact("rollback:$gameId", JSONObject().put("from_release_id", game.activeRelease).put("to_release_id", previous.releaseId).put("at", java.time.Instant.now().toString()).toString()))
+            dao.gameRelease(gameId, previous.releaseId)
+        }
     }
 }
 fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }

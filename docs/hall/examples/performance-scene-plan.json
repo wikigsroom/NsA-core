@@ -1,0 +1,12 @@
+{
+  "scene_plan_id": "replace-with-reviewed-scene-id",
+  "game_id": "replace-with-game-id",
+  "release_id": "replace-with-release-id",
+  "route": "Replace before freezing: exact initial save, scene, input route, repeated actions and ending condition. This is a template, not gameplay evidence.",
+  "target_fps": 30,
+  "duration_seconds": 1800,
+  "present_source": "vulkan-display-timing",
+  "windows": {"cold": [30, 330], "hot": [1500, 1800]},
+  "loading_exclusions": [{"start_seconds": 0, "end_seconds": 30, "reason": "Predeclared initial loading interval; adjust before freezing for the actual scene."}],
+  "conditions": {"resolution": "1280x720", "render_scale": 1, "power_mode": "balanced", "ambient_celsius": 23, "charging": false, "cooling": "none"}
+}

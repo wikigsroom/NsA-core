@@ -8,7 +8,9 @@ The interface follows the finalized **Obsidian** design: dark surfaces, restrain
 
 ## Current development batch
 
-Current source targets **Android 0.3.0 / code 3**, with original MIT **2048 + Fifteen** in the public reference build. This batch covers two-game publication scope, streamed indexes/fixed-buffer validation, save staging ownership, failed-install cleanup, structured diagnostics, catalogue queries, retention health, three platform dependency locks and a single publisher. See the [complete implementation, migrations, budgets and OPT-01–13 matrix](docs/hall/optimization-round-2026-12-02.md).
+Current source targets **Android 0.4.0 / code 4** and **0.7.0 source/desktop companions**, with original MIT **2048 + Fifteen** in the public reference build. The current batch adds locally confirmed healthy-version rollback, exact APK/runtime/driver compatibility, trusted-region admission, an isolated production signer, independently reviewed App updates, offline licenses, update cache ownership, opt-in operations metrics, bounded shared catalogue snapshots and reproducible performance-evidence tooling.
+
+See the [OPT-14–31 implementation and migration matrix](docs/hall/completion-round-2026-12-02.md), [bilingual operating and capture guide](docs/hall/completion-operations-2026-12-02.md), [0.7.0 version notes](docs/releases/v0.7.0.md) and [previous OPT-01–13 batch](docs/hall/optimization-round-2026-12-02.md). The existing public v0.6.1 remains a separately identified historical release until the next unified workflow completes.
 
 Phone acceptance and actual deployment remain deferred by the user. Both public games need their own G0 in the same exact APK; BotW retains a separate experimental target. The [75-item ledger](docs/hall/delivery-ledger.md) and 90 requirements / 360 rules do not become accepted through source or host checks. Media below belongs to the historical 2026-11-07 APK and cannot accept this candidate.
 

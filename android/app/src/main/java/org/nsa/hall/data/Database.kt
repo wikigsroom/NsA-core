@@ -76,6 +76,7 @@ interface HallDao {
     @Query("SELECT * FROM facts WHERE `key` LIKE :prefix ORDER BY `key` LIMIT :maximum") suspend fun facts(prefix: String, maximum: Int = 256): List<Fact>
     @Upsert suspend fun putFact(fact: Fact)
     @Query("DELETE FROM facts WHERE `key`=:key") suspend fun deleteFact(key: String)
+    @Query("DELETE FROM facts WHERE `key` LIKE :prefix") suspend fun deleteFacts(prefix: String)
 }
 
 @Database(entities = [GameRecord::class, TransferRecord::class, InstallRecord::class, SessionRecord::class, Fact::class, SessionDiagnosticRecord::class], version = 4, exportSchema = true)

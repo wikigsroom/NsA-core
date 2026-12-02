@@ -1,5 +1,8 @@
 # NsA documentation
 
+Current implementation: [OPT-14–31 completion batch](hall/completion-round-2026-12-02.md), [bilingual operations/capture guide](hall/completion-operations-2026-12-02.md), [0.7.0 notes](releases/v0.7.0.md). Device/deployment acceptance remains deferred.
+
+
 [Current batch: two original games, bounded delivery/recovery, migrations, budgets and acceptance boundaries](hall/optimization-round-2026-12-02.md).
 
 Current implementation: [2026-12-02 complete optimization batch](hall/optimization-round-2026-12-02.md), [delivery ledger](hall/delivery-ledger.md). The [12-01 execution record](hall/development-round-2026-12-01.md) retains its own identity. Device acceptance and actual deployment are explicitly deferred by the user.

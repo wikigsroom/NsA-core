@@ -205,7 +205,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                                 if (catalogue.isNotEmpty() && visibleCatalogue.isEmpty()) item { Empty("当前筛选暂无游戏", "本机已验证与实验适配分别展示。也可以加载更多目录内容。", Icons.Outlined.FilterList, "查看实验游戏") { catalogueFilter = "experimental" } }
                                 visibleCatalogue.firstOrNull()?.let { featured -> item { Text(if (catalogueFilter == "experimental") "实验游戏 · 仅限受邀测试" else "本期精选", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold); Spacer(Modifier.height(12.dp)); Featured(featured, games.firstOrNull { it.id == featured.optString("game_id") }, { openGame(featured.getString("game_id")) }, null) } }
                                 item { GenreChips(genre) { genre = it; model.refresh(query, it) } }
-                                items(visibleCatalogue.drop(1), key = { it.getString("game_id") }) { summary -> GameRow(summary, games.firstOrNull { it.id == summary.getString("game_id") }, { openGame(summary.getString("game_id")) }) }
+                                items(visibleCatalogue.drop(1), key = { it.getString("game_id") }) { summary -> GameRow(summary, games.firstOrNull { it.id == summary.getString("game_id") }, onClick = { openGame(summary.getString("game_id")) }) }
                                 if (catalogue.isNotEmpty()) item { SecondaryButton("加载更多") { model.refresh(query, genre, true) } }
                                 if (networkError.isNotEmpty()) item { TextButton(onClick = { go("network-error") }) { Text("检查连接与恢复") } }
                             }
@@ -288,7 +288,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
                             PageHeading("存储空间", "保留进度，合理安排下载空间")
                             Group("设备空间") { InfoRow("当前可用", formatBytes(repository.availableBytes())); InfoRow("下载安全预留", "至少 2 GB，或展开大小的 5%") }
                             Notice("空间估算包含尚未下载的文件、尚未展开的文件与工作空间；已实际占用的数据不会重复计算。")
-                            games.filter { it.activeRelease.isNotEmpty() }.forEach { game -> GameRow(JSONObject(game.summary), game) { openGame(game.id, "manage") } }
+                            games.filter { it.activeRelease.isNotEmpty() }.forEach { game -> GameRow(JSONObject(game.summary), game, showInstalledVersion = true) { openGame(game.id, "manage") } }
                             SecondaryButton("清理可重建的临时文件") { model.perform { require(repository.dao.unfinished().isEmpty()) { "请先退出游戏" }; File(activity.cacheDir, "exports").deleteRecursively(); File(activity.cacheDir, "save-import").deleteRecursively(); model.notice.value = "临时导出文件已清理，游戏与存档已保留" } }
                         }
                         "saves" -> ScrollPage {
@@ -484,7 +484,7 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onOpen), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Cover(summary, 156)
-                CardSupport(summary)
+                CardSupport(summary, if (onManage != null) game?.activeRelease.orEmpty() else "")
                 Text(summary.optString("name"), fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -514,16 +514,16 @@ private val Palette = darkColorScheme(primary = Accent, onPrimary = Color(0xFF10
     Surface(onClick, shape = RoundedCornerShape(12.dp), color = Surface, border = BorderStroke(1.dp, Border)) {
         Column(Modifier.padding(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Cover(summary, 96)
-            CardSupport(summary)
+            CardSupport(summary, game?.activeRelease.orEmpty())
             Text(summary.optString("name"), fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(if (game?.activeRelease?.isNotEmpty() == true) "已安装" else "查看详情", color = Accent, fontSize = 12.sp)
         }
     }
 }
-@Composable private fun GameRow(summary: JSONObject, game: GameRecord?, onClick: () -> Unit) { Surface(onClick, shape = RoundedCornerShape(16.dp), color = Surface, border = BorderStroke(1.dp, Border)) { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.width(82.dp)) { Cover(summary, 82) }; Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(summary.optString("name"), fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis); CardSupport(summary); Text(if (game?.activeRelease?.isNotEmpty() == true) "已安装" else summary.optString("download_bytes").toLongOrNull()?.let(::formatBytes) ?: "查看游戏", color = Accent, fontSize = 12.sp) }; Icon(Icons.Outlined.ChevronRight, null, tint = Secondary) } } }
-@Composable private fun CardSupport(summary: JSONObject) {
-    val state = summary.optJSONObject("compatibility")?.optString("status").orEmpty()
-    val label = supportLabel(state)
+@Composable private fun GameRow(summary: JSONObject, game: GameRecord?, showInstalledVersion: Boolean = false, onClick: () -> Unit) { Surface(onClick, shape = RoundedCornerShape(16.dp), color = Surface, border = BorderStroke(1.dp, Border)) { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.width(82.dp)) { Cover(summary, 82) }; Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(summary.optString("name"), fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis); CardSupport(summary, if (showInstalledVersion) game?.activeRelease.orEmpty() else ""); Text(if (game?.activeRelease?.isNotEmpty() == true) "已安装" else summary.optString("download_bytes").toLongOrNull()?.let(::formatBytes) ?: "查看游戏", color = Accent, fontSize = 12.sp) }; Icon(Icons.Outlined.ChevronRight, null, tint = Secondary) } } }
+@Composable private fun CardSupport(summary: JSONObject, activeRelease: String = "") {
+    val state = org.nsa.hall.security.cardSupportState(summary, activeRelease)
+    val label = if (activeRelease.isNotBlank() && activeRelease != summary.optString("release_id")) "已安装版本尚未验证" else supportLabel(state)
     Text(listOf(genreLabel(summary.optString("genre")), label).filter { it.isNotBlank() }.joinToString(" · "),
         color = if (state == "verified") Accent else Secondary, fontSize = 12.sp, lineHeight = 18.sp)
 }

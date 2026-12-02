@@ -18,7 +18,7 @@ from test_distribution import release
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'devtools'))
 from hall_notices import bundle, coordinates, CATALOG
-from hall_perf import freeze, assemble
+from hall_perf import freeze, assemble, import_nvn
 import hall_backup
 
 
@@ -112,6 +112,31 @@ def test_retroactive_scene_edit_and_missing_thermal_or_logic_are_rejected(tmp_pa
     files[0].write_text(json.dumps(frozen))
     with pytest.raises(ValueError,match='changed'):assemble(*files,tmp_path/'invalid')
     assert not (tmp_path/'invalid').exists()
+
+
+@pytest.mark.parametrize('missing',['logic','thermal','frames'])
+def test_incomplete_measured_windows_do_not_produce_an_evidence_bundle(tmp_path,missing):
+    files=performance_inputs(tmp_path)
+    if missing=='logic':files[3].write_text('wall_ns,game_seconds\n0,0\n30000000000,30\n')
+    elif missing=='thermal':files[4].write_text('wall_ns,status,battery_celsius,cpu_khz,gpu_khz\n0,0,25,1000000,500000\n')
+    else:
+        rows=files[2].read_text().splitlines();files[2].write_text('\n'.join([rows[0],*(row for row in rows[1:] if int(row.split(',')[0])<=1770*10**9)])+'\n')
+    with pytest.raises(ValueError,match='Logic speed|thermal states|Incomplete frozen'):assemble(*files,tmp_path/'incomplete')
+    assert not (tmp_path/'incomplete').exists()
+
+
+def test_actual_nvn_source_tags_and_raw_integer_clock_are_required(tmp_path):
+    source=tmp_path/'native.tsv';exact=18014398509481987
+    source.write_text(f'# actual native field format\nframe\tname\tvalue\n1\t@pres_monotonic_ns\t{exact}\n1\t@pres_source\t2.000\n2\t@pres_monotonic_ns\t{exact+33333333}\n2\t@pres_source\t2.000\n')
+    output=tmp_path/'frames.csv';assert import_nvn(source,output)==2
+    assert str(exact) in output.read_text() and 'vulkan-display-timing' in output.read_text()
+    source.write_text(source.read_text().replace('2.000','1.000'))
+    with pytest.raises(ValueError,match='fallback'):import_nvn(source,tmp_path/'rejected.csv')
+    assert not (tmp_path/'rejected.csv').exists() and not list(tmp_path.glob('.frames-*'))
+    assert import_nvn(source,tmp_path/'approx.csv',True)==2
+    assert 'software-buffer-handover' in (tmp_path/'approx.csv').read_text()
+    source.write_text('frame\tname\tvalue\n1\t@pres_at_ms\t33.333\n')
+    with pytest.raises(ValueError,match='legacy TSV'):import_nvn(source,tmp_path/'legacy.csv')
 
 
 def test_production_backup_has_only_pinned_signer_identity_and_never_reads_a_key(system,tmp_path,monkeypatch):

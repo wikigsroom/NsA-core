@@ -140,10 +140,12 @@ def test_catalogue_snapshot_binding_and_stability(system, tmp_path):
     first = call(client, token, '/v1/catalogue?limit=1').json()
     assert first['items'][0]['game_id'] == 'test-game'
     from catalog.crypto import seal
-    binding = digest(canonical({'owner': None, 'q': '', 'genre': ''}))
     with platform.sessions() as db:
         record = db.get(Record, ('catalogue_snapshot', first['snapshot_id']))
-        data = record.data(); binding = data['binding']
+        assert record.data()['storage'] == 'database-v2'
+        actor = platform.auth.actor(db, 'Bearer ' + token, False)
+        # Frozen data is shared; authority remains in each installation's cursor.
+        binding = digest(canonical({'owner': actor.identity, 'q': '', 'genre': ''}))
     cursor = seal(platform.settings.secret, {'snapshot': first['snapshot_id'], 'binding': binding, 'offset': 0, 'exp': int(time.time()) + 900})
     same = call(client, token, '/v1/catalogue', method='GET')
     replay = client.get('/v1/catalogue', params={'cursor': cursor, 'limit': 1}, headers={'Authorization': 'Bearer ' + token})

@@ -1,8 +1,8 @@
 # NsA player and operating guide
 
-[Current source 0.3.0 / code 3: 2048 + Fifteen, streamed validation, recovery and separate release targets](optimization-round-2026-12-02.md).
+[Current source 0.4.0 / code 4: health/rollback, exact compatibility, isolated signing, offline notices and operations](completion-round-2026-12-02.md). [Concrete operator/capture commands](completion-operations-2026-12-02.md). [Previous 0.3.0 batch](optimization-round-2026-12-02.md) retains its historical scope.
 
-Current behavior changes and exact operating commands: [2026-12-02 batch](optimization-round-2026-12-02.md). The user deferred new-device acceptance and actual deployment. Existing media identifies its historical APK.
+Current behavior and operating commands: [completion batch](completion-round-2026-12-02.md) and [operations/capture guide](completion-operations-2026-12-02.md). The [previous batch](optimization-round-2026-12-02.md) retains its historical scope. The user deferred new-device acceptance and actual deployment; existing media identifies its historical APK.
 
 The [latest system review](post-release-review-2026-12-02.md) follows nine requirements / 36 rules with independent challenges and 18 follow-up items across health/rollback, compatibility, authorization, signing, experience and operations.
 

@@ -12,7 +12,6 @@ import org.json.JSONObject
 import org.nsa.hall.BuildConfig
 import org.nsa.hall.security.sha256
 import java.time.Instant
-import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 /** Separate, explicit opt-in. Errors in optional observations never fail gameplay. */
@@ -22,13 +21,20 @@ class UsageObservations(private val repository: HallRepository) {
         repository.preferences.boolean("usageMetrics", enabled)
         if (!enabled) {
             WorkManager.getInstance(repository.context).cancelUniqueWork("usage-observations")
-            repository.dao.facts("usage-%", 4096).forEach { repository.dao.deleteFact(it.key) }
+            WorkManager.getInstance(repository.context).cancelUniqueWork("usage-observations-periodic")
+            repository.dao.deleteFacts("usage-%")
         } else schedule()
     }
+    suspend fun resume() = consentLock.withLock { if (repository.preferences.get().usageMetrics) schedule() }
     private fun schedule() {
         val request = OneTimeWorkRequestBuilder<UsageObservationWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS).build()
         WorkManager.getInstance(repository.context).enqueueUniqueWork("usage-observations", ExistingWorkPolicy.KEEP, request)
+        // A final event can arrive while an existing one-time worker completes.
+        // The opt-in periodic fallback prevents that bounded outbox being stranded.
+        val periodic = PeriodicWorkRequestBuilder<UsageObservationWorker>(15, TimeUnit.MINUTES)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
+        WorkManager.getInstance(repository.context).enqueueUniquePeriodicWork("usage-observations-periodic", ExistingPeriodicWorkPolicy.KEEP, periodic)
     }
     suspend fun record(attempt: String, game: String, release: String, category: String, outcome: String, code: String = "") {
         try { consentLock.withLock {
@@ -58,8 +64,10 @@ class UsageObservations(private val repository: HallRepository) {
         } } catch (error: CancellationException) { throw error } catch (_: Exception) { /* Optional, bounded sample loss. */ }
     }
     suspend fun transfer(id: String, category: String, outcome: String, code: String = "") {
-        val row = repository.dao.transfer(id) ?: return
-        record("${row.id}:${row.commandGeneration}:${row.failures}", row.gameId, row.releaseId, category, outcome, code)
+        try {
+            val row = repository.dao.transfer(id) ?: return
+            record("${row.id}:${row.commandGeneration}:${row.failures}", row.gameId, row.releaseId, category, outcome, code)
+        } catch (error: CancellationException) { throw error } catch (_: Exception) { /* Optional observation only. */ }
     }
     suspend fun flush(): Boolean = consentLock.withLock {
         if (!repository.preferences.get().usageMetrics) return true

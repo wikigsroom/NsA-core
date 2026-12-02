@@ -1,5 +1,8 @@
 # NsA · 技术开发约束基线 v2.0
 
+2026-12-02 补全批次优先约束：[ADR 0014](decisions/0014-health-admission-signing-and-operations.md)、[OPT-14～31 实施说明](../hall/completion-round-2026-12-02.zh-CN.md)、[操作手册](../hall/completion-operations-2026-12-02.md)。当前 Android 0.4.0 / code 4、Room 4、投影 schema 3、接口扩展 1.3.0；旧轮次文字保留其历史范围，不提升验收状态。
+
+
 [2026-12-02 当前实施约束：双原创公开范围、按工件验收、流式索引/哈希、存档归属、Room 4 与投影 schema 2；不变更原需求编号，不提升验收](decisions/0013-scoped-public-delivery-and-bounded-io.md).
 
 [v0.6.1 后续系统复查](../hall/post-release-review-2026-12-02.zh-CN.md)追查 9 项需求／36 条规则，列出 OPT-14～31 和独立反证；本次仅文档与人工数据探针，不改程序或验收状态。

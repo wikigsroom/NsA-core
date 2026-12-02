@@ -1,5 +1,8 @@
 # NsA 完整文档索引
 
+当前实现：[OPT-14～31 补全开发批次](hall/completion-round-2026-12-02.zh-CN.md)、[中英运维／采集手册](hall/completion-operations-2026-12-02.md)、[0.7.0 版本说明](releases/v0.7.0.md)。真机与部署验收继续按用户安排暂缓。
+
+
 [当前批次：双原创游戏、流式交付与恢复优化，包含完整迁移、预算和待验收边界](hall/optimization-round-2026-12-02.zh-CN.md).
 
 当前实现：[2026-12-02 完整优化批次](hall/optimization-round-2026-12-02.zh-CN.md)、[交付账本](hall/delivery-ledger.md)。[12-01 执行记录](hall/development-round-2026-12-01.zh-CN.md)保留原身份。真机验收和实际部署按用户明确指示暂缓。

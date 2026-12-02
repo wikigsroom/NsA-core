@@ -392,6 +392,148 @@
         "staging"
       ],
       "additionalProperties": false
+    },
+    "ContentHealthCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "manifest_sha256": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "app_build_id": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "registry_sha256": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "session_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "game_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "release_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "app_version_code": {
+          "$ref": "domain.schema.json#/$defs/Revision"
+        },
+        "save_revision": {
+          "$ref": "domain.schema.json#/$defs/Revision"
+        },
+        "created_at": {
+          "$ref": "domain.schema.json#/$defs/UtcTime"
+        }
+      },
+      "required": [
+        "manifest_sha256",
+        "app_build_id",
+        "registry_sha256",
+        "session_id",
+        "game_id",
+        "release_id",
+        "app_version_code",
+        "save_revision",
+        "created_at"
+      ]
+    },
+    "ContentHealth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "manifest_sha256": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "app_build_id": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "registry_sha256": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        },
+        "session_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "game_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "release_id": {
+          "$ref": "domain.schema.json#/$defs/Id"
+        },
+        "app_version_code": {
+          "$ref": "domain.schema.json#/$defs/Revision"
+        },
+        "save_revision": {
+          "$ref": "domain.schema.json#/$defs/Revision"
+        },
+        "created_at": {
+          "$ref": "domain.schema.json#/$defs/UtcTime"
+        },
+        "confirmed_at": {
+          "$ref": "domain.schema.json#/$defs/UtcTime"
+        },
+        "player_confirmed_operable": {
+          "const": true
+        },
+        "save_files_sha256": {
+          "$ref": "domain.schema.json#/$defs/Sha256"
+        }
+      },
+      "required": [
+        "manifest_sha256",
+        "app_build_id",
+        "registry_sha256",
+        "session_id",
+        "game_id",
+        "release_id",
+        "app_version_code",
+        "save_revision",
+        "created_at",
+        "confirmed_at",
+        "player_confirmed_operable",
+        "save_files_sha256"
+      ]
+    },
+    "PendingAppUpdate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metadata",
+        "stage"
+      ],
+      "properties": {
+        "metadata": {
+          "$ref": "app-update.schema.json"
+        },
+        "envelope": {
+          "$ref": "signed-envelope.schema.json"
+        },
+        "stage": {
+          "enum": [
+            "downloading",
+            "ready",
+            "permission_requested",
+            "installer_opened",
+            "permission_denied",
+            "not_installed",
+            "installed"
+          ]
+        },
+        "updated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "save_revisions": {
+          "type": "object",
+          "maxProperties": 10000,
+          "additionalProperties": {
+            "$ref": "domain.schema.json#/$defs/Sha256"
+          }
+        }
+      },
+      "description": "Legacy attempts may lack envelope/updated; they require an exact authorized refetch. New attempts retain the envelope."
+    },
+    "UsageObservationOutbox": {
+      "$ref": "operations-extension.schema.json#/$defs/UsageObservation"
     }
   },
   "oneOf": [
